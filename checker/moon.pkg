@@ -1,0 +1,8 @@
+import {
+  "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/regex",
+}
+
+import {
+  "XinOrigin/moon_cel/parser",
+} for "test"

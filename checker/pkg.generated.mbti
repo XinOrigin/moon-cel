@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel/checker"
+
+import {
+  "XinOrigin/moon_cel/ast",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn check(@ast.Expr, TypeEnv, max_list_size? : Int64, max_string_size? : Int64) -> CheckedExpr
+
+pub fn estimate_cost(@ast.Expr, max_list_size? : Int64, max_string_size? : Int64) -> CostEstimate
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CheckedExpr {
+  expr : @ast.Expr
+  result_type : @ast.CelType
+  node_types : Map[Int32, @ast.CelType]
+  diagnostics : Array[@ast.Diagnostic]
+  cost : CostEstimate
+}
+pub fn CheckedExpr::is_ok(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CostEstimate {
+  min_cost : Int64
+  max_cost : Int64
+  max_comprehension_depth : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FuncSignature {
+  params : Array[@ast.CelType]
+  result : @ast.CelType
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ObjectSchema {
+  name : String
+  fields : Map[String, @ast.CelType]
+}
+
+pub struct TypeEnv {
+  // private fields
+}
+pub fn TypeEnv::new(allow_undeclared_vars? : Bool) -> Self
+pub fn TypeEnv::with_function(Self, String, Array[@ast.CelType], @ast.CelType) -> Self
+pub fn TypeEnv::with_schema(Self, String, Array[(String, @ast.CelType)]) -> Self
+pub fn TypeEnv::with_var(Self, String, @ast.CelType) -> Self
+
+// Type aliases
+
+// Traits
