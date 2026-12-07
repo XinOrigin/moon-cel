@@ -406,6 +406,12 @@
         unknowns: '',
       },
       {
+        name: 'v0.2.0 Extensions (format, sets, lists, macros2, IANA TZ)',
+        expr: "'%s: %d items (%.1f%%)'.format(['ready', [3,1,2,1].distinct().sort().size(), 99.8]) + ' @ ' + string(timestamp('2026-07-15T12:00:00Z').getHours('America/New_York')) + 'h EDT' + (sets.contains([1,2,3], [1,3]) && [10,20].all(i, v, v == (i + 1) * 10) ? ' [OK]' : ' [FAIL]')",
+        ctx: {},
+        unknowns: '',
+      },
+      {
         name: 'Chrono + Base64 + Math',
         expr: "(timestamp('2026-12-07T14:30:00Z') + duration('1h45m')).getHours() == 16 && string(base64.decode(base64.encode(b'moon-cel'))).upperAscii() == 'MOON-CEL' && math.greatest(7, 42, 13) == 42",
         ctx: {},

@@ -117,17 +117,42 @@ fn eval_list_sort_pairs(
 }
 
 ///|
-fn list_contains_cel(hay : Array[Value], needle : Value) -> Bool {
-  for x in hay {
-    if cel_eq(x, needle) {
-      return true
-    }
+fn sort_cost_i64(n : Int32) -> Int64 {
+  if n <= 1 {
+    return 1L
   }
-  false
+  let mut lg = 1L
+  let mut k = n
+  while k > 1 {
+    k = k >> 1
+    lg = lg + 1L
+  }
+  n.to_int64() * lg
 }
 
 ///|
-fn eval_sets_ext(
+fn EvalState::list_contains_cel_metered(
+  self : EvalState,
+  hay : Array[Value],
+  needle : Value,
+) -> Result[Bool, RuntimeError] {
+  for x in hay {
+    match self.charge(1L) {
+      Ok(_) => ()
+      Err(e) => return Err(e)
+    }
+    match self.cel_eq_metered(x, needle) {
+      Ok(true) => return Ok(true)
+      Ok(false) => ()
+      Err(e) => return Err(e)
+    }
+  }
+  Ok(false)
+}
+
+///|
+fn EvalState::eval_sets_ext_metered(
+  self : EvalState,
   name : String,
   args : Array[Value],
 ) -> Result[Value, RuntimeError] {
@@ -139,29 +164,53 @@ fn eval_sets_ext(
       match name {
         "contains" => {
           for x in b {
-            if !list_contains_cel(a, x) {
-              return Ok(Bool(false))
+            match self.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+            match self.list_contains_cel_metered(a, x) {
+              Ok(true) => ()
+              Ok(false) => return Ok(Bool(false))
+              Err(e) => return Err(e)
             }
           }
           Ok(Bool(true))
         }
         "equivalent" => {
           for x in b {
-            if !list_contains_cel(a, x) {
-              return Ok(Bool(false))
+            match self.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+            match self.list_contains_cel_metered(a, x) {
+              Ok(true) => ()
+              Ok(false) => return Ok(Bool(false))
+              Err(e) => return Err(e)
             }
           }
           for x in a {
-            if !list_contains_cel(b, x) {
-              return Ok(Bool(false))
+            match self.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+            match self.list_contains_cel_metered(b, x) {
+              Ok(true) => ()
+              Ok(false) => return Ok(Bool(false))
+              Err(e) => return Err(e)
             }
           }
           Ok(Bool(true))
         }
         "intersects" => {
           for x in a {
-            if list_contains_cel(b, x) {
-              return Ok(Bool(true))
+            match self.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+            match self.list_contains_cel_metered(b, x) {
+              Ok(true) => return Ok(Bool(true))
+              Ok(false) => ()
+              Err(e) => return Err(e)
             }
           }
           Ok(Bool(false))

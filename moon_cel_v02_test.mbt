@@ -395,3 +395,38 @@ test "v0.2.0: partial-eval element-level container unknowns & macro residual rou
     assert_eq(actual, expected)
   }
 }
+
+///|
+test "v0.2.0: red-team cost metering on sets, lists, sort, format & cel.bind DAG bombs" {
+  let tight : @runtime.EvalLimits = { max_cost: 1000L, max_depth: 64, }
+  let empty = @moon_cel.activation()
+  let quadratic_bombs = [
+    "sets.contains(lists.range(200), lists.range(200))", "sets.equivalent(lists.range(200), lists.range(200))",
+    "sets.intersects(lists.range(200), lists.range(200).map(x, x + 500))", "lists.range(200).distinct()",
+    "lists.range(200).sort()", "lists.range(200).sortBy(x, -x)",
+  ]
+  for expr in quadratic_bombs {
+    let prog = @moon_cel.compile(expr).unwrap()
+    let res = prog.eval(empty, limits=tight)
+    assert_true(res is Err(@runtime.CostLimitExceeded(_)))
+  }
+  // 25-level cel.bind DAG amplification bomb (2^25 = 33,554,432 logical leaves!)
+  // Must fail cleanly with CostLimitExceeded in <1ms across flatten(), format(), and ==!
+  let dag_prefix = "cel.bind(a, [1, 2], cel.bind(b, [a, a], cel.bind(c, [b, b], cel.bind(d, [c, c], cel.bind(e, [d, d], cel.bind(f, [e, e], cel.bind(g, [f, f], cel.bind(h, [g, g], cel.bind(i, [h, h], cel.bind(j, [i, i], cel.bind(k, [j, j], cel.bind(l, [k, k], cel.bind(m, [l, l], cel.bind(n, [m, m], cel.bind(o, [n, n], cel.bind(p, [o, o], cel.bind(q, [p, p], cel.bind(r, [q, q], cel.bind(s, [r, r], cel.bind(t, [s, s], "
+  let dag_suffix = "))))))))))))))))))))"
+  let dag_bombs = [
+    dag_prefix + "t.flatten(25)" + dag_suffix,
+    dag_prefix + "'%s'.format([t])" + dag_suffix,
+    dag_prefix + "t == t" + dag_suffix,
+  ]
+  let dag_limits : @runtime.EvalLimits = { max_cost: 5000L, max_depth: 64, }
+  for expr in dag_bombs {
+    let prog = @moon_cel.compile(expr).unwrap()
+    let res = prog.eval(empty, limits=dag_limits)
+    assert_true(res is Err(@runtime.CostLimitExceeded(_)))
+    // Also verify partial evaluation cannot hang in container unknown traversal!
+    let p_act = @moon_cel.activation().with_unknown("u")
+    let p_res = prog.eval_partial(p_act, limits=dag_limits)
+    assert_true(p_res is Err(@runtime.CostLimitExceeded(_)))
+  }
+}

@@ -7,7 +7,7 @@ This report documents the black-box conformance evaluation of **`XinOrigin/moon_
 - **Core + Standard CEL Extension Suites (22/22 suites)**: **1,771 / 1,775 passed (99.8%)**, with **21 of 22 suites at 100.0%**!
 - **All Non-Protobuf Suites Including Optional Kubernetes `network_ext` (23 suites)**: **1,781 / 1,844 passed (96.6%)**.
 - **Zero False Positives on Core Spec**: Every single one of the **4 remaining non-`network_ext` divergences** out of 1,775 cases is a deliberate, documented exact-arithmetic design choice on legacy `comparisons` `big_lossy_double` tests (detailed in Section 3).
-- **Cross-Target Engine Verification**: **110 / 110 tests passing across all 4 MoonBit targets** (`wasm`, `wasm-gc`, `js`, `native` = 440 runs with `--deny-warn`), **80 / 80 Python differential oracle vectors** (4/4 residual re-evaluation equivalences), fresh external single-import consumer test passing on all 4 targets, and **0-import WasmGC (`396.8 KiB`)** with `BIT_EXACT` 3-backend parity.
+- **Cross-Target Engine Verification**: **111 / 111 tests passing across all 4 MoonBit targets** (`wasm`, `wasm-gc`, `js`, `native` = 444 runs with `--deny-warn`), **80 / 80 Python differential oracle vectors** (4/4 residual re-evaluation equivalences), fresh external single-import consumer test passing on all 4 targets, and **0-import WasmGC (`405.1 KiB`)** with `BIT_EXACT` 3-backend parity.
 
 ## 2. Per-Suite Official `google/cel-spec v0.26.0` Breakdown
 
@@ -57,7 +57,7 @@ The only 4 non-passing tests across all 1,775 core & standard extension cases ar
 119 tests requiring binary `.proto` descriptor reflection (`cel.expr.conformance.proto2/proto3.TestAllTypes`) are outside scope. Instead, `moon-cel` natively supports all 14 standard `google.protobuf.*` well-known types (`BoolValue`..`BytesValue`, `Value`, `ListValue`, `Struct`, `Empty`, `Timestamp`, `Duration`) alongside zero-dependency JSON & typed `ObjectSchema` activations.
 
 ### 3.4 Pure-MoonBit IANA Timezone Engine (`chrono/tz.mbt`)
-`chrono/tz.mbt` embeds ~100+ standard IANA zones and modern POSIX nth-weekday DST rules in pure MoonBit with zero external dependencies and identical results across `wasm`, `wasm-gc`, `js`, and `native`. Pre-2007 historical regional TZDB law changes are not shipped in order to keep the zero-import WasmGC binary compact (`396.8 KiB`).
+`chrono/tz.mbt` embeds ~100+ standard IANA zones and modern POSIX nth-weekday DST rules in pure MoonBit with zero external dependencies and identical results across `wasm`, `wasm-gc`, `js`, and `native`. Pre-2007 historical regional TZDB law changes are not shipped in order to keep the zero-import WasmGC binary compact (`405.1 KiB`).
 
 ## 4. `v0.1.0 -> v0.2.0` Defects Found & Remediated via Black-Box Conformance
 

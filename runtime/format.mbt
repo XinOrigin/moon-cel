@@ -230,7 +230,33 @@ fn format_scientific_double(d : Double, prec : Int32) -> String {
 }
 
 ///|
-fn format_value_as_string(v : Value) -> Result[String, RuntimeError] {
+fn format_consume_budget(
+  rem : Ref[Int32],
+  n : Int32,
+) -> Result[Unit, RuntimeError] {
+  if n > rem.val {
+    rem.val = 0
+    Err(CostLimitExceeded("string format() output exceeds 1 MiB safety cap"))
+  } else {
+    rem.val = rem.val - n
+    Ok(())
+  }
+}
+
+///|
+fn format_value_as_string_inner(
+  v : Value,
+  rem : Ref[Int32],
+  depth : Int32,
+  state : EvalState?,
+) -> Result[String, RuntimeError] {
+  if depth > 64 {
+    return Err(
+      DepthLimitExceeded(
+        "string format() container nesting exceeded depth limit",
+      ),
+    )
+  }
   match v {
     Null => Ok("null")
     Bool(true) => Ok("true")
@@ -259,24 +285,79 @@ fn format_value_as_string(v : Value) -> Result[String, RuntimeError] {
         _ => Ok(t.display())
       }
     List(xs) => {
-      let parts : Array[String] = []
-      for item in xs {
-        match format_value_as_string(item) {
-          Ok(s) => parts.push(s)
+      let sb = StringBuilder()
+      sb.write_char('[')
+      match format_consume_budget(rem, 2) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
+      for i in 0..<xs.length() {
+        match state {
+          Some(st) =>
+            match st.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          None => ()
+        }
+        if i > 0 {
+          match format_consume_budget(rem, 2) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          sb.write_string(", ")
+        }
+        let s = match
+          format_value_as_string_inner(xs[i], rem, depth + 1, state) {
+          Ok(s) => s
           Err(e) => return Err(e)
         }
+        match xs[i] {
+          List(_) | Map(_) => ()
+          _ =>
+            match format_consume_budget(rem, s.length()) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+        }
+        sb.write_string(s)
       }
-      Ok("[" + parts.join(", ") + "]")
+      sb.write_char(']')
+      Ok(sb.to_string())
     }
     Map(entries) => {
+      match format_consume_budget(rem, 2) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
       let pairs : Array[(String, String)] = []
       for p in entries {
-        let ks = match format_value_as_string(p.0.to_value()) {
+        match state {
+          Some(st) =>
+            match st.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          None => ()
+        }
+        let ks = match
+          format_value_as_string_inner(p.0.to_value(), rem, depth + 1, state) {
           Ok(s) => s
           Err(e) => return Err(e)
         }
-        let vs = match format_value_as_string(p.1) {
+        let vs = match
+          format_value_as_string_inner(p.1, rem, depth + 1, state) {
           Ok(s) => s
+          Err(e) => return Err(e)
+        }
+        let extra_len = ks.length() +
+          4 +
+          (match p.1 {
+            List(_) | Map(_) => 0
+            _ => vs.length()
+          })
+        match format_consume_budget(rem, extra_len) {
+          Ok(_) => ()
           Err(e) => return Err(e)
         }
         pairs.push((ks, vs))
@@ -302,18 +383,33 @@ fn format_value_as_string(v : Value) -> Result[String, RuntimeError] {
 }
 
 ///|
-/// Implements CEL `strings` extension `string.format(list)` per `cel-spec v0.26.0`.
-pub fn eval_string_format(
+fn eval_string_format_inner(
   fmt : String,
   args : Array[Value],
+  state : EvalState?,
 ) -> Result[Value, RuntimeError] {
+  match state {
+    Some(st) => {
+      let base_cost = (fmt.length() / 4 + 1).to_int64()
+      match st.charge(base_cost) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
+    }
+    None => ()
+  }
   let cs = string_to_chars(fmt)
   let len = cs.length()
   let sb = StringBuilder()
+  let rem : Ref[Int32] = Ref(1_048_576)
   let mut i = 0
   let mut arg_idx = 0
   while i < len {
     if cs[i] != '%' {
+      match format_consume_budget(rem, 1) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
       sb.write_char(cs[i])
       i = i + 1
       continue
@@ -325,6 +421,10 @@ pub fn eval_string_format(
       )
     }
     if cs[i] == '%' {
+      match format_consume_budget(rem, 1) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
       sb.write_char('%')
       i = i + 1
       continue
@@ -383,12 +483,18 @@ pub fn eval_string_format(
     }
     let arg = args[arg_idx]
     arg_idx = arg_idx + 1
+    let mut container_accounted = false
     let piece = match spec {
-      's' =>
-        match format_value_as_string(arg) {
+      's' => {
+        match arg {
+          List(_) | Map(_) => container_accounted = true
+          _ => ()
+        }
+        match format_value_as_string_inner(arg, rem, 0, state) {
           Ok(s) => s
           Err(e) => return Err(e)
         }
+      }
       'd' =>
         match arg {
           Int(n) => n.to_string()
@@ -463,8 +569,27 @@ pub fn eval_string_format(
         match arg {
           Int(n) => i64_to_radix(n, 16UL, upper)
           Uint(u) => u64_to_radix(u, 16UL, upper)
-          Bytes(b) => bytes_to_hex(b[:], upper)
-          String(s) => bytes_to_hex(@utf8.encode(s)[:], upper)
+          Bytes(b) => {
+            if b.length() * 2 > rem.val {
+              return Err(
+                CostLimitExceeded(
+                  "string format() output exceeds 1 MiB safety cap",
+                ),
+              )
+            }
+            bytes_to_hex(b[:], upper)
+          }
+          String(s) => {
+            let encoded = @utf8.encode(s)
+            if encoded.length() * 2 > rem.val {
+              return Err(
+                CostLimitExceeded(
+                  "string format() output exceeds 1 MiB safety cap",
+                ),
+              )
+            }
+            bytes_to_hex(encoded[:], upper)
+          }
           other =>
             return Err(
               InvalidArgument(
@@ -475,12 +600,23 @@ pub fn eval_string_format(
       }
       _ => ""
     }
-    sb.write_string(piece)
-    if sb.to_string().length() > 1_048_576 {
-      return Err(
-        CostLimitExceeded("string format() output exceeds 1 MiB safety cap"),
-      )
+    if !container_accounted {
+      match format_consume_budget(rem, piece.length()) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
     }
+    match state {
+      Some(st) => {
+        let extra = (piece.length() / 10 + 1).to_int64()
+        match st.charge(extra) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
+      }
+      None => ()
+    }
+    sb.write_string(piece)
   }
   if arg_idx != args.length() {
     return Err(
@@ -490,4 +626,13 @@ pub fn eval_string_format(
     )
   }
   Ok(Value::String(sb.to_string()))
+}
+
+///|
+/// Implements CEL `strings` extension `string.format(list)` per `cel-spec v0.26.0`.
+pub fn eval_string_format(
+  fmt : String,
+  args : Array[Value],
+) -> Result[Value, RuntimeError] {
+  eval_string_format_inner(fmt, args, None)
 }

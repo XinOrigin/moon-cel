@@ -293,6 +293,162 @@ fn EvalState::enter(self : EvalState) -> Result[Unit, RuntimeError] {
 }
 
 ///|
+fn EvalState::collect_unknowns_checked(
+  self : EvalState,
+  v : Value,
+) -> Result[Array[String]?, RuntimeError] {
+  match v {
+    Value::Unknown(ps) => return Ok(Some(ps))
+    _ => if !self.partial { return Ok(None) }
+  }
+  fn go(
+    st : EvalState,
+    val : Value,
+    depth : Int32,
+  ) -> Result[Array[String]?, RuntimeError] {
+    if depth > st.limits.max_depth {
+      return Err(
+        DepthLimitExceeded(
+          "container traversal exceeded depth limit \{st.limits.max_depth}",
+        ),
+      )
+    }
+    match val {
+      Value::Unknown(ps) => Ok(Some(ps))
+      Value::List(xs) => {
+        let mut acc : Array[String]? = None
+        for item in xs {
+          match st.charge(1L) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          match go(st, item, depth + 1) {
+            Ok(Some(ps)) =>
+              acc = match acc {
+                Some(prev) => Some(merge_unknowns(prev, ps))
+                None => Some(ps)
+              }
+            Ok(None) => ()
+            Err(e) => return Err(e)
+          }
+        }
+        Ok(acc)
+      }
+      Value::Map(entries) | Value::Object(_, entries) => {
+        let mut acc : Array[String]? = None
+        for pair in entries {
+          match st.charge(1L) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          match go(st, pair.1, depth + 1) {
+            Ok(Some(ps)) =>
+              acc = match acc {
+                Some(prev) => Some(merge_unknowns(prev, ps))
+                None => Some(ps)
+              }
+            Ok(None) => ()
+            Err(e) => return Err(e)
+          }
+        }
+        Ok(acc)
+      }
+      Value::Optional(Some(inner)) => go(st, inner, depth + 1)
+      _ => Ok(None)
+    }
+  }
+  go(self, v, 0)
+}
+
+///|
+fn EvalState::cel_eq_metered(
+  self : EvalState,
+  a : Value,
+  b : Value,
+) -> Result[Bool, RuntimeError] {
+  fn go(
+    st : EvalState,
+    x : Value,
+    y : Value,
+    depth : Int32,
+  ) -> Result[Bool, RuntimeError] {
+    if depth > st.limits.max_depth {
+      return Err(
+        DepthLimitExceeded(
+          "equality comparison exceeded depth limit \{st.limits.max_depth}",
+        ),
+      )
+    }
+    match (x, y) {
+      (Value::Optional(None), Value::Optional(None)) => Ok(true)
+      (Value::Optional(Some(ix)), Value::Optional(Some(iy))) =>
+        go(st, ix, iy, depth + 1)
+      (Value::List(xs), Value::List(ys)) => {
+        if xs.length() != ys.length() {
+          return Ok(false)
+        }
+        for i in 0..<xs.length() {
+          match st.charge(1L) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          match go(st, xs[i], ys[i], depth + 1) {
+            Ok(true) => ()
+            Ok(false) => return Ok(false)
+            Err(e) => return Err(e)
+          }
+        }
+        Ok(true)
+      }
+      (Value::Map(xs), Value::Map(ys)) => {
+        if xs.length() != ys.length() {
+          return Ok(false)
+        }
+        for pair in xs {
+          match st.charge(1L) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          match map_get(ys, pair.0) {
+            Some(yv) =>
+              match go(st, pair.1, yv, depth + 1) {
+                Ok(true) => ()
+                Ok(false) => return Ok(false)
+                Err(e) => return Err(e)
+              }
+            None => return Ok(false)
+          }
+        }
+        Ok(true)
+      }
+      (Value::Object(nx, xs), Value::Object(ny, ys)) => {
+        if nx != ny || xs.length() != ys.length() {
+          return Ok(false)
+        }
+        for pair in xs {
+          match st.charge(1L) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          match map_get(ys, pair.0) {
+            Some(yv) =>
+              match go(st, pair.1, yv, depth + 1) {
+                Ok(true) => ()
+                Ok(false) => return Ok(false)
+                Err(e) => return Err(e)
+              }
+            None => return Ok(false)
+          }
+        }
+        Ok(true)
+      }
+      _ => Ok(cel_eq(x, y))
+    }
+  }
+  go(self, a, b, 0)
+}
+
+///|
 fn EvalState::leave(self : EvalState) -> Unit {
   self.depth = self.depth - 1
 }
@@ -976,16 +1132,17 @@ fn EvalState::eval_expr_inner(
           Ok(x) => x
           Err(err) => return Err(err)
         }
-        match collect_value_unknowns(vv) {
-          Some(ps) =>
+        match self.collect_unknowns_checked(vv) {
+          Ok(Some(ps)) =>
             unknowns = match unknowns {
               Some(acc) => Some(merge_unknowns(acc, ps))
               None => Some(ps)
             }
-          None => {
+          Ok(None) => {
             raw_fields.push((pair.0, vv))
             map_set(out, MapKey::String(pair.0), vv)
           }
+          Err(e) => return Err(e)
         }
       }
       match unknowns {
@@ -1027,16 +1184,17 @@ fn EvalState::eval_expr_inner(
               )
           }
         } else {
-          match collect_value_unknowns(vv) {
-            Some(ps) =>
+          match self.collect_unknowns_checked(vv) {
+            Ok(Some(ps)) =>
               unknowns = match unknowns {
                 Some(acc) => Some(merge_unknowns(acc, ps))
                 None => Some(ps)
               }
-            None => {
+            Ok(None) => {
               raw_fields.push((entry.1, vv))
               map_set(out, MapKey::String(entry.1), vv)
             }
+            Err(e) => return Err(e)
           }
         }
       }
@@ -1185,9 +1343,20 @@ fn EvalState::eval_binary_concrete(
         }
       }
       // Handle nested container unknowns cleanly during partial evaluation
-      match (collect_value_unknowns(lv), collect_value_unknowns(rv)) {
+      let lu = match self.collect_unknowns_checked(lv) {
+        Ok(u) => u
+        Err(e) => return Err(e)
+      }
+      let ru = match self.collect_unknowns_checked(rv) {
+        Ok(u) => u
+        Err(e) => return Err(e)
+      }
+      match (lu, ru) {
         (None, None) => {
-          let eq = cel_eq(lv, rv)
+          let eq = match self.cel_eq_metered(lv, rv) {
+            Ok(b) => b
+            Err(e) => return Err(e)
+          }
           Ok(Value::Bool(if op == @ast.Eq { eq } else { !eq }))
         }
         (lu, ru) => {
@@ -1199,11 +1368,23 @@ fn EvalState::eval_binary_concrete(
               } else {
                 let mut diff = false
                 for i in 0..<xs.length() {
-                  if collect_value_unknowns(xs[i]) is None &&
-                    collect_value_unknowns(ys[i]) is None &&
-                    !cel_eq(xs[i], ys[i]) {
-                    diff = true
-                    break
+                  let x_unk = match self.collect_unknowns_checked(xs[i]) {
+                    Ok(u) => u
+                    Err(e) => return Err(e)
+                  }
+                  let y_unk = match self.collect_unknowns_checked(ys[i]) {
+                    Ok(u) => u
+                    Err(e) => return Err(e)
+                  }
+                  if x_unk is None && y_unk is None {
+                    let eq_i = match self.cel_eq_metered(xs[i], ys[i]) {
+                      Ok(b) => b
+                      Err(e) => return Err(e)
+                    }
+                    if !eq_i {
+                      diff = true
+                      break
+                    }
                   }
                 }
                 diff
@@ -1248,13 +1429,19 @@ fn EvalState::eval_binary_concrete(
               Ok(_) => ()
               Err(e) => return Err(e)
             }
-            match collect_value_unknowns(item) {
-              Some(ps) =>
+            match self.collect_unknowns_checked(item) {
+              Ok(Some(ps)) =>
                 saw_unk = match saw_unk {
                   Some(acc) => Some(merge_unknowns(acc, ps))
                   None => Some(ps)
                 }
-              None => if cel_eq(lv, item) { return Ok(Value::Bool(true)) }
+              Ok(None) =>
+                match self.cel_eq_metered(lv, item) {
+                  Ok(true) => return Ok(Value::Bool(true))
+                  Ok(false) => ()
+                  Err(e) => return Err(e)
+                }
+              Err(e) => return Err(e)
             }
           }
           match saw_unk {
@@ -1663,12 +1850,13 @@ fn EvalState::eval_call(
             Some(ps) => return Ok(Value::Unknown(ps))
             None => {
               for v in vals {
-                match collect_value_unknowns(v) {
-                  Some(ps) => return Ok(Value::Unknown(ps))
-                  None => ()
+                match self.collect_unknowns_checked(v) {
+                  Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+                  Ok(None) => ()
+                  Err(e) => return Err(e)
                 }
               }
-              return eval_sets_ext(name, vals)
+              return self.eval_sets_ext_metered(name, vals)
             }
           }
         }
@@ -1798,9 +1986,10 @@ fn EvalState::eval_call(
           }
         }
         (Value::List(xs), "sortBy") if args.length() == 2 => {
-          match collect_value_unknowns(rv) {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None => ()
+          match self.collect_unknowns_checked(rv) {
+            Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+            Ok(None) => ()
+            Err(e) => return Err(e)
           }
           let var_name = match args[0].kind {
             @ast.Ident(s) => s
@@ -1839,6 +2028,10 @@ fn EvalState::eval_call(
           }
           self.loop_depth = self.loop_depth - 1
           ignore(self.scopes.pop())
+          match self.charge(sort_cost_i64(pairs.length())) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
           return eval_list_sort_pairs(pairs)
         }
         _ => ()
@@ -1856,14 +2049,16 @@ fn EvalState::eval_call(
       }
       // For methods other than size(), collapse nested container unknowns before dispatch
       if name != "size" {
-        match collect_value_unknowns(rv) {
-          Some(ps) => return Ok(Value::Unknown(ps))
-          None => ()
+        match self.collect_unknowns_checked(rv) {
+          Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+          Ok(None) => ()
+          Err(e) => return Err(e)
         }
         for v in vals {
-          match collect_value_unknowns(v) {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None => ()
+          match self.collect_unknowns_checked(v) {
+            Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+            Ok(None) => ()
+            Err(e) => return Err(e)
           }
         }
       }
@@ -1873,6 +2068,144 @@ fn EvalState::eval_call(
             return self.match_regex_cached(pat, s)
           _ => ()
         }
+      }
+      match (rv, name) {
+        (Value::String(s), "format") if vals.length() == 1 =>
+          return match vals[0] {
+            Value::List(fmt_args) =>
+              eval_string_format_inner(s, fmt_args, Some(self))
+            _ => Err(NoSuchOverload("format() expects list argument"))
+          }
+        (Value::String(s), "reverse") if vals.is_empty() => {
+          let extra = (s.length() / 4).to_int64()
+          if extra > 0L {
+            match self.charge(extra) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
+        }
+        (Value::List(xs), "reverse") if vals.is_empty() => {
+          let extra = (xs.length() / 4).to_int64()
+          if extra > 0L {
+            match self.charge(extra) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
+        }
+        (Value::List(xs), "slice") if vals.length() == 2 =>
+          match (vals[0], vals[1]) {
+            (Value::Int(s), Value::Int(e)) if s >= 0L &&
+              e >= s &&
+              e <= xs.length().to_int64() => {
+              let extra = (e - s) / 4L
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+            }
+            _ => ()
+          }
+        (Value::List(xs), "flatten") if vals.length() <= 1 => {
+          let depth = if vals.length() == 1 {
+            match vals[0] {
+              Value::Int(d) =>
+                if d < 0L {
+                  return Err(
+                    InvalidArgument("flatten depth cannot be negative"),
+                  )
+                } else {
+                  d
+                }
+              _ => return Err(NoSuchOverload("flatten() depth must be int"))
+            }
+          } else {
+            1L
+          }
+          fn go(
+            st : EvalState,
+            items : Array[Value],
+            rem : Int64,
+            rec_depth : Int32,
+            acc : Array[Value],
+          ) -> Result[Unit, RuntimeError] {
+            if rec_depth > st.limits.max_depth {
+              return Err(
+                DepthLimitExceeded(
+                  "flatten() nesting exceeded depth limit \{st.limits.max_depth}",
+                ),
+              )
+            }
+            for item in items {
+              match st.charge(1L) {
+                Ok(_) => ()
+                Err(e) => return Err(e)
+              }
+              match item {
+                Value::List(sub) if rem > 0L =>
+                  match go(st, sub, rem - 1L, rec_depth + 1, acc) {
+                    Ok(_) => ()
+                    Err(e) => return Err(e)
+                  }
+                _ => {
+                  if acc.length() >= 1_000_000 {
+                    return Err(
+                      CostLimitExceeded(
+                        "flatten() output exceeds 1000000 element safety cap",
+                      ),
+                    )
+                  }
+                  acc.push(item)
+                }
+              }
+            }
+            Ok(())
+          }
+          let out : Array[Value] = []
+          match go(self, xs, depth, 0, out) {
+            Ok(_) => return Ok(Value::List(out))
+            Err(e) => return Err(e)
+          }
+        }
+        (Value::List(xs), "distinct") if vals.is_empty() => {
+          let out : Array[Value] = []
+          for item in xs {
+            match self.charge(1L) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+            let mut seen = false
+            for prev in out {
+              match self.charge(1L) {
+                Ok(_) => ()
+                Err(e) => return Err(e)
+              }
+              match self.cel_eq_metered(item, prev) {
+                Ok(true) => {
+                  seen = true
+                  break
+                }
+                Ok(false) => ()
+                Err(e) => return Err(e)
+              }
+            }
+            if !seen {
+              out.push(item)
+            }
+          }
+          return Ok(Value::List(out))
+        }
+        (Value::List(xs), "sort") if vals.is_empty() => {
+          match self.charge(sort_cost_i64(xs.length())) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          return eval_list_sort(xs)
+        }
+        _ => ()
       }
       eval_method_builtin(rv, name, vals)
     }
@@ -2515,21 +2848,22 @@ pub fn eval_partial(
   let state = EvalState::new(activation, limits, true)
   match state.eval_expr(expr) {
     Ok(raw_val) =>
-      match collect_value_unknowns(raw_val) {
-        Some(ps) =>
+      match state.collect_unknowns_checked(raw_val) {
+        Ok(Some(ps)) =>
           Ok({
             value: Value::Unknown(ps),
             cost_used: state.cost_used,
             steps: state.steps,
             residual: Some(state.prune_from_memo(expr)),
           })
-        None =>
+        Ok(None) =>
           Ok({
             value: raw_val,
             cost_used: state.cost_used,
             steps: state.steps,
             residual: None,
           })
+        Err(e) => Err(e)
       }
     Err(e) => Err(e)
   }
