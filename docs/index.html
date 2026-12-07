@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>moon-cel — Pure-MoonBit Google CEL Playground & 3-Backend WasmGC Arena</title>
+  <title>moon-cel — Pure-MoonBit WasmGC Google CEL Playground &amp; 3-Backend Arena</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -13,7 +13,6 @@
       --text: #e6edf8;
       --muted: #93a4c3;
       --accent: #60a5fa;
-      --accent-2: #818cf8;
       --ok: #34d399;
       --warn: #fbbf24;
       --err: #f87171;
@@ -31,7 +30,7 @@
     }
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 16, 32, 0.85);
+      background: rgba(11, 16, 32, 0.88);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -39,13 +38,14 @@
     }
     .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 20px; }
     .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
     .pill {
       font-size: 12px; padding: 3px 10px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--accent);
       font-family: var(--mono);
     }
+    .pill.live { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
@@ -65,10 +65,10 @@
     }
     .card h2 { margin: 0 0 10px 0; font-size: 15px; color: #f8fafc; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
-    textarea, input {
+    textarea, input, select {
       width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; font-family: var(--mono); font-size: 13px;
+      padding: 9px 12px; font-family: var(--mono); font-size: 13px;
     }
     textarea { resize: vertical; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -80,6 +80,7 @@
     .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
     .btn.primary:hover { background: #1d4ed8; }
     .btn.success { background: #059669; border-color: #059669; color: #fff; }
+    .btn.danger { background: #b91c1c; border-color: #dc2626; color: #fff; }
     .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .kv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .kv { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -88,8 +89,14 @@
     .code-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 10px 12px; font-family: var(--mono); font-size: 12px;
-      white-space: pre-wrap; word-break: break-word; min-height: 44px;
+      white-space: pre-wrap; word-break: break-word; min-height: 40px;
     }
+    .duel-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.12), rgba(15, 23, 42, 0.9));
+    }
+    .duel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-family: var(--mono); font-size: 11px; font-weight: 700;
@@ -97,6 +104,14 @@
     .badge.ok { background: rgba(52, 211, 153, 0.16); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.4); }
     .badge.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.4); }
     .badge.err { background: rgba(248, 113, 113, 0.16); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .shield-banner {
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 12px;
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .shield-banner.APPROVED { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.09); }
+    .shield-banner.BLOCKED { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.09); }
+    .shield-banner.REQUIRE_HUMAN_APPROVAL { border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.09); }
     .policy-item {
       border: 1px solid var(--border); background: var(--bg);
       border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
@@ -121,26 +136,33 @@
       <div class="brand">
         <h1>moon-cel</h1>
         <span class="pill" id="verPill">loading...</span>
-        <span class="pill">Zero-Dep Pure MoonBit Google CEL</span>
+        <span class="pill live" id="activeEnginePill">Initializing WasmGC...</span>
       </div>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="playground">CEL Playground &amp; Partial Eval</button>
-        <button class="tab-btn" data-tab="guardrail">AI Agent MCP Guardrail Sandbox</button>
-        <button class="tab-btn" data-tab="arena">3-Backend WasmGC / Wasm / JS Arena</button>
+      <div class="row">
+        <select id="engineSelect" style="width:210px;" aria-label="Execution Backend">
+          <option value="wasm-gc">WasmGC (0 imports, default)</option>
+          <option value="wasm">Wasm 1.0 (0 imports)</option>
+          <option value="js">JavaScript (MoonBit JS)</option>
+        </select>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="playground">CEL Playground &amp; ReDoS Duel</button>
+          <button class="tab-btn" data-tab="guardrail">AI Agent MCP Guardrail</button>
+          <button class="tab-btn" data-tab="arena">3-Backend Arena</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- TAB 1: Interactive CEL Playground -->
+    <!-- TAB 1: Interactive CEL Playground (runs LIVE in WasmGC by default!) -->
     <section id="tab-playground" class="panel active">
       <div class="presets" id="pgPresets"></div>
       <div class="grid-2">
         <div class="card">
-          <h2>CEL Policy Expression &amp; Activation</h2>
-          <label for="pgExpr">CEL Expression</label>
+          <h2>CEL Expression &amp; JSON Activation</h2>
+          <label for="pgExpr">CEL Expression (supports cel.bind, optional .? / [?], macros, extensions)</label>
           <textarea id="pgExpr" rows="4"></textarea>
-          <label for="pgCtx">JSON Context (Activation)</label>
+          <label for="pgCtx">JSON Context</label>
           <textarea id="pgCtx" rows="6"></textarea>
           <div class="row" style="margin-top:8px;">
             <div style="flex:1; min-width:200px;">
@@ -156,7 +178,28 @@
             <button class="btn primary" id="pgRunBtn">Compile &amp; Evaluate</button>
             <span class="muted" id="pgTiming"></span>
           </div>
+
+          <div class="duel-box">
+            <div class="topbar">
+              <div>
+                <strong style="font-size:13px;">Live ReDoS Duel: Browser JS RegExp vs moon-cel Thompson NFA</strong>
+                <div class="muted">Pattern <code>^(a+)+b$</code> against 24 × <code>'a'</code> + <code>'!'</code> (exponential backtracking vs linear NFA)</div>
+              </div>
+              <button class="btn danger" id="redosBtn">Run ReDoS Duel</button>
+            </div>
+            <div class="duel-grid">
+              <div class="kv">
+                <div class="k">Browser Native JS RegExp</div>
+                <div class="v" id="duelJs">Click to test</div>
+              </div>
+              <div class="kv">
+                <div class="k">moon-cel Thompson NFA</div>
+                <div class="v" id="duelCel">Click to test</div>
+              </div>
+            </div>
+          </div>
         </div>
+
         <div class="card">
           <h2>Static Analysis, Optimization &amp; Evaluation</h2>
           <div class="kv-grid">
@@ -167,7 +210,7 @@
             <div class="kv"><div class="k">Runtime Cost</div><div class="v" id="pgRunCost">-</div></div>
             <div class="kv"><div class="k">AST Folded</div><div class="v" id="pgFold">-</div></div>
           </div>
-          <label>Partial Evaluation Residual Policy (when Unknown)</label>
+          <label>Partial Evaluation Residual Policy (O(N) Memoized Pruning)</label>
           <div class="code-box" id="pgResidual">-</div>
           <label>Optimized CEL AST</label>
           <div class="code-box" id="pgOpt">-</div>
@@ -177,7 +220,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: AI Agent MCP Guardrail Sandbox -->
+    <!-- TAB 2: AI Agent MCP Guardrail Sandbox (pre-compiled handles inside WasmGC!) -->
     <section id="tab-guardrail" class="panel">
       <div class="presets" id="grPresets"></div>
       <div class="grid-2">
@@ -187,13 +230,16 @@
           <label for="grUnknowns">Pending / Unknown Attributes</label>
           <input id="grUnknowns" type="text" />
           <div class="row" style="margin-top:12px;">
-            <button class="btn primary" id="grRunBtn">Evaluate 4 Guardrail Policies</button>
+            <button class="btn primary" id="grRunBtn">Evaluate Cached Guardrails</button>
             <button class="btn success" id="grApproveBtn">Grant human_approved = true</button>
           </div>
         </div>
         <div class="card">
-          <div class="policy-head" style="margin-bottom:12px;">
-            <h2 style="margin:0;">Guardrail Verdict</h2>
+          <div class="shield-banner" id="grBanner">
+            <div>
+              <div style="font-weight:700; font-size:15px;" id="grBannerTitle">Guardrail Decision</div>
+              <div class="muted" id="grBannerSub">Evaluated via pre-compiled handles</div>
+            </div>
             <span class="badge ok" id="grVerdict">-</span>
           </div>
           <div id="grList"></div>
@@ -207,18 +253,18 @@
         <div class="topbar">
           <div>
             <h2 style="margin:0;">Live Browser 3-Backend Arena: WasmGC vs Wasm 1.0 vs JS</h2>
-            <div class="muted" id="arenaStatus">Initializing zero-import WebAssembly modules...</div>
+            <div class="muted" id="arenaStatus">Loading 0-import WasmGC, 0-import Wasm 1.0, and MoonBit JS...</div>
           </div>
           <div class="row">
             <label for="arenaIters" style="margin:0;">Iterations / workload:</label>
             <input id="arenaIters" type="number" value="150" min="10" max="5000" style="width:95px;" />
-            <button class="btn primary" id="arenaRunBtn">Run 3-Backend Benchmark</button>
+            <button class="btn primary" id="arenaRunBtn">Re-run Benchmark</button>
           </div>
         </div>
         <div class="kv-grid" style="margin-top:14px;">
-          <div class="kv"><div class="k">WasmGC Binary (0 imports)</div><div class="v" id="szGc">-</div></div>
-          <div class="kv"><div class="k">Wasm 1.0 Binary (0 imports)</div><div class="v" id="szW1">-</div></div>
-          <div class="kv"><div class="k">JS Bundle</div><div class="v" id="szJs">-</div></div>
+          <div class="kv"><div class="k">WasmGC Binary (0 imports, Full FFI)</div><div class="v" id="szGc">-</div></div>
+          <div class="kv"><div class="k">Wasm 1.0 Binary (0 imports, Full FFI)</div><div class="v" id="szW1">-</div></div>
+          <div class="kv"><div class="k">JS Bundle (MoonBit JS)</div><div class="v" id="szJs">-</div></div>
         </div>
         <table>
           <thead>
@@ -238,8 +284,74 @@
 
   <script src="moon_cel_web.js"></script>
   <script>
-    const api = window.MoonCelWeb;
-    document.getElementById('verPill').textContent = 'v' + api.libraryVersion();
+    const jsApi = window.MoonCelWeb;
+    document.getElementById('verPill').textContent = 'v' + jsApi.libraryVersion();
+
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    let gcExports = null;
+    let w1Exports = null;
+
+    function pushWasmStr(exp, str) {
+      const u8 = enc.encode(str);
+      if (exp.in_begin(u8.length) !== u8.length) {
+        throw new Error('Input exceeds 2 MiB Wasm staging buffer');
+      }
+      const aligned = u8.length & ~3;
+      let i = 0;
+      for (; i < aligned; i += 4) {
+        const w = (u8[i] | (u8[i + 1] << 8) | (u8[i + 2] << 16) | (u8[i + 3] << 24)) | 0;
+        exp.in_push_u32(w);
+      }
+      for (; i < u8.length; i += 1) {
+        exp.in_push_byte(u8[i]);
+      }
+    }
+
+    function readWasmStr(exp) {
+      const len = exp.out_len();
+      const out = new Uint8Array(len);
+      const aligned = len & ~3;
+      let i = 0;
+      for (; i < aligned; i += 4) {
+        const w = exp.out_u32(i);
+        out[i] = w & 0xff;
+        out[i + 1] = (w >>> 8) & 0xff;
+        out[i + 2] = (w >>> 16) & 0xff;
+        out[i + 3] = (w >>> 24) & 0xff;
+      }
+      for (; i < len; i += 1) {
+        out[i] = exp.out_byte(i) & 0xff;
+      }
+      return dec.decode(out);
+    }
+
+    function currentBackend() {
+      const sel = document.getElementById('engineSelect').value;
+      if (sel === 'wasm-gc' && gcExports) return { name: 'WasmGC (0 imports)', kind: 'wasm', exp: gcExports };
+      if (sel === 'wasm' && w1Exports) return { name: 'Wasm 1.0 (0 imports)', kind: 'wasm', exp: w1Exports };
+      return { name: 'MoonBit JS', kind: 'js', exp: null };
+    }
+
+    function callPlayground(expr, ctx, unknowns, maxCost) {
+      const b = currentBackend();
+      if (b.kind === 'wasm') {
+        pushWasmStr(b.exp, JSON.stringify({ expr, ctx, unknowns }));
+        b.exp.cel_eval_playground(maxCost | 0);
+        return { backend: b.name, data: JSON.parse(readWasmStr(b.exp)) };
+      }
+      return { backend: b.name, data: JSON.parse(jsApi.evalPlayground(expr, ctx, unknowns, maxCost | 0)) };
+    }
+
+    function callGuardrail(ctx, unknowns) {
+      const b = currentBackend();
+      if (b.kind === 'wasm') {
+        pushWasmStr(b.exp, JSON.stringify({ ctx, unknowns }));
+        b.exp.cel_eval_guardrail();
+        return { backend: b.name, data: JSON.parse(readWasmStr(b.exp)) };
+      }
+      return { backend: b.name, data: JSON.parse(jsApi.evalGuardrailSuite(ctx, unknowns)) };
+    }
 
     // Tab switching
     document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -251,11 +363,17 @@
       });
     });
 
+    document.getElementById('engineSelect').addEventListener('change', () => {
+      document.getElementById('activeEnginePill').textContent = 'Engine: ' + currentBackend().name;
+      runPlayground();
+      runGuardrail();
+    });
+
     // Playground presets
     const PG_PRESETS = [
       {
-        name: 'Partial Eval Residual',
-        expr: "request.env == 'prod' && (user.role == 'admin' || (user.clearance >= 3 && device.trusted && user.mfa_verified))",
+        name: 'cel.bind + Optional (.?) + Partial Eval',
+        expr: "cel.bind(lvl, user.?clearance.orValue(0), request.env == 'prod' && (user.?role.orValue('') == 'admin' || (lvl >= 3 && device.trusted && user.mfa_verified)))",
         ctx: { request: { env: 'prod' }, user: { role: 'sre', clearance: 4 }, device: {} },
         unknowns: 'device.trusted, user.mfa_verified',
       },
@@ -266,14 +384,14 @@
         unknowns: '',
       },
       {
-        name: 'K8s Admission Policy',
-        expr: "object.spec.containers.all(c, !c.privileged && c.image.startsWith('gcr.io/corp/')) && !object.spec.volumes.exists(v, has(v.hostPath))",
+        name: 'K8s Admission (.? Safe Nav)',
+        expr: "object.spec.containers.all(c, !c.?securityContext.?privileged.orValue(false) && c.image.startsWith('gcr.io/corp/')) && !object.spec.volumes.exists(v, has(v.hostPath))",
         ctx: {
           object: {
             spec: {
               containers: [
-                { name: 'api', privileged: false, image: 'gcr.io/corp/api:v2' },
-                { name: 'sidecar', privileged: false, image: 'gcr.io/corp/envoy:v1' }
+                { name: 'api', image: 'gcr.io/corp/api:v2', securityContext: { privileged: false } },
+                { name: 'sidecar', image: 'gcr.io/corp/envoy:v1' }
               ],
               volumes: [{ name: 'cfg', configMap: { name: 'app' } }]
             }
@@ -282,8 +400,8 @@
         unknowns: '',
       },
       {
-        name: 'ReDoS-Proof Thompson NFA',
-        expr: "!'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$') && 'policy-2026'.matches('^policy-[0-9]{4}$')",
+        name: 'Unicode Emoji & CJK',
+        expr: "size('🚀🔥中文字') == 5 && '🚀🔥中文字'.reverse() == '字文中🔥🚀' && '🚀🔥中文字'.substring(1, 4) == '🔥中文'",
         ctx: {},
         unknowns: '',
       },
@@ -324,9 +442,9 @@
       const unknowns = document.getElementById('pgUnknowns').value;
       const maxCost = parseInt(document.getElementById('pgMaxCost').value, 10) || 100000;
       const t0 = performance.now();
-      const res = JSON.parse(api.evalPlayground(expr, ctx, unknowns, maxCost));
+      const { backend, data: res } = callPlayground(expr, ctx, unknowns, maxCost);
       const dt = (performance.now() - t0).toFixed(2);
-      document.getElementById('pgTiming').textContent = 'Compiled & evaluated in ' + dt + ' ms';
+      document.getElementById('pgTiming').textContent = `${backend}: ${dt} ms`;
       document.getElementById('pgStatus').textContent = res.ok ? 'OK' : 'REJECTED';
       document.getElementById('pgStatus').style.color = res.ok ? 'var(--ok)' : 'var(--err)';
       document.getElementById('pgType').textContent = res.static_type || '-';
@@ -342,7 +460,27 @@
       document.getElementById('pgErr').textContent = res.error || 'None';
     }
     document.getElementById('pgRunBtn').addEventListener('click', runPlayground);
-    loadPgPreset(PG_PRESETS[0]);
+
+    // Live ReDoS Duel (JS Backtracking RegExp vs moon-cel Thompson NFA)
+    document.getElementById('redosBtn').addEventListener('click', () => {
+      const evil = 'a'.repeat(24) + '!';
+      const tCel0 = performance.now();
+      const { backend, data } = callPlayground(`'${evil}'.matches('^(a+)+b$')`, '{}', '', 100000);
+      const celMs = performance.now() - tCel0;
+      document.getElementById('duelCel').textContent = `${celMs.toFixed(2)} ms (${data.value_display} in ${backend})`;
+      document.getElementById('duelCel').style.color = 'var(--ok)';
+
+      document.getElementById('duelJs').textContent = 'Running backtracking RegExp...';
+      setTimeout(() => {
+        const re = /^(a+)+b$/;
+        const tJs0 = performance.now();
+        const hit = re.test(evil);
+        const jsMs = performance.now() - tJs0;
+        const ratio = celMs > 0 ? Math.round(jsMs / celMs) : 0;
+        document.getElementById('duelJs').textContent = `${jsMs.toFixed(1)} ms (${hit}, ~${ratio}x slower!)`;
+        document.getElementById('duelJs').style.color = 'var(--err)';
+      }, 20);
+    });
 
     // Guardrail Sandbox
     const GR_PRESETS = [
@@ -397,13 +535,18 @@
     function runGuardrail() {
       const ctx = document.getElementById('grCtx').value;
       const unk = document.getElementById('grUnknowns').value;
-      const res = JSON.parse(api.evalGuardrailSuite(ctx, unk));
+      const t0 = performance.now();
+      const { backend, data: res } = callGuardrail(ctx, unk);
+      const dt = (performance.now() - t0).toFixed(2);
       const badge = document.getElementById('grVerdict');
+      const banner = document.getElementById('grBanner');
       const list = document.getElementById('grList');
       list.replaceChildren();
+      document.getElementById('grBannerSub').textContent = `Evaluated 4 cached policies in ${dt} ms via ${backend}`;
       if (!res.ok) {
         badge.textContent = 'INVALID_JSON';
         badge.className = 'badge err';
+        banner.className = 'shield-banner BLOCKED';
         const div = document.createElement('div');
         div.className = 'code-box';
         div.textContent = res.error;
@@ -412,6 +555,13 @@
       }
       badge.textContent = res.verdict;
       badge.className = 'badge ' + (res.verdict === 'APPROVED' ? 'ok' : res.verdict === 'REQUIRE_HUMAN_APPROVAL' ? 'warn' : 'err');
+      banner.className = 'shield-banner ' + res.verdict;
+      document.getElementById('grBannerTitle').textContent =
+        res.verdict === 'APPROVED'
+          ? 'Tool Call Allowed'
+          : res.verdict === 'REQUIRE_HUMAN_APPROVAL'
+            ? 'Paused: Waiting on Human Approval Residual'
+            : 'Tool Call Blocked by Guardrail';
       res.policies.forEach((p) => {
         const card = document.createElement('div');
         card.className = 'policy-item';
@@ -451,48 +601,18 @@
         runGuardrail();
       } catch (_e) {}
     });
-    loadGrPreset(GR_PRESETS[3]);
 
     // 3-Backend Performance Arena
     const WORKLOADS = [
       '0. Full Compile Pipeline (Lex+Parse+Check+Cost+Fold)',
-      '1. AI Agent MCP Tool-Call Guardrail Eval',
-      '2. K8s ValidatingAdmissionPolicy Comprehensions',
-      '3. Partial Evaluation + Residual AST Pruning',
+      '1. AI Agent MCP Guardrail (cel.bind + Regex + Chrono)',
+      '2. K8s Admission Comprehensions + Optional (.?)',
+      '3. Partial Evaluation + O(N) Residual Pruning',
       '4. ReDoS-Proof NFA Regex + Base64/Strings/Math',
     ];
-    let gcExports = null;
-    let w1Exports = null;
-
-    async function initArena() {
-      const status = document.getElementById('arenaStatus');
-      try {
-        const [gcRes, w1Res, jsRes] = await Promise.all([
-          fetch('moon_cel_arena_gc.wasm'),
-          fetch('moon_cel_arena_wasm.wasm'),
-          fetch('moon_cel_web.js'),
-        ]);
-        const [gcBuf, w1Buf, jsBuf] = await Promise.all([
-          gcRes.arrayBuffer(),
-          w1Res.arrayBuffer(),
-          jsRes.arrayBuffer(),
-        ]);
-        document.getElementById('szGc').textContent = (gcBuf.byteLength / 1024).toFixed(1) + ' KiB';
-        document.getElementById('szW1').textContent = (w1Buf.byteLength / 1024).toFixed(1) + ' KiB';
-        document.getElementById('szJs').textContent = (jsBuf.byteLength / 1024).toFixed(1) + ' KiB';
-
-        const gcMod = await WebAssembly.compile(gcBuf);
-        const w1Mod = await WebAssembly.compile(w1Buf);
-        gcExports = (await WebAssembly.instantiate(gcMod, {})).exports;
-        w1Exports = (await WebAssembly.instantiate(w1Mod, {})).exports;
-        status.textContent = 'Ready: WasmGC (0 imports) + Wasm 1.0 (0 imports) + JS loaded.';
-      } catch (e) {
-        status.textContent = 'Wasm load error (serve via HTTP or GitHub Pages): ' + String(e);
-      }
-    }
 
     function timeBackend(fn, id, iters) {
-      fn(id, 3); // warm-up
+      fn(id, 3);
       const t0 = performance.now();
       const checksum = fn(id, iters);
       const ms = performance.now() - t0;
@@ -521,7 +641,7 @@
       WORKLOADS.forEach((name, id) => {
         const rGc = timeBackend((w, n) => gcExports.arena_run(w, n), id, iters);
         const rW1 = timeBackend((w, n) => w1Exports.arena_run(w, n), id, iters);
-        const rJs = timeBackend((w, n) => api.arenaRun(w, n), id, iters);
+        const rJs = timeBackend((w, n) => jsApi.arenaRun(w, n), id, iters);
         const maxUs = Math.max(rGc.usPerOp, rW1.usPerOp, rJs.usPerOp, 0.1);
         const parityOk = rGc.checksum === rW1.checksum && rGc.checksum === rJs.checksum;
 
@@ -544,9 +664,44 @@
         tbody.appendChild(tr);
       });
     }
-
     document.getElementById('arenaRunBtn').addEventListener('click', runArena);
-    initArena();
+
+    async function initAll() {
+      const status = document.getElementById('arenaStatus');
+      try {
+        const [gcRes, w1Res, jsRes] = await Promise.all([
+          fetch('moon_cel_arena_gc.wasm'),
+          fetch('moon_cel_arena_wasm.wasm'),
+          fetch('moon_cel_web.js'),
+        ]);
+        const [gcBuf, w1Buf, jsBuf] = await Promise.all([
+          gcRes.arrayBuffer(),
+          w1Res.arrayBuffer(),
+          jsRes.arrayBuffer(),
+        ]);
+        document.getElementById('szGc').textContent = (gcBuf.byteLength / 1024).toFixed(1) + ' KiB';
+        document.getElementById('szW1').textContent = (w1Buf.byteLength / 1024).toFixed(1) + ' KiB';
+        document.getElementById('szJs').textContent = (jsBuf.byteLength / 1024).toFixed(1) + ' KiB';
+
+        const gcMod = await WebAssembly.compile(gcBuf);
+        const w1Mod = await WebAssembly.compile(w1Buf);
+        gcExports = (await WebAssembly.instantiate(gcMod, {})).exports;
+        w1Exports = (await WebAssembly.instantiate(w1Mod, {})).exports;
+        document.getElementById('activeEnginePill').textContent = 'Engine: ' + currentBackend().name;
+        status.textContent = 'Ready: WasmGC (0 imports) + Wasm 1.0 (0 imports) + JS loaded. Auto-running initial arena benchmark...';
+        loadPgPreset(PG_PRESETS[0]);
+        loadGrPreset(GR_PRESETS[3]);
+        setTimeout(runArena, 30);
+      } catch (e) {
+        document.getElementById('engineSelect').value = 'js';
+        document.getElementById('activeEnginePill').textContent = 'Engine: MoonBit JS (Wasm requires HTTP)';
+        status.textContent = 'Wasm fetch requires HTTP/GitHub Pages (Playground fell back to JS): ' + String(e);
+        loadPgPreset(PG_PRESETS[0]);
+        loadGrPreset(GR_PRESETS[3]);
+      }
+    }
+
+    initAll();
   </script>
 </body>
 </html>

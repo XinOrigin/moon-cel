@@ -106,6 +106,10 @@ function _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(param
   this._0 = param0;
 }
 _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGUsssRP29XinOrigin9moon__cel7ProgramEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 function _M0TPC16string10StringView(param0, param1, param2) {
   this.str = param0;
   this.start = param1;
@@ -169,34 +173,44 @@ function _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(param0, param1, param2)
   this._2 = param2;
 }
 _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select.prototype.$tag = 5;
+function _M0DTP39XinOrigin9moon__cel3ast8ExprKind9SelectOpt(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind9SelectOpt.prototype.$tag = 6;
 function _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index.prototype.$tag = 6;
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index.prototype.$tag = 7;
+function _M0DTP39XinOrigin9moon__cel3ast8ExprKind8IndexOpt(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind8IndexOpt.prototype.$tag = 8;
 function _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(param0, param1, param2) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
 }
-_M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call.prototype.$tag = 7;
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call.prototype.$tag = 9;
 function _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(param0) {
   this._0 = param0;
 }
-_M0DTP39XinOrigin9moon__cel3ast8ExprKind4List.prototype.$tag = 8;
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind4List.prototype.$tag = 10;
 function _M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map(param0) {
   this._0 = param0;
 }
-_M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map.prototype.$tag = 9;
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map.prototype.$tag = 11;
 function _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Struct(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP39XinOrigin9moon__cel3ast8ExprKind6Struct.prototype.$tag = 10;
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind6Struct.prototype.$tag = 12;
 function _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(param0) {
   this._0 = param0;
 }
-_M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension.prototype.$tag = 11;
+_M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension.prototype.$tag = 13;
 function _M0TP39XinOrigin9moon__cel7checker12CostEstimate(param0, param1, param2) {
   this.min_cost = param0;
   this.max_cost = param1;
@@ -358,10 +372,14 @@ function _M0DTP39XinOrigin9moon__cel7runtime5Value4Type(param0) {
   this._0 = param0;
 }
 _M0DTP39XinOrigin9moon__cel7runtime5Value4Type.prototype.$tag = 11;
+function _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(param0) {
+  this._0 = param0;
+}
+_M0DTP39XinOrigin9moon__cel7runtime5Value8Optional.prototype.$tag = 12;
 function _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(param0) {
   this._0 = param0;
 }
-_M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown.prototype.$tag = 12;
+_M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown.prototype.$tag = 13;
 function _M0TP39XinOrigin9moon__cel6chrono8Duration(param0, param1) {
   this.seconds = param0;
   this.nanos = param1;
@@ -390,52 +408,6 @@ function _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin
   this._0 = param0;
 }
 _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok.prototype.$tag = 1;
-function _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn.prototype.$tag = 0;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType4Null() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType4Null.prototype.$tag = 1;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType4Null__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Null();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType4Bool.prototype.$tag = 2;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType3Int() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType3Int.prototype.$tag = 3;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType3Int();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType4Uint.prototype.$tag = 4;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType6Double() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType6Double.prototype.$tag = 5;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType6Double__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType6Double();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType6String() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType6String.prototype.$tag = 6;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType6String();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes.prototype.$tag = 7;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp.prototype.$tag = 8;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType8Duration.prototype.$tag = 9;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType4Type() {}
-_M0DTP39XinOrigin9moon__cel3ast7CelType4Type.prototype.$tag = 10;
-var _M0DTP39XinOrigin9moon__cel3ast7CelType4Type__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Type();
-function _M0DTP39XinOrigin9moon__cel3ast7CelType4List(param0) {
-  this._0 = param0;
-}
-_M0DTP39XinOrigin9moon__cel3ast7CelType4List.prototype.$tag = 11;
-function _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(param0, param1) {
-  this._0 = param0;
-  this._1 = param1;
-}
-_M0DTP39XinOrigin9moon__cel3ast7CelType3Map.prototype.$tag = 12;
-function _M0DTP39XinOrigin9moon__cel3ast7CelType6Object(param0) {
-  this._0 = param0;
-}
-_M0DTP39XinOrigin9moon__cel3ast7CelType6Object.prototype.$tag = 13;
 var _M0FPB22uint64__to__string__js = (num, radix) => num.toString(radix);
 function $oob() {
   throw new Error("Index out of bounds");
@@ -548,6 +520,15 @@ function _M0TPB3MapGsbE(param0, param1, param2, param3, param4, param5, param6) 
   this.head = param5;
   this.tail = param6;
 }
+function _M0TPB3MapGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(param0, param1, param2, param3, param4, param5, param6) {
+  this.entries = param0;
+  this.size = param1;
+  this.capacity = param2;
+  this.capacity_mask = param3;
+  this.grow_at = param4;
+  this.head = param5;
+  this.tail = param6;
+}
 function _M0TPB3MapGiRP39XinOrigin9moon__cel3ast7CelTypeE(param0, param1, param2, param3, param4, param5, param6) {
   this.entries = param0;
   this.size = param1;
@@ -558,6 +539,14 @@ function _M0TPB3MapGiRP39XinOrigin9moon__cel3ast7CelTypeE(param0, param1, param2
   this.tail = param6;
 }
 function _M0TPB5EntryGsRPC14json4JsonE(param0, param1, param2, param3, param4, param5) {
+  this.prev = param0;
+  this.next = param1;
+  this.psl = param2;
+  this.hash = param3;
+  this.key = param4;
+  this.value = param5;
+}
+function _M0TPB5EntryGsRP39XinOrigin9moon__cel5regex5RegexE(param0, param1, param2, param3, param4, param5) {
   this.prev = param0;
   this.next = param1;
   this.psl = param2;
@@ -606,6 +595,14 @@ function _M0TPB5EntryGsRP39XinOrigin9moon__cel7runtime6HostFnE(param0, param1, p
   this.value = param5;
 }
 function _M0TPB5EntryGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(param0, param1, param2, param3, param4, param5) {
+  this.prev = param0;
+  this.next = param1;
+  this.psl = param2;
+  this.hash = param3;
+  this.key = param4;
+  this.value = param5;
+}
+function _M0TPB5EntryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(param0, param1, param2, param3, param4, param5) {
   this.prev = param0;
   this.next = param1;
   this.psl = param2;
@@ -1022,6 +1019,13 @@ function _M0TPB5ArrayGRPC15debug13ContentParensE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
+function $bytes_equal(a, b) {
+    if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
 function _M0TP39XinOrigin9moon__cel3ast4Span(param0, param1, param2, param3) {
   this.start = param0;
   this.end = param1;
@@ -1061,6 +1065,14 @@ function _M0TPB5ArrayGRP39XinOrigin9moon__cel5regex7AstNodeE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
+function _M0DTPB6ResultGuRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGuRP39XinOrigin9moon__cel5regex10RegexErrorE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGuRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGuRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok.prototype.$tag = 1;
 function _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Match() {}
 _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Match.prototype.$tag = 0;
 var _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Match__ = new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Match();
@@ -1093,20 +1105,24 @@ function _M0TPB5ArrayGcE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
-function _M0TP39XinOrigin9moon__cel5regex6Parser(param0, param1, param2, param3, param4) {
+function _M0TP39XinOrigin9moon__cel5regex6Parser(param0, param1, param2, param3, param4, param5) {
   this.chars = param0;
   this.pos = param1;
-  this.case_insensitive = param2;
-  this.dotall = param3;
-  this.multiline = param4;
+  this.depth = param2;
+  this.case_insensitive = param3;
+  this.dotall = param4;
+  this.multiline = param5;
+}
+function _M0TP39XinOrigin9moon__cel5regex8Compiler(param0, param1, param2, param3, param4) {
+  this.insts = param0;
+  this.max_states = param1;
+  this.steps = param2;
+  this.max_steps = param3;
+  this.depth = param4;
 }
 function _M0TPB5ArrayGRP39XinOrigin9moon__cel5regex7NfaInstE(param0, param1) {
   this.buf = param0;
   this.len = param1;
-}
-function _M0TP39XinOrigin9moon__cel5regex8Compiler(param0, param1) {
-  this.insts = param0;
-  this.max_states = param1;
 }
 function _M0TP39XinOrigin9moon__cel5regex5Regex(param0, param1, param2) {
   this.insts = param0;
@@ -1150,6 +1166,56 @@ function _M0TP39XinOrigin9moon__cel7checker12ObjectSchema(param0, param1) {
   this.name = param0;
   this.fields = param1;
 }
+function _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn.prototype.$tag = 0;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType4Null() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType4Null.prototype.$tag = 1;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType4Null__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Null();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType4Bool.prototype.$tag = 2;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType3Int() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType3Int.prototype.$tag = 3;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType3Int();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType4Uint.prototype.$tag = 4;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType6Double() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType6Double.prototype.$tag = 5;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType6Double__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType6Double();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType6String() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType6String.prototype.$tag = 6;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType6String();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes.prototype.$tag = 7;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp.prototype.$tag = 8;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType8Duration.prototype.$tag = 9;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType4Type() {}
+_M0DTP39XinOrigin9moon__cel3ast7CelType4Type.prototype.$tag = 10;
+var _M0DTP39XinOrigin9moon__cel3ast7CelType4Type__ = new _M0DTP39XinOrigin9moon__cel3ast7CelType4Type();
+function _M0DTP39XinOrigin9moon__cel3ast7CelType4List(param0) {
+  this._0 = param0;
+}
+_M0DTP39XinOrigin9moon__cel3ast7CelType4List.prototype.$tag = 11;
+function _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTP39XinOrigin9moon__cel3ast7CelType3Map.prototype.$tag = 12;
+function _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(param0) {
+  this._0 = param0;
+}
+_M0DTP39XinOrigin9moon__cel3ast7CelType8Optional.prototype.$tag = 13;
+function _M0DTP39XinOrigin9moon__cel3ast7CelType6Object(param0) {
+  this._0 = param0;
+}
+_M0DTP39XinOrigin9moon__cel3ast7CelType6Object.prototype.$tag = 14;
 function _M0TPB5ArrayGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -1188,6 +1254,23 @@ function _M0DTPB6ResultGUlllllllERP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok
   this._0 = param0;
 }
 _M0DTPB6ResultGUlllllllERP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok.prototype.$tag = 1;
+function _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(param0, param1, param2, param3, param4, param5, param6) {
+  this.iter_var = param0;
+  this.iter_range = param1;
+  this.accu_var = param2;
+  this.accu_init = param3;
+  this.loop_condition = param4;
+  this.loop_step = param5;
+  this.result = param6;
+}
+function _M0TP39XinOrigin9moon__cel8optimize6OptCtx(param0, param1) {
+  this.folded = param0;
+  this.eliminated = param1;
+}
+function _M0TP39XinOrigin9moon__cel8optimize13OptimizedExpr(param0, param1) {
+  this.expr = param0;
+  this.stats = param1;
+}
 var _M0FPC28encoding4utf816encode__utf8__js = (() => {
    const encoder = new TextEncoder();
    return function(src, start, len, bom) {
@@ -1230,13 +1313,6 @@ function _M0DTPC16result6ResultGsRPC28encoding4utf89MalformedE2Ok(param0) {
   this._0 = param0;
 }
 _M0DTPC16result6ResultGsRPC28encoding4utf89MalformedE2Ok.prototype.$tag = 1;
-function $bytes_equal(a, b) {
-    if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
-}
 function _M0DTPB6ResultGiRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(param0) {
   this._0 = param0;
 }
@@ -1389,23 +1465,6 @@ function _M0DTPB6ResultGRPB5ArrayGRP39XinOrigin9moon__cel5lexer5TokenERP39XinOri
   this._0 = param0;
 }
 _M0DTPB6ResultGRPB5ArrayGRP39XinOrigin9moon__cel5lexer5TokenERP39XinOrigin9moon__cel3ast10DiagnosticE2Ok.prototype.$tag = 1;
-function _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(param0, param1, param2, param3, param4, param5, param6) {
-  this.iter_var = param0;
-  this.iter_range = param1;
-  this.accu_var = param2;
-  this.accu_init = param3;
-  this.loop_condition = param4;
-  this.loop_step = param5;
-  this.result = param6;
-}
-function _M0TP39XinOrigin9moon__cel8optimize6OptCtx(param0, param1) {
-  this.folded = param0;
-  this.eliminated = param1;
-}
-function _M0TP39XinOrigin9moon__cel8optimize13OptimizedExpr(param0, param1) {
-  this.expr = param0;
-  this.stats = param1;
-}
 function _M0DTPB6ResultGuRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(param0) {
   this._0 = param0;
 }
@@ -1520,18 +1579,31 @@ function _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel7runtime6HostFnEE(param0, par
   this.start = param1;
   this.end = param2;
 }
-function _M0TP39XinOrigin9moon__cel7runtime9EvalState(param0, param1, param2, param3, param4, param5, param6) {
+function _M0TP39XinOrigin9moon__cel7runtime9EvalState(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9) {
   this.activation = param0;
   this.limits = param1;
   this.scopes = param2;
-  this.cost_used = param3;
-  this.steps = param4;
-  this.depth = param5;
-  this.partial = param6;
+  this.regex_cache = param3;
+  this.node_vals = param4;
+  this.cost_used = param5;
+  this.steps = param6;
+  this.depth = param7;
+  this.loop_depth = param8;
+  this.partial = param9;
 }
 function _M0TPB5ArrayGRPB3MapGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
+}
+function _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel5regex5RegexEE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0TPB9ArrayViewGUiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEEE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
 }
 function _M0DTPB6ResultGuRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(param0) {
   this._0 = param0;
@@ -1594,12 +1666,11 @@ function _M0DTP29XinOrigin9moon__cel12CompileError18CostBudgetExceeded(param0, p
   this._1 = param1;
 }
 _M0DTP29XinOrigin9moon__cel12CompileError18CostBudgetExceeded.prototype.$tag = 2;
-function _M0TP29XinOrigin9moon__cel7Program(param0, param1, param2, param3, param4) {
+function _M0TP29XinOrigin9moon__cel7Program(param0, param1, param2, param3) {
   this.source = param0;
-  this.ast = param1;
-  this.checked = param2;
-  this.optimized_ast = param3;
-  this.opt_stats = param4;
+  this.checked = param1;
+  this.optimized_ast = param2;
+  this.opt_stats = param3;
 }
 function _M0TPB5ArrayGUsRP39XinOrigin9moon__cel3ast7CelTypeEE(param0, param1) {
   this.buf = param0;
@@ -1613,12 +1684,12 @@ var _M0FP052String_24as_24_40moonbitlang_2fcore_2fbuiltin_2eShow = { method_0: _
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
 var _M0FPB18double__max__value = $i64_reinterpret_f64(9218868437227405311n);
 var _M0FPB18double__min__value = $i64_reinterpret_f64(18442240474082181119n);
-var _M0MPB4Iter4nextN6constrS706GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4nextN6constrS707GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4nextN6constrS722GcE = 0;
-var _M0MPB4Iter4nextN6constrS723GcE = 0;
-var _M0MPB4Iter4IterN6constrS744GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4IterN6constrS756GcE = 0;
+var _M0MPB4Iter4nextN6constrS739GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS740GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS755GcE = 0;
+var _M0MPB4Iter4nextN6constrS756GcE = 0;
+var _M0MPB4Iter4IterN6constrS777GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4IterN6constrS789GcE = 0;
 var _M0FPC15float25f2s__pow5__inv__split__hi = [2305843009213693952n, 1844674407370955161n, 1475739525896764129n, 1180591620717411303n, 1888946593147858085n, 1511157274518286468n, 1208925819614629174n, 1934281311383406679n, 1547425049106725343n, 1237940039285380274n, 1980704062856608439n, 1584563250285286751n, 1267650600228229401n, 2028240960365167042n, 1622592768292133633n, 1298074214633706907n, 2076918743413931051n, 1661534994731144841n, 1329227995784915872n, 2126764793255865396n, 1701411834604692317n, 1361129467683753853n, 2177807148294006166n, 1742245718635204932n, 1393796574908163946n, 2230074519853062314n, 1784059615882449851n, 1427247692705959881n, 2283596308329535809n, 1826877046663628647n, 1461501637330902918n];
 var _M0FPC15float20f2s__pow5__split__hi = [1152921504606846976n, 1441151880758558720n, 1801439850948198400n, 2251799813685248000n, 1407374883553280000n, 1759218604441600000n, 2199023255552000000n, 1374389534720000000n, 1717986918400000000n, 2147483648000000000n, 1342177280000000000n, 1677721600000000000n, 2097152000000000000n, 1310720000000000000n, 1638400000000000000n, 2048000000000000000n, 1280000000000000000n, 1600000000000000000n, 2000000000000000000n, 1250000000000000000n, 1562500000000000000n, 1953125000000000000n, 1220703125000000000n, 1525878906250000000n, 1907348632812500000n, 1192092895507812500n, 1490116119384765625n, 1862645149230957031n, 1164153218269348144n, 1455191522836685180n, 1818989403545856475n, 2273736754432320594n, 1421085471520200371n, 1776356839400250464n, 2220446049250313080n, 1387778780781445675n, 1734723475976807094n, 2168404344971008868n, 1355252715606880542n, 1694065894508600678n, 2117582368135750847n, 1323488980084844279n, 1654361225106055349n, 2067951531382569187n, 1292469707114105741n, 1615587133892632177n, 2019483917365790221n, 1262177448353618888n];
 var _M0FPC16double14not__a__number = $i64_reinterpret_f64(9221120237041090561n);
@@ -1635,510 +1706,526 @@ var _M0FPC28internal7strconv25max__exponent__fast__path = 22n;
 var _M0FPC28internal7strconv36max__exponent__disguised__fast__path = 37n;
 var _M0FPC28internal7strconv25max__mantissa__fast__path = 9007199254740992n;
 var _M0FPC28internal7strconv6powtab = [1, 3, 6, 9, 13, 16, 19, 23, 26, 29, 33, 36, 39, 43, 46, 49, 53, 56, 59];
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3098 = { _0: 0, _1: "" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3099 = { _0: 1, _1: "5" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3100 = { _0: 1, _1: "25" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3101 = { _0: 1, _1: "125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3102 = { _0: 2, _1: "625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3103 = { _0: 2, _1: "3125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3104 = { _0: 2, _1: "15625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3105 = { _0: 3, _1: "78125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3106 = { _0: 3, _1: "390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3107 = { _0: 3, _1: "1953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3108 = { _0: 4, _1: "9765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3109 = { _0: 4, _1: "48828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3110 = { _0: 4, _1: "244140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3111 = { _0: 4, _1: "1220703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3112 = { _0: 5, _1: "6103515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3113 = { _0: 5, _1: "30517578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3114 = { _0: 5, _1: "152587890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3115 = { _0: 6, _1: "762939453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3116 = { _0: 6, _1: "3814697265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3117 = { _0: 6, _1: "19073486328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3118 = { _0: 7, _1: "95367431640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3119 = { _0: 7, _1: "476837158203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3120 = { _0: 7, _1: "2384185791015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3121 = { _0: 7, _1: "11920928955078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3122 = { _0: 8, _1: "59604644775390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3123 = { _0: 8, _1: "298023223876953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3124 = { _0: 8, _1: "1490116119384765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3125 = { _0: 9, _1: "7450580596923828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3126 = { _0: 9, _1: "37252902984619140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3127 = { _0: 9, _1: "186264514923095703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3128 = { _0: 10, _1: "931322574615478515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3129 = { _0: 10, _1: "4656612873077392578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3130 = { _0: 10, _1: "23283064365386962890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3131 = { _0: 10, _1: "116415321826934814453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3132 = { _0: 11, _1: "582076609134674072265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3133 = { _0: 11, _1: "2910383045673370361328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3134 = { _0: 11, _1: "14551915228366851806640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3135 = { _0: 12, _1: "72759576141834259033203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3136 = { _0: 12, _1: "363797880709171295166015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3137 = { _0: 12, _1: "1818989403545856475830078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3138 = { _0: 13, _1: "9094947017729282379150390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3139 = { _0: 13, _1: "45474735088646411895751953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3140 = { _0: 13, _1: "227373675443232059478759765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3141 = { _0: 13, _1: "1136868377216160297393798828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3142 = { _0: 14, _1: "5684341886080801486968994140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3143 = { _0: 14, _1: "28421709430404007434844970703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3144 = { _0: 14, _1: "142108547152020037174224853515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3145 = { _0: 15, _1: "710542735760100185871124267578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3146 = { _0: 15, _1: "3552713678800500929355621337890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3147 = { _0: 15, _1: "17763568394002504646778106689453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3148 = { _0: 16, _1: "88817841970012523233890533447265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3149 = { _0: 16, _1: "444089209850062616169452667236328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3150 = { _0: 16, _1: "2220446049250313080847263336181640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3151 = { _0: 16, _1: "11102230246251565404236316680908203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3152 = { _0: 17, _1: "55511151231257827021181583404541015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3153 = { _0: 17, _1: "277555756156289135105907917022705078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3154 = { _0: 17, _1: "1387778780781445675529539585113525390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3155 = { _0: 18, _1: "6938893903907228377647697925567626953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3156 = { _0: 18, _1: "34694469519536141888238489627838134765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3157 = { _0: 18, _1: "173472347597680709441192448139190673828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3158 = { _0: 19, _1: "867361737988403547205962240695953369140625" };
-var _M0FPC28internal7strconv19left__shift__cheats = [_M0FPC28internal7strconv19left__shift__cheatsN5tupleS3098, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3099, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3100, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3101, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3102, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3103, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3104, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3105, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3106, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3107, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3108, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3109, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3110, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3111, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3112, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3113, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3114, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3115, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3116, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3117, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3118, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3119, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3120, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3121, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3122, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3123, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3124, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3125, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3126, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3127, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3128, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3129, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3130, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3131, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3132, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3133, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3134, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3135, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3136, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3137, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3138, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3139, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3140, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3141, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3142, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3143, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3144, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3145, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3146, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3147, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3148, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3149, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3150, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3151, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3152, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3153, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3154, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3155, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3156, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3157, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3158];
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3339 = { _0: 0, _1: "" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3340 = { _0: 1, _1: "5" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3341 = { _0: 1, _1: "25" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3342 = { _0: 1, _1: "125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3343 = { _0: 2, _1: "625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3344 = { _0: 2, _1: "3125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3345 = { _0: 2, _1: "15625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3346 = { _0: 3, _1: "78125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3347 = { _0: 3, _1: "390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3348 = { _0: 3, _1: "1953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3349 = { _0: 4, _1: "9765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3350 = { _0: 4, _1: "48828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3351 = { _0: 4, _1: "244140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3352 = { _0: 4, _1: "1220703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3353 = { _0: 5, _1: "6103515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3354 = { _0: 5, _1: "30517578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3355 = { _0: 5, _1: "152587890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3356 = { _0: 6, _1: "762939453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3357 = { _0: 6, _1: "3814697265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3358 = { _0: 6, _1: "19073486328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3359 = { _0: 7, _1: "95367431640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3360 = { _0: 7, _1: "476837158203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3361 = { _0: 7, _1: "2384185791015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3362 = { _0: 7, _1: "11920928955078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3363 = { _0: 8, _1: "59604644775390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3364 = { _0: 8, _1: "298023223876953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3365 = { _0: 8, _1: "1490116119384765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3366 = { _0: 9, _1: "7450580596923828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3367 = { _0: 9, _1: "37252902984619140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3368 = { _0: 9, _1: "186264514923095703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3369 = { _0: 10, _1: "931322574615478515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3370 = { _0: 10, _1: "4656612873077392578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3371 = { _0: 10, _1: "23283064365386962890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3372 = { _0: 10, _1: "116415321826934814453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3373 = { _0: 11, _1: "582076609134674072265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3374 = { _0: 11, _1: "2910383045673370361328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3375 = { _0: 11, _1: "14551915228366851806640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3376 = { _0: 12, _1: "72759576141834259033203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3377 = { _0: 12, _1: "363797880709171295166015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3378 = { _0: 12, _1: "1818989403545856475830078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3379 = { _0: 13, _1: "9094947017729282379150390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3380 = { _0: 13, _1: "45474735088646411895751953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3381 = { _0: 13, _1: "227373675443232059478759765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3382 = { _0: 13, _1: "1136868377216160297393798828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3383 = { _0: 14, _1: "5684341886080801486968994140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3384 = { _0: 14, _1: "28421709430404007434844970703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3385 = { _0: 14, _1: "142108547152020037174224853515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3386 = { _0: 15, _1: "710542735760100185871124267578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3387 = { _0: 15, _1: "3552713678800500929355621337890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3388 = { _0: 15, _1: "17763568394002504646778106689453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3389 = { _0: 16, _1: "88817841970012523233890533447265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3390 = { _0: 16, _1: "444089209850062616169452667236328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3391 = { _0: 16, _1: "2220446049250313080847263336181640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3392 = { _0: 16, _1: "11102230246251565404236316680908203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3393 = { _0: 17, _1: "55511151231257827021181583404541015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3394 = { _0: 17, _1: "277555756156289135105907917022705078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3395 = { _0: 17, _1: "1387778780781445675529539585113525390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3396 = { _0: 18, _1: "6938893903907228377647697925567626953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3397 = { _0: 18, _1: "34694469519536141888238489627838134765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3398 = { _0: 18, _1: "173472347597680709441192448139190673828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3399 = { _0: 19, _1: "867361737988403547205962240695953369140625" };
+var _M0FPC28internal7strconv19left__shift__cheats = [_M0FPC28internal7strconv19left__shift__cheatsN5tupleS3339, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3340, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3341, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3342, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3343, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3344, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3345, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3346, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3347, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3348, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3349, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3350, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3351, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3352, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3353, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3354, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3355, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3356, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3357, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3358, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3359, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3360, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3361, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3362, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3363, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3364, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3365, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3366, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3367, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3368, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3369, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3370, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3371, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3372, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3373, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3374, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3375, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3376, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3377, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3378, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3379, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3380, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3381, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3382, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3383, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3384, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3385, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3386, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3387, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3388, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3389, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3390, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3391, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3392, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3393, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3394, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3395, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3396, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3397, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3398, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3399];
 var _M0FPC28internal7strconv10int__pow10 = [1n, 10n, 100n, 1000n, 10000n, 100000n, 1000000n, 10000000n, 100000000n, 1000000000n, 10000000000n, 100000000000n, 1000000000000n, 10000000000000n, 100000000000000n, 1000000000000000n];
 var _M0FPC28internal7strconv5table = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1e+12, 1e+13, 1e+14, 1e+15, 1e+16, 1e+17, 1e+18, 1e+19, 1e+20, 1e+21, 1e+22, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var _M0FPC28internal7strconv12checked__mulN6constrS3391 = 0n;
+var _M0FPC28internal7strconv12checked__mulN6constrS3632 = 0n;
 var _M0FPC14json4null = _M0DTPC14json4Json4Null__;
 var _M0FPC14json17int__pow10__table = [1n, 10n, 100n, 1000n, 10000n, 100000n, 1000000n, 10000000n, 100000000n, 1000000000n, 10000000000n, 100000000000n, 1000000000000n, 10000000000000n, 100000000000000n, 1000000000000000n];
 var _M0FPC14json12pow10__table = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1e+12, 1e+13, 1e+14, 1e+15, 1e+16, 1e+17, 1e+18, 1e+19, 1e+20, 1e+21, 1e+22, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var _M0FPC14json12checked__mulN6constrS3713 = 0n;
-var _M0FP39XinOrigin9moon__cel5regex13digit__rangesN5tupleS4564 = { _0: 48, _1: 57 };
-var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4565 = { _0: 48, _1: 57 };
-var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4566 = { _0: 65, _1: 90 };
-var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4567 = { _0: 95, _1: 95 };
-var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4568 = { _0: 97, _1: 122 };
-var _M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4569 = { _0: 9, _1: 13 };
-var _M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4570 = { _0: 32, _1: 32 };
-var _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5325 = 1000000000000n;
-var _M0FP39XinOrigin9moon__cel7checker8sat__mulN5limitS5328 = 1000000000000n;
+var _M0FPC14json12checked__mulN6constrS3954 = 0n;
+var _M0FP39XinOrigin9moon__cel5regex13digit__rangesN5tupleS4935 = { _0: 48, _1: 57 };
+var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4936 = { _0: 48, _1: 57 };
+var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4937 = { _0: 65, _1: 90 };
+var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4938 = { _0: 95, _1: 95 };
+var _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4939 = { _0: 97, _1: 122 };
+var _M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4940 = { _0: 9, _1: 13 };
+var _M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4941 = { _0: 32, _1: 32 };
+var _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5817 = 1000000000000n;
+var _M0FP39XinOrigin9moon__cel7checker8sat__mulN5limitS5820 = 1000000000000n;
 var _M0FP39XinOrigin9moon__cel6chrono23min__timestamp__seconds = 18446744011573954816n;
 var _M0FP39XinOrigin9moon__cel6chrono23max__timestamp__seconds = 253402300799n;
 var _M0FP39XinOrigin9moon__cel6chrono22max__duration__seconds = 315576000000n;
-var _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64N6constrS6199 = 0n;
+var _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64N6constrS6298 = 0n;
 var _M0FP39XinOrigin9moon__cel7runtime13b64__alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-var _M0MP39XinOrigin9moon__cel7runtime10EvalLimits7defaultN6recordS7266 = new _M0TP39XinOrigin9moon__cel7runtime10EvalLimits(1000000n, 128);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7348 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 negation overflow (-MIN)");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7349 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7348);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7351 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 addition overflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7352 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7351);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7355 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint64 addition overflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7356 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7355);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7359 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("division by zero");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7360 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7359);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7361 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 division overflow (MIN / -1)");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7362 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7361);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7365 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("uint64 division by zero");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7366 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7365);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7369 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("modulo by zero");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7370 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7369);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7371 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 modulo overflow (MIN % -1)");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7372 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7371);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7375 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("uint64 modulo by zero");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7376 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7375);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7379 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(0n);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7380 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 multiplication overflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7381 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7380);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7382 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 multiplication overflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7383 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7382);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7387 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(0n);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7388 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint64 multiplication overflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7389 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7388);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7392 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 subtraction overflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7393 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7392);
-var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7396 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint64 subtraction underflow");
-var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7397 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7396);
-var _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS7635 = 62;
-var _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS7636 = 63;
-var _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9076 = { _0: "mcp-no-destructive-shell", _1: "Block destructive shell commands unless human-approved", _2: "tool.category != 'shell' || (!tool.command.matches(r'(?i)(rm\\s+-rf|mkfs|dd\\s+if=|curl.*\\|\\s*sh)') && (agent.env != 'prod' || agent.human_approved))" };
-var _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9077 = { _0: "mcp-no-secret-exfil", _1: "Prevent reading credential files or exfiltrating to unapproved hosts", _2: "tool.paths.all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.target_host == '' || tool.target_host.endsWith('.internal.corp') || tool.target_host == 'api.github.com')" };
-var _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9078 = { _0: "mcp-budget-and-allowlist", _1: "Enforce tool allowlist, trust tier, and per-call USD spend cap", _2: "tool.name in agent.allowed_tools && (tool.estimated_cost_usd <= 2.50 || (agent.trust_tier >= 3 && agent.human_approved))" };
-var _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9079 = { _0: "mcp-business-hours-prod", _1: "Require human approval for production mutations outside 08:00-20:00 UTC", _2: "agent.env != 'prod' || (timestamp(agent.timestamp).getHours() >= 8 && timestamp(agent.timestamp).getHours() < 20) || agent.human_approved" };
-var _M0MPC16string6String4trimN6recordS1377 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0MPC16string10StringView4findN6constrS960 = 0;
-var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6203 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
-var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6204 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6203);
-var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6205 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6206 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6205);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6501 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6502 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6501);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6503 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6504 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6503);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6505 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(0n);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6506 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6505);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6507 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6508 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6507);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6509 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(1n);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6510 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6509);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6511 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(1n);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6512 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6511);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6513 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6514 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6513);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6515 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6516 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6515);
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6517 = "__result__";
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6518 = "__result__";
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6519 = "__result__";
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6520 = "__result__";
-var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6521 = "__result__";
-var _M0FPC15debug14print__contentN6recordS4310 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FPC15debug15compact__middleN6recordS4192 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FPC15debug15compact__middleN6recordS4193 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FPC15debug15compact__middleN6recordS4194 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FPC15debug14compact__linesN6recordS4203 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FPC15debug14compact__linesN6recordS4204 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FPC15debug14compact__linesN6recordS4205 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FPC15debug14compact__linesN6recordS4206 = new _M0TPC16string10StringView("(", 0, 1);
-var _M0FPC15debug14compact__linesN6recordS4207 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0IPC15float5FloatPB4Show10to__stringN6constrS3047 = 1;
-var _M0FPC15debug19bracket__seq__linesN6recordS4255 = new _M0TPC16string10StringView("", 0, 0);
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6630 = 5;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6631 = 6;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6632 = 7;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6633 = 8;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6634 = 9;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6635 = 10;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6636 = 11;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS6654 = 0;
-var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS6655 = 1;
-var _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS6673 = 2;
-var _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS6674 = 3;
-var _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS6675 = 4;
-var _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS6693 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(9223372036854775808n);
-var _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS6694 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS6693);
-var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6783 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6784 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6783);
-var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6785 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
-var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6786 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6785);
-var _M0FPC28internal7strconv17parse__scientificN8exp__numS3263 = 0n;
-var _M0FP39XinOrigin9moon__cel5lexer17parse__u64__radixN8max__u64S6021 = 18446744073709551615n;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6033 = 48;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6034 = 120;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6035 = 88;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6036 = 117;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6037 = 85;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6038 = 46;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6039 = 46;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6040 = 101;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6041 = 69;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6042 = 43;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6043 = 45;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6044 = 117;
-var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6045 = 85;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6102 = 34;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6103 = 39;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6104 = 34;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6105 = 39;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6106 = 98;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6107 = 66;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6108 = 114;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6109 = 82;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6110 = 38;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6111 = 124;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6112 = 61;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6113 = 61;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6114 = 61;
-var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6115 = 61;
+var _M0MP39XinOrigin9moon__cel7runtime10EvalLimits7defaultN6recordS7835 = new _M0TP39XinOrigin9moon__cel7runtime10EvalLimits(1000000n, 128);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7941 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 negation overflow (-MIN)");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7942 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7941);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7944 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 addition overflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7945 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7944);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7948 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint64 addition overflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7949 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7948);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7952 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("division by zero");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7953 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7952);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7954 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 division overflow (MIN / -1)");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7955 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7954);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7958 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("uint64 division by zero");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7959 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7958);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7962 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("modulo by zero");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7963 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7962);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7964 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 modulo overflow (MIN % -1)");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7965 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7964);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7968 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14DivisionByZero("uint64 modulo by zero");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7969 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7968);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7972 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(0n);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7973 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 multiplication overflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7974 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7973);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7975 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 multiplication overflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7976 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7975);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7980 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(0n);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7981 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint64 multiplication overflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7982 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7981);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7985 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("int64 subtraction overflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7986 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7985);
+var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7989 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint64 subtraction underflow");
+var _M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7990 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7989);
+var _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS8262 = 62;
+var _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS8263 = 63;
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp18cached__guardrails = new _M0TPB5ArrayGUsssRP29XinOrigin9moon__cel7ProgramEE([], 0);
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9930 = { _0: "mcp-no-destructive-shell", _1: "Block destructive shell commands unless human-approved", _2: "tool.category != 'shell' || (!tool.command.matches(r'(?i)(rm\\s+-rf|mkfs|dd\\s+if=|curl.*\\|\\s*sh)') && (agent.env != 'prod' || agent.human_approved))" };
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9931 = { _0: "mcp-no-secret-exfil", _1: "Prevent reading credential files or exfiltrating to unapproved hosts", _2: "tool.paths.all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.target_host == '' || tool.target_host.endsWith('.internal.corp') || tool.target_host == 'api.github.com')" };
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9932 = { _0: "mcp-budget-and-allowlist", _1: "Enforce tool allowlist, trust tier, and per-call USD spend cap", _2: "tool.name in agent.allowed_tools && (tool.estimated_cost_usd <= 2.50 || (agent.trust_tier >= 3 && agent.human_approved))" };
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9933 = { _0: "mcp-business-hours-prod", _1: "Require human approval for production mutations outside 08:00-20:00 UTC", _2: "agent.env != 'prod' || cel.bind(hr, timestamp(agent.timestamp).getHours(), hr >= 8 && hr < 20) || agent.human_approved" };
+var _M0MPC16string6String4trimN6recordS1424 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0MPC16string10StringView4findN6constrS993 = 0;
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6302 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6303 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6302);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6304 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6305 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6304);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6306 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6307 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6306);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6308 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6309 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6308);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7023 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7024 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7023);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7025 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7026 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7025);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7027 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(0n);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7028 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7027);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7029 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7030 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7029);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7031 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(1n);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7032 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7031);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7033 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(1n);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7034 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7033);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7035 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7036 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7035);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7037 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7038 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7037);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7039 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident("cel");
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7040 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7041 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7040);
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7042 = "__result__";
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7043 = "__result__";
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7044 = "__result__";
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7045 = "__result__";
+var _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7046 = "__result__";
+var _M0FPC15debug14print__contentN6recordS4551 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FPC15debug15compact__middleN6recordS4433 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FPC15debug15compact__middleN6recordS4434 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FPC15debug15compact__middleN6recordS4435 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FPC15debug14compact__linesN6recordS4444 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FPC15debug14compact__linesN6recordS4445 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FPC15debug14compact__linesN6recordS4446 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FPC15debug14compact__linesN6recordS4447 = new _M0TPC16string10StringView("(", 0, 1);
+var _M0FPC15debug14compact__linesN6recordS4448 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0IPC15float5FloatPB4Show10to__stringN6constrS3288 = 1;
+var _M0FPC15debug19bracket__seq__linesN6recordS4496 = new _M0TPC16string10StringView("", 0, 0);
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7158 = 5;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7159 = 6;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7160 = 7;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7161 = 8;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7162 = 9;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7163 = 10;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7164 = 11;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS7182 = 0;
+var _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS7183 = 1;
+var _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS7201 = 2;
+var _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS7202 = 3;
+var _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS7203 = 4;
+var _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS7221 = new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(9223372036854775808n);
+var _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS7222 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS7221);
+var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7314 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7315 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7314);
+var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7316 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
+var _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7317 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7316);
+var _M0FPC28internal7strconv17parse__scientificN8exp__numS3504 = 0n;
+var _M0FP39XinOrigin9moon__cel5lexer17parse__u64__radixN8max__u64S6826 = 18446744073709551615n;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6838 = 48;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6839 = 120;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6840 = 88;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6841 = 117;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6842 = 85;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6843 = 46;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6844 = 46;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6845 = 101;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6846 = 69;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6847 = 43;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6848 = 45;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6849 = 117;
+var _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6850 = 85;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6907 = 34;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6908 = 39;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6909 = 34;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6910 = 39;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6911 = 98;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6912 = 66;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6913 = 114;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6914 = 82;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6915 = 38;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6916 = 124;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6917 = 61;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6918 = 61;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6919 = 61;
+var _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6920 = 61;
 var _M0FPB4seed = _M0FPB12random__seed();
-var _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einnerN6recordS5337 = new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(1n, 1n, 0);
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4585 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("invalid hex escape in regex");
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4586 = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4585);
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4596 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("trailing backslash in regex");
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4597 = new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4596);
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4598 = 10;
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4599 = 13;
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4600 = 9;
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4601 = 12;
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4602 = 11;
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4603 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("RE2 does not support backreferences (\\1..\\9)");
-var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4604 = new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4603);
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4626 = 94;
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4627 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unterminated character class '['");
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4628 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4627);
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4629 = 92;
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4630 = 45;
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4631 = 92;
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4632 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("invalid character range end");
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4633 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4632);
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4634 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unterminated character class");
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4635 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4634);
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4636 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("character class range out of order");
-var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4637 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4636);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS4687 = 124;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4713 = 63;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4714 = 63;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4715 = 63;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4716 = 1;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4717 = 44;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4718 = 125;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4719 = 125;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4720 = 63;
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4721 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded("regex repetition count exceeds 1000");
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4722 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4721);
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4723 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded("regex max repetition count exceeds 1000");
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4724 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4723);
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4725 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("regex repetition max < min");
-var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4726 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4725);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4748 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("nothing to repeat in regex");
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4749 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4748);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4750 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unexpected end of regex");
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4751 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4750);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4752 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("invalid escape sequence");
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4753 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4752);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4754 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(0);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4755 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4754);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4756 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(2);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4757 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4756);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4758 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(4);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4759 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4758);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4760 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(5);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4761 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4760);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4762 = 63;
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4763 = 58;
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4764 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unsupported regex group (?...)");
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4765 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4764);
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4766 = 41;
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4767 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unclosed '(' in regex");
-var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4768 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4767);
-var _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS4886 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unexpected ')' in regex");
-var _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS4887 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex5RegexRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS4886);
-var _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__exprN6recordS5115 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP29XinOrigin9moon__cel15compile_2einnerN6recordS9050 = new _M0TP39XinOrigin9moon__cel8optimize13OptimizeStats(0, 0);
-var _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4485 = "0123456789abcdef";
-var _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4473 = "0123456789abcdef";
-var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4492 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4493 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4494 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4495 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MPC16string10StringView4trimN6recordS1370 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7134 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7135 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7136 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7137 = "0123456789abcdef";
-var _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dotN6recordS7292 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6970 = 1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6971 = -1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6972 = -1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6973 = 1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6974 = -1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6975 = 0;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6980 = 1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6981 = -1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6982 = -1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6983 = 1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6984 = -1;
-var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6985 = 0;
-var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7000 = 0;
-var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7001 = 0;
-var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7002 = 0;
-var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7003 = 0;
-var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5696 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("duration seconds overflow");
-var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5697 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5696);
-var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5698 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("duration out of Protobuf range");
-var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5699 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5698);
-var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5498 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("timestamp seconds overflow");
-var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5499 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5498);
-var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5500 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("timestamp out of RFC 3339 range [0001..9999]");
-var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5501 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5500);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7400 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("logical operators handled by Kleene evaluator");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7401 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7400);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7402 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7403 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7402);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7404 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7405 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7404);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7406 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7407 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7406);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7408 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7409 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7408);
-var _M0FPC28internal7strconv21parse__uint64_2einnerN6recordS3191 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7739 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("negative int cannot convert to uint");
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7740 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7739);
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7741 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("double out of uint64 range");
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7742 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7741);
-var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3397 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7692 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint out of int64 range");
-var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7693 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7692);
-var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7694 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("double out of int64 range");
-var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7695 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7694);
-var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS5705 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError15InvalidDuration("empty duration string");
-var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS5706 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS5705);
-var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6recordS5707 = new _M0TP39XinOrigin9moon__cel6chrono8Duration(0n, 0);
-var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS5708 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok(_M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6recordS5707);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7712 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6String("true");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7713 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7712);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7714 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6String("false");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7715 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7714);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7716 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("bytes are not valid UTF-8");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7717 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7716);
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7659 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7660 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7659);
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7661 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7662 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7661);
-var _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offsetN6constrS5509 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok(0n);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8011 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("timezone argument must be string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8012 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8011);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8013 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("contains() expects string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8014 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8013);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8015 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("startsWith() expects string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8016 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8015);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8017 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("endsWith() expects string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8018 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8017);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8019 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("matches() expects string pattern");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8020 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8019);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8021 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("charAt index out of bounds");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8022 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8021);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8023 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6String("");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8024 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8023);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8025 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("charAt() expects int");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8026 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8025);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8027 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("indexOf offset out of bounds");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8028 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8027);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8029 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("indexOf offset must be int");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8030 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8029);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8031 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("indexOf() expects string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8032 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8031);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8033 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("lastIndexOf offset out of bounds");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8034 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8033);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8035 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("lastIndexOf offset must be int");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8036 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8035);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8037 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("lastIndexOf() expects string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8038 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8037);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8039 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("substring end must be int");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8040 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8039);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8041 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("substring indices out of bounds");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8042 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8041);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8043 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("substring() expects int start");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8044 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8043);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8045 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("replace() expects (string, string[, int])");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8046 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8045);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8047 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("replace limit must be int");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8048 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8047);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8049 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("split limit must be int");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8050 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8049);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8051 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("split() expects string separator");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8052 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8051);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8053 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("join() separator must be string");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8054 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8053);
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8055 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch("join() requires list of strings");
-var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8056 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8055);
-var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7638 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("invalid base64 length or padding");
-var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7639 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7638);
-var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7640 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("invalid base64 character");
-var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7641 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7640);
-var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7642 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("non-zero base64 trailing padding bits");
-var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7643 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7642);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7759 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("math.abs(Int64::MIN) overflow");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7760 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7759);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7761 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.abs() requires numeric argument");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7762 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7761);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7763 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(-1);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7764 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7763);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7765 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(1);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7766 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7765);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7767 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(0);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7768 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7767);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7769 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.sign() requires numeric argument");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7770 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7769);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7771 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.ceil() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7772 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7771);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7773 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.floor() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7774 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7773);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7775 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.round() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7776 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7775);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7777 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.trunc() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7778 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7777);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7779 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.isNaN() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7780 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7779);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7781 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.isInf() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7782 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7781);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7783 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.isFinite() requires double");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7784 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7783);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7785 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitAnd() requires matching int or uint");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7786 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7785);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7787 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitOr() requires matching int or uint");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7788 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7787);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7789 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitXor() requires matching int or uint");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7790 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7789);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7791 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitNot() requires int or uint");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7792 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7791);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7793 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitShiftLeft() requires (int|uint, int)");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7794 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7793);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7795 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7796 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7795);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7797 = new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(0n);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7798 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7797);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7799 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7800 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7799);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7801 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(0n);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7802 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7801);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7803 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitShiftRight() requires (int|uint, int)");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7804 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7803);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7805 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7806 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7805);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7807 = new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(0n);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7808 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7807);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7809 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7810 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7809);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7811 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(0n);
-var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7812 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7811);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8207 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8208 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8207);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8209 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8210 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8209);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8792 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8793 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8792);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8794 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8795 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8794);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8796 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8797 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8796);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8502 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8503 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8502);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8504 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8505 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8504);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8506 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("base64.encode() expects bytes argument");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8507 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8506);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8508 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("base64.decode() expects string argument");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8509 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8508);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8510 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("strings.quote() expects string argument");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8511 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8510);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8512 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("matches(string, string) type mismatch");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8513 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8512);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8514 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("timestamp() expects string, int, or timestamp");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8515 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8514);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8516 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("duration() expects string or duration");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8517 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8516);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8518 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("strings.quote() expects string");
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8519 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8518);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8728 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8729 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8728);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8730 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8731 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8730);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8732 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8733 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8732);
-var _M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8882 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
-var _M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8883 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8882);
-var _M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8884 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
-var _M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8885 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8884);
-var _M0MP29XinOrigin9moon__cel12CompileError7displayN6recordS9019 = new _M0TPC16string10StringView("; ", 0, 2);
-var _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7170 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7171 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
-var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7269 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("invalid JSON context");
-var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7270 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7269);
-var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7271 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("JSON activation root must be a JSON object");
-var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7272 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7271);
-var _M0FP29XinOrigin9moon__cel26evaluate__playground__jsonN6recordS9080 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP29XinOrigin9moon__cel21agent__guardrail__envN6constrS9074 = new _M0DTP39XinOrigin9moon__cel3ast7CelType6Object("ToolCall");
-var _M0FP29XinOrigin9moon__cel21agent__guardrail__envN6constrS9075 = new _M0DTP39XinOrigin9moon__cel3ast7CelType6Object("AgentContext");
-var _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__guardrail__suiteN6recordS9169 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN6constrS9120 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN6constrS9121 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN6constrS9122 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9123 = "agent.env == 'prod' && (1 + 2 * 3 == 7) && tool.paths.all(p, !p.matches(r'(?i)(\\.env|secret|id_rsa)')) && (tool.estimated_cost_usd <= 2.50 || agent.human_approved)";
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9124 = "tool.name in agent.allowed_tools && !tool.command.matches(r'(?i)(rm\\s+-rf|curl.*\\|\\s*sh)') && timestamp(agent.timestamp).getHours() >= 8 && (tool.estimated_cost_usd <= 2.5 || agent.human_approved)";
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9125 = "pod.containers.all(c, !c.privileged && c.image.startsWith('gcr.io/corp/') && c.cpu_millis <= 2000) && pod.containers.map(c, c.cpu_millis).filter(m, m >= 500).size() >= 2 && !pod.volumes.exists(v, v.type == 'hostPath')";
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9126 = "request.env == 'prod' && (user.role == 'admin' || (user.clearance >= 3 && device.trusted && user.mfa_verified))";
-var _M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9127 = "!'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$') && string(base64.decode(base64.encode(b'moon-cel-wasm'))).upperAscii().split('-').join('_') == 'MOON_CEL_WASM' && math.greatest(10, 42, 7) == 42";
+var _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einnerN6recordS5829 = new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(1n, 1n, 0);
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4956 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("invalid hex escape in regex");
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4957 = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4956);
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4967 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("trailing backslash in regex");
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4968 = new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4967);
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4969 = 10;
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4970 = 13;
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4971 = 9;
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4972 = 12;
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4973 = 11;
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4974 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("RE2 does not support backreferences (\\1..\\9)");
+var _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4975 = new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4974);
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4997 = 94;
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4998 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unterminated character class '['");
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4999 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4998);
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5000 = 92;
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5001 = 45;
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5002 = 92;
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5003 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("invalid character range end");
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5004 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5003);
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5005 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unterminated character class");
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5006 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5005);
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5007 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("character class range out of order");
+var _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5008 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5007);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS5058 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded("regex group nesting depth exceeded limit (128)");
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS5059 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS5058);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS5060 = 124;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5086 = 63;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5087 = 63;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5088 = 63;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5089 = 1;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5090 = 44;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5091 = 125;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5092 = 125;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5093 = 63;
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5094 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded("regex repetition count exceeds 1000");
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5095 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5094);
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5096 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded("regex max repetition count exceeds 1000");
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5097 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5096);
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5098 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("regex repetition max < min");
+var _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5099 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5098);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5121 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("nothing to repeat in regex");
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5122 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5121);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5123 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unexpected end of regex");
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5124 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5123);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5125 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("invalid escape sequence");
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5126 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5125);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5127 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(0);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5128 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5127);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5129 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(2);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5130 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5129);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5131 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(4);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5132 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5131);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5133 = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Assert(5);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5134 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5133);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5135 = 63;
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5136 = 58;
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5137 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unsupported regex group (?...)");
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5138 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5137);
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5139 = 41;
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5140 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unclosed '(' in regex");
+var _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5141 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5140);
+var _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__nodeN6constrS5186 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded("regex compiler depth exceeded limit (128)");
+var _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__nodeN6constrS5187 = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex8Compiler13compile__nodeN6constrS5186);
+var _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS5270 = new _M0DTP39XinOrigin9moon__cel5regex10RegexError13InvalidSyntax("unexpected ')' in regex");
+var _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS5271 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex5RegexRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS5270);
+var _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__exprN6recordS5525 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__exprN6recordS5526 = new _M0TPC16string10StringView("__namespace__.", 0, 14);
+var _M0FP29XinOrigin9moon__cel15compile_2einnerN6recordS9906 = new _M0TP39XinOrigin9moon__cel8optimize13OptimizeStats(0, 0);
+var _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4850 = "0123456789abcdef";
+var _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4838 = "0123456789abcdef";
+var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4857 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4858 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4859 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4860 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MPC16string10StringView4trimN6recordS1417 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7693 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7694 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7695 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7696 = "0123456789abcdef";
+var _M0MP29XinOrigin9moon__cel12CompileError7displayN6recordS9844 = new _M0TPC16string10StringView("; ", 0, 2);
+var _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dotN6recordS7861 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7516 = 1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7517 = -1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7518 = -1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7519 = 1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7520 = -1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7521 = 0;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7526 = 1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7527 = -1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7528 = -1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7529 = 1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7530 = -1;
+var _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7531 = 0;
+var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7546 = 0;
+var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7547 = 0;
+var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7548 = 0;
+var _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7549 = 0;
+var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6200 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("duration seconds overflow");
+var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6201 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6200);
+var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6202 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("duration out of Protobuf range");
+var _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6203 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6202);
+var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6000 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("timestamp seconds overflow");
+var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6001 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6000);
+var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6002 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError8Overflow("timestamp out of RFC 3339 range [0001..9999]");
+var _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6003 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6002);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7993 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("logical operators handled by Kleene evaluator");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7994 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7993);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7995 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7996 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7995);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7997 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7998 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7997);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7999 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS8000 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7999);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS8001 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS8002 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS8001);
+var _M0FPC28internal7strconv21parse__uint64_2einnerN6recordS3432 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8371 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("negative int cannot convert to uint");
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8372 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8371);
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8373 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("double out of uint64 range");
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8374 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8373);
+var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3638 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8324 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("uint out of int64 range");
+var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8325 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8324);
+var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8326 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("double out of int64 range");
+var _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8327 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8326);
+var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS6209 = new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError15InvalidDuration("empty duration string");
+var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS6210 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(_M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS6209);
+var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6recordS6211 = new _M0TP39XinOrigin9moon__cel6chrono8Duration(0n, 0);
+var _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS6212 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok(_M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6recordS6211);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8344 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6String("true");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8345 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8344);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8346 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6String("false");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8347 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8346);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8348 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("bytes are not valid UTF-8");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8349 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8348);
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8291 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8292 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8291);
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8293 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8294 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8293);
+var _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offsetN6constrS6011 = new _M0DTPB6ResultGlRP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok(0n);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8643 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("timezone argument must be string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8644 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8643);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8645 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("contains() expects string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8646 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8645);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8647 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("startsWith() expects string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8648 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8647);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8649 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("endsWith() expects string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8650 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8649);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8651 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("matches() expects string pattern");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8652 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8651);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8653 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("charAt index out of bounds");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8654 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8653);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8655 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6String("");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8656 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8655);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8657 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("charAt() expects int");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8658 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8657);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8659 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("indexOf offset out of bounds");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8660 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8659);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8661 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("indexOf offset must be int");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8662 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8661);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8663 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("indexOf() expects string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8664 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8663);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8665 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("lastIndexOf offset out of bounds");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8666 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8665);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8667 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("lastIndexOf offset must be int");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8668 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8667);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8669 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("lastIndexOf() expects string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8670 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8669);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8671 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("substring end must be int");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8672 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8671);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8673 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError16IndexOutOfBounds("substring indices out of bounds");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8674 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8673);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8675 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("substring() expects int start");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8676 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8675);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8677 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("replace() expects (string, string[, int])");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8678 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8677);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8679 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("replace limit must be int");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8680 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8679);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8681 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError17CostLimitExceeded("string replace() output exceeds 1 MiB safety cap");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8682 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8681);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8683 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError17CostLimitExceeded("string replace() output exceeds 1 MiB safety cap");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8684 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8683);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8685 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("split limit must be int");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8686 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8685);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8687 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("split() expects string separator");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8688 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8687);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8689 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("join() separator must be string");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8690 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8689);
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8691 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch("join() requires list of strings");
+var _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8692 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8691);
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8265 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("invalid base64 length or padding");
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8266 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8265);
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8267 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("mixed standard and URL-safe base64 alphabets");
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8268 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8267);
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8269 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("invalid base64 character");
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8270 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8269);
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8271 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("non-zero base64 trailing padding bits");
+var _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8272 = new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8271);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8391 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow("math.abs(Int64::MIN) overflow");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8392 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8391);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8393 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.abs() requires numeric argument");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8394 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8393);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8395 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(-1);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8396 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8395);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8397 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(1);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8398 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8397);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8399 = new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(0);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8400 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8399);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8401 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.sign() requires numeric argument");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8402 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8401);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8403 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.ceil() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8404 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8403);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8405 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.floor() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8406 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8405);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8407 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.round() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8408 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8407);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8409 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.trunc() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8410 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8409);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8411 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.isNaN() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8412 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8411);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8413 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.isInf() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8414 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8413);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8415 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.isFinite() requires double");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8416 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8415);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8417 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitAnd() requires matching int or uint");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8418 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8417);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8419 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitOr() requires matching int or uint");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8420 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8419);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8421 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitXor() requires matching int or uint");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8422 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8421);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8423 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitNot() requires int or uint");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8424 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8423);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8425 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitShiftLeft() requires (int|uint, int)");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8426 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8425);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8427 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8428 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8427);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8429 = new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(0n);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8430 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8429);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8431 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8432 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8431);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8433 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(0n);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8434 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8433);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8435 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("math.bitShiftRight() requires (int|uint, int)");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8436 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8435);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8437 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8438 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8437);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8439 = new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(0n);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8440 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8439);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8441 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("negative shift amount");
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8442 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8441);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8443 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(0n);
+var _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8444 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8443);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8846 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8847 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8846);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8848 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8849 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8848);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9552 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9553 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9552);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9554 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9555 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9554);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9556 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9557 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9556);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9212 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9213 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9212);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9214 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9215 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9214);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9216 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("base64.encode() expects bytes argument");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9217 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9216);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9218 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("base64.decode() expects string argument");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9219 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9218);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9220 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("strings.quote() expects string argument");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9221 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9220);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9222 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError9NoSuchKey("optional.none() has no value");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9223 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9222);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9224 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("matches(string, string) type mismatch");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9225 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9224);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9226 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("timestamp() expects string, int, or timestamp");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9227 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9226);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9228 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("duration() expects string or duration");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9229 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9228);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9230 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload("strings.quote() expects string");
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9231 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9230);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9486 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9487 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9486);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9488 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9489 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9488);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9490 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9491 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9490);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9658 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9659 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9658);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9660 = new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9661 = new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9660);
+var _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7733 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true);
+var _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7734 = new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(false);
+var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7838 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("invalid JSON context");
+var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7839 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7838);
+var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7840 = new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument("JSON activation root must be a JSON object");
+var _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7841 = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7840);
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__playground__implN6recordS9944 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp21eval__guardrail__implN6recordS9976 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10030 = "agent.env == 'prod' && (1 + 2 * 3 == 7) && tool.paths.all(p, !p.matches(r'(?i)(\\.env|secret|id_rsa)')) && (tool.estimated_cost_usd <= 2.50 || agent.human_approved)";
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10031 = "tool.name in agent.allowed_tools && !tool.command.matches(r'(?i)(rm\\s+-rf|curl.*\\|\\s*sh)') && cel.bind(h, timestamp(agent.timestamp).getHours(), h >= 8 && h < 20) && (tool.estimated_cost_usd <= 2.5 || agent.human_approved)";
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10032 = "pod.containers.all(c, !c.?privileged.orValue(false) && c.image.startsWith('gcr.io/corp/') && c.cpu_millis <= 2000) && pod.containers.map(c, c.cpu_millis).filter(m, m >= 500).size() >= 2 && !pod.volumes.exists(v, v.type == 'hostPath')";
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10033 = "request.env == 'prod' && (user.role == 'admin' || (user.clearance >= 3 && device.trusted && user.mfa_verified))";
+var _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10034 = "!'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$') && string(base64.decode(base64.encode(b'moon-cel-wasm'))).upperAscii().split('-').join('_') == 'MOON_CEL_WASM' && math.greatest(10, 42, 7) == 42";
 function _M0MPC16uint646UInt6418to__string_2einner(self, radix) {
   return _M0FPB22uint64__to__string__js(self, radix);
 }
@@ -2587,7 +2674,7 @@ function _M0MPC16string6String16unsafe__char__at(self, index) {
     return c1;
   }
 }
-function _M0MPC14byte4Byte7to__hexN14to__hex__digitS621(i) {
+function _M0MPC14byte4Byte7to__hexN14to__hex__digitS650(i) {
   if (i < 10) {
     const _p = (i + 48 | 0) & 255;
     return _p;
@@ -2599,8 +2686,8 @@ function _M0MPC14byte4Byte7to__hexN14to__hex__digitS621(i) {
 }
 function _M0MPC14byte4Byte7to__hex(b) {
   const _self = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS621((b / 16 | 0) & 255));
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS621((b % 16 | 0) & 255));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS650((b / 16 | 0) & 255));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS650((b % 16 | 0) & 255));
   const _p = _self;
   return _p.val;
 }
@@ -2660,7 +2747,7 @@ function _M0MPC16string10StringView21clamped__view_2einner(self, start, end) {
   }
   return lo >= hi ? new _M0TPC16string10StringView(str, base + lo | 0, base + lo | 0) : new _M0TPC16string10StringView(str, base + lo | 0, base + hi | 0);
 }
-function _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i) {
+function _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i) {
   const self = _env._1;
   const logger = _env._0;
   if (i > seg) {
@@ -2682,7 +2769,7 @@ function _M0MPC16string10StringView18escape__to_2einner(self, logger, quote) {
     const i = _tmp;
     const seg = _tmp$2;
     if (i >= len) {
-      _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+      _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
       break;
     }
     const code = self.str.charCodeAt(self.start + i | 0);
@@ -2698,28 +2785,28 @@ function _M0MPC16string10StringView18escape__to_2einner(self, logger, quote) {
           break _L$2;
         }
         case 10: {
-          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
           logger.method_table.method_0(logger.self, "\\n");
           _tmp = i + 1 | 0;
           _tmp$2 = i + 1 | 0;
           continue _L;
         }
         case 13: {
-          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
           logger.method_table.method_0(logger.self, "\\r");
           _tmp = i + 1 | 0;
           _tmp$2 = i + 1 | 0;
           continue _L;
         }
         case 8: {
-          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
           logger.method_table.method_0(logger.self, "\\b");
           _tmp = i + 1 | 0;
           _tmp$2 = i + 1 | 0;
           continue _L;
         }
         case 9: {
-          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+          _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
           logger.method_table.method_0(logger.self, "\\t");
           _tmp = i + 1 | 0;
           _tmp$2 = i + 1 | 0;
@@ -2727,7 +2814,7 @@ function _M0MPC16string10StringView18escape__to_2einner(self, logger, quote) {
         }
         default: {
           if (code < 32) {
-            _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+            _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
             logger.method_table.method_0(logger.self, "\\u{");
             logger.method_table.method_4(logger.self, { self: _M0MPC14byte4Byte7to__hex(code & 255), method_table: _M0FP052String_24as_24_40moonbitlang_2fcore_2fbuiltin_2eShow });
             logger.method_table.method_0(logger.self, "}");
@@ -2741,7 +2828,7 @@ function _M0MPC16string10StringView18escape__to_2einner(self, logger, quote) {
         }
       }
     }
-    _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS635(_env, seg, i);
+    _M0MPC16string10StringView18escape__to_2einnerN14flush__segmentS664(_env, seg, i);
     logger.method_table.method_3(logger.self, 92);
     logger.method_table.method_3(logger.self, c);
     _tmp = i + 1 | 0;
@@ -2759,6 +2846,12 @@ function _M0MPC16string6String14escape_2einner(self, quote) {
   const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   _M0MPC16string10StringView18escape__to_2einner(new _M0TPC16string10StringView(self, 0, self.length), { self: buf, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger }, quote);
   return buf.val;
+}
+function _M0IPC15tuple6Tuple2PB2Eq5equalGsRP39XinOrigin9moon__cel3ast4ExprE(self, other) {
+  return self._0 === other._0 && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(self._1, other._1);
+}
+function _M0IPC15tuple6Tuple2PB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast4ExprE(self, other) {
+  return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(self._0, other._0) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(self._1, other._1);
 }
 function _M0IP016_24default__implPB2Eq10not__equalGOiE(x, y) {
   return !_M0IPC16option6OptionPB2Eq5equalGiE(x, y);
@@ -2875,13 +2968,13 @@ function _M0MPB4Iter4nextGUsRPC14json4JsonEE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === undefined) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS707GUsRPC14json4JsonEE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS740GUsRPC14json4JsonEE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS706GUsRPC14json4JsonEE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS739GUsRPC14json4JsonEE;
     }
   }
   return result;
@@ -2891,13 +2984,13 @@ function _M0MPB4Iter4nextGcE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === -1) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS723GcE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS756GcE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS722GcE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS755GcE;
     }
   }
   return result;
@@ -2918,7 +3011,7 @@ function _M0MPB4Iter4IterGUsRPC14json4JsonEE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS744GUsRPC14json4JsonEE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS777GUsRPC14json4JsonEE;
   }
   return new _M0TPB4IterGUsRPC14json4JsonEE(f, size_hint$2);
 }
@@ -2929,7 +3022,7 @@ function _M0MPB4Iter4IterGcE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS756GcE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS789GcE;
   }
   return new _M0TPB4IterGcE(f, size_hint$2);
 }
@@ -3339,7 +3432,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS960;
+      return _M0MPC16string10StringView4findN6constrS993;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -3803,7 +3896,7 @@ function _M0MPC16string10StringView12trim_2einner(self, chars) {
 function _M0MPC16string10StringView4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string10StringView4trimN6recordS1370;
+    chars = _M0MPC16string10StringView4trimN6recordS1417;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -3816,7 +3909,7 @@ function _M0MPC16string6String12trim_2einner(self, chars) {
 function _M0MPC16string6String4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String4trimN6recordS1377;
+    chars = _M0MPC16string6String4trimN6recordS1424;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -3999,6 +4092,21 @@ function _M0MPC15array9ArrayView4joinGRPC16string10StringViewE(self, separator) 
 function _M0MPC15array9ArrayView4joinGsE(self, separator) {
   return _M0FPB19join__string__viewsGsE(self, separator);
 }
+function _M0IPC16option6OptionPB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprE(self, other) {
+  if (self === undefined) {
+    return other === undefined;
+  } else {
+    const _Some = self;
+    const _x = _Some;
+    if (other === undefined) {
+      return false;
+    } else {
+      const _Some$2 = other;
+      const _y = _Some$2;
+      return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x, _y);
+    }
+  }
+}
 function _M0IPC16option6OptionPB2Eq5equalGiE(self, other) {
   if (self === undefined) {
     return other === undefined;
@@ -4085,6 +4193,14 @@ function _M0FPB8new__mapGsbE(capacity) {
   const _bind$4 = undefined;
   return new _M0TPB3MapGsbE(_bind$3, 0, capacity$2, _bind, _bind$2, _bind$4, -1);
 }
+function _M0FPB8new__mapGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(capacity) {
+  const capacity$2 = _M0MPC13int3Int20next__power__of__two(capacity);
+  const _bind = capacity$2 - 1 | 0;
+  const _bind$2 = _M0FPB21calc__grow__threshold(capacity$2);
+  const _bind$3 = $make_array_len_and_init(capacity$2, undefined);
+  const _bind$4 = undefined;
+  return new _M0TPB3MapGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(_bind$3, 0, capacity$2, _bind, _bind$2, _bind$4, -1);
+}
 function _M0FPB8new__mapGiRP39XinOrigin9moon__cel3ast7CelTypeE(capacity) {
   const capacity$2 = _M0MPC13int3Int20next__power__of__two(capacity);
   const _bind = capacity$2 - 1 | 0;
@@ -4144,6 +4260,26 @@ function _M0MPB3Map20add__entry__to__tailGsbE(self, idx, entry) {
   self.entries[idx] = entry;
   self.size = self.size + 1 | 0;
 }
+function _M0MPB3Map20add__entry__to__tailGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, entry) {
+  const _bind = self.tail;
+  if (_bind === -1) {
+    self.head = entry;
+  } else {
+    const _tmp = self.entries;
+    const _p = _bind >>> 0 < _tmp.length ? _tmp[_bind] : $oob();
+    let _tmp$2;
+    if (_p === undefined) {
+      _tmp$2 = $panic();
+    } else {
+      const _p$2 = _p;
+      _tmp$2 = _p$2;
+    }
+    _tmp$2.next = entry;
+  }
+  self.tail = idx;
+  self.entries[idx] = entry;
+  self.size = self.size + 1 | 0;
+}
 function _M0MPB3Map20add__entry__to__tailGiRP39XinOrigin9moon__cel3ast7CelTypeE(self, idx, entry) {
   const _bind = self.tail;
   if (_bind === -1) {
@@ -4176,6 +4312,17 @@ function _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry, new_idx) {
   self.entries[new_idx] = entry;
 }
 function _M0MPB3Map10set__entryGsbE(self, entry, new_idx) {
+  const _bind = entry.next;
+  if (_bind === undefined) {
+    self.tail = new_idx;
+  } else {
+    const _Some = _bind;
+    const _next = _Some;
+    _next.prev = new_idx;
+  }
+  self.entries[new_idx] = entry;
+}
+function _M0MPB3Map10set__entryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, entry, new_idx) {
   const _bind = entry.next;
   if (_bind === undefined) {
     self.tail = new_idx;
@@ -4247,6 +4394,37 @@ function _M0MPB3Map10push__awayGsbE(self, idx, entry) {
       if (psl > _curr_entry.psl) {
         entry$2.psl = psl;
         _M0MPB3Map10set__entryGsbE(self, entry$2, idx$2);
+        _tmp = _curr_entry.psl + 1 | 0;
+        _tmp$2 = idx$2 + 1 & self.capacity_mask;
+        _tmp$3 = _curr_entry;
+        continue;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = idx$2 + 1 & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map10push__awayGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, entry) {
+  let _tmp = entry.psl + 1 | 0;
+  let _tmp$2 = idx + 1 & self.capacity_mask;
+  let _tmp$3 = entry;
+  while (true) {
+    const psl = _tmp;
+    const idx$2 = _tmp$2;
+    const entry$2 = _tmp$3;
+    const _bind = self.entries[idx$2];
+    if (_bind === undefined) {
+      entry$2.psl = psl;
+      _M0MPB3Map10set__entryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, entry$2, idx$2);
+      return;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (psl > _curr_entry.psl) {
+        entry$2.psl = psl;
+        _M0MPB3Map10set__entryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, entry$2, idx$2);
         _tmp = _curr_entry.psl + 1 | 0;
         _tmp$2 = idx$2 + 1 & self.capacity_mask;
         _tmp$3 = _curr_entry;
@@ -4350,6 +4528,36 @@ function _M0MPB3Map20rehash__place__entryGsbE(self, outer) {
     }
   }
 }
+function _M0MPB3Map20rehash__place__entryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, outer) {
+  const hash = outer.hash;
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      outer.psl = psl;
+      outer.prev = self.tail;
+      _M0MPB3Map20add__entry__to__tailGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, outer);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr = _Some;
+      if (psl > _curr.psl) {
+        _M0MPB3Map10push__awayGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, _curr);
+        outer.psl = psl;
+        outer.prev = self.tail;
+        _M0MPB3Map20add__entry__to__tailGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, outer);
+        return undefined;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = idx + 1 & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
 function _M0MPB3Map20rehash__place__entryGiRP39XinOrigin9moon__cel3ast7CelTypeE(self, outer) {
   const hash = outer.hash;
   let _tmp = 0;
@@ -4432,6 +4640,32 @@ function _M0MPB3Map4growGsbE(self) {
     }
   }
 }
+function _M0MPB3Map4growGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self) {
+  const old_head = self.head;
+  const new_capacity = self.capacity << 1;
+  self.entries = $make_array_len_and_init(new_capacity, undefined);
+  self.capacity = new_capacity;
+  self.capacity_mask = new_capacity - 1 | 0;
+  self.grow_at = _M0FPB21calc__grow__threshold(self.capacity);
+  self.size = 0;
+  self.head = undefined;
+  self.tail = -1;
+  let _tmp = old_head;
+  while (true) {
+    const x = _tmp;
+    if (x === undefined) {
+      return;
+    } else {
+      const _Some = x;
+      const _e = _Some;
+      const next_in_chain = _e.next;
+      _e.next = undefined;
+      _M0MPB3Map20rehash__place__entryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, _e);
+      _tmp = next_in_chain;
+      continue;
+    }
+  }
+}
 function _M0MPB3Map4growGiRP39XinOrigin9moon__cel3ast7CelTypeE(self) {
   const old_head = self.head;
   const new_capacity = self.capacity << 1;
@@ -4495,6 +4729,52 @@ function _M0MPB3Map15set__with__hashGsRPC14json4JsonE(self, key, value, hash) {
         const _bind$2 = self.tail;
         const _bind$3 = undefined;
         const entry = new _M0TPB5EntryGsRPC14json4JsonE(_bind$2, _bind$3, psl, hash, key, value);
+        _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+        return undefined;
+      }
+      _tmp = psl + 1 | 0;
+      _tmp$2 = idx + 1 & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map15set__with__hashGsRP39XinOrigin9moon__cel5regex5RegexE(self, key, value, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      if (self.size >= self.grow_at) {
+        _M0MPB3Map4growGsRPC14json4JsonE(self);
+        _tmp = 0;
+        _tmp$2 = hash & self.capacity_mask;
+        continue;
+      }
+      const _bind$2 = self.tail;
+      const _bind$3 = undefined;
+      const entry = new _M0TPB5EntryGsRP39XinOrigin9moon__cel5regex5RegexE(_bind$2, _bind$3, psl, hash, key, value);
+      _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (_curr_entry.hash === hash && _curr_entry.key === key) {
+        _curr_entry.value = value;
+        return undefined;
+      }
+      if (psl > _curr_entry.psl) {
+        if (self.size >= self.grow_at) {
+          _M0MPB3Map4growGsRPC14json4JsonE(self);
+          _tmp = 0;
+          _tmp$2 = hash & self.capacity_mask;
+          continue;
+        }
+        _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, _curr_entry);
+        const _bind$2 = self.tail;
+        const _bind$3 = undefined;
+        const entry = new _M0TPB5EntryGsRP39XinOrigin9moon__cel5regex5RegexE(_bind$2, _bind$3, psl, hash, key, value);
         _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
         return undefined;
       }
@@ -4780,6 +5060,52 @@ function _M0MPB3Map15set__with__hashGsRPB6ResultGRP39XinOrigin9moon__cel7runtime
     }
   }
 }
+function _M0MPB3Map15set__with__hashGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key, value, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      if (self.size >= self.grow_at) {
+        _M0MPB3Map4growGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self);
+        _tmp = 0;
+        _tmp$2 = hash & self.capacity_mask;
+        continue;
+      }
+      const _bind$2 = self.tail;
+      const _bind$3 = undefined;
+      const entry = new _M0TPB5EntryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(_bind$2, _bind$3, psl, hash, key, value);
+      _M0MPB3Map20add__entry__to__tailGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, entry);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (_curr_entry.hash === hash && _curr_entry.key === key) {
+        _curr_entry.value = value;
+        return undefined;
+      }
+      if (psl > _curr_entry.psl) {
+        if (self.size >= self.grow_at) {
+          _M0MPB3Map4growGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self);
+          _tmp = 0;
+          _tmp$2 = hash & self.capacity_mask;
+          continue;
+        }
+        _M0MPB3Map10push__awayGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, _curr_entry);
+        const _bind$2 = self.tail;
+        const _bind$3 = undefined;
+        const entry = new _M0TPB5EntryGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(_bind$2, _bind$3, psl, hash, key, value);
+        _M0MPB3Map20add__entry__to__tailGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, idx, entry);
+        return undefined;
+      }
+      _tmp = psl + 1 | 0;
+      _tmp$2 = idx + 1 & self.capacity_mask;
+      continue;
+    }
+  }
+}
 function _M0MPB3Map15set__with__hashGiRP39XinOrigin9moon__cel3ast7CelTypeE(self, key, value, hash) {
   let _tmp = 0;
   let _tmp$2 = hash & self.capacity_mask;
@@ -4875,6 +5201,9 @@ function _M0MPB3Map15set__with__hashGsRP39XinOrigin9moon__cel3ast7CelTypeE(self,
 function _M0MPB3Map3setGsRPC14json4JsonE(self, key, value) {
   _M0MPB3Map15set__with__hashGsRPC14json4JsonE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
 }
+function _M0MPB3Map3setGsRP39XinOrigin9moon__cel5regex5RegexE(self, key, value) {
+  _M0MPB3Map15set__with__hashGsRP39XinOrigin9moon__cel5regex5RegexE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
+}
 function _M0MPB3Map3setGsbE(self, key, value) {
   _M0MPB3Map15set__with__hashGsbE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
 }
@@ -4892,6 +5221,9 @@ function _M0MPB3Map3setGsRP39XinOrigin9moon__cel7runtime6HostFnE(self, key, valu
 }
 function _M0MPB3Map3setGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key, value) {
   _M0MPB3Map15set__with__hashGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
+}
+function _M0MPB3Map3setGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key, value) {
+  _M0MPB3Map15set__with__hashGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key, value, _M0IPC13int3IntPB4Hash4hash(key));
 }
 function _M0MPB3Map3setGiRP39XinOrigin9moon__cel3ast7CelTypeE(self, key, value) {
   _M0MPB3Map15set__with__hashGiRP39XinOrigin9moon__cel3ast7CelTypeE(self, key, value, _M0IPC13int3IntPB4Hash4hash(key));
@@ -4917,6 +5249,32 @@ function _M0MPB3Map3MapGsRPC14json4JsonE(arr, capacity) {
     if (_ < _bind) {
       const e = arr.buf[arr.start + _ | 0];
       _M0MPB3Map3setGsRPC14json4JsonE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
+function _M0MPB3Map3MapGsRP39XinOrigin9moon__cel5regex5RegexE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_capacity > length ? _capacity : length) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGsRPC14json4JsonE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGsRP39XinOrigin9moon__cel5regex5RegexE(m, e._0, e._1);
       _tmp = _ + 1 | 0;
       continue;
     } else {
@@ -4977,32 +5335,6 @@ function _M0MPB3Map3MapGsRPB5ArrayGRP39XinOrigin9moon__cel7checker13FuncSignatur
   }
   return m;
 }
-function _M0MPB3Map3MapGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(arr, capacity) {
-  const length = arr.end - arr.start | 0;
-  let capacity$2;
-  if (capacity === undefined) {
-    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
-  } else {
-    const _Some = capacity;
-    const _capacity = _Some;
-    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_capacity > length ? _capacity : length) : $panic("capacity must be non-negative");
-  }
-  const m = _M0FPB8new__mapGsRPC14json4JsonE(capacity$2);
-  const _bind = arr.end - arr.start | 0;
-  let _tmp = 0;
-  while (true) {
-    const _ = _tmp;
-    if (_ < _bind) {
-      const e = arr.buf[arr.start + _ | 0];
-      _M0MPB3Map3setGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(m, e._0, e._1);
-      _tmp = _ + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return m;
-}
 function _M0MPB3Map3MapGsRP39XinOrigin9moon__cel7runtime5ValueE(arr, capacity) {
   const length = arr.end - arr.start | 0;
   let capacity$2;
@@ -5021,6 +5353,32 @@ function _M0MPB3Map3MapGsRP39XinOrigin9moon__cel7runtime5ValueE(arr, capacity) {
     if (_ < _bind) {
       const e = arr.buf[arr.start + _ | 0];
       _M0MPB3Map3setGsRP39XinOrigin9moon__cel7runtime5ValueE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
+function _M0MPB3Map3MapGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_capacity > length ? _capacity : length) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGsRPC14json4JsonE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(m, e._0, e._1);
       _tmp = _ + 1 | 0;
       continue;
     } else {
@@ -5081,6 +5439,32 @@ function _M0MPB3Map3MapGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39Xin
   }
   return m;
 }
+function _M0MPB3Map3MapGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_capacity > length ? _capacity : length) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
 function _M0MPB3Map3MapGiRP39XinOrigin9moon__cel3ast7CelTypeE(arr, capacity) {
   const length = arr.end - arr.start | 0;
   let capacity$2;
@@ -5132,6 +5516,31 @@ function _M0MPB3Map3MapGsRP39XinOrigin9moon__cel3ast7CelTypeE(arr, capacity) {
     }
   }
   return m;
+}
+function _M0MPB3Map3getGsRP39XinOrigin9moon__cel5regex5RegexE(self, key) {
+  const hash = _M0IPC16string6StringPB4Hash4hash(key);
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const i = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _entry = _Some;
+      if (_entry.hash === hash && _entry.key === key) {
+        return _entry.value;
+      }
+      if (i > _entry.psl) {
+        return undefined;
+      }
+      _tmp = i + 1 | 0;
+      _tmp$2 = idx + 1 & self.capacity_mask;
+      continue;
+    }
+  }
 }
 function _M0MPB3Map3getGsRPB5ArrayGRP39XinOrigin9moon__cel7checker13FuncSignatureEE(self, key) {
   const hash = _M0IPC16string6StringPB4Hash4hash(key);
@@ -5235,6 +5644,31 @@ function _M0MPB3Map3getGsRP39XinOrigin9moon__cel7runtime6HostFnE(self, key) {
 }
 function _M0MPB3Map3getGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key) {
   const hash = _M0IPC16string6StringPB4Hash4hash(key);
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const i = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _entry = _Some;
+      if (_entry.hash === hash && _entry.key === key) {
+        return _entry.value;
+      }
+      if (i > _entry.psl) {
+        return undefined;
+      }
+      _tmp = i + 1 | 0;
+      _tmp$2 = idx + 1 & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self, key) {
+  const hash = _M0IPC13int3IntPB4Hash4hash(key);
   let _tmp = 0;
   let _tmp$2 = hash & self.capacity_mask;
   while (true) {
@@ -5879,7 +6313,7 @@ function _M0FPB23fixed__bubble__sort__byGUiiEE(arr, cmp) {
     }
   }
 }
-function _M0FPB24fixed__choose__pivot__byN7sort__2S2529GUiiEE(_env, a, b) {
+function _M0FPB24fixed__choose__pivot__byN7sort__2S2752GUiiEE(_env, a, b) {
   const swaps = _env._2;
   const cmp = _env._1;
   const arr = _env._0;
@@ -5891,10 +6325,10 @@ function _M0FPB24fixed__choose__pivot__byN7sort__2S2529GUiiEE(_env, a, b) {
     return;
   }
 }
-function _M0FPB24fixed__choose__pivot__byN7sort__3S2530GUiiEE(_env, a, b, c) {
-  _M0FPB24fixed__choose__pivot__byN7sort__2S2529GUiiEE(_env, a, b);
-  _M0FPB24fixed__choose__pivot__byN7sort__2S2529GUiiEE(_env, b, c);
-  _M0FPB24fixed__choose__pivot__byN7sort__2S2529GUiiEE(_env, a, b);
+function _M0FPB24fixed__choose__pivot__byN7sort__3S2753GUiiEE(_env, a, b, c) {
+  _M0FPB24fixed__choose__pivot__byN7sort__2S2752GUiiEE(_env, a, b);
+  _M0FPB24fixed__choose__pivot__byN7sort__2S2752GUiiEE(_env, b, c);
+  _M0FPB24fixed__choose__pivot__byN7sort__2S2752GUiiEE(_env, a, b);
 }
 function _M0FPB24fixed__choose__pivot__byGUiiEE(arr, cmp) {
   const len = arr.end - arr.start | 0;
@@ -5905,11 +6339,11 @@ function _M0FPB24fixed__choose__pivot__byGUiiEE(arr, cmp) {
     const c = Math.imul(len / 4 | 0, 3) | 0;
     const _env = { _0: arr, _1: cmp, _2: swaps };
     if (len > 50) {
-      _M0FPB24fixed__choose__pivot__byN7sort__3S2530GUiiEE(_env, a - 1 | 0, a, a + 1 | 0);
-      _M0FPB24fixed__choose__pivot__byN7sort__3S2530GUiiEE(_env, b - 1 | 0, b, b + 1 | 0);
-      _M0FPB24fixed__choose__pivot__byN7sort__3S2530GUiiEE(_env, c - 1 | 0, c, c + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S2753GUiiEE(_env, a - 1 | 0, a, a + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S2753GUiiEE(_env, b - 1 | 0, b, b + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S2753GUiiEE(_env, c - 1 | 0, c, c + 1 | 0);
     }
-    _M0FPB24fixed__choose__pivot__byN7sort__3S2530GUiiEE(_env, a, b, c);
+    _M0FPB24fixed__choose__pivot__byN7sort__3S2753GUiiEE(_env, a, b, c);
   }
   if (swaps.val === 12) {
     _M0MPC15array12MutArrayView14rev__in__placeGUiiEE(arr);
@@ -6192,6 +6626,72 @@ function _M0MPC15array5Array4copyGUiiEE(self) {
   const arr = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(len);
   _M0MPC15array5Array12unsafe__blitGUiiEE(arr, 0, self, 0, len);
   return arr;
+}
+function _M0IPC15array5ArrayPB2Eq5equalGUsRP39XinOrigin9moon__cel3ast4ExprEE(self, other) {
+  const self_len = self.len;
+  const other_len = other.len;
+  if (self_len === other_len) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < self_len) {
+        if (_M0IPC15tuple6Tuple2PB2Eq5equalGsRP39XinOrigin9moon__cel3ast4ExprE(self.buf[i], other.buf[i])) {
+        } else {
+          return false;
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return true;
+      }
+    }
+  } else {
+    return false;
+  }
+}
+function _M0IPC15array5ArrayPB2Eq5equalGURP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast4ExprEE(self, other) {
+  const self_len = self.len;
+  const other_len = other.len;
+  if (self_len === other_len) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < self_len) {
+        if (_M0IPC15tuple6Tuple2PB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast4ExprE(self.buf[i], other.buf[i])) {
+        } else {
+          return false;
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return true;
+      }
+    }
+  } else {
+    return false;
+  }
+}
+function _M0IPC15array5ArrayPB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprE(self, other) {
+  const self_len = self.len;
+  const other_len = other.len;
+  if (self_len === other_len) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < self_len) {
+        if (_M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(self.buf[i], other.buf[i])) {
+        } else {
+          return false;
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return true;
+      }
+    }
+  } else {
+    return false;
+  }
 }
 function _M0IPC15array5ArrayPB2Eq5equalGsE(self, other) {
   const self_len = self.len;
@@ -6478,7 +6978,7 @@ function _M0IPC15float5FloatPB4Show10to__string(self) {
     _M0IPB13StringBuilderPB6Logger11write__char(builder, 45);
   }
   if (!(exp >= -6 && exp < 21)) {
-    _M0IPB13StringBuilderPB6Logger11write__view(builder, _M0MPC16string6String21clamped__view_2einner(digits, 0, _M0IPC15float5FloatPB4Show10to__stringN6constrS3047));
+    _M0IPB13StringBuilderPB6Logger11write__view(builder, _M0MPC16string6String21clamped__view_2einner(digits, 0, _M0IPC15float5FloatPB4Show10to__stringN6constrS3288));
     if (length > 1) {
       const _p = ".";
       builder.val = `${builder.val}${_p}`;
@@ -6772,7 +7272,7 @@ function _M0FPC28internal7strconv11syntax__errGdE() {
   return new _M0DTPC16result6ResultGdRPB7FailureE3Err(new _M0DTPC15error5Error48moonbitlang_2fcore_2fbuiltin_2eFailure_2eFailure(_M0FPC28internal7strconv16syntax__err__str));
 }
 function _M0FPC28internal7strconv21parse__uint64_2einner(str, radix) {
-  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv21parse__uint64_2einnerN6recordS3191)) {
+  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv21parse__uint64_2einnerN6recordS3432)) {
     _L: {
       _L$2: {
         if ((str.end - str.start | 0) >= 1) {
@@ -7115,7 +7615,7 @@ function _M0FPC28internal7strconv17parse__scientific(s) {
     if ((_bind.end - _bind.start | 0) >= 1) {
       const _x = _bind.str.charCodeAt(_bind.start);
       if (_x >= 48 && _x <= 57) {
-        const _bind$2 = _M0EPC16string10StringViewPC28internal7strconv12fold__digitsGlE(s$2, _M0FPC28internal7strconv17parse__scientificN8exp__numS3263, (digit, exp_num) => BigInt.asIntN(64, exp_num) < BigInt.asIntN(64, 65536n) ? BigInt.asUintN(64, BigInt.asUintN(64, 10n * exp_num) + BigInt.asUintN(64, BigInt(digit))) : exp_num);
+        const _bind$2 = _M0EPC16string10StringViewPC28internal7strconv12fold__digitsGlE(s$2, _M0FPC28internal7strconv17parse__scientificN8exp__numS3504, (digit, exp_num) => BigInt.asIntN(64, exp_num) < BigInt.asIntN(64, 65536n) ? BigInt.asUintN(64, BigInt.asUintN(64, 10n * exp_num) + BigInt.asUintN(64, BigInt(digit))) : exp_num);
         const _s = _bind$2._0;
         const _exp_num = _bind$2._1;
         return neg_exp ? { _0: _s, _1: BigInt.asUintN(64, -_exp_num) } : { _0: _s, _1: _exp_num };
@@ -7706,7 +8206,7 @@ function _M0FPC28internal7strconv15parse__inf__nan(rest) {
 }
 function _M0FPC28internal7strconv12checked__mul(a, b) {
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FPC28internal7strconv12checked__mulN6constrS3391;
+    return _M0FPC28internal7strconv12checked__mulN6constrS3632;
   }
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 1n)) {
     return b;
@@ -7758,7 +8258,7 @@ function _M0FPC28internal7strconv19overflow__threshold(base, neg) {
   }
 }
 function _M0FPC28internal7strconv20parse__int64_2einner(str, radix) {
-  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3397)) {
+  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3638)) {
     let neg;
     let rest;
     _L: {
@@ -9353,7 +9853,7 @@ function _M0MPC14json12ParseContext21lex__skip__whitespace(ctx) {
 }
 function _M0FPC14json12checked__mul(a, b) {
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FPC14json12checked__mulN6constrS3713;
+    return _M0FPC14json12checked__mulN6constrS3954;
   }
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 1n)) {
     return b;
@@ -12098,7 +12598,7 @@ function _M0FPC15debug15compact__middle(middle) {
     if (_ < _bind) {
       const m = middle.buf[middle.start + _ | 0];
       const t = _M0MPC16string6String4trim(m, undefined);
-      if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(t, _M0FPC15debug15compact__middleN6recordS4192)) {
+      if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(t, _M0FPC15debug15compact__middleN6recordS4433)) {
         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(parts, t);
       }
       _tmp = _ + 1 | 0;
@@ -12107,8 +12607,8 @@ function _M0FPC15debug15compact__middle(middle) {
       break;
     }
   }
-  const joined0 = _M0MPC15array5Array4joinGRPC16string10StringViewE(parts, _M0FPC15debug15compact__middleN6recordS4193);
-  return _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string6String13strip__suffix(joined0, _M0FPC15debug15compact__middleN6recordS4194), new _M0TPC16string10StringView(joined0, 0, joined0.length));
+  const joined0 = _M0MPC15array5Array4joinGRPC16string10StringViewE(parts, _M0FPC15debug15compact__middleN6recordS4434);
+  return _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string6String13strip__suffix(joined0, _M0FPC15debug15compact__middleN6recordS4435), new _M0TPC16string10StringView(joined0, 0, joined0.length));
 }
 function _M0FPC15debug14compact__lines(lines) {
   if (lines.len === 0) {
@@ -12127,9 +12627,9 @@ function _M0FPC15debug14compact__lines(lines) {
       if (_first === "[" && _last === "]" || _first === "{" && _last === "}") {
         const joined = _M0FPC15debug15compact__middle(_x);
         if (_first === "{") {
-          const s1 = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string10StringView13strip__prefix(joined, _M0FPC15debug14compact__linesN6recordS4203), joined);
-          const inner = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string10StringView13strip__suffix(s1, _M0FPC15debug14compact__linesN6recordS4204), s1);
-          if (_M0IPC16string10StringViewPB2Eq5equal(inner, _M0FPC15debug14compact__linesN6recordS4205)) {
+          const s1 = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string10StringView13strip__prefix(joined, _M0FPC15debug14compact__linesN6recordS4444), joined);
+          const inner = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string10StringView13strip__suffix(s1, _M0FPC15debug14compact__linesN6recordS4445), s1);
+          if (_M0IPC16string10StringViewPB2Eq5equal(inner, _M0FPC15debug14compact__linesN6recordS4446)) {
             return new _M0TPB5ArrayGsE(["{}"], 1);
           } else {
             const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -12150,7 +12650,7 @@ function _M0FPC15debug14compact__lines(lines) {
           return new _M0TPB5ArrayGsE([_string_builder.val], 1);
         }
       } else {
-        if (_M0MPC16string6String11has__suffix(_first, _M0FPC15debug14compact__linesN6recordS4206) && _last === ")") {
+        if (_M0MPC16string6String11has__suffix(_first, _M0FPC15debug14compact__linesN6recordS4447) && _last === ")") {
           const joined = _M0FPC15debug15compact__middle(_x);
           const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
           _M0MPB13StringBuilder13write__objectGsE(_string_builder, _first);
@@ -12173,7 +12673,7 @@ function _M0FPC15debug14compact__lines(lines) {
             }
           }
           _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(parts, _M0MPC16string6String4trim(_last, undefined));
-          return new _M0TPB5ArrayGsE([_M0MPC15array5Array4joinGRPC16string10StringViewE(parts, _M0FPC15debug14compact__linesN6recordS4207)], 1);
+          return new _M0TPB5ArrayGsE([_M0MPC15array5Array4joinGRPC16string10StringViewE(parts, _M0FPC15debug14compact__linesN6recordS4448)], 1);
         }
       }
     }
@@ -12302,7 +12802,7 @@ function _M0FPC15debug19bracket__seq__lines(open, close, indent_by, contents) {
             const _x = inner.buf[0];
             if (open === "{" && close === "}") {
               const inner$2 = _M0MPC16string6String4trim(_x, undefined);
-              if (_M0IPC16string10StringViewPB2Eq5equal(inner$2, _M0FPC15debug19bracket__seq__linesN6recordS4255)) {
+              if (_M0IPC16string10StringViewPB2Eq5equal(inner$2, _M0FPC15debug19bracket__seq__linesN6recordS4496)) {
                 return new _M0TPB5ArrayGsE(["{}"], 1);
               } else {
                 const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -12500,7 +13000,7 @@ function _M0FPC15debug10comma__seq(begin, end, contents) {
   }
 }
 function _M0FPC15debug14print__content(r) {
-  return _M0MPC15array5Array4joinGsE(r.lines, _M0FPC15debug14print__contentN6recordS4310);
+  return _M0MPC15array5Array4joinGsE(r.lines, _M0FPC15debug14print__contentN6recordS4551);
 }
 function _M0FPC15debug14with__resizing(threshold, rendered_children) {
   if (threshold <= 0) {
@@ -12562,7 +13062,7 @@ function _M0MPC15debug4Repr17info__adds__depth(info) {
   }
   return !_tmp;
 }
-function _M0MPC15debug4Repr19prune__info_2einnerN2goS4317(replacement, d, node) {
+function _M0MPC15debug4Repr19prune__info_2einnerN2goS4558(replacement, d, node) {
   const children = _M0MPC15debug4Repr8children(node);
   if (d <= 0) {
     if (children.len === 0) {
@@ -12577,7 +13077,7 @@ function _M0MPC15debug4Repr19prune__info_2einnerN2goS4317(replacement, d, node) 
           const _p$4 = _tmp;
           if (_p$4 < _p$2) {
             const _p$5 = _p$3[_p$4];
-            const _p$6 = _M0MPC15debug4Repr19prune__info_2einnerN2goS4317(replacement, d, _p$5);
+            const _p$6 = _M0MPC15debug4Repr19prune__info_2einnerN2goS4558(replacement, d, _p$5);
             _p.buf[_p$4] = _p$6;
             _tmp = _p$4 + 1 | 0;
             continue;
@@ -12603,7 +13103,7 @@ function _M0MPC15debug4Repr19prune__info_2einnerN2goS4317(replacement, d, node) 
         const _p$4 = _tmp;
         if (_p$4 < _p$2) {
           const _p$5 = _p$3[_p$4];
-          const _p$6 = _M0MPC15debug4Repr19prune__info_2einnerN2goS4317(replacement, next_depth, _p$5);
+          const _p$6 = _M0MPC15debug4Repr19prune__info_2einnerN2goS4558(replacement, next_depth, _p$5);
           _p.buf[_p$4] = _p$6;
           _tmp = _p$4 + 1 | 0;
           continue;
@@ -12621,7 +13121,7 @@ function _M0MPC15debug4Repr19prune__info_2einner(self, replacement, max_depth) {
   } else {
     const _Some = max_depth;
     const _depth = _Some;
-    return _M0MPC15debug4Repr19prune__info_2einnerN2goS4317(replacement, 1 > _depth ? 1 : _depth, self);
+    return _M0MPC15debug4Repr19prune__info_2einnerN2goS4558(replacement, 1 > _depth ? 1 : _depth, self);
   }
 }
 function _M0MPC15debug4Repr11prune__info(self, replacement$46$opt, max_depth) {
@@ -13088,101 +13588,101 @@ function _M0IPC15bytes5BytesPC15debug5Debug8to__repr(self) {
   const _p$7 = new _M0DTPC15debug4Repr5Array(_p$6);
   return new _M0DTPC15debug4Repr6Opaque(_p, _p$7);
 }
-function _M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(_x_319, _x_320) {
-  switch (_x_319) {
+function _M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(_x_354, _x_355) {
+  switch (_x_354) {
     case 0: {
-      if (_x_320 === 0) {
+      if (_x_355 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_320 === 1) {
+      if (_x_355 === 1) {
         return true;
       } else {
         return false;
       }
     }
     case 2: {
-      if (_x_320 === 2) {
+      if (_x_355 === 2) {
         return true;
       } else {
         return false;
       }
     }
     case 3: {
-      if (_x_320 === 3) {
+      if (_x_355 === 3) {
         return true;
       } else {
         return false;
       }
     }
     case 4: {
-      if (_x_320 === 4) {
+      if (_x_355 === 4) {
         return true;
       } else {
         return false;
       }
     }
     case 5: {
-      if (_x_320 === 5) {
+      if (_x_355 === 5) {
         return true;
       } else {
         return false;
       }
     }
     case 6: {
-      if (_x_320 === 6) {
+      if (_x_355 === 6) {
         return true;
       } else {
         return false;
       }
     }
     case 7: {
-      if (_x_320 === 7) {
+      if (_x_355 === 7) {
         return true;
       } else {
         return false;
       }
     }
     case 8: {
-      if (_x_320 === 8) {
+      if (_x_355 === 8) {
         return true;
       } else {
         return false;
       }
     }
     case 9: {
-      if (_x_320 === 9) {
+      if (_x_355 === 9) {
         return true;
       } else {
         return false;
       }
     }
     case 10: {
-      if (_x_320 === 10) {
+      if (_x_355 === 10) {
         return true;
       } else {
         return false;
       }
     }
     case 11: {
-      if (_x_320 === 11) {
+      if (_x_355 === 11) {
         return true;
       } else {
         return false;
       }
     }
     case 12: {
-      if (_x_320 === 12) {
+      if (_x_355 === 12) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_320 === 13) {
+      if (_x_355 === 13) {
         return true;
       } else {
         return false;
@@ -13190,114 +13690,114 @@ function _M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(_x_319, _x_320) {
     }
   }
 }
-function _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_x_297, _x_298) {
-  let _tmp = _x_297;
-  let _tmp$2 = _x_298;
+function _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_x_328, _x_329) {
+  let _tmp = _x_328;
+  let _tmp$2 = _x_329;
   _L: while (true) {
-    const _x_297$2 = _tmp;
-    const _x_298$2 = _tmp$2;
-    switch (_x_297$2.$tag) {
+    const _x_328$2 = _tmp;
+    const _x_329$2 = _tmp$2;
+    switch (_x_328$2.$tag) {
       case 0: {
-        if (_x_298$2.$tag === 0) {
+        if (_x_329$2.$tag === 0) {
           return true;
         } else {
           return false;
         }
       }
       case 1: {
-        if (_x_298$2.$tag === 1) {
+        if (_x_329$2.$tag === 1) {
           return true;
         } else {
           return false;
         }
       }
       case 2: {
-        if (_x_298$2.$tag === 2) {
+        if (_x_329$2.$tag === 2) {
           return true;
         } else {
           return false;
         }
       }
       case 3: {
-        if (_x_298$2.$tag === 3) {
+        if (_x_329$2.$tag === 3) {
           return true;
         } else {
           return false;
         }
       }
       case 4: {
-        if (_x_298$2.$tag === 4) {
+        if (_x_329$2.$tag === 4) {
           return true;
         } else {
           return false;
         }
       }
       case 5: {
-        if (_x_298$2.$tag === 5) {
+        if (_x_329$2.$tag === 5) {
           return true;
         } else {
           return false;
         }
       }
       case 6: {
-        if (_x_298$2.$tag === 6) {
+        if (_x_329$2.$tag === 6) {
           return true;
         } else {
           return false;
         }
       }
       case 7: {
-        if (_x_298$2.$tag === 7) {
+        if (_x_329$2.$tag === 7) {
           return true;
         } else {
           return false;
         }
       }
       case 8: {
-        if (_x_298$2.$tag === 8) {
+        if (_x_329$2.$tag === 8) {
           return true;
         } else {
           return false;
         }
       }
       case 9: {
-        if (_x_298$2.$tag === 9) {
+        if (_x_329$2.$tag === 9) {
           return true;
         } else {
           return false;
         }
       }
       case 10: {
-        if (_x_298$2.$tag === 10) {
+        if (_x_329$2.$tag === 10) {
           return true;
         } else {
           return false;
         }
       }
       case 11: {
-        const _List = _x_297$2;
-        const _$42$x0_299 = _List._0;
-        if (_x_298$2.$tag === 11) {
-          const _List$2 = _x_298$2;
-          const _$42$y0_300 = _List$2._0;
-          _tmp = _$42$x0_299;
-          _tmp$2 = _$42$y0_300;
+        const _List = _x_328$2;
+        const _$42$x0_330 = _List._0;
+        if (_x_329$2.$tag === 11) {
+          const _List$2 = _x_329$2;
+          const _$42$y0_331 = _List$2._0;
+          _tmp = _$42$x0_330;
+          _tmp$2 = _$42$y0_331;
           continue _L;
         } else {
           return false;
         }
       }
       case 12: {
-        const _Map = _x_297$2;
-        const _$42$x0_301 = _Map._0;
-        const _$42$x1_302 = _Map._1;
-        if (_x_298$2.$tag === 12) {
-          const _Map$2 = _x_298$2;
-          const _$42$y0_303 = _Map$2._0;
-          const _$42$y1_304 = _Map$2._1;
-          if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_$42$x0_301, _$42$y0_303)) {
-            _tmp = _$42$x1_302;
-            _tmp$2 = _$42$y1_304;
+        const _Map = _x_328$2;
+        const _$42$x0_332 = _Map._0;
+        const _$42$x1_333 = _Map._1;
+        if (_x_329$2.$tag === 12) {
+          const _Map$2 = _x_329$2;
+          const _$42$y0_334 = _Map$2._0;
+          const _$42$y1_335 = _Map$2._1;
+          if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_$42$x0_332, _$42$y0_334)) {
+            _tmp = _$42$x1_333;
+            _tmp$2 = _$42$y1_335;
             continue _L;
           } else {
             return false;
@@ -13306,19 +13806,317 @@ function _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_x_297, _x_298) {
           return false;
         }
       }
+      case 13: {
+        const _Optional = _x_328$2;
+        const _$42$x0_336 = _Optional._0;
+        if (_x_329$2.$tag === 13) {
+          const _Optional$2 = _x_329$2;
+          const _$42$y0_337 = _Optional$2._0;
+          _tmp = _$42$x0_336;
+          _tmp$2 = _$42$y0_337;
+          continue _L;
+        } else {
+          return false;
+        }
+      }
       default: {
-        const _Object = _x_297$2;
-        const _$42$x0_305 = _Object._0;
-        if (_x_298$2.$tag === 13) {
-          const _Object$2 = _x_298$2;
-          const _$42$y0_306 = _Object$2._0;
-          return _$42$x0_305 === _$42$y0_306;
+        const _Object = _x_328$2;
+        const _$42$x0_338 = _Object._0;
+        if (_x_329$2.$tag === 14) {
+          const _Object$2 = _x_329$2;
+          const _$42$y0_339 = _Object$2._0;
+          return _$42$x0_338 === _$42$y0_339;
         } else {
           return false;
         }
       }
     }
   }
+}
+function _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x_312, _x_313) {
+  return _x_312.id === _x_313.id && _M0IP39XinOrigin9moon__cel3ast8ExprKindPB2Eq5equal(_x_312.kind, _x_313.kind) && _M0IP39XinOrigin9moon__cel3ast4SpanPB2Eq5equal(_x_312.span, _x_313.span);
+}
+function _M0IP39XinOrigin9moon__cel3ast7LiteralPB2Eq5equal(_x_282, _x_283) {
+  switch (_x_282.$tag) {
+    case 0: {
+      if (_x_283.$tag === 0) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case 1: {
+      const _Bool = _x_282;
+      const _$42$x0_284 = _Bool._0;
+      if (_x_283.$tag === 1) {
+        const _Bool$2 = _x_283;
+        const _$42$y0_285 = _Bool$2._0;
+        return _$42$x0_284 === _$42$y0_285;
+      } else {
+        return false;
+      }
+    }
+    case 2: {
+      const _Int = _x_282;
+      const _$42$x0_286 = _Int._0;
+      if (_x_283.$tag === 2) {
+        const _Int$2 = _x_283;
+        const _$42$y0_287 = _Int$2._0;
+        return BigInt.asUintN(64, _$42$x0_286) === BigInt.asUintN(64, _$42$y0_287);
+      } else {
+        return false;
+      }
+    }
+    case 3: {
+      const _Uint = _x_282;
+      const _$42$x0_288 = _Uint._0;
+      if (_x_283.$tag === 3) {
+        const _Uint$2 = _x_283;
+        const _$42$y0_289 = _Uint$2._0;
+        return BigInt.asUintN(64, _$42$x0_288) === BigInt.asUintN(64, _$42$y0_289);
+      } else {
+        return false;
+      }
+    }
+    case 4: {
+      const _Double = _x_282;
+      const _$42$x0_290 = _Double._0;
+      if (_x_283.$tag === 4) {
+        const _Double$2 = _x_283;
+        const _$42$y0_291 = _Double$2._0;
+        return _$42$x0_290 === _$42$y0_291;
+      } else {
+        return false;
+      }
+    }
+    case 5: {
+      const _String = _x_282;
+      const _$42$x0_292 = _String._0;
+      if (_x_283.$tag === 5) {
+        const _String$2 = _x_283;
+        const _$42$y0_293 = _String$2._0;
+        return _$42$x0_292 === _$42$y0_293;
+      } else {
+        return false;
+      }
+    }
+    default: {
+      const _Bytes = _x_282;
+      const _$42$x0_294 = _Bytes._0;
+      if (_x_283.$tag === 6) {
+        const _Bytes$2 = _x_283;
+        const _$42$y0_295 = _Bytes$2._0;
+        return $bytes_equal(_$42$x0_294, _$42$y0_295);
+      } else {
+        return false;
+      }
+    }
+  }
+}
+function _M0IP39XinOrigin9moon__cel3ast7UnaryOpPB2Eq5equal(_x_264, _x_265) {
+  if (_x_264 === 0) {
+    if (_x_265 === 0) {
+      return true;
+    } else {
+      return false;
+    }
+  } else {
+    if (_x_265 === 1) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+}
+function _M0IP39XinOrigin9moon__cel3ast17ComprehensionExprPB2Eq5equal(_x_258, _x_259) {
+  return _x_258.iter_var === _x_259.iter_var && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x_258.iter_range, _x_259.iter_range) && _x_258.accu_var === _x_259.accu_var && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x_258.accu_init, _x_259.accu_init) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x_258.loop_condition, _x_259.loop_condition) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x_258.loop_step, _x_259.loop_step) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_x_258.result, _x_259.result);
+}
+function _M0IP39XinOrigin9moon__cel3ast8ExprKindPB2Eq5equal(_x_138, _x_139) {
+  switch (_x_138.$tag) {
+    case 0: {
+      const _Literal = _x_138;
+      const _$42$x0_140 = _Literal._0;
+      if (_x_139.$tag === 0) {
+        const _Literal$2 = _x_139;
+        const _$42$y0_141 = _Literal$2._0;
+        return _M0IP39XinOrigin9moon__cel3ast7LiteralPB2Eq5equal(_$42$x0_140, _$42$y0_141);
+      } else {
+        return false;
+      }
+    }
+    case 1: {
+      const _Ident = _x_138;
+      const _$42$x0_142 = _Ident._0;
+      if (_x_139.$tag === 1) {
+        const _Ident$2 = _x_139;
+        const _$42$y0_143 = _Ident$2._0;
+        return _$42$x0_142 === _$42$y0_143;
+      } else {
+        return false;
+      }
+    }
+    case 2: {
+      const _Unary = _x_138;
+      const _$42$x0_144 = _Unary._0;
+      const _$42$x1_145 = _Unary._1;
+      if (_x_139.$tag === 2) {
+        const _Unary$2 = _x_139;
+        const _$42$y0_146 = _Unary$2._0;
+        const _$42$y1_147 = _Unary$2._1;
+        return _M0IP39XinOrigin9moon__cel3ast7UnaryOpPB2Eq5equal(_$42$x0_144, _$42$y0_146) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x1_145, _$42$y1_147);
+      } else {
+        return false;
+      }
+    }
+    case 3: {
+      const _Binary = _x_138;
+      const _$42$x0_148 = _Binary._0;
+      const _$42$x1_149 = _Binary._1;
+      const _$42$x2_150 = _Binary._2;
+      if (_x_139.$tag === 3) {
+        const _Binary$2 = _x_139;
+        const _$42$y0_151 = _Binary$2._0;
+        const _$42$y1_152 = _Binary$2._1;
+        const _$42$y2_153 = _Binary$2._2;
+        return _M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(_$42$x0_148, _$42$y0_151) && (_M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x1_149, _$42$y1_152) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x2_150, _$42$y2_153));
+      } else {
+        return false;
+      }
+    }
+    case 4: {
+      const _Ternary = _x_138;
+      const _$42$x0_154 = _Ternary._0;
+      const _$42$x1_155 = _Ternary._1;
+      const _$42$x2_156 = _Ternary._2;
+      if (_x_139.$tag === 4) {
+        const _Ternary$2 = _x_139;
+        const _$42$y0_157 = _Ternary$2._0;
+        const _$42$y1_158 = _Ternary$2._1;
+        const _$42$y2_159 = _Ternary$2._2;
+        return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x0_154, _$42$y0_157) && (_M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x1_155, _$42$y1_158) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x2_156, _$42$y2_159));
+      } else {
+        return false;
+      }
+    }
+    case 5: {
+      const _Select = _x_138;
+      const _$42$x0_160 = _Select._0;
+      const _$42$x1_161 = _Select._1;
+      const _$42$x2_162 = _Select._2;
+      if (_x_139.$tag === 5) {
+        const _Select$2 = _x_139;
+        const _$42$y0_163 = _Select$2._0;
+        const _$42$y1_164 = _Select$2._1;
+        const _$42$y2_165 = _Select$2._2;
+        return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x0_160, _$42$y0_163) && (_$42$x1_161 === _$42$y1_164 && _$42$x2_162 === _$42$y2_165);
+      } else {
+        return false;
+      }
+    }
+    case 6: {
+      const _SelectOpt = _x_138;
+      const _$42$x0_166 = _SelectOpt._0;
+      const _$42$x1_167 = _SelectOpt._1;
+      if (_x_139.$tag === 6) {
+        const _SelectOpt$2 = _x_139;
+        const _$42$y0_168 = _SelectOpt$2._0;
+        const _$42$y1_169 = _SelectOpt$2._1;
+        return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x0_166, _$42$y0_168) && _$42$x1_167 === _$42$y1_169;
+      } else {
+        return false;
+      }
+    }
+    case 7: {
+      const _Index = _x_138;
+      const _$42$x0_170 = _Index._0;
+      const _$42$x1_171 = _Index._1;
+      if (_x_139.$tag === 7) {
+        const _Index$2 = _x_139;
+        const _$42$y0_172 = _Index$2._0;
+        const _$42$y1_173 = _Index$2._1;
+        return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x0_170, _$42$y0_172) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x1_171, _$42$y1_173);
+      } else {
+        return false;
+      }
+    }
+    case 8: {
+      const _IndexOpt = _x_138;
+      const _$42$x0_174 = _IndexOpt._0;
+      const _$42$x1_175 = _IndexOpt._1;
+      if (_x_139.$tag === 8) {
+        const _IndexOpt$2 = _x_139;
+        const _$42$y0_176 = _IndexOpt$2._0;
+        const _$42$y1_177 = _IndexOpt$2._1;
+        return _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x0_174, _$42$y0_176) && _M0IP39XinOrigin9moon__cel3ast4ExprPB2Eq5equal(_$42$x1_175, _$42$y1_177);
+      } else {
+        return false;
+      }
+    }
+    case 9: {
+      const _Call = _x_138;
+      const _$42$x0_178 = _Call._0;
+      const _$42$x1_179 = _Call._1;
+      const _$42$x2_180 = _Call._2;
+      if (_x_139.$tag === 9) {
+        const _Call$2 = _x_139;
+        const _$42$y0_181 = _Call$2._0;
+        const _$42$y1_182 = _Call$2._1;
+        const _$42$y2_183 = _Call$2._2;
+        return _M0IPC16option6OptionPB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprE(_$42$x0_178, _$42$y0_181) && (_$42$x1_179 === _$42$y1_182 && _M0IPC15array5ArrayPB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprE(_$42$x2_180, _$42$y2_183));
+      } else {
+        return false;
+      }
+    }
+    case 10: {
+      const _List = _x_138;
+      const _$42$x0_184 = _List._0;
+      if (_x_139.$tag === 10) {
+        const _List$2 = _x_139;
+        const _$42$y0_185 = _List$2._0;
+        return _M0IPC15array5ArrayPB2Eq5equalGRP39XinOrigin9moon__cel3ast4ExprE(_$42$x0_184, _$42$y0_185);
+      } else {
+        return false;
+      }
+    }
+    case 11: {
+      const _Map = _x_138;
+      const _$42$x0_186 = _Map._0;
+      if (_x_139.$tag === 11) {
+        const _Map$2 = _x_139;
+        const _$42$y0_187 = _Map$2._0;
+        return _M0IPC15array5ArrayPB2Eq5equalGURP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast4ExprEE(_$42$x0_186, _$42$y0_187);
+      } else {
+        return false;
+      }
+    }
+    case 12: {
+      const _Struct = _x_138;
+      const _$42$x0_188 = _Struct._0;
+      const _$42$x1_189 = _Struct._1;
+      if (_x_139.$tag === 12) {
+        const _Struct$2 = _x_139;
+        const _$42$y0_190 = _Struct$2._0;
+        const _$42$y1_191 = _Struct$2._1;
+        return _$42$x0_188 === _$42$y0_190 && _M0IPC15array5ArrayPB2Eq5equalGUsRP39XinOrigin9moon__cel3ast4ExprEE(_$42$x1_189, _$42$y1_191);
+      } else {
+        return false;
+      }
+    }
+    default: {
+      const _Comprehension = _x_138;
+      const _$42$x0_192 = _Comprehension._0;
+      if (_x_139.$tag === 13) {
+        const _Comprehension$2 = _x_139;
+        const _$42$y0_193 = _Comprehension$2._0;
+        return _M0IP39XinOrigin9moon__cel3ast17ComprehensionExprPB2Eq5equal(_$42$x0_192, _$42$y0_193);
+      } else {
+        return false;
+      }
+    }
+  }
+}
+function _M0IP39XinOrigin9moon__cel3ast4SpanPB2Eq5equal(_x_78, _x_79) {
+  return _x_78.start === _x_79.start && _x_78.end === _x_79.end && _x_78.line === _x_79.line && _x_78.col === _x_79.col;
 }
 function _M0MP39XinOrigin9moon__cel3ast4Span3new(start, end, line, col) {
   return new _M0TP39XinOrigin9moon__cel3ast4Span(start, end, line, col);
@@ -13390,6 +14188,11 @@ function _M0MP39XinOrigin9moon__cel3ast7CelType7display(self) {
       const _k = _Map._0;
       const _v = _Map._1;
       return `map<${_M0MP39XinOrigin9moon__cel3ast7CelType7display(_k)}, ${_M0MP39XinOrigin9moon__cel3ast7CelType7display(_v)}>`;
+    }
+    case 13: {
+      const _Optional = self;
+      const _inner = _Optional._0;
+      return `optional<${_M0MP39XinOrigin9moon__cel3ast7CelType7display(_inner)}>`;
     }
     default: {
       const _Object = self;
@@ -13551,10 +14354,10 @@ function _M0FP39XinOrigin9moon__cel3ast19escape__cel__string(s) {
             const _p$6 = "\\x";
             sb.val = `${sb.val}${_p$6}`;
             const _tmp$2 = code >> 4 & 15;
-            const _p$7 = _M0MPC13int3Int8to__char(_tmp$2 >>> 0 < _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4473.length ? _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4473.charCodeAt(_tmp$2) : $oob());
+            const _p$7 = _M0MPC13int3Int8to__char(_tmp$2 >>> 0 < _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4838.length ? _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4838.charCodeAt(_tmp$2) : $oob());
             _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$7 === -1 ? $panic() : _p$7);
             const _tmp$3 = code & 15;
-            const _p$8 = _M0MPC13int3Int8to__char(_tmp$3 >>> 0 < _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4473.length ? _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4473.charCodeAt(_tmp$3) : $oob());
+            const _p$8 = _M0MPC13int3Int8to__char(_tmp$3 >>> 0 < _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4838.length ? _M0FP39XinOrigin9moon__cel3ast19escape__cel__stringN3hexS4838.charCodeAt(_tmp$3) : $oob());
             _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$8 === -1 ? $panic() : _p$8);
           } else {
             _M0IPB13StringBuilderPB6Logger11write__char(sb, _decoded_char);
@@ -13595,10 +14398,10 @@ function _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytes(b) {
             const _p$2 = "\\x";
             sb.val = `${sb.val}${_p$2}`;
             const _tmp$2 = v >> 4 & 15;
-            const _p$3 = _M0MPC13int3Int8to__char(_tmp$2 >>> 0 < _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4485.length ? _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4485.charCodeAt(_tmp$2) : $oob());
+            const _p$3 = _M0MPC13int3Int8to__char(_tmp$2 >>> 0 < _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4850.length ? _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4850.charCodeAt(_tmp$2) : $oob());
             _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$3 === -1 ? $panic() : _p$3);
             const _tmp$3 = v & 15;
-            const _p$4 = _M0MPC13int3Int8to__char(_tmp$3 >>> 0 < _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4485.length ? _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4485.charCodeAt(_tmp$3) : $oob());
+            const _p$4 = _M0MPC13int3Int8to__char(_tmp$3 >>> 0 < _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4850.length ? _M0FP39XinOrigin9moon__cel3ast18escape__cel__bytesN3hexS4850.charCodeAt(_tmp$3) : $oob());
             _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$4 === -1 ? $panic() : _p$4);
           }
         }
@@ -13695,12 +14498,24 @@ function _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(self) {
       return _test_only ? `has(${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_target)}.${_field})` : `${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_target)}.${_field}`;
     }
     case 6: {
-      const _Index = _bind;
-      const _target$2 = _Index._0;
-      const _idx = _Index._1;
-      return `${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_target$2)}[${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_idx)}]`;
+      const _SelectOpt = _bind;
+      const _target$2 = _SelectOpt._0;
+      const _field$2 = _SelectOpt._1;
+      return `${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_target$2)}.?${_field$2}`;
     }
     case 7: {
+      const _Index = _bind;
+      const _target$3 = _Index._0;
+      const _idx = _Index._1;
+      return `${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_target$3)}[${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_idx)}]`;
+    }
+    case 8: {
+      const _IndexOpt = _bind;
+      const _target$4 = _IndexOpt._0;
+      const _idx$2 = _IndexOpt._1;
+      return `${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_target$4)}[?${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_idx$2)}]`;
+    }
+    case 9: {
       const _Call = _bind;
       const _recv_opt = _Call._0;
       const _name = _Call._1;
@@ -13721,7 +14536,7 @@ function _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(self) {
           break;
         }
       }
-      const rendered_args = _M0MPC15array5Array4joinGsE(_p, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4492);
+      const rendered_args = _M0MPC15array5Array4joinGsE(_p, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4857);
       if (_recv_opt === undefined) {
         return `${_name}(${rendered_args})`;
       } else {
@@ -13730,7 +14545,7 @@ function _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(self) {
         return `${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_recv)}.${_name}(${rendered_args})`;
       }
     }
-    case 8: {
+    case 10: {
       const _List = _bind;
       const _elems = _List._0;
       const _p$4 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_elems.len);
@@ -13749,9 +14564,9 @@ function _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(self) {
           break;
         }
       }
-      return `[${_M0MPC15array5Array4joinGsE(_p$4, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4493)}]`;
+      return `[${_M0MPC15array5Array4joinGsE(_p$4, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4858)}]`;
     }
-    case 9: {
+    case 11: {
       const _Map = _bind;
       const _entries = _Map._0;
       const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_entries.len);
@@ -13771,9 +14586,9 @@ function _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(self) {
         }
       }
       const parts = _p$7;
-      return `{${_M0MPC15array5Array4joinGsE(parts, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4494)}}`;
+      return `{${_M0MPC15array5Array4joinGsE(parts, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4859)}}`;
     }
-    case 10: {
+    case 12: {
       const _Struct = _bind;
       const _type_name = _Struct._0;
       const _fields = _Struct._1;
@@ -13794,7 +14609,7 @@ function _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(self) {
         }
       }
       const parts$2 = _p$10;
-      return `${_type_name}{${_M0MPC15array5Array4joinGsE(parts$2, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4495)}}`;
+      return `${_type_name}{${_M0MPC15array5Array4joinGsE(parts$2, _M0MP39XinOrigin9moon__cel3ast4Expr6prettyN6recordS4860)}}`;
     }
     default: {
       const _Comprehension = _bind;
@@ -13820,28 +14635,28 @@ function _M0FP39XinOrigin9moon__cel3ast18wrap__if__compound(e) {
   }
   return `(${_M0MP39XinOrigin9moon__cel3ast4Expr6pretty(e)})`;
 }
-function _M0IP39XinOrigin9moon__cel5regex10RegexErrorPC15debug5Debug8to__repr(_x_193) {
-  if (_x_193.$tag === 0) {
-    const _InvalidSyntax = _x_193;
-    const _$42$arg_194 = _InvalidSyntax._0;
-    return _M0MPC15debug4Repr4ctor("InvalidSyntax", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_194) }], 1));
+function _M0IP39XinOrigin9moon__cel5regex10RegexErrorPC15debug5Debug8to__repr(_x_195) {
+  if (_x_195.$tag === 0) {
+    const _InvalidSyntax = _x_195;
+    const _$42$arg_196 = _InvalidSyntax._0;
+    return _M0MPC15debug4Repr4ctor("InvalidSyntax", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_196) }], 1));
   } else {
-    const _LimitExceeded = _x_193;
-    const _$42$arg_195 = _LimitExceeded._0;
-    return _M0MPC15debug4Repr4ctor("LimitExceeded", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_195) }], 1));
+    const _LimitExceeded = _x_195;
+    const _$42$arg_197 = _LimitExceeded._0;
+    return _M0MPC15debug4Repr4ctor("LimitExceeded", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_197) }], 1));
   }
 }
 function _M0FP39XinOrigin9moon__cel5regex15is__ascii__word(c) {
   return c >= 48 && c <= 57 || (c >= 65 && c <= 90 || (c >= 97 && c <= 122 || c === 95));
 }
 function _M0FP39XinOrigin9moon__cel5regex13digit__ranges() {
-  return new _M0TPB5ArrayGUiiEE([_M0FP39XinOrigin9moon__cel5regex13digit__rangesN5tupleS4564], 1);
+  return new _M0TPB5ArrayGUiiEE([_M0FP39XinOrigin9moon__cel5regex13digit__rangesN5tupleS4935], 1);
 }
 function _M0FP39XinOrigin9moon__cel5regex12word__ranges() {
-  return new _M0TPB5ArrayGUiiEE([_M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4565, _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4566, _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4567, _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4568], 4);
+  return new _M0TPB5ArrayGUiiEE([_M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4936, _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4937, _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4938, _M0FP39XinOrigin9moon__cel5regex12word__rangesN5tupleS4939], 4);
 }
 function _M0FP39XinOrigin9moon__cel5regex13space__ranges() {
-  return new _M0TPB5ArrayGUiiEE([_M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4569, _M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4570], 2);
+  return new _M0TPB5ArrayGUiiEE([_M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4940, _M0FP39XinOrigin9moon__cel5regex13space__rangesN5tupleS4941], 2);
 }
 function _M0FP39XinOrigin9moon__cel5regex14append__ranges(dst, src) {
   const _bind = src.len;
@@ -13915,7 +14730,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digits(self, count
           }
           break _L;
         }
-        return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4586;
+        return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digitsN6constrS4957;
       }
       _tmp = _ + 1 | 0;
       continue;
@@ -13928,25 +14743,25 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__hex__digits(self, count
 function _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__class(self, in_class) {
   const _bind = _M0MP39XinOrigin9moon__cel5regex6Parser4next(self);
   if (_bind === undefined) {
-    return _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4597;
+    return _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4968;
   } else {
     const _Some = _bind;
     const _x = _Some;
     switch (_x) {
       case 110: {
-        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4598, _1: undefined, _2: false });
+        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4969, _1: undefined, _2: false });
       }
       case 114: {
-        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4599, _1: undefined, _2: false });
+        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4970, _1: undefined, _2: false });
       }
       case 116: {
-        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4600, _1: undefined, _2: false });
+        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4971, _1: undefined, _2: false });
       }
       case 102: {
-        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4601, _1: undefined, _2: false });
+        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4972, _1: undefined, _2: false });
       }
       case 118: {
-        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4602, _1: undefined, _2: false });
+        return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4973, _1: undefined, _2: false });
       }
       case 100: {
         return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: undefined, _1: _M0FP39XinOrigin9moon__cel5regex13digit__ranges(), _2: false });
@@ -13980,7 +14795,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__class
       }
       default: {
         if (!in_class && (_x >= 49 && _x <= 57)) {
-          return _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4604;
+          return _M0MP39XinOrigin9moon__cel5regex6Parser30parse__escape__char__or__classN6constrS4975;
         }
         return new _M0DTPB6ResultGUOiORPB5ArrayGUiiEEbERP39XinOrigin9moon__cel5regex10RegexErrorE2Ok({ _0: _x, _1: undefined, _2: false });
       }
@@ -14018,7 +14833,7 @@ function _M0FP39XinOrigin9moon__cel5regex14invert__ranges(src) {
 }
 function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__class(self) {
   let negated = false;
-  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4626)) {
+  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4997)) {
     negated = true;
     self.pos = self.pos + 1 | 0;
   }
@@ -14027,7 +14842,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__class(self) {
   while (true) {
     const _bind = _M0MP39XinOrigin9moon__cel5regex6Parser4peek(self);
     if (_bind === undefined) {
-      return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4628;
+      return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4999;
     } else {
       const _Some = _bind;
       const _x = _Some;
@@ -14040,7 +14855,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__class(self) {
     }
     first = false;
     let start_opt;
-    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4629)) {
+    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5000)) {
       self.pos = self.pos + 1 | 0;
       _L: {
         _L$2: {
@@ -14093,7 +14908,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__class(self) {
       const _Some = start_opt;
       const _lo = _Some;
       let _tmp;
-      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4630)) {
+      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5001)) {
         let _tmp$2;
         if ((self.pos + 1 | 0) < self.chars.len) {
           const _bind$2 = self.chars;
@@ -14112,7 +14927,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__class(self) {
       if (_tmp) {
         self.pos = self.pos + 1 | 0;
         let hi;
-        if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4631)) {
+        if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5002)) {
           self.pos = self.pos + 1 | 0;
           _L: {
             _L$2: {
@@ -14138,19 +14953,19 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__class(self) {
               }
               break _L;
             }
-            return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4633;
+            return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5004;
           }
         } else {
           const _bind$2 = _M0MP39XinOrigin9moon__cel5regex6Parser4next(self);
           if (_bind$2 === undefined) {
-            return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4635;
+            return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5006;
           } else {
             const _Some$2 = _bind$2;
             hi = _Some$2;
           }
         }
         if (hi < _lo) {
-          return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS4637;
+          return _M0MP39XinOrigin9moon__cel5regex6Parser18parse__char__classN6constrS5008;
         }
         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(ranges, { _0: _lo, _1: hi });
       } else {
@@ -14191,6 +15006,11 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser15parse__int__opt(self) {
   return self.pos === start ? undefined : acc;
 }
 function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__expr(self) {
+  self.depth = self.depth + 1 | 0;
+  if (self.depth > 128) {
+    self.depth = self.depth - 1 | 0;
+    return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS5059;
+  }
   const branches = new _M0TPB5ArrayGRP39XinOrigin9moon__cel5regex7AstNodeE([], 0);
   const _bind = _M0MP39XinOrigin9moon__cel5regex6Parser13parse__concat(self);
   if (_bind.$tag === 1) {
@@ -14200,10 +15020,11 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__expr(self) {
   } else {
     const _Err = _bind;
     const _e = _Err._0;
+    self.depth = self.depth - 1 | 0;
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
   }
   while (true) {
-    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS4687)) {
+    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__exprN6constrS5060)) {
       self.pos = self.pos + 1 | 0;
       const _bind$2 = _M0MP39XinOrigin9moon__cel5regex6Parser13parse__concat(self);
       if (_bind$2.$tag === 1) {
@@ -14213,6 +15034,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__expr(self) {
       } else {
         const _Err = _bind$2;
         const _e = _Err._0;
+        self.depth = self.depth - 1 | 0;
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
       }
       continue;
@@ -14220,6 +15042,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__expr(self) {
       break;
     }
   }
+  self.depth = self.depth - 1 | 0;
   if (branches.len === 1) {
     if (0 >= branches.len) {
       $panic();
@@ -14306,7 +15129,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantified(self) {
           switch (_x) {
             case 42: {
               self.pos = self.pos + 1 | 0;
-              if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4713)) {
+              if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5086)) {
                 self.pos = self.pos + 1 | 0;
               }
               node = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Repeat(node, 0, undefined);
@@ -14314,7 +15137,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantified(self) {
             }
             case 43: {
               self.pos = self.pos + 1 | 0;
-              if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4714)) {
+              if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5087)) {
                 self.pos = self.pos + 1 | 0;
               }
               node = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Repeat(node, 1, undefined);
@@ -14322,10 +15145,10 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantified(self) {
             }
             case 63: {
               self.pos = self.pos + 1 | 0;
-              if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4715)) {
+              if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5088)) {
                 self.pos = self.pos + 1 | 0;
               }
-              node = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Repeat(node, 0, _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4716);
+              node = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Repeat(node, 0, _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5089);
               break;
             }
             case 123: {
@@ -14339,9 +15162,9 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantified(self) {
                 const _Some$2 = _bind$3;
                 const _min_rep = _Some$2;
                 let max_rep;
-                if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4717)) {
+                if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5090)) {
                   self.pos = self.pos + 1 | 0;
-                  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4718)) {
+                  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5091)) {
                     max_rep = undefined;
                   } else {
                     const _bind$4 = _M0MP39XinOrigin9moon__cel5regex6Parser15parse__int__opt(self);
@@ -14357,26 +15180,26 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantified(self) {
                 } else {
                   max_rep = _min_rep;
                 }
-                if (_M0IP016_24default__implPB2Eq10not__equalGOiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4719)) {
+                if (_M0IP016_24default__implPB2Eq10not__equalGOiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5092)) {
                   self.pos = saved;
                   break _L;
                 }
                 self.pos = self.pos + 1 | 0;
-                if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4720)) {
+                if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5093)) {
                   self.pos = self.pos + 1 | 0;
                 }
                 if (_min_rep > 1000) {
-                  return _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4722;
+                  return _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5095;
                 }
                 if (max_rep === undefined) {
                 } else {
                   const _Some$3 = max_rep;
                   const _mx = _Some$3;
                   if (_mx > 1000) {
-                    return _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4724;
+                    return _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5097;
                   }
                   if (_mx < _min_rep) {
-                    return _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS4726;
+                    return _M0MP39XinOrigin9moon__cel5regex6Parser17parse__quantifiedN6constrS5099;
                   }
                 }
                 node = new _M0DTP39XinOrigin9moon__cel5regex7AstNode6Repeat(node, _min_rep, max_rep);
@@ -14400,7 +15223,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atom(self) {
   _L: {
     const _bind = _M0MP39XinOrigin9moon__cel5regex6Parser4next(self);
     if (_bind === undefined) {
-      return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4751;
+      return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5124;
     } else {
       const _Some = _bind;
       const _x = _Some;
@@ -14437,19 +15260,19 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atom(self) {
               switch (_x$2) {
                 case 65: {
                   self.pos = self.pos + 1 | 0;
-                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4755;
+                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5128;
                 }
                 case 122: {
                   self.pos = self.pos + 1 | 0;
-                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4757;
+                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5130;
                 }
                 case 98: {
                   self.pos = self.pos + 1 | 0;
-                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4759;
+                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5132;
                 }
                 case 66: {
                   self.pos = self.pos + 1 | 0;
-                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4761;
+                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5134;
                 }
                 default: {
                   break _L$2;
@@ -14489,15 +15312,15 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atom(self) {
               }
             }
           }
-          return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4753;
+          return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5126;
         }
         case 40: {
           const prev_ci = self.case_insensitive;
           const prev_ds = self.dotall;
           const prev_ml = self.multiline;
-          if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4762)) {
+          if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5135)) {
             self.pos = self.pos + 1 | 0;
-            if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4763)) {
+            if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5regex6Parser4peek(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5136)) {
               self.pos = self.pos + 1 | 0;
             } else {
               let enable = true;
@@ -14558,7 +15381,7 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atom(self) {
                     }
                     break _L$5;
                   }
-                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4765;
+                  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5138;
                 }
                 continue;
               }
@@ -14574,8 +15397,8 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atom(self) {
             const _e = _Err._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex7AstNodeRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
           }
-          if (_M0IP016_24default__implPB2Eq10not__equalGOiE(_M0MP39XinOrigin9moon__cel5regex6Parser4next(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4766)) {
-            return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4768;
+          if (_M0IP016_24default__implPB2Eq10not__equalGOiE(_M0MP39XinOrigin9moon__cel5regex6Parser4next(self), _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5139)) {
+            return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5141;
           }
           self.case_insensitive = prev_ci;
           self.dotall = prev_ds;
@@ -14588,7 +15411,21 @@ function _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atom(self) {
       }
     }
   }
-  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS4749;
+  return _M0MP39XinOrigin9moon__cel5regex6Parser11parse__atomN6constrS5122;
+}
+function _M0MP39XinOrigin9moon__cel5regex8Compiler4tick(self) {
+  self.steps = self.steps + 1 | 0;
+  if (self.steps > self.max_steps) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "regex compilation exceeded maximum step budget (";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MPC13int3Int18to__string_2einner(self.max_steps, 10));
+    const _p$2 = ")";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    return new _M0DTPB6ResultGuRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(new _M0DTP39XinOrigin9moon__cel5regex10RegexError13LimitExceeded(_string_builder.val));
+  } else {
+    return new _M0DTPB6ResultGuRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(undefined);
+  }
 }
 function _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, inst) {
   if (self.insts.len >= self.max_states) {
@@ -14605,38 +15442,59 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, inst) {
   return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(idx);
 }
 function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, next_state) {
+  const _bind = _M0MP39XinOrigin9moon__cel5regex8Compiler4tick(self);
+  if (_bind.$tag === 1) {
+  } else {
+    const _Err = _bind;
+    const _e = _Err._0;
+    return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
+  }
+  self.depth = self.depth + 1 | 0;
+  if (self.depth > 128) {
+    self.depth = self.depth - 1 | 0;
+    return _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__nodeN6constrS5187;
+  }
+  let res;
   switch (node.$tag) {
     case 0: {
-      return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(next_state);
+      res = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(next_state);
+      break;
     }
     case 1: {
       const _Atom = node;
       const _m = _Atom._0;
-      return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst7Consume(_m, next_state));
+      res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst7Consume(_m, next_state));
+      break;
     }
     case 2: {
       const _Assert = node;
       const _kind = _Assert._0;
       switch (_kind) {
         case 0: {
-          return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst11AssertStart(false, next_state));
+          res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst11AssertStart(false, next_state));
+          break;
         }
         case 1: {
-          return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst11AssertStart(true, next_state));
+          res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst11AssertStart(true, next_state));
+          break;
         }
         case 2: {
-          return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst9AssertEnd(false, next_state));
+          res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst9AssertEnd(false, next_state));
+          break;
         }
         case 3: {
-          return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst9AssertEnd(true, next_state));
+          res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst9AssertEnd(true, next_state));
+          break;
         }
         case 4: {
-          return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst18AssertWordBoundary(false, next_state));
+          res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst18AssertWordBoundary(false, next_state));
+          break;
         }
         default: {
-          return _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst18AssertWordBoundary(true, next_state));
+          res = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst18AssertWordBoundary(true, next_state));
         }
       }
+      break;
     }
     case 3: {
       const _Concat = node;
@@ -14645,17 +15503,17 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
       let i = _parts.len - 1 | 0;
       while (true) {
         if (i >= 0) {
-          const _bind = i;
-          if (_bind < 0 || _bind >= _parts.len) {
+          const _bind$2 = i;
+          if (_bind$2 < 0 || _bind$2 >= _parts.len) {
             $panic();
           }
-          const _bind$2 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _parts.buf[_bind], cur);
+          const _bind$3 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _parts.buf[_bind$2], cur);
           let _tmp;
-          if (_bind$2.$tag === 1) {
-            const _Ok = _bind$2;
+          if (_bind$3.$tag === 1) {
+            const _Ok = _bind$3;
             _tmp = _Ok._0;
           } else {
-            const _Err = _bind$2;
+            const _Err = _bind$3;
             const _e = _Err._0;
             return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
           }
@@ -14666,7 +15524,8 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
           break;
         }
       }
-      return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(cur);
+      res = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(cur);
+      break;
     }
     case 4: {
       const _Alt = node;
@@ -14674,44 +15533,44 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
       if (_branches.len === 0) {
         return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(next_state);
       }
-      const _bind = _branches.len - 1 | 0;
-      if (_bind < 0 || _bind >= _branches.len) {
+      const _bind$2 = _branches.len - 1 | 0;
+      if (_bind$2 < 0 || _bind$2 >= _branches.len) {
         $panic();
       }
-      const _bind$2 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _branches.buf[_bind], next_state);
+      const _bind$3 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _branches.buf[_bind$2], next_state);
       let cur$2;
-      if (_bind$2.$tag === 1) {
-        const _Ok = _bind$2;
+      if (_bind$3.$tag === 1) {
+        const _Ok = _bind$3;
         cur$2 = _Ok._0;
       } else {
-        const _Err = _bind$2;
+        const _Err = _bind$3;
         const _e = _Err._0;
         return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
       }
       let i$2 = _branches.len - 2 | 0;
       while (true) {
         if (i$2 >= 0) {
-          const _bind$3 = i$2;
-          if (_bind$3 < 0 || _bind$3 >= _branches.len) {
+          const _bind$4 = i$2;
+          if (_bind$4 < 0 || _bind$4 >= _branches.len) {
             $panic();
           }
-          const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _branches.buf[_bind$3], next_state);
+          const _bind$5 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _branches.buf[_bind$4], next_state);
           let lhs;
-          if (_bind$4.$tag === 1) {
-            const _Ok = _bind$4;
+          if (_bind$5.$tag === 1) {
+            const _Ok = _bind$5;
             lhs = _Ok._0;
           } else {
-            const _Err = _bind$4;
+            const _Err = _bind$5;
             const _e = _Err._0;
             return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
           }
-          const _bind$5 = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(lhs, cur$2));
+          const _bind$6 = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(lhs, cur$2));
           let _tmp;
-          if (_bind$5.$tag === 1) {
-            const _Ok = _bind$5;
+          if (_bind$6.$tag === 1) {
+            const _Ok = _bind$6;
             _tmp = _Ok._0;
           } else {
-            const _Err = _bind$5;
+            const _Err = _bind$6;
             const _e = _Err._0;
             return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
           }
@@ -14722,7 +15581,8 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
           break;
         }
       }
-      return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(cur$2);
+      res = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(cur$2);
+      break;
     }
     default: {
       const _Repeat = node;
@@ -14731,32 +15591,32 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
       const _max_opt = _Repeat._2;
       let cur$3;
       if (_max_opt === undefined) {
-        const _bind$3 = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(0, next_state));
+        const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(0, next_state));
         let split_idx;
-        if (_bind$3.$tag === 1) {
-          const _Ok = _bind$3;
-          split_idx = _Ok._0;
-        } else {
-          const _Err = _bind$3;
-          const _e = _Err._0;
-          return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
-        }
-        const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _inner, split_idx);
-        let body_start;
         if (_bind$4.$tag === 1) {
           const _Ok = _bind$4;
-          body_start = _Ok._0;
+          split_idx = _Ok._0;
         } else {
           const _Err = _bind$4;
           const _e = _Err._0;
           return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
         }
-        const _bind$5 = self.insts;
-        const _bind$6 = new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(body_start, next_state);
-        if (split_idx < 0 || split_idx >= _bind$5.len) {
+        const _bind$5 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _inner, split_idx);
+        let body_start;
+        if (_bind$5.$tag === 1) {
+          const _Ok = _bind$5;
+          body_start = _Ok._0;
+        } else {
+          const _Err = _bind$5;
+          const _e = _Err._0;
+          return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
+        }
+        const _bind$6 = self.insts;
+        const _bind$7 = new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(body_start, next_state);
+        if (split_idx < 0 || split_idx >= _bind$6.len) {
           $panic();
         }
-        _bind$5.buf[split_idx] = _bind$6;
+        _bind$6.buf[split_idx] = _bind$7;
         cur$3 = split_idx;
       } else {
         const _Some = _max_opt;
@@ -14767,23 +15627,23 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
         while (true) {
           const _ = _tmp;
           if (_ < extra) {
-            const _bind$3 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _inner, opt_cur);
+            const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _inner, opt_cur);
             let body_s;
-            if (_bind$3.$tag === 1) {
-              const _Ok = _bind$3;
+            if (_bind$4.$tag === 1) {
+              const _Ok = _bind$4;
               body_s = _Ok._0;
             } else {
-              const _Err = _bind$3;
+              const _Err = _bind$4;
               const _e = _Err._0;
               return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
             }
-            const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(body_s, next_state));
+            const _bind$5 = _M0MP39XinOrigin9moon__cel5regex8Compiler4emit(self, new _M0DTP39XinOrigin9moon__cel5regex7NfaInst5Split(body_s, next_state));
             let _tmp$2;
-            if (_bind$4.$tag === 1) {
-              const _Ok = _bind$4;
+            if (_bind$5.$tag === 1) {
+              const _Ok = _bind$5;
               _tmp$2 = _Ok._0;
             } else {
-              const _Err = _bind$4;
+              const _Err = _bind$5;
               const _e = _Err._0;
               return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
             }
@@ -14800,14 +15660,23 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
       while (true) {
         const _ = _tmp;
         if (_ < _min_rep) {
-          const _bind$3 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _inner, cur$3);
+          const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler4tick(self);
+          if (_bind$4.$tag === 1) {
+          } else {
+            const _Err = _bind$4;
+            const _e = _Err._0;
+            self.depth = self.depth - 1 | 0;
+            return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
+          }
+          const _bind$5 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, _inner, cur$3);
           let _tmp$2;
-          if (_bind$3.$tag === 1) {
-            const _Ok = _bind$3;
+          if (_bind$5.$tag === 1) {
+            const _Ok = _bind$5;
             _tmp$2 = _Ok._0;
           } else {
-            const _Err = _bind$3;
+            const _Err = _bind$5;
             const _e = _Err._0;
+            self.depth = self.depth - 1 | 0;
             return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
           }
           cur$3 = _tmp$2;
@@ -14817,9 +15686,11 @@ function _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(self, node, ne
           break;
         }
       }
-      return new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(cur$3);
+      res = new _M0DTPB6ResultGiRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(cur$3);
     }
   }
+  self.depth = self.depth - 1 | 0;
+  return res;
 }
 function _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einner(pattern, max_states) {
   const pat = _M0MPC16string10StringView9to__owned(pattern);
@@ -14863,7 +15734,7 @@ function _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einner(pattern, max_st
       break;
     }
   }
-  const parser = new _M0TP39XinOrigin9moon__cel5regex6Parser(chars, 0, false, false, false);
+  const parser = new _M0TP39XinOrigin9moon__cel5regex6Parser(chars, 0, 0, false, false, false);
   const _bind$2 = _M0MP39XinOrigin9moon__cel5regex6Parser11parse__expr(parser);
   let ast;
   if (_bind$2.$tag === 1) {
@@ -14875,21 +15746,20 @@ function _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einner(pattern, max_st
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex5RegexRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
   }
   if (parser.pos < chars.len) {
-    return _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS4887;
+    return _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einnerN6constrS5271;
   }
-  const _bind$3 = new _M0TPB5ArrayGRP39XinOrigin9moon__cel5regex7NfaInstE([_M0DTP39XinOrigin9moon__cel5regex7NfaInst5Match__], 1);
-  const comp = new _M0TP39XinOrigin9moon__cel5regex8Compiler(_bind$3, max_states);
-  const _bind$4 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(comp, ast, 0);
+  const comp = new _M0TP39XinOrigin9moon__cel5regex8Compiler(new _M0TPB5ArrayGRP39XinOrigin9moon__cel5regex7NfaInstE([_M0DTP39XinOrigin9moon__cel5regex7NfaInst5Match__], 1), max_states, 0, Math.imul(max_states, 4) | 0, 0);
+  const _bind$3 = _M0MP39XinOrigin9moon__cel5regex8Compiler13compile__node(comp, ast, 0);
   let start;
-  if (_bind$4.$tag === 1) {
-    const _Ok = _bind$4;
+  if (_bind$3.$tag === 1) {
+    const _Ok = _bind$3;
     start = _Ok._0;
   } else {
-    const _Err = _bind$4;
+    const _Err = _bind$3;
     const _e = _Err._0;
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex5RegexRP39XinOrigin9moon__cel5regex10RegexErrorE3Err(_e);
   }
-  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex5RegexRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(new _M0TP39XinOrigin9moon__cel5regex5Regex(_bind$3, start, pat));
+  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5regex5RegexRP39XinOrigin9moon__cel5regex10RegexErrorE2Ok(new _M0TP39XinOrigin9moon__cel5regex5Regex(comp.insts, start, pat));
 }
 function _M0FP39XinOrigin9moon__cel5regex13matches__char(m, code) {
   switch (m.$tag) {
@@ -14909,7 +15779,7 @@ function _M0FP39XinOrigin9moon__cel5regex13matches__char(m, code) {
       const _negated = _Class._0;
       const _ranges = _Class._1;
       const _ci$2 = _Class._2;
-      const c_norm = _ci$2 ? (code >= 65 && code <= 90 ? code + 32 | 0 : code) : code;
+      const alt_code = _ci$2 ? (code >= 65 && code <= 90 ? code + 32 | 0 : code >= 97 && code <= 122 ? code - 32 | 0 : code) : code;
       let hit = false;
       const _bind = _ranges.len;
       const _bind$2 = _ranges.buf;
@@ -14918,20 +15788,9 @@ function _M0FP39XinOrigin9moon__cel5regex13matches__char(m, code) {
         const _ = _tmp;
         if (_ < _bind) {
           const r = _bind$2[_];
-          if (_ci$2) {
-            const _p = r._0;
-            const lo = _p >= 65 && _p <= 90 ? _p + 32 | 0 : _p;
-            const _p$2 = r._1;
-            const hi = _p$2 >= 65 && _p$2 <= 90 ? _p$2 + 32 | 0 : _p$2;
-            if (c_norm >= lo && c_norm <= hi || code >= r._0 && code <= r._1) {
-              hit = true;
-              break;
-            }
-          } else {
-            if (code >= r._0 && code <= r._1) {
-              hit = true;
-              break;
-            }
+          if (code >= r._0 && code <= r._1 || _ci$2 && (alt_code >= r._0 && alt_code <= r._1)) {
+            hit = true;
+            break;
           }
           _tmp = _ + 1 | 0;
           continue;
@@ -15268,6 +16127,19 @@ function _M0FP39XinOrigin9moon__cel7checker14is__assignable(actual, expected) {
           return false;
         }
       }
+      case 13: {
+        const _Optional = actual$2;
+        const _a$2 = _Optional._0;
+        if (expected$2.$tag === 13) {
+          const _Optional$2 = expected$2;
+          const _b = _Optional$2._0;
+          _tmp = _a$2;
+          _tmp$2 = _b;
+          continue _L;
+        } else {
+          return false;
+        }
+      }
       default: {
         return false;
       }
@@ -15278,39 +16150,148 @@ function _M0FP39XinOrigin9moon__cel7checker12unify__types(a, b) {
   if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(a, b)) {
     return a;
   }
-  if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(a, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__) || _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(b, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__)) {
-    return _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
-  }
   _L: {
-    switch (a.$tag) {
-      case 11: {
-        const _List = a;
-        const _ea = _List._0;
-        if (b.$tag === 11) {
-          const _List$2 = b;
-          const _eb = _List$2._0;
-          return new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_M0FP39XinOrigin9moon__cel7checker12unify__types(_ea, _eb));
-        } else {
-          break _L;
+    let va;
+    let ka;
+    let kb;
+    let vb;
+    _L$2: {
+      let va$2;
+      let ka$2;
+      _L$3: {
+        switch (a.$tag) {
+          case 11: {
+            const _List = a;
+            const _x = _List._0;
+            if (_x.$tag === 0) {
+              if (b.$tag === 11) {
+                const _List$2 = b;
+                const _eb = _List$2._0;
+                return new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_eb);
+              } else {
+                break _L;
+              }
+            } else {
+              if (b.$tag === 11) {
+                const _List$2 = b;
+                const _x$2 = _List$2._0;
+                if (_x$2.$tag === 0) {
+                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_x);
+                } else {
+                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_M0FP39XinOrigin9moon__cel7checker12unify__types(_x, _x$2));
+                }
+              } else {
+                break _L;
+              }
+            }
+          }
+          case 12: {
+            const _Map = a;
+            const _x$2 = _Map._0;
+            if (_x$2.$tag === 0) {
+              const _x$3 = _Map._1;
+              if (_x$3.$tag === 0) {
+                if (b.$tag === 12) {
+                  const _Map$2 = b;
+                  const _kb = _Map$2._0;
+                  const _vb = _Map$2._1;
+                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(_kb, _vb);
+                } else {
+                  break _L;
+                }
+              } else {
+                if (b.$tag === 12) {
+                  const _Map$2 = b;
+                  const _x$4 = _Map$2._0;
+                  if (_x$4.$tag === 0) {
+                    const _x$5 = _Map$2._1;
+                    if (_x$5.$tag === 0) {
+                      va$2 = _x$3;
+                      ka$2 = _x$2;
+                      break _L$3;
+                    } else {
+                      va = _x$3;
+                      ka = _x$2;
+                      kb = _x$4;
+                      vb = _x$5;
+                      break _L$2;
+                    }
+                  } else {
+                    const _vb = _Map$2._1;
+                    va = _x$3;
+                    ka = _x$2;
+                    kb = _x$4;
+                    vb = _vb;
+                    break _L$2;
+                  }
+                } else {
+                  break _L;
+                }
+              }
+            } else {
+              const _va = _Map._1;
+              if (b.$tag === 12) {
+                const _Map$2 = b;
+                const _x$3 = _Map$2._0;
+                if (_x$3.$tag === 0) {
+                  const _x$4 = _Map$2._1;
+                  if (_x$4.$tag === 0) {
+                    va$2 = _va;
+                    ka$2 = _x$2;
+                    break _L$3;
+                  } else {
+                    va = _va;
+                    ka = _x$2;
+                    kb = _x$3;
+                    vb = _x$4;
+                    break _L$2;
+                  }
+                } else {
+                  const _vb = _Map$2._1;
+                  va = _va;
+                  ka = _x$2;
+                  kb = _x$3;
+                  vb = _vb;
+                  break _L$2;
+                }
+              } else {
+                break _L;
+              }
+            }
+          }
+          case 13: {
+            const _Optional = a;
+            const _x$3 = _Optional._0;
+            if (_x$3.$tag === 0) {
+              if (b.$tag === 13) {
+                const _Optional$2 = b;
+                const _b = _Optional$2._0;
+                return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_b);
+              } else {
+                break _L;
+              }
+            } else {
+              if (b.$tag === 13) {
+                const _Optional$2 = b;
+                const _x$4 = _Optional$2._0;
+                if (_x$4.$tag === 0) {
+                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_x$3);
+                } else {
+                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0FP39XinOrigin9moon__cel7checker12unify__types(_x$3, _x$4));
+                }
+              } else {
+                break _L;
+              }
+            }
+          }
+          default: {
+            break _L;
+          }
         }
       }
-      case 12: {
-        const _Map = a;
-        const _ka = _Map._0;
-        const _va = _Map._1;
-        if (b.$tag === 12) {
-          const _Map$2 = b;
-          const _kb = _Map$2._0;
-          const _vb = _Map$2._1;
-          return new _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(_M0FP39XinOrigin9moon__cel7checker12unify__types(_ka, _kb), _M0FP39XinOrigin9moon__cel7checker12unify__types(_va, _vb));
-        } else {
-          break _L;
-        }
-      }
-      default: {
-        break _L;
-      }
+      return new _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(ka$2, va$2);
     }
+    return new _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(_M0FP39XinOrigin9moon__cel7checker12unify__types(ka, kb), _M0FP39XinOrigin9moon__cel7checker12unify__types(va, vb));
   }
   return _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
 }
@@ -15877,7 +16858,7 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
     case 1: {
       const _Ident = _bind;
       const _name = _Ident._0;
-      const _bind$2 = _M0MPC16string6String13strip__prefix(_name, _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__exprN6recordS5115);
+      const _bind$2 = _M0MPC16string6String13strip__prefix(_name, _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__exprN6recordS5525);
       let clean;
       if (_bind$2 === undefined) {
         clean = _name;
@@ -15891,7 +16872,7 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
         if (_M0FP39XinOrigin9moon__cel7checker23is__builtin__type__name(clean)) {
           ty = _M0DTP39XinOrigin9moon__cel3ast7CelType4Type__;
         } else {
-          if (clean === "math" || (clean === "base64" || clean === "strings")) {
+          if (clean === "math" || (clean === "base64" || (clean === "strings" || clean === "optional"))) {
             ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType6Object(`__namespace__.${clean}`);
           } else {
             if (self.env.allow_undeclared_vars) {
@@ -15999,11 +16980,20 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       const _test_only = _Select._2;
       const tt$2 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _target);
       switch (tt$2.$tag) {
-        case 13: {
+        case 14: {
           const _Object = tt$2;
           const _schema_name = _Object._0;
           const _bind$4 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(self.env.schemas, _schema_name);
           if (_bind$4 === undefined) {
+            if (!_M0MPC16string6String11has__prefix(_schema_name, _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__exprN6recordS5526) && !self.env.allow_undeclared_vars) {
+              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p = "unregistered object schema '";
+              _string_builder.val = `${_string_builder.val}${_p}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, _schema_name);
+              const _p$2 = "'";
+              _string_builder.val = `${_string_builder.val}${_p$2}`;
+              _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_UNKNOWN_SCHEMA", _string_builder.val, expr.span);
+            }
             ty = _test_only ? _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__ : _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
           } else {
             const _Some = _bind$4;
@@ -16031,7 +17021,17 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
         }
         case 12: {
           const _Map = tt$2;
+          const _k_ty = _Map._0;
           const _val_ty = _Map._1;
+          if (_M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(_k_ty, _M0DTP39XinOrigin9moon__cel3ast7CelType6String__) && _M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(_k_ty, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__)) {
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p = "field selection requires string map keys, got map<";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_k_ty));
+            const _p$2 = ", ...>";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder.val, expr.span);
+          }
           ty = _test_only ? _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__ : _val_ty;
           break;
         }
@@ -16054,39 +17054,116 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       break;
     }
     case 6: {
-      const _Index = _bind;
-      const _target$2 = _Index._0;
-      const _idx = _Index._1;
-      const tt$3 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _target$2);
-      const it$2 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _idx);
+      const _SelectOpt = _bind;
+      const _target$2 = _SelectOpt._0;
+      const _field$2 = _SelectOpt._1;
+      const raw_tt = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _target$2);
+      let tt$3;
+      if (raw_tt.$tag === 13) {
+        const _Optional = raw_tt;
+        tt$3 = _Optional._0;
+      } else {
+        tt$3 = raw_tt;
+      }
       switch (tt$3.$tag) {
+        case 14: {
+          const _Object$2 = tt$3;
+          const _schema_name$2 = _Object$2._0;
+          const _bind$5 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(self.env.schemas, _schema_name$2);
+          if (_bind$5 === undefined) {
+            ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+          } else {
+            const _Some = _bind$5;
+            const _schema = _Some;
+            const _bind$6 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel3ast7CelTypeE(_schema.fields, _field$2);
+            if (_bind$6 === undefined) {
+              const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p$3 = "type '";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _schema_name$2);
+              const _p$4 = "' has no field '";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _field$2);
+              const _p$5 = "'";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+              _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_UNKNOWN_FIELD", _string_builder$2.val, expr.span);
+              ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+            } else {
+              const _Some$2 = _bind$6;
+              const _ft = _Some$2;
+              ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_ft);
+            }
+          }
+          break;
+        }
+        case 12: {
+          const _Map$2 = tt$3;
+          const _k_ty$2 = _Map$2._0;
+          const _val_ty$2 = _Map$2._1;
+          if (_M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(_k_ty$2, _M0DTP39XinOrigin9moon__cel3ast7CelType6String__) && _M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(_k_ty$2, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__)) {
+            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$3 = "optional field selection requires string map keys, got map<";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_k_ty$2));
+            const _p$4 = ", ...>";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$2.val, expr.span);
+          }
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_val_ty$2);
+          break;
+        }
+        case 0: {
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+          break;
+        }
+        default: {
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$3 = "cannot optional-select field '";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _field$2);
+          const _p$4 = "' on type ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(raw_tt));
+          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_INVALID_SELECT", _string_builder$2.val, expr.span);
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+        }
+      }
+      break;
+    }
+    case 7: {
+      const _Index = _bind;
+      const _target$3 = _Index._0;
+      const _idx = _Index._1;
+      const tt$4 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _target$3);
+      const it$2 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _idx);
+      switch (tt$4.$tag) {
         case 11: {
-          const _List = tt$3;
+          const _List = tt$4;
           const _elem = _List._0;
           if (_M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(it$2, _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__) && (_M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(it$2, _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__) && _M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(it$2, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__))) {
-            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-            const _p$3 = "list index must be int or uint, got ";
-            _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
-            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(it$2));
-            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$2.val, _idx.span);
+            const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$5 = "list index must be int or uint, got ";
+            _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(it$2));
+            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$3.val, _idx.span);
           }
           ty = _elem;
           break;
         }
         case 12: {
-          const _Map$2 = tt$3;
-          const _k = _Map$2._0;
-          const _v = _Map$2._1;
+          const _Map$3 = tt$4;
+          const _k = _Map$3._0;
+          const _v = _Map$3._1;
           const cross_int_key = _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(it$2, _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__) && _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_k, _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__) || _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(it$2, _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__) && _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_k, _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__);
           if (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(it$2, _k) && (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(_k, it$2) && !cross_int_key)) {
-            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-            const _p$3 = "map key type mismatch: expected ";
-            _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
-            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_k));
-            const _p$4 = ", got ";
-            _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
-            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(it$2));
-            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$2.val, _idx.span);
+            const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$5 = "map key type mismatch: expected ";
+            _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_k));
+            const _p$6 = ", got ";
+            _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(it$2));
+            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$3.val, _idx.span);
           }
           ty = _v;
           break;
@@ -16096,19 +17173,79 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
           break;
         }
         default: {
-          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$3 = "cannot index into type ";
-          _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(tt$3));
-          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_INVALID_INDEX", _string_builder$2.val, expr.span);
+          const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$5 = "cannot index into type ";
+          _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(tt$4));
+          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_INVALID_INDEX", _string_builder$3.val, expr.span);
           ty = _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
         }
       }
       break;
     }
     case 8: {
-      const _List$2 = _bind;
-      const _elems = _List$2._0;
+      const _IndexOpt = _bind;
+      const _target$4 = _IndexOpt._0;
+      const _idx$2 = _IndexOpt._1;
+      const raw_tt$2 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _target$4);
+      let tt$5;
+      if (raw_tt$2.$tag === 13) {
+        const _Optional = raw_tt$2;
+        tt$5 = _Optional._0;
+      } else {
+        tt$5 = raw_tt$2;
+      }
+      const it$3 = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _idx$2);
+      switch (tt$5.$tag) {
+        case 11: {
+          const _List$2 = tt$5;
+          const _elem$2 = _List$2._0;
+          if (_M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(it$3, _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__) && (_M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(it$3, _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__) && _M0IP016_24default__implPB2Eq10not__equalGRP39XinOrigin9moon__cel3ast7CelTypeE(it$3, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__))) {
+            const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$6 = "optional list index must be int or uint, got ";
+            _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(it$3));
+            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$4.val, _idx$2.span);
+          }
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_elem$2);
+          break;
+        }
+        case 12: {
+          const _Map$4 = tt$5;
+          const _k$2 = _Map$4._0;
+          const _v$2 = _Map$4._1;
+          const cross_int_key$2 = _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(it$3, _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__) && _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_k$2, _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__) || _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(it$3, _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__) && _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_k$2, _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__);
+          if (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(it$3, _k$2) && (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(_k$2, it$3) && !cross_int_key$2)) {
+            const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$6 = "optional map key type mismatch: expected ";
+            _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_k$2));
+            const _p$7 = ", got ";
+            _string_builder$4.val = `${_string_builder$4.val}${_p$7}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(it$3));
+            _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$4.val, _idx$2.span);
+          }
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_v$2);
+          break;
+        }
+        case 0: {
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+          break;
+        }
+        default: {
+          const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$6 = "cannot optional-index into type ";
+          _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(raw_tt$2));
+          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_INVALID_INDEX", _string_builder$4.val, expr.span);
+          ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+        }
+      }
+      break;
+    }
+    case 10: {
+      const _List$3 = _bind;
+      const _elems = _List$3._0;
       if (_elems.len === 0) {
         ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
       } else {
@@ -16116,11 +17253,11 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
           $panic();
         }
         let elem_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _elems.buf[0]);
-        const _bind$5 = _elems.len;
+        const _bind$6 = _elems.len;
         let _tmp = 1;
         while (true) {
           const i = _tmp;
-          if (i < _bind$5) {
+          if (i < _bind$6) {
             if (i < 0 || i >= _elems.len) {
               $panic();
             }
@@ -16136,9 +17273,9 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       }
       break;
     }
-    case 9: {
-      const _Map$3 = _bind;
-      const _entries = _Map$3._0;
+    case 11: {
+      const _Map$5 = _bind;
+      const _entries = _Map$5._0;
       if (_entries.len === 0) {
         ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType3Map(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
       } else {
@@ -16147,11 +17284,11 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
         }
         let k_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _entries.buf[0]._0);
         if (!_M0MP39XinOrigin9moon__cel3ast7CelType12is__map__key(k_ty)) {
-          const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$4 = "illegal CEL map key type: ";
-          _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(k_ty));
-          const _tmp = _string_builder$3.val;
+          const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$7 = "illegal CEL map key type: ";
+          _string_builder$5.val = `${_string_builder$5.val}${_p$7}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(k_ty));
+          const _tmp = _string_builder$5.val;
           if (0 >= _entries.len) {
             $panic();
           }
@@ -16161,21 +17298,21 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
           $panic();
         }
         let v_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _entries.buf[0]._1);
-        const _bind$5 = _entries.len;
+        const _bind$6 = _entries.len;
         let _tmp = 1;
         while (true) {
           const i = _tmp;
-          if (i < _bind$5) {
+          if (i < _bind$6) {
             if (i < 0 || i >= _entries.len) {
               $panic();
             }
             const nk = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _entries.buf[i]._0);
             if (!_M0MP39XinOrigin9moon__cel3ast7CelType12is__map__key(nk)) {
-              const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-              const _p$4 = "illegal CEL map key type: ";
-              _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-              _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(nk));
-              const _tmp$2 = _string_builder$3.val;
+              const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p$7 = "illegal CEL map key type: ";
+              _string_builder$5.val = `${_string_builder$5.val}${_p$7}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(nk));
+              const _tmp$2 = _string_builder$5.val;
               if (i < 0 || i >= _entries.len) {
                 $panic();
               }
@@ -16197,19 +17334,19 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       }
       break;
     }
-    case 10: {
+    case 12: {
       const _Struct = _bind;
       const _type_name = _Struct._0;
       const _fields = _Struct._1;
-      const _bind$5 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(self.env.schemas, _type_name);
-      if (_bind$5 === undefined) {
-        const _bind$6 = _fields.len;
-        const _bind$7 = _fields.buf;
+      const _bind$6 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel7checker12ObjectSchemaE(self.env.schemas, _type_name);
+      if (_bind$6 === undefined) {
+        const _bind$7 = _fields.len;
+        const _bind$8 = _fields.buf;
         let _tmp = 0;
         while (true) {
           const _ = _tmp;
-          if (_ < _bind$6) {
-            const pair = _bind$7[_];
+          if (_ < _bind$7) {
+            const pair = _bind$8[_];
             _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, pair._1);
             _tmp = _ + 1 | 0;
             continue;
@@ -16219,46 +17356,46 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
         }
         ty = new _M0DTP39XinOrigin9moon__cel3ast7CelType6Object(_type_name);
       } else {
-        const _Some = _bind$5;
+        const _Some = _bind$6;
         const _schema = _Some;
-        const _bind$6 = _fields.len;
-        const _bind$7 = _fields.buf;
+        const _bind$7 = _fields.len;
+        const _bind$8 = _fields.buf;
         let _tmp = 0;
         while (true) {
           const _ = _tmp;
-          if (_ < _bind$6) {
-            const pair = _bind$7[_];
+          if (_ < _bind$7) {
+            const pair = _bind$8[_];
             const v_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, pair._1);
-            const _bind$8 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel3ast7CelTypeE(_schema.fields, pair._0);
-            if (_bind$8 === undefined) {
-              const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-              const _p$4 = "type '";
-              _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-              _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _type_name);
-              const _p$5 = "' has no field '";
-              _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
-              _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, pair._0);
-              const _p$6 = "'";
-              _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
-              _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_UNKNOWN_FIELD", _string_builder$3.val, pair._1.span);
+            const _bind$9 = _M0MPB3Map3getGsRP39XinOrigin9moon__cel3ast7CelTypeE(_schema.fields, pair._0);
+            if (_bind$9 === undefined) {
+              const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p$7 = "type '";
+              _string_builder$5.val = `${_string_builder$5.val}${_p$7}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _type_name);
+              const _p$8 = "' has no field '";
+              _string_builder$5.val = `${_string_builder$5.val}${_p$8}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, pair._0);
+              const _p$9 = "'";
+              _string_builder$5.val = `${_string_builder$5.val}${_p$9}`;
+              _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_UNKNOWN_FIELD", _string_builder$5.val, pair._1.span);
             } else {
-              const _Some$2 = _bind$8;
+              const _Some$2 = _bind$9;
               const _expected = _Some$2;
               if (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(v_ty, _expected)) {
-                const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                const _p$4 = "field '";
-                _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-                _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, pair._0);
-                const _p$5 = "' of '";
-                _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
-                _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _type_name);
-                const _p$6 = "' expects ";
-                _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
-                _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_expected));
-                const _p$7 = ", got ";
-                _string_builder$3.val = `${_string_builder$3.val}${_p$7}`;
-                _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(v_ty));
-                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$3.val, pair._1.span);
+                const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$7 = "field '";
+                _string_builder$5.val = `${_string_builder$5.val}${_p$7}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, pair._0);
+                const _p$8 = "' of '";
+                _string_builder$5.val = `${_string_builder$5.val}${_p$8}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _type_name);
+                const _p$9 = "' expects ";
+                _string_builder$5.val = `${_string_builder$5.val}${_p$9}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_expected));
+                const _p$10 = ", got ";
+                _string_builder$5.val = `${_string_builder$5.val}${_p$10}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(v_ty));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$5.val, pair._1.span);
               }
             }
             _tmp = _ + 1 | 0;
@@ -16271,7 +17408,7 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       }
       break;
     }
-    case 7: {
+    case 9: {
       const _Call = _bind;
       const _recv_opt = _Call._0;
       const _name$2 = _Call._1;
@@ -16286,13 +17423,13 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       let iter_ty;
       switch (range_ty.$tag) {
         case 11: {
-          const _List$3 = range_ty;
-          iter_ty = _List$3._0;
+          const _List$4 = range_ty;
+          iter_ty = _List$4._0;
           break;
         }
         case 12: {
-          const _Map$4 = range_ty;
-          iter_ty = _Map$4._0;
+          const _Map$6 = range_ty;
+          iter_ty = _Map$6._0;
           break;
         }
         case 0: {
@@ -16300,29 +17437,29 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
           break;
         }
         default: {
-          const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$4 = "comprehension target must be list or map, got ";
-          _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(range_ty));
-          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$3.val, _comp.iter_range.span);
+          const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$7 = "comprehension target must be list or map, got ";
+          _string_builder$5.val = `${_string_builder$5.val}${_p$7}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(range_ty));
+          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$5.val, _comp.iter_range.span);
           iter_ty = _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
         }
       }
       const accu_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _comp.accu_init);
-      const _bind$6 = [];
-      const accu_scope = _M0MPB3Map3MapGsRP39XinOrigin9moon__cel3ast7CelTypeE(new _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel3ast7CelTypeEE(_bind$6, 0, 0), undefined);
+      const _bind$7 = [];
+      const accu_scope = _M0MPB3Map3MapGsRP39XinOrigin9moon__cel3ast7CelTypeE(new _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel3ast7CelTypeEE(_bind$7, 0, 0), undefined);
       _M0MPB3Map3setGsRP39XinOrigin9moon__cel3ast7CelTypeE(accu_scope, _comp.accu_var, accu_ty);
       _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(self.scopes, accu_scope);
       const cond_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _comp.loop_condition);
       if (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(cond_ty, _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__)) {
-        const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-        const _p$5 = "comprehension loop condition must be bool, got ";
-        _string_builder$4.val = `${_string_builder$4.val}${_p$5}`;
-        _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(cond_ty));
-        _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$4.val, _comp.loop_condition.span);
+        const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$8 = "comprehension loop condition must be bool, got ";
+        _string_builder$6.val = `${_string_builder$6.val}${_p$8}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(cond_ty));
+        _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$6.val, _comp.loop_condition.span);
       }
-      const _bind$7 = [];
-      const iter_scope = _M0MPB3Map3MapGsRP39XinOrigin9moon__cel3ast7CelTypeE(new _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel3ast7CelTypeEE(_bind$7, 0, 0), undefined);
+      const _bind$8 = [];
+      const iter_scope = _M0MPB3Map3MapGsRP39XinOrigin9moon__cel3ast7CelTypeE(new _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel3ast7CelTypeEE(_bind$8, 0, 0), undefined);
       _M0MPB3Map3setGsRP39XinOrigin9moon__cel3ast7CelTypeE(iter_scope, _comp.iter_var, iter_ty);
       _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(self.scopes, iter_scope);
       const step_ty = _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, _comp.loop_step);
@@ -16331,13 +17468,13 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
       _L: {
         _L$2: {
           if (accu_ty.$tag === 11) {
-            const _List$4 = accu_ty;
-            const _x = _List$4._0;
+            const _List$5 = accu_ty;
+            const _x = _List$5._0;
             if (_x.$tag === 0) {
               if (step_ty.$tag === 11) {
-                const _List$5 = step_ty;
-                const _elem$2 = _List$5._0;
-                refined_accu = new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_elem$2);
+                const _List$6 = step_ty;
+                const _elem$3 = _List$6._0;
+                refined_accu = new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_elem$3);
               } else {
                 break _L$2;
               }
@@ -16348,6 +17485,16 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__expr(self, exp
             break _L$2;
           }
           break _L;
+        }
+        if (!_M0FP39XinOrigin9moon__cel7checker14is__assignable(step_ty, accu_ty) && !_M0FP39XinOrigin9moon__cel7checker14is__assignable(accu_ty, step_ty)) {
+          const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$8 = "comprehension step type ";
+          _string_builder$6.val = `${_string_builder$6.val}${_p$8}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(step_ty));
+          const _p$9 = " incompatible with accumulator type ";
+          _string_builder$6.val = `${_string_builder$6.val}${_p$9}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(accu_ty));
+          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder$6.val, _comp.loop_step.span);
         }
         refined_accu = accu_ty;
       }
@@ -16749,6 +17896,109 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState13check__binary(self, o
         }
         return _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__;
       }
+      let ok_eq;
+      if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(lt, rt)) {
+        ok_eq = true;
+      } else {
+        let _tmp;
+        if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(lt, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__)) {
+          _tmp = true;
+        } else {
+          let _tmp$2;
+          if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(rt, _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__)) {
+            _tmp$2 = true;
+          } else {
+            let _tmp$3;
+            if (_M0MP39XinOrigin9moon__cel3ast7CelType11is__numeric(lt) && _M0MP39XinOrigin9moon__cel3ast7CelType11is__numeric(rt)) {
+              _tmp$3 = true;
+            } else {
+              let _tmp$4;
+              _L$4: {
+                _L$5: {
+                  if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(lt, _M0DTP39XinOrigin9moon__cel3ast7CelType4Null__)) {
+                    if (rt.$tag === 14) {
+                      _tmp$4 = true;
+                    } else {
+                      break _L$5;
+                    }
+                  } else {
+                    break _L$5;
+                  }
+                  break _L$4;
+                }
+                _L$6: {
+                  _L$7: {
+                    if (_M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(rt, _M0DTP39XinOrigin9moon__cel3ast7CelType4Null__)) {
+                      if (lt.$tag === 14) {
+                        _tmp$4 = true;
+                      } else {
+                        break _L$7;
+                      }
+                    } else {
+                      break _L$7;
+                    }
+                    break _L$6;
+                  }
+                  _L$8: {
+                    _L$9: {
+                      if (lt.$tag === 11) {
+                        if (rt.$tag === 11) {
+                          _tmp$4 = true;
+                        } else {
+                          break _L$9;
+                        }
+                      } else {
+                        break _L$9;
+                      }
+                      break _L$8;
+                    }
+                    _L$10: {
+                      _L$11: {
+                        if (lt.$tag === 12) {
+                          if (rt.$tag === 12) {
+                            _tmp$4 = true;
+                          } else {
+                            break _L$11;
+                          }
+                        } else {
+                          break _L$11;
+                        }
+                        break _L$10;
+                      }
+                      if (lt.$tag === 13) {
+                        if (rt.$tag === 13) {
+                          _tmp$4 = true;
+                        } else {
+                          _tmp$4 = false;
+                        }
+                      } else {
+                        _tmp$4 = false;
+                      }
+                    }
+                  }
+                }
+              }
+              _tmp$3 = _tmp$4;
+            }
+            _tmp$2 = _tmp$3;
+          }
+          _tmp = _tmp$2;
+        }
+        ok_eq = _tmp;
+      }
+      if (!ok_eq) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "operator '";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast8BinaryOp6symbol(op));
+        const _p$2 = "' cannot compare ";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(lt));
+        const _p$3 = " with ";
+        _string_builder.val = `${_string_builder.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(rt));
+        _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_MISMATCH", _string_builder.val, span);
+      }
       return _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__;
     }
     if (!_M0FP39XinOrigin9moon__cel7checker17is__ordered__type(lt) || !_M0FP39XinOrigin9moon__cel7checker17is__ordered__type(rt)) {
@@ -16945,6 +18195,37 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "int": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 3: {
+                break;
+              }
+              case 4: {
+                break;
+              }
+              case 5: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 8: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "int() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__;
           } else {
             break _L;
@@ -16952,6 +18233,34 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "uint": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 4: {
+                break;
+              }
+              case 3: {
+                break;
+              }
+              case 5: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "uint() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType4Uint__;
           } else {
             break _L;
@@ -16959,6 +18268,34 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "double": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 5: {
+                break;
+              }
+              case 3: {
+                break;
+              }
+              case 4: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "double() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType6Double__;
           } else {
             break _L;
@@ -16966,6 +18303,46 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "string": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 6: {
+                break;
+              }
+              case 2: {
+                break;
+              }
+              case 3: {
+                break;
+              }
+              case 4: {
+                break;
+              }
+              case 5: {
+                break;
+              }
+              case 7: {
+                break;
+              }
+              case 8: {
+                break;
+              }
+              case 9: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "string() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType6String__;
           } else {
             break _L;
@@ -16973,6 +18350,28 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "bytes": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 7: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "bytes() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType5Bytes__;
           } else {
             break _L;
@@ -16980,6 +18379,28 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "bool": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 2: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "bool() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__;
           } else {
             break _L;
@@ -16987,6 +18408,31 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "timestamp": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 8: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 3: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "timestamp() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType9Timestamp__;
           } else {
             break _L;
@@ -16994,6 +18440,28 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
         }
         case "duration": {
           if (arg_types.len === 1) {
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            const _bind = arg_types.buf[0];
+            switch (_bind.$tag) {
+              case 9: {
+                break;
+              }
+              case 6: {
+                break;
+              }
+              case 0: {
+                break;
+              }
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$4 = "duration() does not accept ";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_bind));
+                _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+              }
+            }
             return _M0DTP39XinOrigin9moon__cel3ast7CelType8Duration__;
           } else {
             break _L;
@@ -17114,6 +18582,50 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
             return _M0DTP39XinOrigin9moon__cel3ast7CelType6String__;
           }
           break;
+        }
+        case "optional": {
+          _L: {
+            _L$2: {
+              switch (name) {
+                case "of": {
+                  if (arg_types.len === 1) {
+                    break _L$2;
+                  } else {
+                    break _L;
+                  }
+                }
+                case "ofNonZeroValue": {
+                  if (arg_types.len === 1) {
+                    break _L$2;
+                  } else {
+                    break _L;
+                  }
+                }
+                case "none": {
+                  if (arg_types.len === 0) {
+                    return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+                  } else {
+                    break _L;
+                  }
+                }
+                default: {
+                  break _L;
+                }
+              }
+            }
+            if (0 >= arg_types.len) {
+              $panic();
+            }
+            return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(arg_types.buf[0]);
+          }
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$4 = "unknown optional function 'optional.";
+          _string_builder.val = `${_string_builder.val}${_p$4}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+          const _p$5 = "'";
+          _string_builder.val = `${_string_builder.val}${_p$5}`;
+          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_UNKNOWN_FUNCTION", _string_builder.val, span);
+          return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
         }
       }
     }
@@ -17367,6 +18879,148 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
                       break _L;
                     }
                   }
+                  case "hasValue": {
+                    if (arg_types.len === 0) {
+                      switch (rt.$tag) {
+                        case 13: {
+                          break;
+                        }
+                        case 0: {
+                          break;
+                        }
+                        default: {
+                          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$4 = "hasValue() requires optional receiver, got ";
+                          _string_builder.val = `${_string_builder.val}${_p$4}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(rt));
+                          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+                        }
+                      }
+                      return _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__;
+                    } else {
+                      break _L;
+                    }
+                  }
+                  case "value": {
+                    if (arg_types.len === 0) {
+                      switch (rt.$tag) {
+                        case 13: {
+                          const _Optional = rt;
+                          return _Optional._0;
+                        }
+                        case 0: {
+                          return _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
+                        }
+                        default: {
+                          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$4 = "value() requires optional receiver, got ";
+                          _string_builder.val = `${_string_builder.val}${_p$4}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(rt));
+                          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+                          return _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
+                        }
+                      }
+                    } else {
+                      break _L;
+                    }
+                  }
+                  case "or": {
+                    if (arg_types.len === 1) {
+                      _L$7: {
+                        let a;
+                        _L$8: {
+                          if (0 >= arg_types.len) {
+                            $panic();
+                          }
+                          const _bind$2 = arg_types.buf[0];
+                          switch (rt.$tag) {
+                            case 13: {
+                              const _Optional = rt;
+                              const _a = _Optional._0;
+                              switch (_bind$2.$tag) {
+                                case 13: {
+                                  const _Optional$2 = _bind$2;
+                                  const _b = _Optional$2._0;
+                                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0FP39XinOrigin9moon__cel7checker12unify__types(_a, _b));
+                                }
+                                case 0: {
+                                  a = _a;
+                                  break _L$8;
+                                }
+                                default: {
+                                  break _L$7;
+                                }
+                              }
+                            }
+                            case 0: {
+                              switch (_bind$2.$tag) {
+                                case 13: {
+                                  const _Optional$3 = _bind$2;
+                                  const _a$2 = _Optional$3._0;
+                                  a = _a$2;
+                                  break _L$8;
+                                }
+                                case 0: {
+                                  return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+                                }
+                                default: {
+                                  break _L$7;
+                                }
+                              }
+                            }
+                            default: {
+                              break _L$7;
+                            }
+                          }
+                        }
+                        return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(a);
+                      }
+                      _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", "or() requires (optional<T>, optional<T>)", span);
+                      return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+                    } else {
+                      break _L;
+                    }
+                  }
+                  case "orValue": {
+                    if (arg_types.len === 1) {
+                      switch (rt.$tag) {
+                        case 13: {
+                          const _Optional = rt;
+                          const _x = _Optional._0;
+                          if (_x.$tag === 0) {
+                            if (0 >= arg_types.len) {
+                              $panic();
+                            }
+                            return arg_types.buf[0];
+                          } else {
+                            if (0 >= arg_types.len) {
+                              $panic();
+                            }
+                            return _M0FP39XinOrigin9moon__cel7checker12unify__types(_x, arg_types.buf[0]);
+                          }
+                        }
+                        case 0: {
+                          if (0 >= arg_types.len) {
+                            $panic();
+                          }
+                          return arg_types.buf[0];
+                        }
+                        default: {
+                          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$4 = "orValue() requires optional receiver, got ";
+                          _string_builder.val = `${_string_builder.val}${_p$4}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(rt));
+                          _M0MP39XinOrigin9moon__cel7checker12CheckerState5error(self, "TYPE_NO_OVERLOAD", _string_builder.val, span);
+                          if (0 >= arg_types.len) {
+                            $panic();
+                          }
+                          return arg_types.buf[0];
+                        }
+                      }
+                    } else {
+                      break _L;
+                    }
+                  }
                   default: {
                     break _L;
                   }
@@ -17489,7 +19143,7 @@ function _M0MP39XinOrigin9moon__cel7checker12CheckerState11check__call(self, rec
   }
 }
 function _M0FP39XinOrigin9moon__cel7checker8sat__add(a, b) {
-  return BigInt.asIntN(64, a) >= BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5325) || (BigInt.asIntN(64, b) >= BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5325) || BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5325 - b))) ? _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5325 : BigInt.asUintN(64, a + b);
+  return BigInt.asIntN(64, a) >= BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5817) || (BigInt.asIntN(64, b) >= BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5817) || BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5817 - b))) ? _M0FP39XinOrigin9moon__cel7checker8sat__addN5limitS5817 : BigInt.asUintN(64, a + b);
 }
 function _M0FP39XinOrigin9moon__cel7checker8sat__mul(a, b) {
   if (BigInt.asIntN(64, a) <= BigInt.asIntN(64, 0n) || BigInt.asIntN(64, b) <= BigInt.asIntN(64, 0n)) {
@@ -17498,305 +19152,345 @@ function _M0FP39XinOrigin9moon__cel7checker8sat__mul(a, b) {
     if (b === 0n) {
       $panic();
     }
-    if (BigInt.asIntN(64, a) >= BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel7checker8sat__mulN5limitS5328) / BigInt.asIntN(64, b)))) {
-      return _M0FP39XinOrigin9moon__cel7checker8sat__mulN5limitS5328;
+    if (BigInt.asIntN(64, a) >= BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel7checker8sat__mulN5limitS5820) / BigInt.asIntN(64, b)))) {
+      return _M0FP39XinOrigin9moon__cel7checker8sat__mulN5limitS5820;
     } else {
       return BigInt.asUintN(64, a * b);
     }
   }
 }
 function _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(expr, max_list_size, max_string_size) {
+  let idx;
+  let target;
   _L: {
-    const _bind = expr.kind;
-    switch (_bind.$tag) {
-      case 0: {
-        break _L;
-      }
-      case 1: {
-        break _L;
-      }
-      case 2: {
-        const _Unary = _bind;
-        const _inner = _Unary._1;
-        const c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_inner, max_list_size, max_string_size);
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_M0FP39XinOrigin9moon__cel7checker8sat__add(c.min_cost, 1n), _M0FP39XinOrigin9moon__cel7checker8sat__add(c.max_cost, 1n), c.max_comprehension_depth);
-      }
-      case 3: {
-        const _Binary = _bind;
-        const _op = _Binary._0;
-        const _lhs = _Binary._1;
-        const _rhs = _Binary._2;
-        const lc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_lhs, max_list_size, max_string_size);
-        const rc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_rhs, max_list_size, max_string_size);
-        let op_cost;
-        if (_M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(_op, 11)) {
-          if (10n === 0n) {
-            $panic();
-          }
-          op_cost = BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, max_list_size) / BigInt.asIntN(64, 10n)) + 1n);
-        } else {
-          op_cost = 1n;
-        }
-        let min_c;
-        _L$2: {
-          _L$3: {
-            switch (_op) {
-              case 12: {
-                break _L$3;
-              }
-              case 13: {
-                break _L$3;
-              }
-              default: {
-                min_c = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(lc.min_cost, rc.min_cost), 1n);
-              }
-            }
-            break _L$2;
-          }
-          min_c = _M0FP39XinOrigin9moon__cel7checker8sat__add(lc.min_cost, 1n);
-        }
-        const _tmp = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(lc.max_cost, rc.max_cost), op_cost);
-        const _p = lc.max_comprehension_depth;
-        const _p$2 = rc.max_comprehension_depth;
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(min_c, _tmp, _p >= _p$2 ? _p : _p$2);
-      }
-      case 4: {
-        const _Ternary = _bind;
-        const _cond = _Ternary._0;
-        const _t = _Ternary._1;
-        const _f = _Ternary._2;
-        const cc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_cond, max_list_size, max_string_size);
-        const tc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_t, max_list_size, max_string_size);
-        const fc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_f, max_list_size, max_string_size);
-        const _tmp$2 = cc.min_cost;
-        const _p$3 = tc.min_cost;
-        const _p$4 = fc.min_cost;
-        const _tmp$3 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_tmp$2, BigInt.asIntN(64, _p$3) <= BigInt.asIntN(64, _p$4) ? _p$3 : _p$4);
-        const _tmp$4 = cc.max_cost;
-        const _p$5 = tc.max_cost;
-        const _p$6 = fc.max_cost;
-        const _tmp$5 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(_tmp$4, BigInt.asIntN(64, _p$5) >= BigInt.asIntN(64, _p$6) ? _p$5 : _p$6), 1n);
-        const _p$7 = cc.max_comprehension_depth;
-        const _p$8 = tc.max_comprehension_depth;
-        const _p$9 = fc.max_comprehension_depth;
-        const _p$10 = _p$8 >= _p$9 ? _p$8 : _p$9;
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_tmp$3, _tmp$5, _p$7 >= _p$10 ? _p$7 : _p$10);
-      }
-      case 5: {
-        const _Select = _bind;
-        const _target = _Select._0;
-        const tc$2 = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_target, max_list_size, max_string_size);
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_M0FP39XinOrigin9moon__cel7checker8sat__add(tc$2.min_cost, 1n), _M0FP39XinOrigin9moon__cel7checker8sat__add(tc$2.max_cost, 1n), tc$2.max_comprehension_depth);
-      }
-      case 6: {
-        const _Index = _bind;
-        const _target$2 = _Index._0;
-        const _idx = _Index._1;
-        const tc$3 = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_target$2, max_list_size, max_string_size);
-        const ic = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_idx, max_list_size, max_string_size);
-        const _tmp$6 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(tc$3.min_cost, ic.min_cost), 1n);
-        const _tmp$7 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(tc$3.max_cost, ic.max_cost), 1n);
-        const _p$11 = tc$3.max_comprehension_depth;
-        const _p$12 = ic.max_comprehension_depth;
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_tmp$6, _tmp$7, _p$11 >= _p$12 ? _p$11 : _p$12);
-      }
-      case 8: {
-        const _List = _bind;
-        const _elems = _List._0;
-        let mn = 10n;
-        let mx = 10n;
-        let dep = 0;
-        const _bind$2 = _elems.len;
-        const _bind$3 = _elems.buf;
-        let _tmp$8 = 0;
-        while (true) {
-          const _ = _tmp$8;
-          if (_ < _bind$2) {
-            const e = _bind$3[_];
-            const c$2 = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(e, max_list_size, max_string_size);
-            mn = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn, c$2.min_cost);
-            mx = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx, c$2.max_cost);
-            const _p$13 = dep;
-            const _p$14 = c$2.max_comprehension_depth;
-            dep = _p$13 >= _p$14 ? _p$13 : _p$14;
-            _tmp$8 = _ + 1 | 0;
-            continue;
-          } else {
-            break;
-          }
-        }
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn, mx, dep);
-      }
-      case 9: {
-        const _Map = _bind;
-        const _entries = _Map._0;
-        let mn$2 = 30n;
-        let mx$2 = 30n;
-        let dep$2 = 0;
-        const _bind$4 = _entries.len;
-        const _bind$5 = _entries.buf;
-        let _tmp$9 = 0;
-        while (true) {
-          const _ = _tmp$9;
-          if (_ < _bind$4) {
-            const p = _bind$5[_];
-            const kc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(p._0, max_list_size, max_string_size);
-            const vc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(p._1, max_list_size, max_string_size);
-            mn$2 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$2, _M0FP39XinOrigin9moon__cel7checker8sat__add(kc.min_cost, vc.min_cost));
-            mx$2 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$2, _M0FP39XinOrigin9moon__cel7checker8sat__add(kc.max_cost, vc.max_cost));
-            const _p$13 = dep$2;
-            const _p$14 = kc.max_comprehension_depth;
-            const _p$15 = vc.max_comprehension_depth;
-            const _p$16 = _p$14 >= _p$15 ? _p$14 : _p$15;
-            dep$2 = _p$13 >= _p$16 ? _p$13 : _p$16;
-            _tmp$9 = _ + 1 | 0;
-            continue;
-          } else {
-            break;
-          }
-        }
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn$2, mx$2, dep$2);
-      }
-      case 10: {
-        const _Struct = _bind;
-        const _fields = _Struct._1;
-        let mn$3 = 40n;
-        let mx$3 = 40n;
-        let dep$3 = 0;
-        const _bind$6 = _fields.len;
-        const _bind$7 = _fields.buf;
-        let _tmp$10 = 0;
-        while (true) {
-          const _ = _tmp$10;
-          if (_ < _bind$6) {
-            const p = _bind$7[_];
-            const vc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(p._1, max_list_size, max_string_size);
-            mn$3 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$3, vc.min_cost);
-            mx$3 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$3, vc.max_cost);
-            const _p$13 = dep$3;
-            const _p$14 = vc.max_comprehension_depth;
-            dep$3 = _p$13 >= _p$14 ? _p$13 : _p$14;
-            _tmp$10 = _ + 1 | 0;
-            continue;
-          } else {
-            break;
-          }
-        }
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn$3, mx$3, dep$3);
-      }
-      case 7: {
-        const _Call = _bind;
-        const _recv_opt = _Call._0;
-        const _name = _Call._1;
-        const _args = _Call._2;
-        let mn$4 = 1n;
-        let mx$4;
-        _L$3: {
-          _L$4: {
-            switch (_name) {
-              case "matches": {
-                if (10n === 0n) {
-                  $panic();
-                }
-                mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(1n, BigInt.asUintN(64, BigInt.asIntN(64, max_string_size) / BigInt.asIntN(64, 10n)));
-                break;
-              }
-              case "contains": {
-                break _L$4;
-              }
-              case "split": {
-                break _L$4;
-              }
-              case "replace": {
-                break _L$4;
-              }
-              case "join": {
-                break _L$4;
-              }
-              default: {
-                mx$4 = 1n;
-              }
-            }
+    let target$2;
+    _L$2: {
+      _L$3: {
+        const _bind = expr.kind;
+        switch (_bind.$tag) {
+          case 0: {
             break _L$3;
           }
-          if (32n === 0n) {
-            $panic();
+          case 1: {
+            break _L$3;
           }
-          mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(1n, BigInt.asUintN(64, BigInt.asIntN(64, max_string_size) / BigInt.asIntN(64, 32n)));
-        }
-        let dep$4 = 0;
-        if (_recv_opt === undefined) {
-        } else {
-          const _Some = _recv_opt;
-          const _r = _Some;
-          const rc$2 = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_r, max_list_size, max_string_size);
-          mn$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$4, rc$2.min_cost);
-          mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$4, rc$2.max_cost);
-          const _p$13 = dep$4;
-          const _p$14 = rc$2.max_comprehension_depth;
-          dep$4 = _p$13 >= _p$14 ? _p$13 : _p$14;
-        }
-        const _bind$8 = _args.len;
-        const _bind$9 = _args.buf;
-        let _tmp$11 = 0;
-        while (true) {
-          const _ = _tmp$11;
-          if (_ < _bind$8) {
-            const a = _bind$9[_];
-            const ac = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(a, max_list_size, max_string_size);
-            mn$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$4, ac.min_cost);
-            mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$4, ac.max_cost);
-            const _p$13 = dep$4;
-            const _p$14 = ac.max_comprehension_depth;
-            dep$4 = _p$13 >= _p$14 ? _p$13 : _p$14;
-            _tmp$11 = _ + 1 | 0;
-            continue;
-          } else {
-            break;
+          case 2: {
+            const _Unary = _bind;
+            const _inner = _Unary._1;
+            const c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_inner, max_list_size, max_string_size);
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_M0FP39XinOrigin9moon__cel7checker8sat__add(c.min_cost, 1n), _M0FP39XinOrigin9moon__cel7checker8sat__add(c.max_cost, 1n), c.max_comprehension_depth);
           }
-        }
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn$4, mx$4, dep$4);
-      }
-      default: {
-        const _Comprehension = _bind;
-        const _comp = _Comprehension._0;
-        const range_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.iter_range, max_list_size, max_string_size);
-        const init_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.accu_init, max_list_size, max_string_size);
-        const cond_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.loop_condition, max_list_size, max_string_size);
-        const step_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.loop_step, max_list_size, max_string_size);
-        const res_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.result, max_list_size, max_string_size);
-        const _bind$10 = _comp.iter_range.kind;
-        let bound;
-        switch (_bind$10.$tag) {
+          case 3: {
+            const _Binary = _bind;
+            const _op = _Binary._0;
+            const _lhs = _Binary._1;
+            const _rhs = _Binary._2;
+            const lc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_lhs, max_list_size, max_string_size);
+            const rc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_rhs, max_list_size, max_string_size);
+            let op_cost;
+            if (_M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(_op, 11)) {
+              if (10n === 0n) {
+                $panic();
+              }
+              op_cost = BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, max_list_size) / BigInt.asIntN(64, 10n)) + 1n);
+            } else {
+              op_cost = 1n;
+            }
+            let min_c;
+            _L$4: {
+              _L$5: {
+                switch (_op) {
+                  case 12: {
+                    break _L$5;
+                  }
+                  case 13: {
+                    break _L$5;
+                  }
+                  default: {
+                    min_c = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(lc.min_cost, rc.min_cost), 1n);
+                  }
+                }
+                break _L$4;
+              }
+              min_c = _M0FP39XinOrigin9moon__cel7checker8sat__add(lc.min_cost, 1n);
+            }
+            const _tmp = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(lc.max_cost, rc.max_cost), op_cost);
+            const _p = lc.max_comprehension_depth;
+            const _p$2 = rc.max_comprehension_depth;
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(min_c, _tmp, _p >= _p$2 ? _p : _p$2);
+          }
+          case 4: {
+            const _Ternary = _bind;
+            const _cond = _Ternary._0;
+            const _t = _Ternary._1;
+            const _f = _Ternary._2;
+            const cc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_cond, max_list_size, max_string_size);
+            const tc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_t, max_list_size, max_string_size);
+            const fc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_f, max_list_size, max_string_size);
+            const _tmp$2 = cc.min_cost;
+            const _p$3 = tc.min_cost;
+            const _p$4 = fc.min_cost;
+            const _tmp$3 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_tmp$2, BigInt.asIntN(64, _p$3) <= BigInt.asIntN(64, _p$4) ? _p$3 : _p$4);
+            const _tmp$4 = cc.max_cost;
+            const _p$5 = tc.max_cost;
+            const _p$6 = fc.max_cost;
+            const _tmp$5 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(_tmp$4, BigInt.asIntN(64, _p$5) >= BigInt.asIntN(64, _p$6) ? _p$5 : _p$6), 1n);
+            const _p$7 = cc.max_comprehension_depth;
+            const _p$8 = tc.max_comprehension_depth;
+            const _p$9 = fc.max_comprehension_depth;
+            const _p$10 = _p$8 >= _p$9 ? _p$8 : _p$9;
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_tmp$3, _tmp$5, _p$7 >= _p$10 ? _p$7 : _p$10);
+          }
+          case 5: {
+            const _Select = _bind;
+            const _target = _Select._0;
+            target$2 = _target;
+            break _L$2;
+          }
+          case 6: {
+            const _SelectOpt = _bind;
+            const _target$2 = _SelectOpt._0;
+            target$2 = _target$2;
+            break _L$2;
+          }
+          case 7: {
+            const _Index = _bind;
+            const _target$3 = _Index._0;
+            const _idx = _Index._1;
+            idx = _idx;
+            target = _target$3;
+            break _L;
+          }
           case 8: {
-            const _List$2 = _bind$10;
-            const _elems$2 = _List$2._0;
-            bound = BigInt.asUintN(64, BigInt(_elems$2.len));
-            break;
+            const _IndexOpt = _bind;
+            const _target$4 = _IndexOpt._0;
+            const _idx$2 = _IndexOpt._1;
+            idx = _idx$2;
+            target = _target$4;
+            break _L;
+          }
+          case 10: {
+            const _List = _bind;
+            const _elems = _List._0;
+            let mn = 10n;
+            let mx = 10n;
+            let dep = 0;
+            const _bind$2 = _elems.len;
+            const _bind$3 = _elems.buf;
+            let _tmp$6 = 0;
+            while (true) {
+              const _ = _tmp$6;
+              if (_ < _bind$2) {
+                const e = _bind$3[_];
+                const c$2 = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(e, max_list_size, max_string_size);
+                mn = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn, c$2.min_cost);
+                mx = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx, c$2.max_cost);
+                const _p$11 = dep;
+                const _p$12 = c$2.max_comprehension_depth;
+                dep = _p$11 >= _p$12 ? _p$11 : _p$12;
+                _tmp$6 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn, mx, dep);
+          }
+          case 11: {
+            const _Map = _bind;
+            const _entries = _Map._0;
+            let mn$2 = 30n;
+            let mx$2 = 30n;
+            let dep$2 = 0;
+            const _bind$4 = _entries.len;
+            const _bind$5 = _entries.buf;
+            let _tmp$7 = 0;
+            while (true) {
+              const _ = _tmp$7;
+              if (_ < _bind$4) {
+                const p = _bind$5[_];
+                const kc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(p._0, max_list_size, max_string_size);
+                const vc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(p._1, max_list_size, max_string_size);
+                mn$2 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$2, _M0FP39XinOrigin9moon__cel7checker8sat__add(kc.min_cost, vc.min_cost));
+                mx$2 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$2, _M0FP39XinOrigin9moon__cel7checker8sat__add(kc.max_cost, vc.max_cost));
+                const _p$11 = dep$2;
+                const _p$12 = kc.max_comprehension_depth;
+                const _p$13 = vc.max_comprehension_depth;
+                const _p$14 = _p$12 >= _p$13 ? _p$12 : _p$13;
+                dep$2 = _p$11 >= _p$14 ? _p$11 : _p$14;
+                _tmp$7 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn$2, mx$2, dep$2);
+          }
+          case 12: {
+            const _Struct = _bind;
+            const _fields = _Struct._1;
+            let mn$3 = 40n;
+            let mx$3 = 40n;
+            let dep$3 = 0;
+            const _bind$6 = _fields.len;
+            const _bind$7 = _fields.buf;
+            let _tmp$8 = 0;
+            while (true) {
+              const _ = _tmp$8;
+              if (_ < _bind$6) {
+                const p = _bind$7[_];
+                const vc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(p._1, max_list_size, max_string_size);
+                mn$3 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$3, vc.min_cost);
+                mx$3 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$3, vc.max_cost);
+                const _p$11 = dep$3;
+                const _p$12 = vc.max_comprehension_depth;
+                dep$3 = _p$11 >= _p$12 ? _p$11 : _p$12;
+                _tmp$8 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn$3, mx$3, dep$3);
           }
           case 9: {
-            const _Map$2 = _bind$10;
-            const _entries$2 = _Map$2._0;
-            bound = BigInt.asUintN(64, BigInt(_entries$2.len));
-            break;
+            const _Call = _bind;
+            const _recv_opt = _Call._0;
+            const _name = _Call._1;
+            const _args = _Call._2;
+            let mn$4 = 1n;
+            let mx$4;
+            _L$5: {
+              _L$6: {
+                switch (_name) {
+                  case "matches": {
+                    if (10n === 0n) {
+                      $panic();
+                    }
+                    mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(1n, BigInt.asUintN(64, BigInt.asIntN(64, max_string_size) / BigInt.asIntN(64, 10n)));
+                    break;
+                  }
+                  case "contains": {
+                    break _L$6;
+                  }
+                  case "split": {
+                    break _L$6;
+                  }
+                  case "replace": {
+                    break _L$6;
+                  }
+                  case "join": {
+                    break _L$6;
+                  }
+                  default: {
+                    mx$4 = 1n;
+                  }
+                }
+                break _L$5;
+              }
+              if (32n === 0n) {
+                $panic();
+              }
+              mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(1n, BigInt.asUintN(64, BigInt.asIntN(64, max_string_size) / BigInt.asIntN(64, 32n)));
+            }
+            let dep$4 = 0;
+            if (_recv_opt === undefined) {
+            } else {
+              const _Some = _recv_opt;
+              const _r = _Some;
+              const rc$2 = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_r, max_list_size, max_string_size);
+              mn$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$4, rc$2.min_cost);
+              mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$4, rc$2.max_cost);
+              const _p$11 = dep$4;
+              const _p$12 = rc$2.max_comprehension_depth;
+              dep$4 = _p$11 >= _p$12 ? _p$11 : _p$12;
+            }
+            const _bind$8 = _args.len;
+            const _bind$9 = _args.buf;
+            let _tmp$9 = 0;
+            while (true) {
+              const _ = _tmp$9;
+              if (_ < _bind$8) {
+                const a = _bind$9[_];
+                const ac = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(a, max_list_size, max_string_size);
+                mn$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mn$4, ac.min_cost);
+                mx$4 = _M0FP39XinOrigin9moon__cel7checker8sat__add(mx$4, ac.max_cost);
+                const _p$11 = dep$4;
+                const _p$12 = ac.max_comprehension_depth;
+                dep$4 = _p$11 >= _p$12 ? _p$11 : _p$12;
+                _tmp$9 = _ + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(mn$4, mx$4, dep$4);
           }
           default: {
-            bound = max_list_size;
+            const _Comprehension = _bind;
+            const _comp = _Comprehension._0;
+            const range_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.iter_range, max_list_size, max_string_size);
+            const init_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.accu_init, max_list_size, max_string_size);
+            const cond_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.loop_condition, max_list_size, max_string_size);
+            const step_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.loop_step, max_list_size, max_string_size);
+            const res_c = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(_comp.result, max_list_size, max_string_size);
+            const _bind$10 = _comp.iter_range.kind;
+            let bound;
+            switch (_bind$10.$tag) {
+              case 10: {
+                const _List$2 = _bind$10;
+                const _elems$2 = _List$2._0;
+                bound = BigInt.asUintN(64, BigInt(_elems$2.len));
+                break;
+              }
+              case 11: {
+                const _Map$2 = _bind$10;
+                const _entries$2 = _Map$2._0;
+                bound = BigInt.asUintN(64, BigInt(_entries$2.len));
+                break;
+              }
+              default: {
+                bound = max_list_size;
+              }
+            }
+            const per_iter_max = _M0FP39XinOrigin9moon__cel7checker8sat__add(cond_c.max_cost, step_c.max_cost);
+            const total_max = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(range_c.max_cost, init_c.max_cost), res_c.max_cost), _M0FP39XinOrigin9moon__cel7checker8sat__mul(bound, per_iter_max));
+            const _p$11 = cond_c.max_comprehension_depth;
+            const _p$12 = step_c.max_comprehension_depth;
+            const inner_dep = _p$11 >= _p$12 ? _p$11 : _p$12;
+            const _tmp$10 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(range_c.min_cost, init_c.min_cost), res_c.min_cost);
+            let _tmp$11;
+            if (BigInt.asUintN(64, bound) === BigInt.asUintN(64, 0n)) {
+              const _p$13 = range_c.max_comprehension_depth;
+              const _p$14 = init_c.max_comprehension_depth;
+              const _p$15 = _p$13 >= _p$14 ? _p$13 : _p$14;
+              const _p$16 = res_c.max_comprehension_depth;
+              _tmp$11 = _p$15 >= _p$16 ? _p$15 : _p$16;
+            } else {
+              const _p$13 = range_c.max_comprehension_depth;
+              const _p$14 = init_c.max_comprehension_depth;
+              const _p$15 = _p$13 >= _p$14 ? _p$13 : _p$14;
+              const _p$16 = res_c.max_comprehension_depth;
+              const _p$17 = inner_dep + 1 | 0;
+              const _p$18 = _p$16 >= _p$17 ? _p$16 : _p$17;
+              _tmp$11 = _p$15 >= _p$18 ? _p$15 : _p$18;
+            }
+            return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_tmp$10, total_max, _tmp$11);
           }
         }
-        const per_iter_max = _M0FP39XinOrigin9moon__cel7checker8sat__add(cond_c.max_cost, step_c.max_cost);
-        const total_max = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(range_c.max_cost, init_c.max_cost), res_c.max_cost), _M0FP39XinOrigin9moon__cel7checker8sat__mul(bound, per_iter_max));
-        const _p$13 = cond_c.max_comprehension_depth;
-        const _p$14 = step_c.max_comprehension_depth;
-        const inner_dep = _p$13 >= _p$14 ? _p$13 : _p$14;
-        const _tmp$12 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(range_c.min_cost, init_c.min_cost), res_c.min_cost);
-        const _p$15 = range_c.max_comprehension_depth;
-        const _p$16 = inner_dep + 1 | 0;
-        return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_tmp$12, total_max, _p$15 >= _p$16 ? _p$15 : _p$16);
       }
+      return _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einnerN6recordS5829;
     }
+    const tc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(target$2, max_list_size, max_string_size);
+    return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_M0FP39XinOrigin9moon__cel7checker8sat__add(tc.min_cost, 1n), _M0FP39XinOrigin9moon__cel7checker8sat__add(tc.max_cost, 1n), tc.max_comprehension_depth);
   }
-  return _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einnerN6recordS5337;
+  const tc = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(target, max_list_size, max_string_size);
+  const ic = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(idx, max_list_size, max_string_size);
+  const _tmp = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(tc.min_cost, ic.min_cost), 1n);
+  const _tmp$2 = _M0FP39XinOrigin9moon__cel7checker8sat__add(_M0FP39XinOrigin9moon__cel7checker8sat__add(tc.max_cost, ic.max_cost), 1n);
+  const _p = tc.max_comprehension_depth;
+  const _p$2 = ic.max_comprehension_depth;
+  return new _M0TP39XinOrigin9moon__cel7checker12CostEstimate(_tmp, _tmp$2, _p >= _p$2 ? _p : _p$2);
 }
 function _M0FP39XinOrigin9moon__cel7checker13check_2einner(expr, env, max_list_size, max_string_size) {
   const _bind = new _M0TPB5ArrayGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE([], 0);
@@ -17808,27 +19502,27 @@ function _M0FP39XinOrigin9moon__cel7checker13check_2einner(expr, env, max_list_s
   const cost = _M0FP39XinOrigin9moon__cel7checker22estimate__cost_2einner(expr, max_list_size, max_string_size);
   return new _M0TP39XinOrigin9moon__cel7checker11CheckedExpr(expr, result_type, _bind$3, _bind$4, cost);
 }
-function _M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_x_208) {
-  switch (_x_208.$tag) {
+function _M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_x_209) {
+  switch (_x_209.$tag) {
     case 0: {
-      const _InvalidTimestamp = _x_208;
-      const _$42$arg_209 = _InvalidTimestamp._0;
-      return _M0MPC15debug4Repr4ctor("InvalidTimestamp", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_209) }], 1));
+      const _InvalidTimestamp = _x_209;
+      const _$42$arg_210 = _InvalidTimestamp._0;
+      return _M0MPC15debug4Repr4ctor("InvalidTimestamp", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_210) }], 1));
     }
     case 1: {
-      const _InvalidDuration = _x_208;
-      const _$42$arg_210 = _InvalidDuration._0;
-      return _M0MPC15debug4Repr4ctor("InvalidDuration", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_210) }], 1));
+      const _InvalidDuration = _x_209;
+      const _$42$arg_211 = _InvalidDuration._0;
+      return _M0MPC15debug4Repr4ctor("InvalidDuration", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_211) }], 1));
     }
     case 2: {
-      const _InvalidTimezone = _x_208;
-      const _$42$arg_211 = _InvalidTimezone._0;
-      return _M0MPC15debug4Repr4ctor("InvalidTimezone", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_211) }], 1));
+      const _InvalidTimezone = _x_209;
+      const _$42$arg_212 = _InvalidTimezone._0;
+      return _M0MPC15debug4Repr4ctor("InvalidTimezone", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_212) }], 1));
     }
     default: {
-      const _Overflow = _x_208;
-      const _$42$arg_212 = _Overflow._0;
-      return _M0MPC15debug4Repr4ctor("Overflow", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_212) }], 1));
+      const _Overflow = _x_209;
+      const _$42$arg_213 = _Overflow._0;
+      return _M0MPC15debug4Repr4ctor("Overflow", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_213) }], 1));
     }
   }
 }
@@ -18026,20 +19720,20 @@ function _M0MP39XinOrigin9moon__cel6chrono9Timestamp3new(seconds, nanos) {
     const _q = _bind._0;
     const _r = _bind._1;
     if (BigInt.asIntN(64, _q) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, s) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - _q)) || BigInt.asIntN(64, _q) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, s) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n - _q))) {
-      return _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5499;
+      return _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6001;
     }
     s = BigInt.asUintN(64, s + _q);
     n = Number(BigInt.asIntN(32, _r)) | 0;
   }
   if (BigInt.asIntN(64, s) < BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel6chrono23min__timestamp__seconds) || BigInt.asIntN(64, s) > BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel6chrono23max__timestamp__seconds)) {
-    return _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS5501;
+    return _M0MP39XinOrigin9moon__cel6chrono9Timestamp3newN6constrS6003;
   }
   return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok(new _M0TP39XinOrigin9moon__cel6chrono9Timestamp(s, n));
 }
 function _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offset(tz) {
   const s = _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView4trim(tz, undefined));
   if (s === "Z" || (s === "z" || (s === "UTC" || (s === "GMT" || s === "Etc/UTC")))) {
-    return _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offsetN6constrS5509;
+    return _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offsetN6constrS6011;
   }
   if (s.length !== 6) {
     const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -18286,17 +19980,30 @@ function _M0MP39XinOrigin9moon__cel6chrono9Timestamp5parse(raw) {
     _M0MPB13StringBuilder13write__objectGsE(_string_builder, s);
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError16InvalidTimestamp(_string_builder.val));
   }
-  const _bind$7 = _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offset(_M0MPC16string6String21clamped__view_2einner(s, pos, len));
+  const tz_raw = _M0MPC16string10StringView9to__owned(_M0MPC16string6String21clamped__view_2einner(s, pos, len));
   let tz_offset_secs;
-  if (_bind$7.$tag === 1) {
-    const _Ok = _bind$7;
-    tz_offset_secs = _Ok._0;
+  if (tz_raw === "Z" || tz_raw === "z") {
+    tz_offset_secs = 0n;
   } else {
-    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-    const _p = "invalid timezone offset: ";
-    _string_builder.val = `${_string_builder.val}${_p}`;
-    _M0MPB13StringBuilder13write__objectGsE(_string_builder, s);
-    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError16InvalidTimestamp(_string_builder.val));
+    if (tz_raw.length === 6 && ((0 >>> 0 < tz_raw.length ? tz_raw.charCodeAt(0) : $oob()) === 43 || (0 >>> 0 < tz_raw.length ? tz_raw.charCodeAt(0) : $oob()) === 45)) {
+      const _bind$7 = _M0FP39XinOrigin9moon__cel6chrono23parse__timezone__offset(new _M0TPC16string10StringView(tz_raw, 0, tz_raw.length));
+      if (_bind$7.$tag === 1) {
+        const _Ok = _bind$7;
+        tz_offset_secs = _Ok._0;
+      } else {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "invalid timezone offset: ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, s);
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError16InvalidTimestamp(_string_builder.val));
+      }
+    } else {
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "invalid RFC 3339 timezone designator: ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, s);
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono9TimestampRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError16InvalidTimestamp(_string_builder.val));
+    }
   }
   const days = _M0FP39XinOrigin9moon__cel6chrono17days__from__civil(year, month, day);
   const total_secs = BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, days * 86400n) + BigInt.asUintN(64, hour * 3600n)) + BigInt.asUintN(64, minute * 60n)) + second) - tz_offset_secs);
@@ -18541,7 +20248,7 @@ function _M0MP39XinOrigin9moon__cel6chrono8Duration3new(seconds, nanos) {
   }
   n = BigInt.asUintN(64, BigInt.asIntN(64, n) % BigInt.asIntN(64, 1000000000n));
   if (BigInt.asIntN(64, carry) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, s) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - carry)) || BigInt.asIntN(64, carry) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, s) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n - carry))) {
-    return _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5697;
+    return _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6201;
   }
   s = BigInt.asUintN(64, s + carry);
   if (BigInt.asIntN(64, s) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, n) < BigInt.asIntN(64, 0n)) {
@@ -18554,7 +20261,7 @@ function _M0MP39XinOrigin9moon__cel6chrono8Duration3new(seconds, nanos) {
     }
   }
   if (BigInt.asIntN(64, s) < BigInt.asIntN(64, BigInt.asUintN(64, -_M0FP39XinOrigin9moon__cel6chrono22max__duration__seconds)) || BigInt.asIntN(64, s) > BigInt.asIntN(64, _M0FP39XinOrigin9moon__cel6chrono22max__duration__seconds)) {
-    return _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS5699;
+    return _M0MP39XinOrigin9moon__cel6chrono8Duration3newN6constrS6203;
   }
   return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE2Ok(new _M0TP39XinOrigin9moon__cel6chrono8Duration(s, Number(BigInt.asIntN(32, n)) | 0));
 }
@@ -18562,7 +20269,7 @@ function _M0MP39XinOrigin9moon__cel6chrono8Duration5parse(raw) {
   const s = _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView4trim(raw, undefined));
   const len = s.length;
   if (len === 0) {
-    return _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS5706;
+    return _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS6210;
   }
   let pos = 0;
   let neg = false;
@@ -18584,7 +20291,7 @@ function _M0MP39XinOrigin9moon__cel6chrono8Duration5parse(raw) {
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel6chrono8DurationRP39XinOrigin9moon__cel6chrono11ChronoErrorE3Err(new _M0DTP39XinOrigin9moon__cel6chrono11ChronoError15InvalidDuration(_string_builder.val));
   }
   if (_M0MPC16string10StringView9to__owned(_M0MPC16string6String21clamped__view_2einner(s, pos, len)) === "0") {
-    return _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS5708;
+    return _M0MP39XinOrigin9moon__cel6chrono8Duration5parseN6constrS6212;
   }
   let total_secs = 0n;
   let total_nanos = 0n;
@@ -18606,7 +20313,7 @@ function _M0MP39XinOrigin9moon__cel6chrono8Duration5parse(raw) {
           if (10n === 0n) {
             $panic();
           }
-          if (BigInt.asIntN(64, _tmp$3) > BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asUintN(64, _M0FP39XinOrigin9moon__cel6chrono22max__duration__seconds * 1000n) - d)) / BigInt.asIntN(64, 10n)))) {
+          if (BigInt.asIntN(64, _tmp$3) > BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - d)) / BigInt.asIntN(64, 10n)))) {
             const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
             const _p = "duration component overflow: ";
             _string_builder.val = `${_string_builder.val}${_p}`;
@@ -18875,6 +20582,1015 @@ function _M0MP39XinOrigin9moon__cel6chrono8Duration3add(self, other) {
 }
 function _M0MP39XinOrigin9moon__cel6chrono8Duration3sub(self, other) {
   return _M0MP39XinOrigin9moon__cel6chrono8Duration3new(BigInt.asUintN(64, self.seconds - other.seconds), self.nanos - other.nanos | 0);
+}
+function _M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(expr) {
+  const _bind = expr.kind;
+  switch (_bind.$tag) {
+    case 0: {
+      const _Literal = _bind;
+      const _x = _Literal._0;
+      if (_x.$tag === 1) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case 2: {
+      const _Unary = _bind;
+      const _x$2 = _Unary._0;
+      if (_x$2 === 1) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case 3: {
+      const _Binary = _bind;
+      const _x$3 = _Binary._0;
+      switch (_x$3) {
+        case 5: {
+          return true;
+        }
+        case 6: {
+          return true;
+        }
+        case 7: {
+          return true;
+        }
+        case 8: {
+          return true;
+        }
+        case 9: {
+          return true;
+        }
+        case 10: {
+          return true;
+        }
+        case 11: {
+          return true;
+        }
+        case 12: {
+          return true;
+        }
+        case 13: {
+          return true;
+        }
+        default: {
+          return false;
+        }
+      }
+    }
+    case 5: {
+      const _Select = _bind;
+      const _x$4 = _Select._2;
+      if (_x$4 === true) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP39XinOrigin9moon__cel8optimize17checked__add__i64(a, b) {
+  return BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - b)) || BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n - b)) ? undefined : BigInt.asUintN(64, a + b);
+}
+function _M0FP39XinOrigin9moon__cel8optimize17checked__sub__i64(a, b) {
+  return BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n + b)) || BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n + b)) ? undefined : BigInt.asUintN(64, a - b);
+}
+function _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64(a, b) {
+  if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
+    return _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64N6constrS6298;
+  }
+  if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 18446744073709551615n) && BigInt.asUintN(64, b) === BigInt.asUintN(64, 9223372036854775808n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 18446744073709551615n) && BigInt.asUintN(64, a) === BigInt.asUintN(64, 9223372036854775808n)) {
+    return undefined;
+  }
+  const prod = BigInt.asUintN(64, a * b);
+  if (a === 0n) {
+    $panic();
+  }
+  if (BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, prod) / BigInt.asIntN(64, a))) !== BigInt.asUintN(64, b)) {
+    return undefined;
+  } else {
+    return prod;
+  }
+}
+function _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, expr) {
+  let _tmp = expr;
+  _L: while (true) {
+    const expr$2 = _tmp;
+    _L$2: {
+      const _bind = expr$2.kind;
+      switch (_bind.$tag) {
+        case 0: {
+          break _L$2;
+        }
+        case 1: {
+          break _L$2;
+        }
+        case 2: {
+          const _Unary = _bind;
+          const _op = _Unary._0;
+          const _inner = _Unary._1;
+          const o = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _inner);
+          _L$3: {
+            const _bind$2 = o.kind;
+            if (_op === 1) {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 1) {
+                  const _Bool = _x;
+                  const _b = _Bool._0;
+                  self.folded = self.folded + 1 | 0;
+                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(!_b)), expr$2.span);
+                } else {
+                  break _L$3;
+                }
+              } else {
+                break _L$3;
+              }
+            } else {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                switch (_x.$tag) {
+                  case 2: {
+                    const _Int = _x;
+                    const _n = _Int._0;
+                    if (BigInt.asUintN(64, _n) !== BigInt.asUintN(64, 9223372036854775808n)) {
+                      self.folded = self.folded + 1 | 0;
+                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(BigInt.asUintN(64, -_n))), expr$2.span);
+                    } else {
+                      break _L$3;
+                    }
+                  }
+                  case 4: {
+                    const _Double = _x;
+                    const _d = _Double._0;
+                    self.folded = self.folded + 1 | 0;
+                    return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal6Double(-_d)), expr$2.span);
+                  }
+                  default: {
+                    break _L$3;
+                  }
+                }
+              } else {
+                break _L$3;
+              }
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Unary(_op, o), expr$2.span);
+        }
+        case 3: {
+          const _Binary = _bind;
+          const _op$2 = _Binary._0;
+          const _lhs = _Binary._1;
+          const _rhs = _Binary._2;
+          const ol = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _lhs);
+          const or_ = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _rhs);
+          switch (_op$2) {
+            case 12: {
+              _L$4: {
+                _L$5: {
+                  _L$6: {
+                    _L$7: {
+                      _L$8: {
+                        _L$9: {
+                          const _bind$2 = ol.kind;
+                          const _bind$3 = or_.kind;
+                          if (_bind$2.$tag === 0) {
+                            const _Literal = _bind$2;
+                            const _x = _Literal._0;
+                            if (_x.$tag === 1) {
+                              const _Bool = _x;
+                              const _x$2 = _Bool._0;
+                              if (_x$2 === false) {
+                                if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                  self.eliminated = self.eliminated + 1 | 0;
+                                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6305, expr$2.span);
+                                } else {
+                                  if (_bind$3.$tag === 0) {
+                                    const _Literal$2 = _bind$3;
+                                    const _x$3 = _Literal$2._0;
+                                    if (_x$3.$tag === 1) {
+                                      const _Bool$2 = _x$3;
+                                      const _x$4 = _Bool$2._0;
+                                      if (_x$4 === false) {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                          break _L$9;
+                                        }
+                                      } else {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                          break _L$5;
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              } else {
+                                if (_bind$3.$tag === 0) {
+                                  const _Literal$2 = _bind$3;
+                                  const _x$3 = _Literal$2._0;
+                                  if (_x$3.$tag === 1) {
+                                    const _Bool$2 = _x$3;
+                                    const _x$4 = _Bool$2._0;
+                                    if (_x$4 === false) {
+                                      if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                        break _L$9;
+                                      } else {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                          break _L$7;
+                                        }
+                                      }
+                                    } else {
+                                      if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                        break _L$7;
+                                      } else {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                          break _L$5;
+                                        }
+                                      }
+                                    }
+                                  } else {
+                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                      break _L$7;
+                                    }
+                                  }
+                                } else {
+                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                    break _L$7;
+                                  }
+                                }
+                              }
+                            } else {
+                              if (_bind$3.$tag === 0) {
+                                const _Literal$2 = _bind$3;
+                                const _x$2 = _Literal$2._0;
+                                if (_x$2.$tag === 1) {
+                                  const _Bool = _x$2;
+                                  const _x$3 = _Bool._0;
+                                  if (_x$3 === false) {
+                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                      break _L$9;
+                                    }
+                                  } else {
+                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                      break _L$5;
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          } else {
+                            if (_bind$3.$tag === 0) {
+                              const _Literal = _bind$3;
+                              const _x = _Literal._0;
+                              if (_x.$tag === 1) {
+                                const _Bool = _x;
+                                const _x$2 = _Bool._0;
+                                if (_x$2 === false) {
+                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                    break _L$9;
+                                  }
+                                } else {
+                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                    break _L$5;
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          break _L$8;
+                        }
+                        self.eliminated = self.eliminated + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6303, expr$2.span);
+                      }
+                      break _L$6;
+                    }
+                    self.eliminated = self.eliminated + 1 | 0;
+                    return or_;
+                  }
+                  break _L$4;
+                }
+                self.eliminated = self.eliminated + 1 | 0;
+                return ol;
+              }
+              break;
+            }
+            case 13: {
+              _L$5: {
+                _L$6: {
+                  _L$7: {
+                    _L$8: {
+                      _L$9: {
+                        _L$10: {
+                          const _bind$2 = ol.kind;
+                          const _bind$3 = or_.kind;
+                          if (_bind$2.$tag === 0) {
+                            const _Literal = _bind$2;
+                            const _x = _Literal._0;
+                            if (_x.$tag === 1) {
+                              const _Bool = _x;
+                              const _x$2 = _Bool._0;
+                              if (_x$2 === true) {
+                                if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                  self.eliminated = self.eliminated + 1 | 0;
+                                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6309, expr$2.span);
+                                } else {
+                                  if (_bind$3.$tag === 0) {
+                                    const _Literal$2 = _bind$3;
+                                    const _x$3 = _Literal$2._0;
+                                    if (_x$3.$tag === 1) {
+                                      const _Bool$2 = _x$3;
+                                      const _x$4 = _Bool$2._0;
+                                      if (_x$4 === true) {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                          break _L$10;
+                                        }
+                                      } else {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                          break _L$6;
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              } else {
+                                if (_bind$3.$tag === 0) {
+                                  const _Literal$2 = _bind$3;
+                                  const _x$3 = _Literal$2._0;
+                                  if (_x$3.$tag === 1) {
+                                    const _Bool$2 = _x$3;
+                                    const _x$4 = _Bool$2._0;
+                                    if (_x$4 === true) {
+                                      if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                        break _L$10;
+                                      } else {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                          break _L$8;
+                                        }
+                                      }
+                                    } else {
+                                      if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                        break _L$8;
+                                      } else {
+                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                          break _L$6;
+                                        }
+                                      }
+                                    }
+                                  } else {
+                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                      break _L$8;
+                                    }
+                                  }
+                                } else {
+                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
+                                    break _L$8;
+                                  }
+                                }
+                              }
+                            } else {
+                              if (_bind$3.$tag === 0) {
+                                const _Literal$2 = _bind$3;
+                                const _x$2 = _Literal$2._0;
+                                if (_x$2.$tag === 1) {
+                                  const _Bool = _x$2;
+                                  const _x$3 = _Bool._0;
+                                  if (_x$3 === true) {
+                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                      break _L$10;
+                                    }
+                                  } else {
+                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                      break _L$6;
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          } else {
+                            if (_bind$3.$tag === 0) {
+                              const _Literal = _bind$3;
+                              const _x = _Literal._0;
+                              if (_x.$tag === 1) {
+                                const _Bool = _x;
+                                const _x$2 = _Bool._0;
+                                if (_x$2 === true) {
+                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                    break _L$10;
+                                  }
+                                } else {
+                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
+                                    break _L$6;
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          break _L$9;
+                        }
+                        self.eliminated = self.eliminated + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6307, expr$2.span);
+                      }
+                      break _L$7;
+                    }
+                    self.eliminated = self.eliminated + 1 | 0;
+                    return or_;
+                  }
+                  break _L$5;
+                }
+                self.eliminated = self.eliminated + 1 | 0;
+                return ol;
+              }
+              break;
+            }
+          }
+          const _bind$2 = ol.kind;
+          const _bind$3 = or_.kind;
+          switch (_op$2) {
+            case 0: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                switch (_x.$tag) {
+                  case 2: {
+                    const _Int = _x;
+                    const _a = _Int._0;
+                    if (_bind$3.$tag === 0) {
+                      const _Literal$2 = _bind$3;
+                      const _x$2 = _Literal$2._0;
+                      if (_x$2.$tag === 2) {
+                        const _Int$2 = _x$2;
+                        const _b = _Int$2._0;
+                        const _bind$4 = _M0FP39XinOrigin9moon__cel8optimize17checked__add__i64(_a, _b);
+                        if (_bind$4 === undefined) {
+                        } else {
+                          const _Some = _bind$4;
+                          const _v = _Some;
+                          self.folded = self.folded + 1 | 0;
+                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(_v)), expr$2.span);
+                        }
+                      }
+                    }
+                    break;
+                  }
+                  case 5: {
+                    const _String = _x;
+                    const _a$2 = _String._0;
+                    if (_bind$3.$tag === 0) {
+                      const _Literal$2 = _bind$3;
+                      const _x$2 = _Literal$2._0;
+                      if (_x$2.$tag === 5) {
+                        const _String$2 = _x$2;
+                        const _b = _String$2._0;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal6String(`${_a$2}${_b}`)), expr$2.span);
+                      }
+                    }
+                    break;
+                  }
+                }
+              }
+              break;
+            }
+            case 1: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      const _bind$4 = _M0FP39XinOrigin9moon__cel8optimize17checked__sub__i64(_a, _b);
+                      if (_bind$4 === undefined) {
+                      } else {
+                        const _Some = _bind$4;
+                        const _v = _Some;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(_v)), expr$2.span);
+                      }
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 2: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      const _bind$4 = _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64(_a, _b);
+                      if (_bind$4 === undefined) {
+                      } else {
+                        const _Some = _bind$4;
+                        const _v = _Some;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(_v)), expr$2.span);
+                      }
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 3: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      if (BigInt.asUintN(64, _b) !== BigInt.asUintN(64, 0n) && !(BigInt.asUintN(64, _a) === BigInt.asUintN(64, 9223372036854775808n) && BigInt.asUintN(64, _b) === BigInt.asUintN(64, 18446744073709551615n))) {
+                        self.folded = self.folded + 1 | 0;
+                        const _tmp$2 = expr$2.id;
+                        if (_b === 0n) {
+                          $panic();
+                        }
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(BigInt.asUintN(64, BigInt.asIntN(64, _a) / BigInt.asIntN(64, _b)))), expr$2.span);
+                      }
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 4: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      if (BigInt.asUintN(64, _b) !== BigInt.asUintN(64, 0n) && !(BigInt.asUintN(64, _a) === BigInt.asUintN(64, 9223372036854775808n) && BigInt.asUintN(64, _b) === BigInt.asUintN(64, 18446744073709551615n))) {
+                        self.folded = self.folded + 1 | 0;
+                        const _tmp$2 = expr$2.id;
+                        if (_b === 0n) {
+                          $panic();
+                        }
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(BigInt.asUintN(64, BigInt.asIntN(64, _a) % BigInt.asIntN(64, _b)))), expr$2.span);
+                      }
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 5: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                switch (_x.$tag) {
+                  case 2: {
+                    const _Int = _x;
+                    const _a = _Int._0;
+                    if (_bind$3.$tag === 0) {
+                      const _Literal$2 = _bind$3;
+                      const _x$2 = _Literal$2._0;
+                      if (_x$2.$tag === 2) {
+                        const _Int$2 = _x$2;
+                        const _b = _Int$2._0;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asUintN(64, _a) === BigInt.asUintN(64, _b))), expr$2.span);
+                      }
+                    }
+                    break;
+                  }
+                  case 5: {
+                    const _String = _x;
+                    const _a$2 = _String._0;
+                    if (_bind$3.$tag === 0) {
+                      const _Literal$2 = _bind$3;
+                      const _x$2 = _Literal$2._0;
+                      if (_x$2.$tag === 5) {
+                        const _String$2 = _x$2;
+                        const _b = _String$2._0;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_a$2 === _b)), expr$2.span);
+                      }
+                    }
+                    break;
+                  }
+                }
+              }
+              break;
+            }
+            case 6: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                switch (_x.$tag) {
+                  case 2: {
+                    const _Int = _x;
+                    const _a = _Int._0;
+                    if (_bind$3.$tag === 0) {
+                      const _Literal$2 = _bind$3;
+                      const _x$2 = _Literal$2._0;
+                      if (_x$2.$tag === 2) {
+                        const _Int$2 = _x$2;
+                        const _b = _Int$2._0;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asUintN(64, _a) !== BigInt.asUintN(64, _b))), expr$2.span);
+                      }
+                    }
+                    break;
+                  }
+                  case 5: {
+                    const _String = _x;
+                    const _a$2 = _String._0;
+                    if (_bind$3.$tag === 0) {
+                      const _Literal$2 = _bind$3;
+                      const _x$2 = _Literal$2._0;
+                      if (_x$2.$tag === 5) {
+                        const _String$2 = _x$2;
+                        const _b = _String$2._0;
+                        self.folded = self.folded + 1 | 0;
+                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(!(_a$2 === _b))), expr$2.span);
+                      }
+                    }
+                    break;
+                  }
+                }
+              }
+              break;
+            }
+            case 7: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      self.folded = self.folded + 1 | 0;
+                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) < BigInt.asIntN(64, _b))), expr$2.span);
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 8: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      self.folded = self.folded + 1 | 0;
+                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) <= BigInt.asIntN(64, _b))), expr$2.span);
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 9: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      self.folded = self.folded + 1 | 0;
+                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) > BigInt.asIntN(64, _b))), expr$2.span);
+                    }
+                  }
+                }
+              }
+              break;
+            }
+            case 10: {
+              if (_bind$2.$tag === 0) {
+                const _Literal = _bind$2;
+                const _x = _Literal._0;
+                if (_x.$tag === 2) {
+                  const _Int = _x;
+                  const _a = _Int._0;
+                  if (_bind$3.$tag === 0) {
+                    const _Literal$2 = _bind$3;
+                    const _x$2 = _Literal$2._0;
+                    if (_x$2.$tag === 2) {
+                      const _Int$2 = _x$2;
+                      const _b = _Int$2._0;
+                      self.folded = self.folded + 1 | 0;
+                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) >= BigInt.asIntN(64, _b))), expr$2.span);
+                    }
+                  }
+                }
+              }
+              break;
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(_op$2, ol, or_), expr$2.span);
+        }
+        case 4: {
+          const _Ternary = _bind;
+          const _cond = _Ternary._0;
+          const _t = _Ternary._1;
+          const _f = _Ternary._2;
+          const oc = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _cond);
+          _L$6: {
+            const _bind$4 = oc.kind;
+            if (_bind$4.$tag === 0) {
+              const _Literal = _bind$4;
+              const _x = _Literal._0;
+              if (_x.$tag === 1) {
+                const _Bool = _x;
+                const _x$2 = _Bool._0;
+                if (_x$2 === true) {
+                  self.eliminated = self.eliminated + 1 | 0;
+                  _tmp = _t;
+                  continue _L;
+                } else {
+                  self.eliminated = self.eliminated + 1 | 0;
+                  _tmp = _f;
+                  continue _L;
+                }
+              } else {
+                break _L$6;
+              }
+            } else {
+              break _L$6;
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(oc, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _t), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _f)), expr$2.span);
+        }
+        case 5: {
+          const _Select = _bind;
+          const _target = _Select._0;
+          const _field = _Select._1;
+          const _test_only = _Select._2;
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _target), _field, _test_only), expr$2.span);
+        }
+        case 6: {
+          const _SelectOpt = _bind;
+          const _target$2 = _SelectOpt._0;
+          const _field$2 = _SelectOpt._1;
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind9SelectOpt(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _target$2), _field$2), expr$2.span);
+        }
+        case 7: {
+          const _Index = _bind;
+          const _target$3 = _Index._0;
+          const _idx = _Index._1;
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _target$3), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _idx)), expr$2.span);
+        }
+        case 8: {
+          const _IndexOpt = _bind;
+          const _target$4 = _IndexOpt._0;
+          const _idx$2 = _IndexOpt._1;
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind8IndexOpt(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _target$4), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _idx$2)), expr$2.span);
+        }
+        case 10: {
+          const _List = _bind;
+          const _elems = _List._0;
+          const _tmp$2 = expr$2.id;
+          const _p = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_elems.len);
+          const _p$2 = _elems.len;
+          const _p$3 = _elems.buf;
+          let _tmp$3 = 0;
+          while (true) {
+            const _p$4 = _tmp$3;
+            if (_p$4 < _p$2) {
+              const _p$5 = _p$3[_p$4];
+              const _p$6 = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$5);
+              _p.buf[_p$4] = _p$6;
+              _tmp$3 = _p$4 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(_p), expr$2.span);
+        }
+        case 11: {
+          const _Map = _bind;
+          const _entries = _Map._0;
+          const _tmp$4 = expr$2.id;
+          const _p$4 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_entries.len);
+          const _p$5 = _entries.len;
+          const _p$6 = _entries.buf;
+          let _tmp$5 = 0;
+          while (true) {
+            const _p$7 = _tmp$5;
+            if (_p$7 < _p$5) {
+              const _p$8 = _p$6[_p$7];
+              const _p$9 = { _0: _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$8._0), _1: _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$8._1) };
+              _p$4.buf[_p$7] = _p$9;
+              _tmp$5 = _p$7 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$4, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map(_p$4), expr$2.span);
+        }
+        case 12: {
+          const _Struct = _bind;
+          const _name = _Struct._0;
+          const _fields = _Struct._1;
+          const _tmp$6 = expr$2.id;
+          const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_fields.len);
+          const _p$8 = _fields.len;
+          const _p$9 = _fields.buf;
+          let _tmp$7 = 0;
+          while (true) {
+            const _p$10 = _tmp$7;
+            if (_p$10 < _p$8) {
+              const _p$11 = _p$9[_p$10];
+              const _p$12 = { _0: _p$11._0, _1: _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$11._1) };
+              _p$7.buf[_p$10] = _p$12;
+              _tmp$7 = _p$10 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$6, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Struct(_name, _p$7), expr$2.span);
+        }
+        case 9: {
+          const _Call = _bind;
+          const _recv_opt = _Call._0;
+          const _name$2 = _Call._1;
+          const _args = _Call._2;
+          let o_recv;
+          if (_recv_opt === undefined) {
+            o_recv = undefined;
+          } else {
+            const _Some = _recv_opt;
+            const _r = _Some;
+            o_recv = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _r);
+          }
+          const _p$10 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_args.len);
+          const _p$11 = _args.len;
+          const _p$12 = _args.buf;
+          let _tmp$8 = 0;
+          while (true) {
+            const _p$13 = _tmp$8;
+            if (_p$13 < _p$11) {
+              const _p$14 = _p$12[_p$13];
+              const _p$15 = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$14);
+              _p$10.buf[_p$13] = _p$15;
+              _tmp$8 = _p$13 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          const o_args = _p$10;
+          if (o_recv === undefined) {
+          } else {
+            const _Some = o_recv;
+            const _r = _Some;
+            switch (_name$2) {
+              case "contains": {
+                if (o_args.len === 1) {
+                  const _bind$4 = _r.kind;
+                  if (0 >= o_args.len) {
+                    $panic();
+                  }
+                  const _bind$5 = o_args.buf[0].kind;
+                  if (_bind$4.$tag === 0) {
+                    const _Literal = _bind$4;
+                    const _x = _Literal._0;
+                    if (_x.$tag === 5) {
+                      const _String = _x;
+                      const _s = _String._0;
+                      if (_bind$5.$tag === 0) {
+                        const _Literal$2 = _bind$5;
+                        const _x$2 = _Literal$2._0;
+                        if (_x$2.$tag === 5) {
+                          const _String$2 = _x$2;
+                          const _sub = _String$2._0;
+                          self.folded = self.folded + 1 | 0;
+                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_M0MPC16string6String8contains(_s, new _M0TPC16string10StringView(_sub, 0, _sub.length)))), expr$2.span);
+                        }
+                      }
+                    }
+                  }
+                }
+                break;
+              }
+              case "startsWith": {
+                if (o_args.len === 1) {
+                  const _bind$4 = _r.kind;
+                  if (0 >= o_args.len) {
+                    $panic();
+                  }
+                  const _bind$5 = o_args.buf[0].kind;
+                  if (_bind$4.$tag === 0) {
+                    const _Literal = _bind$4;
+                    const _x = _Literal._0;
+                    if (_x.$tag === 5) {
+                      const _String = _x;
+                      const _s = _String._0;
+                      if (_bind$5.$tag === 0) {
+                        const _Literal$2 = _bind$5;
+                        const _x$2 = _Literal$2._0;
+                        if (_x$2.$tag === 5) {
+                          const _String$2 = _x$2;
+                          const _pre = _String$2._0;
+                          self.folded = self.folded + 1 | 0;
+                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_M0MPC16string6String11has__prefix(_s, new _M0TPC16string10StringView(_pre, 0, _pre.length)))), expr$2.span);
+                        }
+                      }
+                    }
+                  }
+                }
+                break;
+              }
+              case "endsWith": {
+                if (o_args.len === 1) {
+                  const _bind$4 = _r.kind;
+                  if (0 >= o_args.len) {
+                    $panic();
+                  }
+                  const _bind$5 = o_args.buf[0].kind;
+                  if (_bind$4.$tag === 0) {
+                    const _Literal = _bind$4;
+                    const _x = _Literal._0;
+                    if (_x.$tag === 5) {
+                      const _String = _x;
+                      const _s = _String._0;
+                      if (_bind$5.$tag === 0) {
+                        const _Literal$2 = _bind$5;
+                        const _x$2 = _Literal$2._0;
+                        if (_x$2.$tag === 5) {
+                          const _String$2 = _x$2;
+                          const _suf = _String$2._0;
+                          self.folded = self.folded + 1 | 0;
+                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_M0MPC16string6String11has__suffix(_s, new _M0TPC16string10StringView(_suf, 0, _suf.length)))), expr$2.span);
+                        }
+                      }
+                    }
+                  }
+                }
+                break;
+              }
+            }
+          }
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(o_recv, _name$2, o_args), expr$2.span);
+        }
+        default: {
+          const _Comprehension = _bind;
+          const _c = _Comprehension._0;
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(_c.iter_var, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.iter_range), _c.accu_var, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.accu_init), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.loop_condition), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.loop_step), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.result))), expr$2.span);
+        }
+      }
+    }
+    return expr$2;
+  }
+}
+function _M0FP39XinOrigin9moon__cel8optimize8optimize(expr) {
+  const ctx = new _M0TP39XinOrigin9moon__cel8optimize6OptCtx(0, 0);
+  const optimized = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(ctx, expr);
+  return new _M0TP39XinOrigin9moon__cel8optimize13OptimizedExpr(optimized, new _M0TP39XinOrigin9moon__cel8optimize13OptimizeStats(ctx.folded, ctx.eliminated));
 }
 function _M0FPC28encoding4utf814encode_2einner(str, bom) {
   return _M0FPC28encoding4utf816encode__utf8__js(str.str, str.start, str.end - str.start | 0, bom);
@@ -20284,7 +23000,7 @@ function _M0FP39XinOrigin9moon__cel5lexer17parse__u64__radix(s, radix) {
       if (radix === 0n) {
         $panic();
       }
-      if (BigInt.asUintN(64, _tmp$2) > BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, _M0FP39XinOrigin9moon__cel5lexer17parse__u64__radixN8max__u64S6021 - digit)) / BigInt.asUintN(64, radix)))) {
+      if (BigInt.asUintN(64, _tmp$2) > BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, _M0FP39XinOrigin9moon__cel5lexer17parse__u64__radixN8max__u64S6826 - digit)) / BigInt.asUintN(64, radix)))) {
         return undefined;
       }
       acc = BigInt.asUintN(64, BigInt.asUintN(64, acc * radix) + digit);
@@ -20300,7 +23016,7 @@ function _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__number(self) {
   const start_pos = self.pos;
   const start_line = self.line;
   const start_col = self.col;
-  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6033) && (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 1), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6034) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 1), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6035))) {
+  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6838) && (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 1), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6839) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 1), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6840))) {
     _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
     _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
     const hex_buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -20328,7 +23044,7 @@ function _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__number(self) {
       continue;
     }
     const hex_str = hex_buf.val;
-    const is_uint = _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6036) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6037);
+    const is_uint = _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6841) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6842);
     if (is_uint) {
       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
     }
@@ -20354,7 +23070,7 @@ function _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__number(self) {
   }
   const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   let is_float = false;
-  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6038)) {
+  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6843)) {
     is_float = true;
     const _p = _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
     _M0IPB13StringBuilderPB6Logger11write__char(sb, _p === -1 ? $panic() : _p);
@@ -20404,7 +23120,7 @@ function _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__number(self) {
       continue;
     }
     let _tmp;
-    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6039)) {
+    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6844)) {
       const _bind = _M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 1);
       let _tmp$2;
       if (_bind === undefined) {
@@ -20446,11 +23162,11 @@ function _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__number(self) {
       }
     }
   }
-  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6040) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6041)) {
+  if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6845) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6846)) {
     is_float = true;
     const _p = _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
     _M0IPB13StringBuilderPB6Logger11write__char(sb, _p === -1 ? $panic() : _p);
-    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6042) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6043)) {
+    if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6847) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6848)) {
       const _p$2 = _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
       _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$2 === -1 ? $panic() : _p$2);
     }
@@ -20507,7 +23223,7 @@ function _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__number(self) {
     }
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel5lexer5TokenRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(new _M0TP39XinOrigin9moon__cel5lexer5Token(new _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6Double(d), span));
   }
-  const is_uint = _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6044) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6045);
+  const is_uint = _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6849) || _M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(self, 0), _M0MP39XinOrigin9moon__cel5lexer5Lexer11lex__numberN6constrS6850);
   if (is_uint) {
     _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(self);
   }
@@ -20644,10 +23360,10 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                   const p2 = _M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 2);
                   const is_r0 = _x === 114 || _x === 82;
                   const is_b0 = _x === 98 || _x === 66;
-                  const is_quote1 = _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6102) || _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6103);
-                  const is_quote2 = _M0IPC16option6OptionPB2Eq5equalGiE(p2, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6104) || _M0IPC16option6OptionPB2Eq5equalGiE(p2, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6105);
-                  const is_b1 = _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6106) || _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6107);
-                  const is_r1 = _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6108) || _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6109);
+                  const is_quote1 = _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6907) || _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6908);
+                  const is_quote2 = _M0IPC16option6OptionPB2Eq5equalGiE(p2, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6909) || _M0IPC16option6OptionPB2Eq5equalGiE(p2, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6910);
+                  const is_b1 = _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6911) || _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6912);
+                  const is_r1 = _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6913) || _M0IPC16option6OptionPB2Eq5equalGiE(p1, _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6914);
                   if (is_r0 && is_quote1) {
                     _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                     const _bind$5 = _M0MP39XinOrigin9moon__cel5lexer5Lexer22lex__string__or__bytes(lex, start_pos, start_line, start_col, true, false);
@@ -20753,7 +23469,7 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                   switch (_x) {
                     case 38: {
                       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
-                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6110)) {
+                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6915)) {
                         _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(tokens, new _M0TP39XinOrigin9moon__cel5lexer5Token(_M0DTP39XinOrigin9moon__cel5lexer9TokenKind6AndAnd__, _M0MP39XinOrigin9moon__cel3ast4Span3new(start_pos, lex.pos, start_line, start_col)));
                       } else {
@@ -20763,7 +23479,7 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                     }
                     case 124: {
                       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
-                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6111)) {
+                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6916)) {
                         _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(tokens, new _M0TP39XinOrigin9moon__cel5lexer5Token(_M0DTP39XinOrigin9moon__cel5lexer9TokenKind4OrOr__, _M0MP39XinOrigin9moon__cel3ast4Span3new(start_pos, lex.pos, start_line, start_col)));
                       } else {
@@ -20773,7 +23489,7 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                     }
                     case 61: {
                       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
-                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6112)) {
+                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6917)) {
                         _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(tokens, new _M0TP39XinOrigin9moon__cel5lexer5Token(_M0DTP39XinOrigin9moon__cel5lexer9TokenKind4EqEq__, _M0MP39XinOrigin9moon__cel3ast4Span3new(start_pos, lex.pos, start_line, start_col)));
                       } else {
@@ -20783,7 +23499,7 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                     }
                     case 33: {
                       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
-                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6113)) {
+                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6918)) {
                         _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(tokens, new _M0TP39XinOrigin9moon__cel5lexer5Token(_M0DTP39XinOrigin9moon__cel5lexer9TokenKind6BangEq__, _M0MP39XinOrigin9moon__cel3ast4Span3new(start_pos, lex.pos, start_line, start_col)));
                       } else {
@@ -20793,7 +23509,7 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                     }
                     case 60: {
                       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
-                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6114)) {
+                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6919)) {
                         _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(tokens, new _M0TP39XinOrigin9moon__cel5lexer5Token(_M0DTP39XinOrigin9moon__cel5lexer9TokenKind4LtEq__, _M0MP39XinOrigin9moon__cel3ast4Span3new(start_pos, lex.pos, start_line, start_col)));
                       } else {
@@ -20803,7 +23519,7 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
                     }
                     case 62: {
                       _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
-                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6115)) {
+                      if (_M0IPC16option6OptionPB2Eq5equalGiE(_M0MP39XinOrigin9moon__cel5lexer5Lexer12peek_2einner(lex, 0), _M0FP39XinOrigin9moon__cel5lexer8tokenizeN6constrS6920)) {
                         _M0MP39XinOrigin9moon__cel5lexer5Lexer7advance(lex);
                         _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(tokens, new _M0TP39XinOrigin9moon__cel5lexer5Token(_M0DTP39XinOrigin9moon__cel5lexer9TokenKind4GtEq__, _M0MP39XinOrigin9moon__cel3ast4Span3new(start_pos, lex.pos, start_line, start_col)));
                       } else {
@@ -20918,941 +23634,6 @@ function _M0FP39XinOrigin9moon__cel5lexer8tokenize(src) {
     continue;
   }
   return new _M0DTPB6ResultGRPB5ArrayGRP39XinOrigin9moon__cel5lexer5TokenERP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(tokens);
-}
-function _M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(expr) {
-  const _bind = expr.kind;
-  switch (_bind.$tag) {
-    case 0: {
-      const _Literal = _bind;
-      const _x = _Literal._0;
-      if (_x.$tag === 1) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    case 2: {
-      const _Unary = _bind;
-      const _x$2 = _Unary._0;
-      if (_x$2 === 1) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    case 3: {
-      const _Binary = _bind;
-      const _x$3 = _Binary._0;
-      switch (_x$3) {
-        case 5: {
-          return true;
-        }
-        case 6: {
-          return true;
-        }
-        case 7: {
-          return true;
-        }
-        case 8: {
-          return true;
-        }
-        case 9: {
-          return true;
-        }
-        case 10: {
-          return true;
-        }
-        case 11: {
-          return true;
-        }
-        case 12: {
-          return true;
-        }
-        case 13: {
-          return true;
-        }
-        default: {
-          return false;
-        }
-      }
-    }
-    case 5: {
-      const _Select = _bind;
-      const _x$4 = _Select._2;
-      if (_x$4 === true) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    default: {
-      return false;
-    }
-  }
-}
-function _M0FP39XinOrigin9moon__cel8optimize17checked__add__i64(a, b) {
-  return BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - b)) || BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n - b)) ? undefined : BigInt.asUintN(64, a + b);
-}
-function _M0FP39XinOrigin9moon__cel8optimize17checked__sub__i64(a, b) {
-  return BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n + b)) || BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n + b)) ? undefined : BigInt.asUintN(64, a - b);
-}
-function _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64(a, b) {
-  if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64N6constrS6199;
-  }
-  if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 18446744073709551615n) && BigInt.asUintN(64, b) === BigInt.asUintN(64, 9223372036854775808n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 18446744073709551615n) && BigInt.asUintN(64, a) === BigInt.asUintN(64, 9223372036854775808n)) {
-    return undefined;
-  }
-  const prod = BigInt.asUintN(64, a * b);
-  if (a === 0n) {
-    $panic();
-  }
-  if (BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, prod) / BigInt.asIntN(64, a))) !== BigInt.asUintN(64, b)) {
-    return undefined;
-  } else {
-    return prod;
-  }
-}
-function _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, expr) {
-  let _tmp = expr;
-  _L: while (true) {
-    const expr$2 = _tmp;
-    _L$2: {
-      const _bind = expr$2.kind;
-      switch (_bind.$tag) {
-        case 0: {
-          break _L$2;
-        }
-        case 1: {
-          break _L$2;
-        }
-        case 2: {
-          const _Unary = _bind;
-          const _op = _Unary._0;
-          const _inner = _Unary._1;
-          const o = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _inner);
-          _L$3: {
-            const _bind$2 = o.kind;
-            if (_op === 1) {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 1) {
-                  const _Bool = _x;
-                  const _b = _Bool._0;
-                  self.folded = self.folded + 1 | 0;
-                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(!_b)), expr$2.span);
-                } else {
-                  break _L$3;
-                }
-              } else {
-                break _L$3;
-              }
-            } else {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                switch (_x.$tag) {
-                  case 2: {
-                    const _Int = _x;
-                    const _n = _Int._0;
-                    if (BigInt.asUintN(64, _n) !== BigInt.asUintN(64, 9223372036854775808n)) {
-                      self.folded = self.folded + 1 | 0;
-                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(BigInt.asUintN(64, -_n))), expr$2.span);
-                    } else {
-                      break _L$3;
-                    }
-                  }
-                  case 4: {
-                    const _Double = _x;
-                    const _d = _Double._0;
-                    self.folded = self.folded + 1 | 0;
-                    return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal6Double(-_d)), expr$2.span);
-                  }
-                  default: {
-                    break _L$3;
-                  }
-                }
-              } else {
-                break _L$3;
-              }
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Unary(_op, o), expr$2.span);
-        }
-        case 3: {
-          const _Binary = _bind;
-          const _op$2 = _Binary._0;
-          const _lhs = _Binary._1;
-          const _rhs = _Binary._2;
-          const ol = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _lhs);
-          const or_ = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _rhs);
-          switch (_op$2) {
-            case 12: {
-              _L$4: {
-                _L$5: {
-                  _L$6: {
-                    _L$7: {
-                      _L$8: {
-                        _L$9: {
-                          const _bind$2 = ol.kind;
-                          const _bind$3 = or_.kind;
-                          if (_bind$2.$tag === 0) {
-                            const _Literal = _bind$2;
-                            const _x = _Literal._0;
-                            if (_x.$tag === 1) {
-                              const _Bool = _x;
-                              const _x$2 = _Bool._0;
-                              if (_x$2 === false) {
-                                break _L$9;
-                              } else {
-                                if (_bind$3.$tag === 0) {
-                                  const _Literal$2 = _bind$3;
-                                  const _x$3 = _Literal$2._0;
-                                  if (_x$3.$tag === 1) {
-                                    const _Bool$2 = _x$3;
-                                    const _x$4 = _Bool$2._0;
-                                    if (_x$4 === false) {
-                                      break _L$9;
-                                    } else {
-                                      if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
-                                        break _L$7;
-                                      } else {
-                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
-                                          break _L$5;
-                                        }
-                                      }
-                                    }
-                                  } else {
-                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
-                                      break _L$7;
-                                    }
-                                  }
-                                } else {
-                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
-                                    break _L$7;
-                                  }
-                                }
-                              }
-                            } else {
-                              if (_bind$3.$tag === 0) {
-                                const _Literal$2 = _bind$3;
-                                const _x$2 = _Literal$2._0;
-                                if (_x$2.$tag === 1) {
-                                  const _Bool = _x$2;
-                                  const _x$3 = _Bool._0;
-                                  if (_x$3 === false) {
-                                    break _L$9;
-                                  } else {
-                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
-                                      break _L$5;
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          } else {
-                            if (_bind$3.$tag === 0) {
-                              const _Literal = _bind$3;
-                              const _x = _Literal._0;
-                              if (_x.$tag === 1) {
-                                const _Bool = _x;
-                                const _x$2 = _Bool._0;
-                                if (_x$2 === false) {
-                                  break _L$9;
-                                } else {
-                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
-                                    break _L$5;
-                                  }
-                                }
-                              }
-                            }
-                          }
-                          break _L$8;
-                        }
-                        self.eliminated = self.eliminated + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6204, expr$2.span);
-                      }
-                      break _L$6;
-                    }
-                    self.eliminated = self.eliminated + 1 | 0;
-                    return or_;
-                  }
-                  break _L$4;
-                }
-                self.eliminated = self.eliminated + 1 | 0;
-                return ol;
-              }
-              break;
-            }
-            case 13: {
-              _L$5: {
-                _L$6: {
-                  _L$7: {
-                    _L$8: {
-                      _L$9: {
-                        _L$10: {
-                          const _bind$2 = ol.kind;
-                          const _bind$3 = or_.kind;
-                          if (_bind$2.$tag === 0) {
-                            const _Literal = _bind$2;
-                            const _x = _Literal._0;
-                            if (_x.$tag === 1) {
-                              const _Bool = _x;
-                              const _x$2 = _Bool._0;
-                              if (_x$2 === true) {
-                                break _L$10;
-                              } else {
-                                if (_bind$3.$tag === 0) {
-                                  const _Literal$2 = _bind$3;
-                                  const _x$3 = _Literal$2._0;
-                                  if (_x$3.$tag === 1) {
-                                    const _Bool$2 = _x$3;
-                                    const _x$4 = _Bool$2._0;
-                                    if (_x$4 === true) {
-                                      break _L$10;
-                                    } else {
-                                      if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
-                                        break _L$8;
-                                      } else {
-                                        if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
-                                          break _L$6;
-                                        }
-                                      }
-                                    }
-                                  } else {
-                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
-                                      break _L$8;
-                                    }
-                                  }
-                                } else {
-                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(or_)) {
-                                    break _L$8;
-                                  }
-                                }
-                              }
-                            } else {
-                              if (_bind$3.$tag === 0) {
-                                const _Literal$2 = _bind$3;
-                                const _x$2 = _Literal$2._0;
-                                if (_x$2.$tag === 1) {
-                                  const _Bool = _x$2;
-                                  const _x$3 = _Bool._0;
-                                  if (_x$3 === true) {
-                                    break _L$10;
-                                  } else {
-                                    if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
-                                      break _L$6;
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          } else {
-                            if (_bind$3.$tag === 0) {
-                              const _Literal = _bind$3;
-                              const _x = _Literal._0;
-                              if (_x.$tag === 1) {
-                                const _Bool = _x;
-                                const _x$2 = _Bool._0;
-                                if (_x$2 === true) {
-                                  break _L$10;
-                                } else {
-                                  if (_M0FP39XinOrigin9moon__cel8optimize20is__definitely__bool(ol)) {
-                                    break _L$6;
-                                  }
-                                }
-                              }
-                            }
-                          }
-                          break _L$9;
-                        }
-                        self.eliminated = self.eliminated + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3optN6constrS6206, expr$2.span);
-                      }
-                      break _L$7;
-                    }
-                    self.eliminated = self.eliminated + 1 | 0;
-                    return or_;
-                  }
-                  break _L$5;
-                }
-                self.eliminated = self.eliminated + 1 | 0;
-                return ol;
-              }
-              break;
-            }
-          }
-          const _bind$2 = ol.kind;
-          const _bind$3 = or_.kind;
-          switch (_op$2) {
-            case 0: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                switch (_x.$tag) {
-                  case 2: {
-                    const _Int = _x;
-                    const _a = _Int._0;
-                    if (_bind$3.$tag === 0) {
-                      const _Literal$2 = _bind$3;
-                      const _x$2 = _Literal$2._0;
-                      if (_x$2.$tag === 2) {
-                        const _Int$2 = _x$2;
-                        const _b = _Int$2._0;
-                        const _bind$4 = _M0FP39XinOrigin9moon__cel8optimize17checked__add__i64(_a, _b);
-                        if (_bind$4 === undefined) {
-                        } else {
-                          const _Some = _bind$4;
-                          const _v = _Some;
-                          self.folded = self.folded + 1 | 0;
-                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(_v)), expr$2.span);
-                        }
-                      }
-                    }
-                    break;
-                  }
-                  case 5: {
-                    const _String = _x;
-                    const _a$2 = _String._0;
-                    if (_bind$3.$tag === 0) {
-                      const _Literal$2 = _bind$3;
-                      const _x$2 = _Literal$2._0;
-                      if (_x$2.$tag === 5) {
-                        const _String$2 = _x$2;
-                        const _b = _String$2._0;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal6String(`${_a$2}${_b}`)), expr$2.span);
-                      }
-                    }
-                    break;
-                  }
-                }
-              }
-              break;
-            }
-            case 1: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      const _bind$4 = _M0FP39XinOrigin9moon__cel8optimize17checked__sub__i64(_a, _b);
-                      if (_bind$4 === undefined) {
-                      } else {
-                        const _Some = _bind$4;
-                        const _v = _Some;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(_v)), expr$2.span);
-                      }
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 2: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      const _bind$4 = _M0FP39XinOrigin9moon__cel8optimize17checked__mul__i64(_a, _b);
-                      if (_bind$4 === undefined) {
-                      } else {
-                        const _Some = _bind$4;
-                        const _v = _Some;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(_v)), expr$2.span);
-                      }
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 3: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      if (BigInt.asUintN(64, _b) !== BigInt.asUintN(64, 0n) && !(BigInt.asUintN(64, _a) === BigInt.asUintN(64, 9223372036854775808n) && BigInt.asUintN(64, _b) === BigInt.asUintN(64, 18446744073709551615n))) {
-                        self.folded = self.folded + 1 | 0;
-                        const _tmp$2 = expr$2.id;
-                        if (_b === 0n) {
-                          $panic();
-                        }
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(BigInt.asUintN(64, BigInt.asIntN(64, _a) / BigInt.asIntN(64, _b)))), expr$2.span);
-                      }
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 4: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      if (BigInt.asUintN(64, _b) !== BigInt.asUintN(64, 0n) && !(BigInt.asUintN(64, _a) === BigInt.asUintN(64, 9223372036854775808n) && BigInt.asUintN(64, _b) === BigInt.asUintN(64, 18446744073709551615n))) {
-                        self.folded = self.folded + 1 | 0;
-                        const _tmp$2 = expr$2.id;
-                        if (_b === 0n) {
-                          $panic();
-                        }
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal3Int(BigInt.asUintN(64, BigInt.asIntN(64, _a) % BigInt.asIntN(64, _b)))), expr$2.span);
-                      }
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 5: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                switch (_x.$tag) {
-                  case 2: {
-                    const _Int = _x;
-                    const _a = _Int._0;
-                    if (_bind$3.$tag === 0) {
-                      const _Literal$2 = _bind$3;
-                      const _x$2 = _Literal$2._0;
-                      if (_x$2.$tag === 2) {
-                        const _Int$2 = _x$2;
-                        const _b = _Int$2._0;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asUintN(64, _a) === BigInt.asUintN(64, _b))), expr$2.span);
-                      }
-                    }
-                    break;
-                  }
-                  case 5: {
-                    const _String = _x;
-                    const _a$2 = _String._0;
-                    if (_bind$3.$tag === 0) {
-                      const _Literal$2 = _bind$3;
-                      const _x$2 = _Literal$2._0;
-                      if (_x$2.$tag === 5) {
-                        const _String$2 = _x$2;
-                        const _b = _String$2._0;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_a$2 === _b)), expr$2.span);
-                      }
-                    }
-                    break;
-                  }
-                }
-              }
-              break;
-            }
-            case 6: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                switch (_x.$tag) {
-                  case 2: {
-                    const _Int = _x;
-                    const _a = _Int._0;
-                    if (_bind$3.$tag === 0) {
-                      const _Literal$2 = _bind$3;
-                      const _x$2 = _Literal$2._0;
-                      if (_x$2.$tag === 2) {
-                        const _Int$2 = _x$2;
-                        const _b = _Int$2._0;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asUintN(64, _a) !== BigInt.asUintN(64, _b))), expr$2.span);
-                      }
-                    }
-                    break;
-                  }
-                  case 5: {
-                    const _String = _x;
-                    const _a$2 = _String._0;
-                    if (_bind$3.$tag === 0) {
-                      const _Literal$2 = _bind$3;
-                      const _x$2 = _Literal$2._0;
-                      if (_x$2.$tag === 5) {
-                        const _String$2 = _x$2;
-                        const _b = _String$2._0;
-                        self.folded = self.folded + 1 | 0;
-                        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(!(_a$2 === _b))), expr$2.span);
-                      }
-                    }
-                    break;
-                  }
-                }
-              }
-              break;
-            }
-            case 7: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      self.folded = self.folded + 1 | 0;
-                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) < BigInt.asIntN(64, _b))), expr$2.span);
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 8: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      self.folded = self.folded + 1 | 0;
-                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) <= BigInt.asIntN(64, _b))), expr$2.span);
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 9: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      self.folded = self.folded + 1 | 0;
-                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) > BigInt.asIntN(64, _b))), expr$2.span);
-                    }
-                  }
-                }
-              }
-              break;
-            }
-            case 10: {
-              if (_bind$2.$tag === 0) {
-                const _Literal = _bind$2;
-                const _x = _Literal._0;
-                if (_x.$tag === 2) {
-                  const _Int = _x;
-                  const _a = _Int._0;
-                  if (_bind$3.$tag === 0) {
-                    const _Literal$2 = _bind$3;
-                    const _x$2 = _Literal$2._0;
-                    if (_x$2.$tag === 2) {
-                      const _Int$2 = _x$2;
-                      const _b = _Int$2._0;
-                      self.folded = self.folded + 1 | 0;
-                      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(BigInt.asIntN(64, _a) >= BigInt.asIntN(64, _b))), expr$2.span);
-                    }
-                  }
-                }
-              }
-              break;
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(_op$2, ol, or_), expr$2.span);
-        }
-        case 4: {
-          const _Ternary = _bind;
-          const _cond = _Ternary._0;
-          const _t = _Ternary._1;
-          const _f = _Ternary._2;
-          const oc = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _cond);
-          _L$6: {
-            const _bind$4 = oc.kind;
-            if (_bind$4.$tag === 0) {
-              const _Literal = _bind$4;
-              const _x = _Literal._0;
-              if (_x.$tag === 1) {
-                const _Bool = _x;
-                const _x$2 = _Bool._0;
-                if (_x$2 === true) {
-                  self.eliminated = self.eliminated + 1 | 0;
-                  _tmp = _t;
-                  continue _L;
-                } else {
-                  self.eliminated = self.eliminated + 1 | 0;
-                  _tmp = _f;
-                  continue _L;
-                }
-              } else {
-                break _L$6;
-              }
-            } else {
-              break _L$6;
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(oc, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _t), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _f)), expr$2.span);
-        }
-        case 5: {
-          const _Select = _bind;
-          const _target = _Select._0;
-          const _field = _Select._1;
-          const _test_only = _Select._2;
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _target), _field, _test_only), expr$2.span);
-        }
-        case 6: {
-          const _Index = _bind;
-          const _target$2 = _Index._0;
-          const _idx = _Index._1;
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(_M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _target$2), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _idx)), expr$2.span);
-        }
-        case 8: {
-          const _List = _bind;
-          const _elems = _List._0;
-          const _tmp$2 = expr$2.id;
-          const _p = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_elems.len);
-          const _p$2 = _elems.len;
-          const _p$3 = _elems.buf;
-          let _tmp$3 = 0;
-          while (true) {
-            const _p$4 = _tmp$3;
-            if (_p$4 < _p$2) {
-              const _p$5 = _p$3[_p$4];
-              const _p$6 = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$5);
-              _p.buf[_p$4] = _p$6;
-              _tmp$3 = _p$4 + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(_p), expr$2.span);
-        }
-        case 9: {
-          const _Map = _bind;
-          const _entries = _Map._0;
-          const _tmp$4 = expr$2.id;
-          const _p$4 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_entries.len);
-          const _p$5 = _entries.len;
-          const _p$6 = _entries.buf;
-          let _tmp$5 = 0;
-          while (true) {
-            const _p$7 = _tmp$5;
-            if (_p$7 < _p$5) {
-              const _p$8 = _p$6[_p$7];
-              const _p$9 = { _0: _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$8._0), _1: _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$8._1) };
-              _p$4.buf[_p$7] = _p$9;
-              _tmp$5 = _p$7 + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$4, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map(_p$4), expr$2.span);
-        }
-        case 10: {
-          const _Struct = _bind;
-          const _name = _Struct._0;
-          const _fields = _Struct._1;
-          const _tmp$6 = expr$2.id;
-          const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_fields.len);
-          const _p$8 = _fields.len;
-          const _p$9 = _fields.buf;
-          let _tmp$7 = 0;
-          while (true) {
-            const _p$10 = _tmp$7;
-            if (_p$10 < _p$8) {
-              const _p$11 = _p$9[_p$10];
-              const _p$12 = { _0: _p$11._0, _1: _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$11._1) };
-              _p$7.buf[_p$10] = _p$12;
-              _tmp$7 = _p$10 + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$6, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Struct(_name, _p$7), expr$2.span);
-        }
-        case 7: {
-          const _Call = _bind;
-          const _recv_opt = _Call._0;
-          const _name$2 = _Call._1;
-          const _args = _Call._2;
-          let o_recv;
-          if (_recv_opt === undefined) {
-            o_recv = undefined;
-          } else {
-            const _Some = _recv_opt;
-            const _r = _Some;
-            o_recv = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _r);
-          }
-          const _p$10 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_args.len);
-          const _p$11 = _args.len;
-          const _p$12 = _args.buf;
-          let _tmp$8 = 0;
-          while (true) {
-            const _p$13 = _tmp$8;
-            if (_p$13 < _p$11) {
-              const _p$14 = _p$12[_p$13];
-              const _p$15 = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _p$14);
-              _p$10.buf[_p$13] = _p$15;
-              _tmp$8 = _p$13 + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          const o_args = _p$10;
-          if (o_recv === undefined) {
-          } else {
-            const _Some = o_recv;
-            const _r = _Some;
-            switch (_name$2) {
-              case "contains": {
-                if (o_args.len === 1) {
-                  const _bind$4 = _r.kind;
-                  if (0 >= o_args.len) {
-                    $panic();
-                  }
-                  const _bind$5 = o_args.buf[0].kind;
-                  if (_bind$4.$tag === 0) {
-                    const _Literal = _bind$4;
-                    const _x = _Literal._0;
-                    if (_x.$tag === 5) {
-                      const _String = _x;
-                      const _s = _String._0;
-                      if (_bind$5.$tag === 0) {
-                        const _Literal$2 = _bind$5;
-                        const _x$2 = _Literal$2._0;
-                        if (_x$2.$tag === 5) {
-                          const _String$2 = _x$2;
-                          const _sub = _String$2._0;
-                          self.folded = self.folded + 1 | 0;
-                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_M0MPC16string6String8contains(_s, new _M0TPC16string10StringView(_sub, 0, _sub.length)))), expr$2.span);
-                        }
-                      }
-                    }
-                  }
-                }
-                break;
-              }
-              case "startsWith": {
-                if (o_args.len === 1) {
-                  const _bind$4 = _r.kind;
-                  if (0 >= o_args.len) {
-                    $panic();
-                  }
-                  const _bind$5 = o_args.buf[0].kind;
-                  if (_bind$4.$tag === 0) {
-                    const _Literal = _bind$4;
-                    const _x = _Literal._0;
-                    if (_x.$tag === 5) {
-                      const _String = _x;
-                      const _s = _String._0;
-                      if (_bind$5.$tag === 0) {
-                        const _Literal$2 = _bind$5;
-                        const _x$2 = _Literal$2._0;
-                        if (_x$2.$tag === 5) {
-                          const _String$2 = _x$2;
-                          const _pre = _String$2._0;
-                          self.folded = self.folded + 1 | 0;
-                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_M0MPC16string6String11has__prefix(_s, new _M0TPC16string10StringView(_pre, 0, _pre.length)))), expr$2.span);
-                        }
-                      }
-                    }
-                  }
-                }
-                break;
-              }
-              case "endsWith": {
-                if (o_args.len === 1) {
-                  const _bind$4 = _r.kind;
-                  if (0 >= o_args.len) {
-                    $panic();
-                  }
-                  const _bind$5 = o_args.buf[0].kind;
-                  if (_bind$4.$tag === 0) {
-                    const _Literal = _bind$4;
-                    const _x = _Literal._0;
-                    if (_x.$tag === 5) {
-                      const _String = _x;
-                      const _s = _String._0;
-                      if (_bind$5.$tag === 0) {
-                        const _Literal$2 = _bind$5;
-                        const _x$2 = _Literal$2._0;
-                        if (_x$2.$tag === 5) {
-                          const _String$2 = _x$2;
-                          const _suf = _String$2._0;
-                          self.folded = self.folded + 1 | 0;
-                          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Literal(new _M0DTP39XinOrigin9moon__cel3ast7Literal4Bool(_M0MPC16string6String11has__suffix(_s, new _M0TPC16string10StringView(_suf, 0, _suf.length)))), expr$2.span);
-                        }
-                      }
-                    }
-                  }
-                }
-                break;
-              }
-            }
-          }
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(o_recv, _name$2, o_args), expr$2.span);
-        }
-        default: {
-          const _Comprehension = _bind;
-          const _c = _Comprehension._0;
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(_c.iter_var, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.iter_range), _c.accu_var, _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.accu_init), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.loop_condition), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.loop_step), _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(self, _c.result))), expr$2.span);
-        }
-      }
-    }
-    return expr$2;
-  }
-}
-function _M0FP39XinOrigin9moon__cel8optimize8optimize(expr) {
-  const ctx = new _M0TP39XinOrigin9moon__cel8optimize6OptCtx(0, 0);
-  const optimized = _M0MP39XinOrigin9moon__cel8optimize6OptCtx3opt(ctx, expr);
-  return new _M0TP39XinOrigin9moon__cel8optimize13OptimizedExpr(optimized, new _M0TP39XinOrigin9moon__cel8optimize13OptimizeStats(ctx.folded, ctx.eliminated));
 }
 function _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, kind, span) {
   const _p = self.next_id;
@@ -22003,16 +23784,16 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             }
             return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "all() first argument must be an identifier", args.buf[0].span));
           }
-          const accu_init = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6502, span);
-          const accu_ref1 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6517), span);
+          const accu_init = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7024, span);
+          const accu_ref1 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7042), span);
           const loop_condition = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(undefined, "__not_strictly_false__", new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([accu_ref1], 1)), span);
-          const accu_ref2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6517), span);
+          const accu_ref2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7042), span);
           if (1 >= args.len) {
             $panic();
           }
           const loop_step = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(12, accu_ref2, args.buf[1]), span);
-          const result = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6517), span);
-          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6517, accu_init, loop_condition, loop_step, result)), span));
+          const result = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7042), span);
+          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7042, accu_init, loop_condition, loop_step, result)), span));
         }
         case "exists": {
           if (args.len !== 2) {
@@ -22032,17 +23813,17 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             }
             return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "exists() first argument must be an identifier", args.buf[0].span));
           }
-          const accu_init$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6504, span);
-          const accu_ref1$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6518), span);
+          const accu_init$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7026, span);
+          const accu_ref1$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7043), span);
           const not_accu = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Unary(1, accu_ref1$2), span);
           const loop_condition$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(undefined, "__not_strictly_false__", new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([not_accu], 1)), span);
-          const accu_ref2$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6518), span);
+          const accu_ref2$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7043), span);
           if (1 >= args.len) {
             $panic();
           }
           const loop_step$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(13, accu_ref2$2, args.buf[1]), span);
-          const result$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6518), span);
-          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$2, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6518, accu_init$2, loop_condition$2, loop_step$2, result$2)), span));
+          const result$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7043), span);
+          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$2, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7043, accu_init$2, loop_condition$2, loop_step$2, result$2)), span));
         }
         case "exists_one": {
           if (args.len !== 2) {
@@ -22062,15 +23843,15 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             }
             return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "exists_one() first argument must be an identifier", args.buf[0].span));
           }
-          const accu_init$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6506, span);
-          const loop_condition$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6508, span);
-          const accu_plus_one = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(0, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6519), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6510, span)), span);
+          const accu_init$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7028, span);
+          const loop_condition$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7030, span);
+          const accu_plus_one = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(0, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7044), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7032, span)), span);
           if (1 >= args.len) {
             $panic();
           }
-          const loop_step$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(args.buf[1], accu_plus_one, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6519), span)), span);
-          const result$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(5, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6519), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6512, span)), span);
-          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$3, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6519, accu_init$3, loop_condition$3, loop_step$3, result$3)), span));
+          const loop_step$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(args.buf[1], accu_plus_one, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7044), span)), span);
+          const result$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(5, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7044), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7034, span)), span);
+          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$3, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7044, accu_init$3, loop_condition$3, loop_step$3, result$3)), span));
         }
         case "map": {
           if (args.len !== 2 && args.len !== 3) {
@@ -22091,7 +23872,7 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "map() first argument must be an identifier", args.buf[0].span));
           }
           const accu_init$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([], 0)), span);
-          const loop_condition$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6514, span);
+          const loop_condition$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7036, span);
           let transform;
           if (args.len === 2) {
             if (1 >= args.len) {
@@ -22104,7 +23885,7 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             }
             transform = args.buf[2];
           }
-          const appended = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(0, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6520), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([transform], 1)), span)), span);
+          const appended = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(0, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7045), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([transform], 1)), span)), span);
           let loop_step$4;
           if (args.len === 2) {
             loop_step$4 = appended;
@@ -22112,10 +23893,10 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             if (1 >= args.len) {
               $panic();
             }
-            loop_step$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(args.buf[1], appended, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6520), span)), span);
+            loop_step$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(args.buf[1], appended, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7045), span)), span);
           }
-          const result$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6520), span);
-          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$4, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6520, accu_init$4, loop_condition$4, loop_step$4, result$4)), span));
+          const result$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7045), span);
+          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$4, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7045, accu_init$4, loop_condition$4, loop_step$4, result$4)), span));
         }
         case "filter": {
           if (args.len !== 2) {
@@ -22136,14 +23917,48 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, recv_opt,
             return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "filter() first argument must be an identifier", args.buf[0].span));
           }
           const accu_init$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([], 0)), span);
-          const loop_condition$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS6516, span);
-          const appended$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(0, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6521), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(iter_var$5), span)], 1)), span)), span);
+          const loop_condition$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7038, span);
+          const appended$2 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(0, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7046), span), _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(iter_var$5), span)], 1)), span)), span);
           if (1 >= args.len) {
             $panic();
           }
-          const loop_step$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(args.buf[1], appended$2, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6521), span)), span);
-          const result$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6521), span);
-          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$5, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS6521, accu_init$5, loop_condition$5, loop_step$5, result$5)), span));
+          const loop_step$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(args.buf[1], appended$2, _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7046), span)), span);
+          const result$5 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(_M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7046), span);
+          return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr(iter_var$5, _range, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN9accu__varS7046, accu_init$5, loop_condition$5, loop_step$5, result$5)), span));
+        }
+        case "bind": {
+          if (_M0IP39XinOrigin9moon__cel3ast8ExprKindPB2Eq5equal(_range.kind, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7039)) {
+            if (args.len !== 3) {
+              return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "cel.bind() expects (ident, init_expr, body_expr)", span));
+            }
+            if (0 >= args.len) {
+              $panic();
+            }
+            const _bind$6 = args.buf[0].kind;
+            let var_name;
+            if (_bind$6.$tag === 1) {
+              const _Ident = _bind$6;
+              var_name = _Ident._0;
+            } else {
+              if (0 >= args.len) {
+                $panic();
+              }
+              return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("MACRO_INVALID_ARGS", "cel.bind() first argument must be an identifier", args.buf[0].span));
+            }
+            const _tmp = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(new _M0TPB5ArrayGRP39XinOrigin9moon__cel3ast4ExprE([], 0)), span);
+            if (1 >= args.len) {
+              $panic();
+            }
+            const _tmp$2 = args.buf[1];
+            const _tmp$3 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macroN6constrS7041, span);
+            const _tmp$4 = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Ident(var_name), span);
+            if (2 >= args.len) {
+              $panic();
+            }
+            return new _M0DTPB6ResultGORP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind13Comprehension(new _M0TP39XinOrigin9moon__cel3ast17ComprehensionExpr("#unused", _tmp, var_name, _tmp$2, _tmp$3, _tmp$4, args.buf[2])), span));
+          } else {
+            break _L;
+          }
         }
         default: {
           break _L;
@@ -22295,31 +24110,31 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relation(self) {
     let op_opt;
     switch (_bind$2.$tag) {
       case 28: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6630;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7158;
         break;
       }
       case 29: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6631;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7159;
         break;
       }
       case 30: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6632;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7160;
         break;
       }
       case 31: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6633;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7161;
         break;
       }
       case 32: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6634;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7162;
         break;
       }
       case 33: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6635;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7163;
         break;
       }
       case 11: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS6636;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__relationN6constrS7164;
         break;
       }
       default: {
@@ -22365,11 +24180,11 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser15parse__addition(self) {
     let op_opt;
     switch (_bind$2.$tag) {
       case 12: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS6654;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS7182;
         break;
       }
       case 13: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS6655;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser15parse__additionN6constrS7183;
         break;
       }
       default: {
@@ -22415,15 +24230,15 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplication(self) {
     let op_opt;
     switch (_bind$2.$tag) {
       case 14: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS6673;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS7201;
         break;
       }
       case 15: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS6674;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS7202;
         break;
       }
       case 16: {
-        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS6675;
+        op_opt = _M0MP39XinOrigin9moon__cel6parser6Parser21parse__multiplicationN6constrS7203;
         break;
       }
       default: {
@@ -22475,7 +24290,7 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unary(self) {
       _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
       if (_M0IP39XinOrigin9moon__cel5lexer9TokenKindPB2Eq5equal(_M0MP39XinOrigin9moon__cel6parser6Parser4peek(self).kind, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind15IntMinMagnitude__)) {
         const num_tok = _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
-        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS6694, _M0MP39XinOrigin9moon__cel3ast4Span5merge(tok.span, num_tok.span)));
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unaryN6constrS7222, _M0MP39XinOrigin9moon__cel3ast4Span5merge(tok.span, num_tok.span)));
       }
       const _bind$3 = _M0MP39XinOrigin9moon__cel6parser6Parser12parse__unary(self);
       let inner$2;
@@ -22510,6 +24325,13 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13parse__member(self) {
     switch (_bind$2.$tag) {
       case 20: {
         _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
+        let is_opt;
+        if (_M0IP39XinOrigin9moon__cel5lexer9TokenKindPB2Eq5equal(_M0MP39XinOrigin9moon__cel6parser6Parser4peek(self).kind, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind8Question__)) {
+          _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
+          is_opt = true;
+        } else {
+          is_opt = false;
+        }
         const field_tok = _M0MP39XinOrigin9moon__cel6parser6Parser4peek(self);
         const _bind$3 = field_tok.kind;
         let field;
@@ -22521,53 +24343,65 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13parse__member(self) {
         } else {
           return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_M0MP39XinOrigin9moon__cel3ast10Diagnostic3new("PARSE_EXPECTED_IDENT", "expected field or method name after '.'", field_tok.span));
         }
-        if (_M0IP39XinOrigin9moon__cel5lexer9TokenKindPB2Eq5equal(_M0MP39XinOrigin9moon__cel6parser6Parser4peek(self).kind, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6LParen__)) {
-          _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
-          const _bind$4 = _M0MP39XinOrigin9moon__cel6parser6Parser17parse__expr__list(self, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6RParen__);
-          let args;
-          if (_bind$4.$tag === 1) {
-            const _Ok = _bind$4;
-            args = _Ok._0;
-          } else {
-            const _Err = _bind$4;
-            const _e = _Err._0;
-            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
-          }
-          const _bind$5 = _M0MP39XinOrigin9moon__cel6parser6Parser6expect(self, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6RParen__, "')' after arguments");
-          let close;
-          if (_bind$5.$tag === 1) {
-            const _Ok = _bind$5;
-            close = _Ok._0;
-          } else {
-            const _Err = _bind$5;
-            const _e = _Err._0;
-            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
-          }
-          const span = _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, close.span);
-          const _bind$6 = _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, expr, field, args, span);
-          if (_bind$6.$tag === 1) {
-            const _Ok = _bind$6;
-            const _x = _Ok._0;
-            if (_x === undefined) {
-              expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(expr, field, args), span);
+        if (is_opt) {
+          const span = _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, field_tok.span);
+          expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind9SelectOpt(expr, field), span);
+        } else {
+          if (_M0IP39XinOrigin9moon__cel5lexer9TokenKindPB2Eq5equal(_M0MP39XinOrigin9moon__cel6parser6Parser4peek(self).kind, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6LParen__)) {
+            _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
+            const _bind$4 = _M0MP39XinOrigin9moon__cel6parser6Parser17parse__expr__list(self, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6RParen__);
+            let args;
+            if (_bind$4.$tag === 1) {
+              const _Ok = _bind$4;
+              args = _Ok._0;
             } else {
-              const _Some = _x;
-              const _expanded = _Some;
-              expr = _expanded;
+              const _Err = _bind$4;
+              const _e = _Err._0;
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
+            }
+            const _bind$5 = _M0MP39XinOrigin9moon__cel6parser6Parser6expect(self, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind6RParen__, "')' after arguments");
+            let close;
+            if (_bind$5.$tag === 1) {
+              const _Ok = _bind$5;
+              close = _Ok._0;
+            } else {
+              const _Err = _bind$5;
+              const _e = _Err._0;
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
+            }
+            const span = _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, close.span);
+            const _bind$6 = _M0MP39XinOrigin9moon__cel6parser6Parser13expand__macro(self, expr, field, args, span);
+            if (_bind$6.$tag === 1) {
+              const _Ok = _bind$6;
+              const _x = _Ok._0;
+              if (_x === undefined) {
+                expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(expr, field, args), span);
+              } else {
+                const _Some = _x;
+                const _expanded = _Some;
+                expr = _expanded;
+              }
+            } else {
+              const _Err = _bind$6;
+              const _e = _Err._0;
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
             }
           } else {
-            const _Err = _bind$6;
-            const _e = _Err._0;
-            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
+            const span = _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, field_tok.span);
+            expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(expr, field, false), span);
           }
-        } else {
-          const span = _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, field_tok.span);
-          expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(expr, field, false), span);
         }
         break;
       }
       case 24: {
         _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
+        let is_opt$2;
+        if (_M0IP39XinOrigin9moon__cel5lexer9TokenKindPB2Eq5equal(_M0MP39XinOrigin9moon__cel6parser6Parser4peek(self).kind, _M0DTP39XinOrigin9moon__cel5lexer9TokenKind8Question__)) {
+          _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
+          is_opt$2 = true;
+        } else {
+          is_opt$2 = false;
+        }
         const _bind$4 = _M0MP39XinOrigin9moon__cel6parser6Parser11parse__expr(self);
         let idx;
         if (_bind$4.$tag === 1) {
@@ -22588,7 +24422,11 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser13parse__member(self) {
           const _e = _Err._0;
           return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE3Err(_e);
         }
-        expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(expr, idx), _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, close.span));
+        if (is_opt$2) {
+          expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind8IndexOpt(expr, idx), _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, close.span));
+        } else {
+          expr = _M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(expr, idx), _M0MP39XinOrigin9moon__cel3ast4Span5merge(expr.span, close.span));
+        }
         break;
       }
       case 26: {
@@ -22698,11 +24536,11 @@ function _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primary(self) {
   switch (_bind.$tag) {
     case 8: {
       _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
-      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6784, tok.span));
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7315, tok.span));
     }
     case 9: {
       _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
-      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS6786, tok.span));
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(_M0MP39XinOrigin9moon__cel6parser6Parser2mk(self, _M0MP39XinOrigin9moon__cel6parser6Parser14parse__primaryN6constrS7317, tok.span));
     }
     case 10: {
       _M0MP39XinOrigin9moon__cel6parser6Parser7advance(self);
@@ -22970,62 +24808,106 @@ function _M0FP39XinOrigin9moon__cel6parser13parse_2einner(src, expand_macros, ma
   }
   return new _M0DTPB6ResultGRP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast10DiagnosticE2Ok(expr);
 }
-function _M0IP39XinOrigin9moon__cel7runtime12RuntimeErrorPC15debug5Debug8to__repr(_x_934) {
-  switch (_x_934.$tag) {
+function _M0MP39XinOrigin9moon__cel7runtime12RuntimeError7display(self) {
+  switch (self.$tag) {
     case 0: {
-      const _DivisionByZero = _x_934;
-      const _$42$arg_935 = _DivisionByZero._0;
-      return _M0MPC15debug4Repr4ctor("DivisionByZero", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_935) }], 1));
+      const _DivisionByZero = self;
+      const _msg = _DivisionByZero._0;
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "division by zero: ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _msg);
+      return _string_builder.val;
     }
     case 1: {
-      const _IntOverflow = _x_934;
-      const _$42$arg_936 = _IntOverflow._0;
-      return _M0MPC15debug4Repr4ctor("IntOverflow", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_936) }], 1));
+      const _IntOverflow = self;
+      const _msg$2 = _IntOverflow._0;
+      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$2 = "integer overflow: ";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _msg$2);
+      return _string_builder$2.val;
     }
     case 2: {
-      const _NoSuchKey = _x_934;
-      const _$42$arg_937 = _NoSuchKey._0;
-      return _M0MPC15debug4Repr4ctor("NoSuchKey", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_937) }], 1));
+      const _NoSuchKey = self;
+      const _msg$3 = _NoSuchKey._0;
+      const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$3 = "no such key: ";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$3}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _msg$3);
+      return _string_builder$3.val;
     }
     case 3: {
-      const _NoSuchField = _x_934;
-      const _$42$arg_938 = _NoSuchField._0;
-      return _M0MPC15debug4Repr4ctor("NoSuchField", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_938) }], 1));
+      const _NoSuchField = self;
+      const _msg$4 = _NoSuchField._0;
+      const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$4 = "no such field: ";
+      _string_builder$4.val = `${_string_builder$4.val}${_p$4}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _msg$4);
+      return _string_builder$4.val;
     }
     case 4: {
-      const _IndexOutOfBounds = _x_934;
-      const _$42$arg_939 = _IndexOutOfBounds._0;
-      return _M0MPC15debug4Repr4ctor("IndexOutOfBounds", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_939) }], 1));
+      const _IndexOutOfBounds = self;
+      const _msg$5 = _IndexOutOfBounds._0;
+      const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$5 = "index out of bounds: ";
+      _string_builder$5.val = `${_string_builder$5.val}${_p$5}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _msg$5);
+      return _string_builder$5.val;
     }
     case 5: {
-      const _TypeMismatch = _x_934;
-      const _$42$arg_940 = _TypeMismatch._0;
-      return _M0MPC15debug4Repr4ctor("TypeMismatch", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_940) }], 1));
+      const _TypeMismatch = self;
+      const _msg$6 = _TypeMismatch._0;
+      const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$6 = "type mismatch: ";
+      _string_builder$6.val = `${_string_builder$6.val}${_p$6}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _msg$6);
+      return _string_builder$6.val;
     }
     case 6: {
-      const _NoSuchOverload = _x_934;
-      const _$42$arg_941 = _NoSuchOverload._0;
-      return _M0MPC15debug4Repr4ctor("NoSuchOverload", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_941) }], 1));
+      const _NoSuchOverload = self;
+      const _msg$7 = _NoSuchOverload._0;
+      const _string_builder$7 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$7 = "no such overload: ";
+      _string_builder$7.val = `${_string_builder$7.val}${_p$7}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$7, _msg$7);
+      return _string_builder$7.val;
     }
     case 7: {
-      const _UndeclaredIdent = _x_934;
-      const _$42$arg_942 = _UndeclaredIdent._0;
-      return _M0MPC15debug4Repr4ctor("UndeclaredIdent", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_942) }], 1));
+      const _UndeclaredIdent = self;
+      const _msg$8 = _UndeclaredIdent._0;
+      const _string_builder$8 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$8 = "undeclared identifier: ";
+      _string_builder$8.val = `${_string_builder$8.val}${_p$8}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$8, _msg$8);
+      return _string_builder$8.val;
     }
     case 8: {
-      const _InvalidArgument = _x_934;
-      const _$42$arg_943 = _InvalidArgument._0;
-      return _M0MPC15debug4Repr4ctor("InvalidArgument", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_943) }], 1));
+      const _InvalidArgument = self;
+      const _msg$9 = _InvalidArgument._0;
+      const _string_builder$9 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$9 = "invalid argument: ";
+      _string_builder$9.val = `${_string_builder$9.val}${_p$9}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$9, _msg$9);
+      return _string_builder$9.val;
     }
     case 9: {
-      const _CostLimitExceeded = _x_934;
-      const _$42$arg_944 = _CostLimitExceeded._0;
-      return _M0MPC15debug4Repr4ctor("CostLimitExceeded", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_944) }], 1));
+      const _CostLimitExceeded = self;
+      const _msg$10 = _CostLimitExceeded._0;
+      const _string_builder$10 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$10 = "cost limit exceeded: ";
+      _string_builder$10.val = `${_string_builder$10.val}${_p$10}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$10, _msg$10);
+      return _string_builder$10.val;
     }
     default: {
-      const _DepthLimitExceeded = _x_934;
-      const _$42$arg_945 = _DepthLimitExceeded._0;
-      return _M0MPC15debug4Repr4ctor("DepthLimitExceeded", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([{ _0: undefined, _1: _M0IPC16string6StringPC15debug5Debug8to__repr(_$42$arg_945) }], 1));
+      const _DepthLimitExceeded = self;
+      const _msg$11 = _DepthLimitExceeded._0;
+      const _string_builder$11 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$11 = "depth limit exceeded: ";
+      _string_builder$11.val = `${_string_builder$11.val}${_p$11}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$11, _msg$11);
+      return _string_builder$11.val;
     }
   }
 }
@@ -23155,6 +25037,17 @@ function _M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(self) {
     case 11: {
       return _M0DTP39XinOrigin9moon__cel3ast7CelType4Type__;
     }
+    case 12: {
+      const _Optional = self;
+      const _x = _Optional._0;
+      if (_x === undefined) {
+        return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__);
+      } else {
+        const _Some = _x;
+        const _v = _Some;
+        return new _M0DTP39XinOrigin9moon__cel3ast7CelType8Optional(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(_v));
+      }
+    }
     default: {
       return _M0DTP39XinOrigin9moon__cel3ast7CelType3Dyn__;
     }
@@ -23240,28 +25133,28 @@ function _M0FP39XinOrigin9moon__cel7runtime20compare__i64__double(i, d) {
     return undefined;
   }
   if (d < -9.22337203685477581e+18) {
-    return _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6970;
+    return _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7516;
   }
   if (d >= 9.22337203685477581e+18) {
-    return _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6971;
+    return _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7517;
   }
   const fl = _M0FPC16double5floor(d);
   const fl_i = $i64_trunc_f64(fl);
-  return BigInt.asIntN(64, i) < BigInt.asIntN(64, fl_i) ? _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6972 : BigInt.asIntN(64, i) > BigInt.asIntN(64, fl_i) ? _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6973 : d > fl ? _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6974 : _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS6975;
+  return BigInt.asIntN(64, i) < BigInt.asIntN(64, fl_i) ? _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7518 : BigInt.asIntN(64, i) > BigInt.asIntN(64, fl_i) ? _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7519 : d > fl ? _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7520 : _M0FP39XinOrigin9moon__cel7runtime20compare__i64__doubleN6constrS7521;
 }
 function _M0FP39XinOrigin9moon__cel7runtime20compare__u64__double(u, d) {
   if (d !== d) {
     return undefined;
   }
   if (d < 0) {
-    return _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6980;
+    return _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7526;
   }
   if (d >= 1.84467440737095516e+19) {
-    return _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6981;
+    return _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7527;
   }
   const fl = _M0FPC16double5floor(d);
   const fl_u = fl >= 9.22337203685477581e+18 ? BigInt.asUintN(64, $i64_trunc_f64(fl - 9.22337203685477581e+18) + 9223372036854775808n) : $i64_trunc_f64(fl);
-  return BigInt.asUintN(64, u) < BigInt.asUintN(64, fl_u) ? _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6982 : BigInt.asUintN(64, u) > BigInt.asUintN(64, fl_u) ? _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6983 : d > fl ? _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6984 : _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS6985;
+  return BigInt.asUintN(64, u) < BigInt.asUintN(64, fl_u) ? _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7528 : BigInt.asUintN(64, u) > BigInt.asUintN(64, fl_u) ? _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7529 : d > fl ? _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7530 : _M0FP39XinOrigin9moon__cel7runtime20compare__u64__doubleN6constrS7531;
 }
 function _M0FP39XinOrigin9moon__cel7runtime17compare__i64__u64(i, u) {
   if (BigInt.asIntN(64, i) < BigInt.asIntN(64, 0n)) {
@@ -23295,233 +25188,270 @@ function _M0FP39XinOrigin9moon__cel7runtime14compare__bytes(a, b) {
   return a.length < b.length ? -1 : a.length > b.length ? 1 : 0;
 }
 function _M0FP39XinOrigin9moon__cel7runtime7cel__eq(a, b) {
-  switch (a.$tag) {
-    case 0: {
-      if (b.$tag === 0) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    case 1: {
-      const _Bool = a;
-      const _x = _Bool._0;
-      if (b.$tag === 1) {
-        const _Bool$2 = b;
-        const _y = _Bool$2._0;
-        return _x === _y;
-      } else {
-        return false;
-      }
-    }
-    case 2: {
-      const _Int = a;
-      const _x$2 = _Int._0;
-      switch (b.$tag) {
-        case 2: {
-          const _Int$2 = b;
-          const _y = _Int$2._0;
-          return BigInt.asUintN(64, _x$2) === BigInt.asUintN(64, _y);
-        }
-        case 3: {
-          const _Uint = b;
-          const _y$2 = _Uint._0;
-          return _M0FP39XinOrigin9moon__cel7runtime17compare__i64__u64(_x$2, _y$2) === 0;
-        }
-        case 4: {
-          const _Double = b;
-          const _y$3 = _Double._0;
-          return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__i64__double(_x$2, _y$3), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7000);
-        }
-        default: {
+  let _tmp = a;
+  let _tmp$2 = b;
+  _L: while (true) {
+    const a$2 = _tmp;
+    const b$2 = _tmp$2;
+    switch (a$2.$tag) {
+      case 0: {
+        if (b$2.$tag === 0) {
+          return true;
+        } else {
           return false;
         }
       }
-    }
-    case 3: {
-      const _Uint$2 = a;
-      const _x$3 = _Uint$2._0;
-      switch (b.$tag) {
-        case 3: {
-          const _Uint$3 = b;
-          const _y$4 = _Uint$3._0;
-          return BigInt.asUintN(64, _x$3) === BigInt.asUintN(64, _y$4);
-        }
-        case 2: {
-          const _Int$3 = b;
-          const _y$5 = _Int$3._0;
-          return _M0FP39XinOrigin9moon__cel7runtime17compare__i64__u64(_y$5, _x$3) === 0;
-        }
-        case 4: {
-          const _Double$2 = b;
-          const _y$6 = _Double$2._0;
-          return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__u64__double(_x$3, _y$6), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7001);
-        }
-        default: {
+      case 1: {
+        const _Bool = a$2;
+        const _x = _Bool._0;
+        if (b$2.$tag === 1) {
+          const _Bool$2 = b$2;
+          const _y = _Bool$2._0;
+          return _x === _y;
+        } else {
           return false;
         }
       }
-    }
-    case 4: {
-      const _Double$3 = a;
-      const _x$4 = _Double$3._0;
-      switch (b.$tag) {
-        case 4: {
-          const _Double$4 = b;
-          const _y$7 = _Double$4._0;
-          return _x$4 === _y$7;
-        }
-        case 2: {
-          const _Int$4 = b;
-          const _y$8 = _Int$4._0;
-          return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__i64__double(_y$8, _x$4), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7002);
-        }
-        case 3: {
-          const _Uint$4 = b;
-          const _y$9 = _Uint$4._0;
-          return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__u64__double(_y$9, _x$4), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7003);
-        }
-        default: {
-          return false;
-        }
-      }
-    }
-    case 5: {
-      const _String = a;
-      const _x$5 = _String._0;
-      if (b.$tag === 5) {
-        const _String$2 = b;
-        const _y$10 = _String$2._0;
-        return _x$5 === _y$10;
-      } else {
-        return false;
-      }
-    }
-    case 6: {
-      const _Bytes = a;
-      const _x$6 = _Bytes._0;
-      if (b.$tag === 6) {
-        const _Bytes$2 = b;
-        const _y$10 = _Bytes$2._0;
-        return $bytes_equal(_x$6, _y$10);
-      } else {
-        return false;
-      }
-    }
-    case 9: {
-      const _Timestamp = a;
-      const _x$7 = _Timestamp._0;
-      if (b.$tag === 9) {
-        const _Timestamp$2 = b;
-        const _y$10 = _Timestamp$2._0;
-        return BigInt.asUintN(64, _x$7.seconds) === BigInt.asUintN(64, _y$10.seconds) && _x$7.nanos === _y$10.nanos;
-      } else {
-        return false;
-      }
-    }
-    case 10: {
-      const _Duration = a;
-      const _x$8 = _Duration._0;
-      if (b.$tag === 10) {
-        const _Duration$2 = b;
-        const _y$10 = _Duration$2._0;
-        return BigInt.asUintN(64, _x$8.seconds) === BigInt.asUintN(64, _y$10.seconds) && _x$8.nanos === _y$10.nanos;
-      } else {
-        return false;
-      }
-    }
-    case 11: {
-      const _Type = a;
-      const _x$9 = _Type._0;
-      if (b.$tag === 11) {
-        const _Type$2 = b;
-        const _y$10 = _Type$2._0;
-        return _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_x$9, _y$10);
-      } else {
-        return false;
-      }
-    }
-    case 7: {
-      const _List = a;
-      const _xs = _List._0;
-      if (b.$tag === 7) {
-        const _List$2 = b;
-        const _ys = _List$2._0;
-        if (_xs.len !== _ys.len) {
-          return false;
-        }
-        const _bind = _xs.len;
-        let _tmp = 0;
-        while (true) {
-          const i = _tmp;
-          if (i < _bind) {
-            if (i < 0 || i >= _xs.len) {
-              $panic();
-            }
-            const _tmp$2 = _xs.buf[i];
-            if (i < 0 || i >= _ys.len) {
-              $panic();
-            }
-            if (!_M0FP39XinOrigin9moon__cel7runtime7cel__eq(_tmp$2, _ys.buf[i])) {
-              return false;
-            }
-            _tmp = i + 1 | 0;
-            continue;
-          } else {
-            break;
+      case 2: {
+        const _Int = a$2;
+        const _x$2 = _Int._0;
+        switch (b$2.$tag) {
+          case 2: {
+            const _Int$2 = b$2;
+            const _y = _Int$2._0;
+            return BigInt.asUintN(64, _x$2) === BigInt.asUintN(64, _y);
+          }
+          case 3: {
+            const _Uint = b$2;
+            const _y$2 = _Uint._0;
+            return _M0FP39XinOrigin9moon__cel7runtime17compare__i64__u64(_x$2, _y$2) === 0;
+          }
+          case 4: {
+            const _Double = b$2;
+            const _y$3 = _Double._0;
+            return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__i64__double(_x$2, _y$3), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7546);
+          }
+          default: {
+            return false;
           }
         }
-        return true;
-      } else {
-        return false;
       }
-    }
-    case 8: {
-      const _Map = a;
-      const _xs$2 = _Map._0;
-      if (b.$tag === 8) {
-        const _Map$2 = b;
-        const _ys = _Map$2._0;
-        if (_xs$2.len !== _ys.len) {
+      case 3: {
+        const _Uint$2 = a$2;
+        const _x$3 = _Uint$2._0;
+        switch (b$2.$tag) {
+          case 3: {
+            const _Uint$3 = b$2;
+            const _y$4 = _Uint$3._0;
+            return BigInt.asUintN(64, _x$3) === BigInt.asUintN(64, _y$4);
+          }
+          case 2: {
+            const _Int$3 = b$2;
+            const _y$5 = _Int$3._0;
+            return _M0FP39XinOrigin9moon__cel7runtime17compare__i64__u64(_y$5, _x$3) === 0;
+          }
+          case 4: {
+            const _Double$2 = b$2;
+            const _y$6 = _Double$2._0;
+            return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__u64__double(_x$3, _y$6), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7547);
+          }
+          default: {
+            return false;
+          }
+        }
+      }
+      case 4: {
+        const _Double$3 = a$2;
+        const _x$4 = _Double$3._0;
+        switch (b$2.$tag) {
+          case 4: {
+            const _Double$4 = b$2;
+            const _y$7 = _Double$4._0;
+            return _x$4 === _y$7;
+          }
+          case 2: {
+            const _Int$4 = b$2;
+            const _y$8 = _Int$4._0;
+            return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__i64__double(_y$8, _x$4), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7548);
+          }
+          case 3: {
+            const _Uint$4 = b$2;
+            const _y$9 = _Uint$4._0;
+            return _M0IPC16option6OptionPB2Eq5equalGiE(_M0FP39XinOrigin9moon__cel7runtime20compare__u64__double(_y$9, _x$4), _M0FP39XinOrigin9moon__cel7runtime7cel__eqN6constrS7549);
+          }
+          default: {
+            return false;
+          }
+        }
+      }
+      case 5: {
+        const _String = a$2;
+        const _x$5 = _String._0;
+        if (b$2.$tag === 5) {
+          const _String$2 = b$2;
+          const _y$10 = _String$2._0;
+          return _x$5 === _y$10;
+        } else {
           return false;
         }
-        const _bind = _xs$2.len;
-        const _bind$2 = _xs$2.buf;
-        let _tmp = 0;
-        while (true) {
-          const _ = _tmp;
-          if (_ < _bind) {
-            const pair = _bind$2[_];
-            const _bind$3 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_ys, pair._0);
-            if (_bind$3 === undefined) {
+      }
+      case 6: {
+        const _Bytes = a$2;
+        const _x$6 = _Bytes._0;
+        if (b$2.$tag === 6) {
+          const _Bytes$2 = b$2;
+          const _y$10 = _Bytes$2._0;
+          return $bytes_equal(_x$6, _y$10);
+        } else {
+          return false;
+        }
+      }
+      case 9: {
+        const _Timestamp = a$2;
+        const _x$7 = _Timestamp._0;
+        if (b$2.$tag === 9) {
+          const _Timestamp$2 = b$2;
+          const _y$10 = _Timestamp$2._0;
+          return BigInt.asUintN(64, _x$7.seconds) === BigInt.asUintN(64, _y$10.seconds) && _x$7.nanos === _y$10.nanos;
+        } else {
+          return false;
+        }
+      }
+      case 10: {
+        const _Duration = a$2;
+        const _x$8 = _Duration._0;
+        if (b$2.$tag === 10) {
+          const _Duration$2 = b$2;
+          const _y$10 = _Duration$2._0;
+          return BigInt.asUintN(64, _x$8.seconds) === BigInt.asUintN(64, _y$10.seconds) && _x$8.nanos === _y$10.nanos;
+        } else {
+          return false;
+        }
+      }
+      case 11: {
+        const _Type = a$2;
+        const _x$9 = _Type._0;
+        if (b$2.$tag === 11) {
+          const _Type$2 = b$2;
+          const _y$10 = _Type$2._0;
+          return _M0IP39XinOrigin9moon__cel3ast7CelTypePB2Eq5equal(_x$9, _y$10);
+        } else {
+          return false;
+        }
+      }
+      case 12: {
+        const _Optional = a$2;
+        const _x$10 = _Optional._0;
+        if (_x$10 === undefined) {
+          if (b$2.$tag === 12) {
+            const _Optional$2 = b$2;
+            const _x$11 = _Optional$2._0;
+            return _x$11 === undefined;
+          } else {
+            return false;
+          }
+        } else {
+          const _Some = _x$10;
+          const _x$11 = _Some;
+          if (b$2.$tag === 12) {
+            const _Optional$2 = b$2;
+            const _x$12 = _Optional$2._0;
+            if (_x$12 === undefined) {
               return false;
             } else {
-              const _Some = _bind$3;
-              const _yv = _Some;
-              if (!_M0FP39XinOrigin9moon__cel7runtime7cel__eq(pair._1, _yv)) {
-                return false;
-              }
+              const _Some$2 = _x$12;
+              const _y$10 = _Some$2;
+              _tmp = _x$11;
+              _tmp$2 = _y$10;
+              continue _L;
             }
-            _tmp = _ + 1 | 0;
-            continue;
           } else {
-            break;
+            return false;
           }
         }
-        return true;
-      } else {
-        return false;
       }
-    }
-    default: {
-      const _Unknown = a;
-      const _xs$3 = _Unknown._0;
-      if (b.$tag === 12) {
-        const _Unknown$2 = b;
-        const _ys = _Unknown$2._0;
-        return _M0IPC15array5ArrayPB2Eq5equalGsE(_xs$3, _ys);
-      } else {
-        return false;
+      case 7: {
+        const _List = a$2;
+        const _xs = _List._0;
+        if (b$2.$tag === 7) {
+          const _List$2 = b$2;
+          const _ys = _List$2._0;
+          if (_xs.len !== _ys.len) {
+            return false;
+          }
+          const _bind = _xs.len;
+          let _tmp$3 = 0;
+          while (true) {
+            const i = _tmp$3;
+            if (i < _bind) {
+              if (i < 0 || i >= _xs.len) {
+                $panic();
+              }
+              const _tmp$4 = _xs.buf[i];
+              if (i < 0 || i >= _ys.len) {
+                $panic();
+              }
+              if (!_M0FP39XinOrigin9moon__cel7runtime7cel__eq(_tmp$4, _ys.buf[i])) {
+                return false;
+              }
+              _tmp$3 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return true;
+        } else {
+          return false;
+        }
+      }
+      case 8: {
+        const _Map = a$2;
+        const _xs$2 = _Map._0;
+        if (b$2.$tag === 8) {
+          const _Map$2 = b$2;
+          const _ys = _Map$2._0;
+          if (_xs$2.len !== _ys.len) {
+            return false;
+          }
+          const _bind = _xs$2.len;
+          const _bind$2 = _xs$2.buf;
+          let _tmp$3 = 0;
+          while (true) {
+            const _ = _tmp$3;
+            if (_ < _bind) {
+              const pair = _bind$2[_];
+              const _bind$3 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_ys, pair._0);
+              if (_bind$3 === undefined) {
+                return false;
+              } else {
+                const _Some = _bind$3;
+                const _yv = _Some;
+                if (!_M0FP39XinOrigin9moon__cel7runtime7cel__eq(pair._1, _yv)) {
+                  return false;
+                }
+              }
+              _tmp$3 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return true;
+        } else {
+          return false;
+        }
+      }
+      default: {
+        const _Unknown = a$2;
+        const _xs$3 = _Unknown._0;
+        if (b$2.$tag === 13) {
+          const _Unknown$2 = b$2;
+          const _ys = _Unknown$2._0;
+          return _M0IPC15array5ArrayPB2Eq5equalGsE(_xs$3, _ys);
+        } else {
+          return false;
+        }
       }
     }
   }
@@ -23736,10 +25666,10 @@ function _M0MP39XinOrigin9moon__cel7runtime5Value7display(self) {
           const _p$2 = "\\x";
           sb.val = `${sb.val}${_p$2}`;
           const _tmp$2 = v >> 4 & 15;
-          const _p$3 = _M0MPC13int3Int8to__char(_tmp$2 >>> 0 < _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7137.length ? _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7137.charCodeAt(_tmp$2) : $oob());
+          const _p$3 = _M0MPC13int3Int8to__char(_tmp$2 >>> 0 < _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7696.length ? _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7696.charCodeAt(_tmp$2) : $oob());
           _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$3 === -1 ? $panic() : _p$3);
           const _tmp$3 = v & 15;
-          const _p$4 = _M0MPC13int3Int8to__char(_tmp$3 >>> 0 < _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7137.length ? _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7137.charCodeAt(_tmp$3) : $oob());
+          const _p$4 = _M0MPC13int3Int8to__char(_tmp$3 >>> 0 < _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7696.length ? _M0MP39XinOrigin9moon__cel7runtime5Value7displayN3hexS7696.charCodeAt(_tmp$3) : $oob());
           _M0IPB13StringBuilderPB6Logger11write__char(sb, _p$4 === -1 ? $panic() : _p$4);
           _tmp = i + 1 | 0;
           continue;
@@ -23769,7 +25699,7 @@ function _M0MP39XinOrigin9moon__cel7runtime5Value7display(self) {
           break;
         }
       }
-      return `[${_M0MPC15array5Array4joinGsE(_p$2, _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7134)}]`;
+      return `[${_M0MPC15array5Array4joinGsE(_p$2, _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7693)}]`;
     }
     case 8: {
       const _Map = self;
@@ -23791,7 +25721,7 @@ function _M0MP39XinOrigin9moon__cel7runtime5Value7display(self) {
         }
       }
       const parts = _p$5;
-      return `{${_M0MPC15array5Array4joinGsE(parts, _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7135)}}`;
+      return `{${_M0MPC15array5Array4joinGsE(parts, _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7694)}}`;
     }
     case 9: {
       const _Timestamp = self;
@@ -23808,10 +25738,21 @@ function _M0MP39XinOrigin9moon__cel7runtime5Value7display(self) {
       const _t$2 = _Type._0;
       return _M0MP39XinOrigin9moon__cel3ast7CelType7display(_t$2);
     }
+    case 12: {
+      const _Optional = self;
+      const _x$2 = _Optional._0;
+      if (_x$2 === undefined) {
+        return "optional.none()";
+      } else {
+        const _Some = _x$2;
+        const _v = _Some;
+        return `optional.of(${_M0MP39XinOrigin9moon__cel7runtime5Value7display(_v)})`;
+      }
+    }
     default: {
       const _Unknown = self;
       const _paths = _Unknown._0;
-      return `Unknown(${_M0MPC15array5Array4joinGsE(_paths, _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7136)})`;
+      return `Unknown(${_M0MPC15array5Array4joinGsE(_paths, _M0MP39XinOrigin9moon__cel7runtime5Value7displayN6recordS7695)})`;
     }
   }
 }
@@ -23821,10 +25762,10 @@ function _M0MP39XinOrigin9moon__cel7runtime5Value10from__json(j) {
       return _M0DTP39XinOrigin9moon__cel7runtime5Value4Null__;
     }
     case 1: {
-      return _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7170;
+      return _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7733;
     }
     case 2: {
-      return _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7171;
+      return _M0MP39XinOrigin9moon__cel7runtime5Value10from__jsonN6constrS7734;
     }
     case 3: {
       const _Number = j;
@@ -23949,156 +25890,172 @@ function _M0FP39XinOrigin9moon__cel7runtime14base64__encode(data) {
   return sb.val;
 }
 function _M0MP39XinOrigin9moon__cel7runtime5Value8to__json(self) {
-  switch (self.$tag) {
-    case 0: {
-      return _M0DTPC14json4Json4Null__;
-    }
-    case 1: {
-      const _Bool = self;
-      const _b = _Bool._0;
-      return _b ? _M0DTPC14json4Json4True__ : _M0DTPC14json4Json5False__;
-    }
-    case 2: {
-      const _Int = self;
-      const _i = _Int._0;
-      const _p = $f64_convert_i64(BigInt.asIntN(64, _i));
-      const _p$2 = undefined;
-      return new _M0DTPC14json4Json6Number(_p, _p$2);
-    }
-    case 3: {
-      const _Uint = self;
-      const _u = _Uint._0;
-      const _p$3 = $f64_convert_i64_u(BigInt.asUintN(64, _u));
-      const _p$4 = undefined;
-      return new _M0DTPC14json4Json6Number(_p$3, _p$4);
-    }
-    case 4: {
-      const _Double = self;
-      const _d = _Double._0;
-      const _p$5 = undefined;
-      return new _M0DTPC14json4Json6Number(_d, _p$5);
-    }
-    case 5: {
-      const _String = self;
-      const _s = _String._0;
-      return new _M0DTPC14json4Json6String(_s);
-    }
-    case 6: {
-      const _Bytes = self;
-      const _b$2 = _Bytes._0;
-      const _p$6 = _M0FP39XinOrigin9moon__cel7runtime14base64__encode(new _M0TPC15bytes9BytesView(_b$2, 0, _b$2.length));
-      return new _M0DTPC14json4Json6String(_p$6);
-    }
-    case 7: {
-      const _List = self;
-      const _xs = _List._0;
-      const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_xs.len);
-      const _p$8 = _xs.len;
-      const _p$9 = _xs.buf;
-      let _tmp = 0;
-      while (true) {
-        const _p$10 = _tmp;
-        if (_p$10 < _p$8) {
-          const _p$11 = _p$9[_p$10];
-          const _p$12 = _M0MP39XinOrigin9moon__cel7runtime5Value8to__json(_p$11);
-          _p$7.buf[_p$10] = _p$12;
-          _tmp = _p$10 + 1 | 0;
-          continue;
-        } else {
-          break;
-        }
+  let _tmp = self;
+  _L: while (true) {
+    const self$2 = _tmp;
+    switch (self$2.$tag) {
+      case 0: {
+        return _M0DTPC14json4Json4Null__;
       }
-      const _p$10 = _p$7;
-      return new _M0DTPC14json4Json5Array(_p$10);
-    }
-    case 8: {
-      const _Map = self;
-      const _entries = _Map._0;
-      const _bind = [];
-      const obj = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
-      const _bind$2 = _entries.len;
-      const _bind$3 = _entries.buf;
-      let _tmp$2 = 0;
-      while (true) {
-        const _ = _tmp$2;
-        if (_ < _bind$2) {
-          const p = _bind$3[_];
-          const _bind$4 = p._0;
-          let k_str;
-          switch (_bind$4.$tag) {
-            case 3: {
-              const _String$2 = _bind$4;
-              k_str = _String$2._0;
-              break;
-            }
-            case 1: {
-              const _Int$2 = _bind$4;
-              const _i$2 = _Int$2._0;
-              k_str = _M0MPC15int645Int6418to__string_2einner(_i$2, 10);
-              break;
-            }
-            case 2: {
-              const _Uint$2 = _bind$4;
-              const _u$2 = _Uint$2._0;
-              k_str = _M0MPC16uint646UInt6418to__string_2einner(_u$2, 10);
-              break;
-            }
-            default: {
-              const _Bool$2 = _bind$4;
-              const _b$3 = _Bool$2._0;
-              k_str = _b$3 ? "true" : "false";
-            }
+      case 1: {
+        const _Bool = self$2;
+        const _b = _Bool._0;
+        return _b ? _M0DTPC14json4Json4True__ : _M0DTPC14json4Json5False__;
+      }
+      case 2: {
+        const _Int = self$2;
+        const _i = _Int._0;
+        const _p = $f64_convert_i64(BigInt.asIntN(64, _i));
+        const _p$2 = undefined;
+        return new _M0DTPC14json4Json6Number(_p, _p$2);
+      }
+      case 3: {
+        const _Uint = self$2;
+        const _u = _Uint._0;
+        const _p$3 = $f64_convert_i64_u(BigInt.asUintN(64, _u));
+        const _p$4 = undefined;
+        return new _M0DTPC14json4Json6Number(_p$3, _p$4);
+      }
+      case 4: {
+        const _Double = self$2;
+        const _d = _Double._0;
+        const _p$5 = undefined;
+        return new _M0DTPC14json4Json6Number(_d, _p$5);
+      }
+      case 5: {
+        const _String = self$2;
+        const _s = _String._0;
+        return new _M0DTPC14json4Json6String(_s);
+      }
+      case 6: {
+        const _Bytes = self$2;
+        const _b$2 = _Bytes._0;
+        const _p$6 = _M0FP39XinOrigin9moon__cel7runtime14base64__encode(new _M0TPC15bytes9BytesView(_b$2, 0, _b$2.length));
+        return new _M0DTPC14json4Json6String(_p$6);
+      }
+      case 7: {
+        const _List = self$2;
+        const _xs = _List._0;
+        const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_xs.len);
+        const _p$8 = _xs.len;
+        const _p$9 = _xs.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _p$10 = _tmp$2;
+          if (_p$10 < _p$8) {
+            const _p$11 = _p$9[_p$10];
+            const _p$12 = _M0MP39XinOrigin9moon__cel7runtime5Value8to__json(_p$11);
+            _p$7.buf[_p$10] = _p$12;
+            _tmp$2 = _p$10 + 1 | 0;
+            continue;
+          } else {
+            break;
           }
-          _M0MPB3Map3setGsRPC14json4JsonE(obj, k_str, _M0MP39XinOrigin9moon__cel7runtime5Value8to__json(p._1));
-          _tmp$2 = _ + 1 | 0;
-          continue;
+        }
+        const _p$10 = _p$7;
+        return new _M0DTPC14json4Json5Array(_p$10);
+      }
+      case 8: {
+        const _Map = self$2;
+        const _entries = _Map._0;
+        const _bind = [];
+        const obj = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
+        const _bind$2 = _entries.len;
+        const _bind$3 = _entries.buf;
+        let _tmp$3 = 0;
+        while (true) {
+          const _ = _tmp$3;
+          if (_ < _bind$2) {
+            const p = _bind$3[_];
+            const _bind$4 = p._0;
+            let k_str;
+            switch (_bind$4.$tag) {
+              case 3: {
+                const _String$2 = _bind$4;
+                k_str = _String$2._0;
+                break;
+              }
+              case 1: {
+                const _Int$2 = _bind$4;
+                const _i$2 = _Int$2._0;
+                k_str = _M0MPC15int645Int6418to__string_2einner(_i$2, 10);
+                break;
+              }
+              case 2: {
+                const _Uint$2 = _bind$4;
+                const _u$2 = _Uint$2._0;
+                k_str = _M0MPC16uint646UInt6418to__string_2einner(_u$2, 10);
+                break;
+              }
+              default: {
+                const _Bool$2 = _bind$4;
+                const _b$3 = _Bool$2._0;
+                k_str = _b$3 ? "true" : "false";
+              }
+            }
+            _M0MPB3Map3setGsRPC14json4JsonE(obj, k_str, _M0MP39XinOrigin9moon__cel7runtime5Value8to__json(p._1));
+            _tmp$3 = _ + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        return new _M0DTPC14json4Json6Object(obj);
+      }
+      case 9: {
+        const _Timestamp = self$2;
+        const _t = _Timestamp._0;
+        const _p$11 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp6format(_t);
+        return new _M0DTPC14json4Json6String(_p$11);
+      }
+      case 10: {
+        const _Duration = self$2;
+        const _d$2 = _Duration._0;
+        const _p$12 = _M0MP39XinOrigin9moon__cel6chrono8Duration6format(_d$2);
+        return new _M0DTPC14json4Json6String(_p$12);
+      }
+      case 11: {
+        const _Type = self$2;
+        const _t$2 = _Type._0;
+        const _p$13 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(_t$2);
+        return new _M0DTPC14json4Json6String(_p$13);
+      }
+      case 12: {
+        const _Optional = self$2;
+        const _x = _Optional._0;
+        if (_x === undefined) {
+          return _M0DTPC14json4Json4Null__;
         } else {
-          break;
+          const _Some = _x;
+          const _v = _Some;
+          _tmp = _v;
+          continue _L;
         }
       }
-      return new _M0DTPC14json4Json6Object(obj);
-    }
-    case 9: {
-      const _Timestamp = self;
-      const _t = _Timestamp._0;
-      const _p$11 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp6format(_t);
-      return new _M0DTPC14json4Json6String(_p$11);
-    }
-    case 10: {
-      const _Duration = self;
-      const _d$2 = _Duration._0;
-      const _p$12 = _M0MP39XinOrigin9moon__cel6chrono8Duration6format(_d$2);
-      return new _M0DTPC14json4Json6String(_p$12);
-    }
-    case 11: {
-      const _Type = self;
-      const _t$2 = _Type._0;
-      const _p$13 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(_t$2);
-      return new _M0DTPC14json4Json6String(_p$13);
-    }
-    default: {
-      const _Unknown = self;
-      const _paths = _Unknown._0;
-      const _p$14 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_paths.len);
-      const _p$15 = _paths.len;
-      const _p$16 = _paths.buf;
-      let _tmp$3 = 0;
-      while (true) {
-        const _p$17 = _tmp$3;
-        if (_p$17 < _p$15) {
-          const _p$18 = _p$16[_p$17];
-          const _p$19 = new _M0DTPC14json4Json6String(_p$18);
-          _p$14.buf[_p$17] = _p$19;
-          _tmp$3 = _p$17 + 1 | 0;
-          continue;
-        } else {
-          break;
+      default: {
+        const _Unknown = self$2;
+        const _paths = _Unknown._0;
+        const _p$14 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_paths.len);
+        const _p$15 = _paths.len;
+        const _p$16 = _paths.buf;
+        let _tmp$4 = 0;
+        while (true) {
+          const _p$17 = _tmp$4;
+          if (_p$17 < _p$15) {
+            const _p$18 = _p$16[_p$17];
+            const _p$19 = new _M0DTPC14json4Json6String(_p$18);
+            _p$14.buf[_p$17] = _p$19;
+            _tmp$4 = _p$17 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
         }
+        const _p$17 = _p$14;
+        const _bind$4 = [{ _0: "$unknown", _1: new _M0DTPC14json4Json5Array(_p$17) }];
+        const _p$18 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$4, 0, 1), undefined);
+        return new _M0DTPC14json4Json6Object(_p$18);
       }
-      const _p$17 = _p$14;
-      const _bind$4 = [{ _0: "$unknown", _1: new _M0DTPC14json4Json5Array(_p$17) }];
-      const _p$18 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$4, 0, 1), undefined);
-      return new _M0DTPC14json4Json6Object(_p$18);
     }
   }
 }
@@ -24166,7 +26123,7 @@ function _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(self
       }
       break _L;
     }
-    return _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7270;
+    return _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7839;
   }
   if (parsed.$tag === 6) {
     const _Object = parsed;
@@ -24188,7 +26145,7 @@ function _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(self
     }
     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10ActivationRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0TP39XinOrigin9moon__cel7runtime10Activation(vars, _M0MPC15array5Array4copyGUiiEE(self.unknowns), _M0MPB3Map4copyGsRPB5ArrayGRP39XinOrigin9moon__cel7checker13FuncSignatureEE(self.functions)));
   } else {
-    return _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7272;
+    return _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__objectN6constrS7841;
   }
 }
 function _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(self, path) {
@@ -24212,7 +26169,7 @@ function _M0FP39XinOrigin9moon__cel7runtime23is__fatal__limit__error(err) {
   }
 }
 function _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dot(name) {
-  const _bind = _M0MPC16string6String13strip__prefix(name, _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dotN6recordS7292);
+  const _bind = _M0MPC16string6String13strip__prefix(name, _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dotN6recordS7861);
   if (_bind === undefined) {
     return name;
   } else {
@@ -24355,40 +26312,59 @@ function _M0FP39XinOrigin9moon__cel7runtime14strings__quote(s) {
 }
 function _M0FP39XinOrigin9moon__cel7runtime18expr__dotted__path(expr) {
   _L: {
-    const _bind = expr.kind;
-    switch (_bind.$tag) {
-      case 1: {
-        const _Ident = _bind;
-        const _name = _Ident._0;
-        return _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dot(_name);
-      }
-      case 5: {
-        const _Select = _bind;
-        const _target = _Select._0;
-        const _field = _Select._1;
-        const _x = _Select._2;
-        if (_x === false) {
-          const _bind$2 = _M0FP39XinOrigin9moon__cel7runtime18expr__dotted__path(_target);
-          if (_bind$2 === undefined) {
-            return undefined;
+    let field;
+    let target;
+    _L$2: {
+      const _bind = expr.kind;
+      switch (_bind.$tag) {
+        case 1: {
+          const _Ident = _bind;
+          const _name = _Ident._0;
+          return _M0FP39XinOrigin9moon__cel7runtime19strip__leading__dot(_name);
+        }
+        case 5: {
+          const _Select = _bind;
+          const _target = _Select._0;
+          const _field = _Select._1;
+          const _x = _Select._2;
+          if (_x === false) {
+            field = _field;
+            target = _target;
+            break _L$2;
           } else {
-            const _Some = _bind$2;
-            const _prefix = _Some;
-            return `${_prefix}.${_field}`;
+            break _L;
           }
-        } else {
+        }
+        case 6: {
+          const _SelectOpt = _bind;
+          const _target$2 = _SelectOpt._0;
+          const _field$2 = _SelectOpt._1;
+          field = _field$2;
+          target = _target$2;
+          break _L$2;
+        }
+        default: {
           break _L;
         }
       }
-      default: {
-        break _L;
-      }
+    }
+    const _bind = _M0FP39XinOrigin9moon__cel7runtime18expr__dotted__path(target);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _prefix = _Some;
+      return `${_prefix}.${field}`;
     }
   }
   return undefined;
 }
 function _M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, partial) {
-  return new _M0TP39XinOrigin9moon__cel7runtime9EvalState(activation, limits, new _M0TPB5ArrayGRPB3MapGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEEE([], 0), 0n, 0n, 0, partial);
+  const _tmp = new _M0TPB5ArrayGRPB3MapGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEEE([], 0);
+  const _bind = [];
+  const _tmp$2 = _M0MPB3Map3MapGsRP39XinOrigin9moon__cel5regex5RegexE(new _M0TPB9ArrayViewGUsRP39XinOrigin9moon__cel5regex5RegexEE(_bind, 0, 0), undefined);
+  const _bind$2 = [];
+  return new _M0TP39XinOrigin9moon__cel7runtime9EvalState(activation, limits, _tmp, _tmp$2, _M0MPB3Map3MapGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(new _M0TPB9ArrayViewGUiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEEE(_bind$2, 0, 0), undefined), 0n, 0n, 0, 0, partial);
 }
 function _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, cost) {
   self.steps = BigInt.asUintN(64, self.steps + 1n);
@@ -24405,6 +26381,39 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, cost) {
   } else {
     return new _M0DTPB6ResultGuRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(undefined);
   }
+}
+function _M0MP39XinOrigin9moon__cel7runtime9EvalState20match__regex__cached(self, pat, text) {
+  const _bind = _M0MPB3Map3getGsRP39XinOrigin9moon__cel5regex5RegexE(self.regex_cache, pat);
+  let re;
+  if (_bind === undefined) {
+    const _bind$2 = _M0MP39XinOrigin9moon__cel5regex5Regex15compile_2einner(new _M0TPC16string10StringView(pat, 0, pat.length), 4096);
+    if (_bind$2.$tag === 1) {
+      const _Ok = _bind$2;
+      const _r = _Ok._0;
+      _M0MPB3Map3setGsRP39XinOrigin9moon__cel5regex5RegexE(self.regex_cache, pat, _r);
+      re = _r;
+    } else {
+      const _Err = _bind$2;
+      const _e = _Err._0;
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "invalid regex in matches(): ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel5regex10RegexErrorPC15debug5Debug8to__repr(_e)));
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument(_string_builder.val));
+    }
+  } else {
+    const _Some = _bind;
+    re = _Some;
+  }
+  const extra = BigInt.asUintN(64, BigInt(((text.length / 4 | 0) + (pat.length / 4 | 0) | 0) + 4 | 0));
+  const _bind$2 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
+  if (_bind$2.$tag === 1) {
+  } else {
+    const _Err = _bind$2;
+    const _e = _Err._0;
+    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+  }
+  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_M0MP39XinOrigin9moon__cel5regex5Regex9is__match(re, new _M0TPC16string10StringView(text, 0, text.length))));
 }
 function _M0MP39XinOrigin9moon__cel7runtime9EvalState5enter(self) {
   self.depth = self.depth + 1 | 0;
@@ -24477,14 +26486,14 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState13lookup__local(self, name)
   return undefined;
 }
 function _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64(a, b) {
-  return BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - b)) || BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n - b)) ? _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7352 : new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, a + b));
+  return BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n - b)) || BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n - b)) ? _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64N6constrS7945 : new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, a + b));
 }
 function _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64(a, b) {
   if (BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7360;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7953;
   } else {
     if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 9223372036854775808n) && BigInt.asUintN(64, b) === BigInt.asUintN(64, 18446744073709551615n)) {
-      return _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7362;
+      return _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64N6constrS7955;
     } else {
       if (b === 0n) {
         $panic();
@@ -24495,10 +26504,10 @@ function _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64(a, b) {
 }
 function _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64(a, b) {
   if (BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7370;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7963;
   } else {
     if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 9223372036854775808n) && BigInt.asUintN(64, b) === BigInt.asUintN(64, 18446744073709551615n)) {
-      return _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7372;
+      return _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64N6constrS7965;
     } else {
       if (b === 0n) {
         $panic();
@@ -24509,669 +26518,766 @@ function _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64(a, b) {
 }
 function _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64(a, b) {
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7379;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7972;
   }
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 18446744073709551615n) && BigInt.asUintN(64, b) === BigInt.asUintN(64, 9223372036854775808n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 18446744073709551615n) && BigInt.asUintN(64, a) === BigInt.asUintN(64, 9223372036854775808n)) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7381;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7974;
   }
   const prod = BigInt.asUintN(64, a * b);
   if (a === 0n) {
     $panic();
   }
   if (BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, prod) / BigInt.asIntN(64, a))) !== BigInt.asUintN(64, b)) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7383;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64N6constrS7976;
   } else {
     return new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(prod);
   }
 }
 function _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64(a, b) {
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7387;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7980;
   }
   if (b === 0n) {
     $panic();
   }
   if (BigInt.asUintN(64, a) > BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, 18446744073709551615n) / BigInt.asUintN(64, b)))) {
-    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7389;
+    return _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64N6constrS7982;
   } else {
     return new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, a * b));
   }
 }
 function _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64(a, b) {
-  return BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n + b)) || BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n + b)) ? _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7393 : new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, a - b));
+  return BigInt.asIntN(64, b) < BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) > BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775807n + b)) || BigInt.asIntN(64, b) > BigInt.asIntN(64, 0n) && BigInt.asIntN(64, a) < BigInt.asIntN(64, BigInt.asUintN(64, 9223372036854775808n + b)) ? _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64N6constrS7986 : new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, a - b));
 }
 function _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concrete(self, op, lv, rv) {
   _L: {
     _L$2: {
-      switch (op) {
-        case 5: {
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_M0FP39XinOrigin9moon__cel7runtime7cel__eq(lv, rv)));
-        }
-        case 6: {
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(!_M0FP39XinOrigin9moon__cel7runtime7cel__eq(lv, rv)));
-        }
-        case 7: {
-          break _L$2;
-        }
-        case 8: {
-          break _L$2;
-        }
-        case 9: {
-          break _L$2;
-        }
-        case 10: {
-          break _L$2;
-        }
-        case 11: {
-          switch (rv.$tag) {
-            case 7: {
-              const _List = rv;
-              const _xs = _List._0;
-              const _bind = _xs.len;
-              const _bind$2 = _xs.buf;
-              let _tmp = 0;
-              while (true) {
-                const _ = _tmp;
-                if (_ < _bind) {
-                  const item = _bind$2[_];
-                  const _bind$3 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, 1n);
+      _L$3: {
+        switch (op) {
+          case 5: {
+            break _L$3;
+          }
+          case 6: {
+            break _L$3;
+          }
+          case 7: {
+            break _L$2;
+          }
+          case 8: {
+            break _L$2;
+          }
+          case 9: {
+            break _L$2;
+          }
+          case 10: {
+            break _L$2;
+          }
+          case 11: {
+            switch (rv.$tag) {
+              case 7: {
+                const _List = rv;
+                const _xs = _List._0;
+                const _bind = _xs.len;
+                const _bind$2 = _xs.buf;
+                let _tmp = 0;
+                while (true) {
+                  const _ = _tmp;
+                  if (_ < _bind) {
+                    const item = _bind$2[_];
+                    const _bind$3 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, 1n);
+                    if (_bind$3.$tag === 1) {
+                    } else {
+                      const _Err = _bind$3;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
+                    if (_M0FP39XinOrigin9moon__cel7runtime7cel__eq(lv, item)) {
+                      return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7998;
+                    }
+                    _tmp = _ + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS8000;
+              }
+              case 8: {
+                const _Map = rv;
+                const _entries = _Map._0;
+                const extra = BigInt.asUintN(64, BigInt(_entries.len / 4 | 0));
+                if (BigInt.asIntN(64, extra) > BigInt.asIntN(64, 0n)) {
+                  const _bind$3 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
                   if (_bind$3.$tag === 1) {
                   } else {
                     const _Err = _bind$3;
                     const _e = _Err._0;
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
                   }
-                  if (_M0FP39XinOrigin9moon__cel7runtime7cel__eq(lv, item)) {
-                    return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7405;
-                  }
-                  _tmp = _ + 1 | 0;
-                  continue;
+                }
+                const _bind$3 = _M0MP39XinOrigin9moon__cel7runtime5Value12as__map__key(lv);
+                if (_bind$3.$tag === 1) {
+                  const _Ok = _bind$3;
+                  const _mk = _Ok._0;
+                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_entries, _mk);
+                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(!(_bind$4 === undefined)));
                 } else {
-                  break;
+                  return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS8002;
                 }
               }
-              return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7407;
-            }
-            case 8: {
-              const _Map = rv;
-              const _entries = _Map._0;
-              const _bind$3 = _M0MP39XinOrigin9moon__cel7runtime5Value12as__map__key(lv);
-              if (_bind$3.$tag === 1) {
-                const _Ok = _bind$3;
-                const _mk = _Ok._0;
-                const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_entries, _mk);
-                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(!(_bind$4 === undefined)));
-              } else {
-                return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7409;
+              default: {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p = "'in' right operand must be list or map, got ";
+                _string_builder.val = `${_string_builder.val}${_p}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
+                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder.val));
               }
-            }
-            default: {
-              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-              const _p = "'in' right operand must be list or map, got ";
-              _string_builder.val = `${_string_builder.val}${_p}`;
-              _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
-              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder.val));
             }
           }
-        }
-        case 0: {
-          _L$3: {
-            switch (lv.$tag) {
-              case 2: {
-                const _Int = lv;
-                const _a = _Int._0;
-                if (rv.$tag === 2) {
-                  const _Int$2 = rv;
-                  const _b = _Int$2._0;
-                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64(_a, _b);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$3;
-                }
-              }
-              case 3: {
-                const _Uint = lv;
-                const _a$2 = _Uint._0;
-                if (rv.$tag === 3) {
-                  const _Uint$2 = rv;
-                  const _b = _Uint$2._0;
-                  const _bind$4 = BigInt.asUintN(64, _a$2) > BigInt.asUintN(64, BigInt.asUintN(64, 18446744073709551615n - _b)) ? _M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7356 : new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, _a$2 + _b));
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$3;
-                }
-              }
-              case 4: {
-                const _Double = lv;
-                const _a$3 = _Double._0;
-                if (rv.$tag === 4) {
-                  const _Double$2 = rv;
-                  const _b = _Double$2._0;
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 + _b));
-                } else {
-                  break _L$3;
-                }
-              }
-              case 5: {
-                const _String = lv;
-                const _a$4 = _String._0;
-                if (rv.$tag === 5) {
-                  const _String$2 = rv;
-                  const _b = _String$2._0;
-                  const cost = BigInt.asUintN(64, BigInt((_a$4.length + _b.length | 0) / 10 | 0));
-                  if (BigInt.asIntN(64, cost) > BigInt.asIntN(64, 0n)) {
-                    const _bind$4 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, cost);
+          case 0: {
+            _L$4: {
+              switch (lv.$tag) {
+                case 2: {
+                  const _Int = lv;
+                  const _a = _Int._0;
+                  if (rv.$tag === 2) {
+                    const _Int$2 = rv;
+                    const _b = _Int$2._0;
+                    const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__add__i64(_a, _b);
                     if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
                     } else {
                       const _Err = _bind$4;
                       const _e = _Err._0;
                       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
                     }
-                  }
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(`${_a$4}${_b}`));
-                } else {
-                  break _L$3;
-                }
-              }
-              case 6: {
-                const _Bytes = lv;
-                const _a$5 = _Bytes._0;
-                if (rv.$tag === 6) {
-                  const _Bytes$2 = rv;
-                  const _b = _Bytes$2._0;
-                  const buf = _M0MPC16buffer6Buffer14Buffer_2einner(_a$5.length + _b.length | 0);
-                  _M0MPC16buffer6Buffer12write__bytes(buf, new _M0TPC15bytes9BytesView(_a$5, 0, _a$5.length));
-                  _M0MPC16buffer6Buffer12write__bytes(buf, new _M0TPC15bytes9BytesView(_b, 0, _b.length));
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value5Bytes(_M0MPC16buffer6Buffer9to__bytes(buf)));
-                } else {
-                  break _L$3;
-                }
-              }
-              case 7: {
-                const _List$2 = lv;
-                const _a$6 = _List$2._0;
-                if (rv.$tag === 7) {
-                  const _List$3 = rv;
-                  const _b = _List$3._0;
-                  const out = _M0MPC15array5Array13Array_2einnerGRP39XinOrigin9moon__cel7runtime5ValueE(_a$6.len + _b.len | 0);
-                  const _bind$4 = _a$6.len;
-                  const _bind$5 = _a$6.buf;
-                  let _tmp$2 = 0;
-                  while (true) {
-                    const _ = _tmp$2;
-                    if (_ < _bind$4) {
-                      const x = _bind$5[_];
-                      _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out, x);
-                      _tmp$2 = _ + 1 | 0;
-                      continue;
-                    } else {
-                      break;
-                    }
-                  }
-                  const _bind$6 = _b.len;
-                  const _bind$7 = _b.buf;
-                  let _tmp$3 = 0;
-                  while (true) {
-                    const _ = _tmp$3;
-                    if (_ < _bind$6) {
-                      const x = _bind$7[_];
-                      _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out, x);
-                      _tmp$3 = _ + 1 | 0;
-                      continue;
-                    } else {
-                      break;
-                    }
-                  }
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4List(out));
-                } else {
-                  break _L$3;
-                }
-              }
-              case 9: {
-                const _Timestamp = lv;
-                const _t = _Timestamp._0;
-                if (rv.$tag === 10) {
-                  const _Duration = rv;
-                  const _d = _Duration._0;
-                  const _bind$4 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp13add__duration(_t, _d);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _res = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value9Timestamp(_res));
                   } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
-                  }
-                } else {
-                  break _L$3;
-                }
-              }
-              case 10: {
-                const _Duration = lv;
-                const _d = _Duration._0;
-                switch (rv.$tag) {
-                  case 9: {
-                    const _Timestamp$2 = rv;
-                    const _t$2 = _Timestamp$2._0;
-                    const _bind$4 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp13add__duration(_t$2, _d);
-                    if (_bind$4.$tag === 1) {
-                      const _Ok = _bind$4;
-                      const _res = _Ok._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value9Timestamp(_res));
-                    } else {
-                      const _Err = _bind$4;
-                      const _e = _Err._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
-                    }
-                  }
-                  case 10: {
-                    const _Duration$2 = rv;
-                    const _b = _Duration$2._0;
-                    const _bind$5 = _M0MP39XinOrigin9moon__cel6chrono8Duration3add(_d, _b);
-                    if (_bind$5.$tag === 1) {
-                      const _Ok = _bind$5;
-                      const _res = _Ok._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Duration(_res));
-                    } else {
-                      const _Err = _bind$5;
-                      const _e = _Err._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
-                    }
-                  }
-                  default: {
-                    break _L$3;
-                  }
-                }
-              }
-              default: {
-                break _L$3;
-              }
-            }
-          }
-          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$2 = "'+' not defined on (";
-          _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
-          const _p$3 = ", ";
-          _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
-          const _p$4 = ")";
-          _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$2.val));
-        }
-        case 1: {
-          _L$4: {
-            switch (lv.$tag) {
-              case 2: {
-                const _Int = lv;
-                const _a = _Int._0;
-                if (rv.$tag === 2) {
-                  const _Int$2 = rv;
-                  const _b = _Int$2._0;
-                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64(_a, _b);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$4;
-                }
-              }
-              case 3: {
-                const _Uint = lv;
-                const _a$2 = _Uint._0;
-                if (rv.$tag === 3) {
-                  const _Uint$2 = rv;
-                  const _b = _Uint$2._0;
-                  const _bind$4 = BigInt.asUintN(64, _a$2) < BigInt.asUintN(64, _b) ? _M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7397 : new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, _a$2 - _b));
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$4;
-                }
-              }
-              case 4: {
-                const _Double = lv;
-                const _a$3 = _Double._0;
-                if (rv.$tag === 4) {
-                  const _Double$2 = rv;
-                  const _b = _Double$2._0;
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 - _b));
-                } else {
-                  break _L$4;
-                }
-              }
-              case 9: {
-                const _Timestamp = lv;
-                const _t = _Timestamp._0;
-                switch (rv.$tag) {
-                  case 10: {
-                    const _Duration = rv;
-                    const _d = _Duration._0;
-                    const _bind$4 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp13sub__duration(_t, _d);
-                    if (_bind$4.$tag === 1) {
-                      const _Ok = _bind$4;
-                      const _res = _Ok._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value9Timestamp(_res));
-                    } else {
-                      const _Err = _bind$4;
-                      const _e = _Err._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
-                    }
-                  }
-                  case 9: {
-                    const _Timestamp$2 = rv;
-                    const _b = _Timestamp$2._0;
-                    const _bind$5 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp14sub__timestamp(_t, _b);
-                    if (_bind$5.$tag === 1) {
-                      const _Ok = _bind$5;
-                      const _res = _Ok._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Duration(_res));
-                    } else {
-                      const _Err = _bind$5;
-                      const _e = _Err._0;
-                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
-                    }
-                  }
-                  default: {
                     break _L$4;
                   }
                 }
-              }
-              case 10: {
-                const _Duration$2 = lv;
-                const _a$4 = _Duration$2._0;
-                if (rv.$tag === 10) {
-                  const _Duration$3 = rv;
-                  const _b$2 = _Duration$3._0;
-                  const _bind$6 = _M0MP39XinOrigin9moon__cel6chrono8Duration3sub(_a$4, _b$2);
-                  if (_bind$6.$tag === 1) {
-                    const _Ok = _bind$6;
-                    const _res = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Duration(_res));
+                case 3: {
+                  const _Uint = lv;
+                  const _a$2 = _Uint._0;
+                  if (rv.$tag === 3) {
+                    const _Uint$2 = rv;
+                    const _b = _Uint$2._0;
+                    const _bind$4 = BigInt.asUintN(64, _a$2) > BigInt.asUintN(64, BigInt.asUintN(64, 18446744073709551615n - _b)) ? _M0FP39XinOrigin9moon__cel7runtime17checked__add__u64N6constrS7949 : new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, _a$2 + _b));
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
                   } else {
-                    const _Err = _bind$6;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                    break _L$4;
                   }
-                } else {
+                }
+                case 4: {
+                  const _Double = lv;
+                  const _a$3 = _Double._0;
+                  if (rv.$tag === 4) {
+                    const _Double$2 = rv;
+                    const _b = _Double$2._0;
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 + _b));
+                  } else {
+                    break _L$4;
+                  }
+                }
+                case 5: {
+                  const _String = lv;
+                  const _a$4 = _String._0;
+                  if (rv.$tag === 5) {
+                    const _String$2 = rv;
+                    const _b = _String$2._0;
+                    const cost = BigInt.asUintN(64, BigInt((_a$4.length + _b.length | 0) / 10 | 0));
+                    if (BigInt.asIntN(64, cost) > BigInt.asIntN(64, 0n)) {
+                      const _bind$4 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, cost);
+                      if (_bind$4.$tag === 1) {
+                      } else {
+                        const _Err = _bind$4;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                      }
+                    }
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(`${_a$4}${_b}`));
+                  } else {
+                    break _L$4;
+                  }
+                }
+                case 6: {
+                  const _Bytes = lv;
+                  const _a$5 = _Bytes._0;
+                  if (rv.$tag === 6) {
+                    const _Bytes$2 = rv;
+                    const _b = _Bytes$2._0;
+                    const cost = BigInt.asUintN(64, BigInt((_a$5.length + _b.length | 0) / 10 | 0));
+                    if (BigInt.asIntN(64, cost) > BigInt.asIntN(64, 0n)) {
+                      const _bind$4 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, cost);
+                      if (_bind$4.$tag === 1) {
+                      } else {
+                        const _Err = _bind$4;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                      }
+                    }
+                    const buf = _M0MPC16buffer6Buffer14Buffer_2einner(_a$5.length + _b.length | 0);
+                    _M0MPC16buffer6Buffer12write__bytes(buf, new _M0TPC15bytes9BytesView(_a$5, 0, _a$5.length));
+                    _M0MPC16buffer6Buffer12write__bytes(buf, new _M0TPC15bytes9BytesView(_b, 0, _b.length));
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value5Bytes(_M0MPC16buffer6Buffer9to__bytes(buf)));
+                  } else {
+                    break _L$4;
+                  }
+                }
+                case 7: {
+                  const _List$2 = lv;
+                  const _a$6 = _List$2._0;
+                  if (rv.$tag === 7) {
+                    const _List$3 = rv;
+                    const _b = _List$3._0;
+                    const cost = BigInt.asUintN(64, BigInt((_a$6.len + _b.len | 0) / 4 | 0));
+                    if (BigInt.asIntN(64, cost) > BigInt.asIntN(64, 0n)) {
+                      const _bind$4 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, cost);
+                      if (_bind$4.$tag === 1) {
+                      } else {
+                        const _Err = _bind$4;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                      }
+                    }
+                    const out = _M0MPC15array5Array13Array_2einnerGRP39XinOrigin9moon__cel7runtime5ValueE(_a$6.len + _b.len | 0);
+                    const _bind$4 = _a$6.len;
+                    const _bind$5 = _a$6.buf;
+                    let _tmp$2 = 0;
+                    while (true) {
+                      const _ = _tmp$2;
+                      if (_ < _bind$4) {
+                        const x = _bind$5[_];
+                        _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out, x);
+                        _tmp$2 = _ + 1 | 0;
+                        continue;
+                      } else {
+                        break;
+                      }
+                    }
+                    const _bind$6 = _b.len;
+                    const _bind$7 = _b.buf;
+                    let _tmp$3 = 0;
+                    while (true) {
+                      const _ = _tmp$3;
+                      if (_ < _bind$6) {
+                        const x = _bind$7[_];
+                        _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out, x);
+                        _tmp$3 = _ + 1 | 0;
+                        continue;
+                      } else {
+                        break;
+                      }
+                    }
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4List(out));
+                  } else {
+                    break _L$4;
+                  }
+                }
+                case 9: {
+                  const _Timestamp = lv;
+                  const _t = _Timestamp._0;
+                  if (rv.$tag === 10) {
+                    const _Duration = rv;
+                    const _d = _Duration._0;
+                    const _bind$4 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp13add__duration(_t, _d);
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _res = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value9Timestamp(_res));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                    }
+                  } else {
+                    break _L$4;
+                  }
+                }
+                case 10: {
+                  const _Duration = lv;
+                  const _d = _Duration._0;
+                  switch (rv.$tag) {
+                    case 9: {
+                      const _Timestamp$2 = rv;
+                      const _t$2 = _Timestamp$2._0;
+                      const _bind$4 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp13add__duration(_t$2, _d);
+                      if (_bind$4.$tag === 1) {
+                        const _Ok = _bind$4;
+                        const _res = _Ok._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value9Timestamp(_res));
+                      } else {
+                        const _Err = _bind$4;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                      }
+                    }
+                    case 10: {
+                      const _Duration$2 = rv;
+                      const _b = _Duration$2._0;
+                      const _bind$5 = _M0MP39XinOrigin9moon__cel6chrono8Duration3add(_d, _b);
+                      if (_bind$5.$tag === 1) {
+                        const _Ok = _bind$5;
+                        const _res = _Ok._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Duration(_res));
+                      } else {
+                        const _Err = _bind$5;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                      }
+                    }
+                    default: {
+                      break _L$4;
+                    }
+                  }
+                }
+                default: {
                   break _L$4;
                 }
               }
-              default: {
-                break _L$4;
-              }
             }
+            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$2 = "'+' not defined on (";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
+            const _p$3 = ", ";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
+            const _p$4 = ")";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$2.val));
           }
-          const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$5 = "'-' not defined on (";
-          _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
-          const _p$6 = ", ";
-          _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
-          const _p$7 = ")";
-          _string_builder$3.val = `${_string_builder$3.val}${_p$7}`;
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$3.val));
-        }
-        case 2: {
-          _L$5: {
-            switch (lv.$tag) {
-              case 2: {
-                const _Int = lv;
-                const _a = _Int._0;
-                if (rv.$tag === 2) {
-                  const _Int$2 = rv;
-                  const _b = _Int$2._0;
-                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64(_a, _b);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$5;
-                }
-              }
-              case 3: {
-                const _Uint = lv;
-                const _a$2 = _Uint._0;
-                if (rv.$tag === 3) {
-                  const _Uint$2 = rv;
-                  const _b = _Uint$2._0;
-                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64(_a$2, _b);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$5;
-                }
-              }
-              case 4: {
-                const _Double = lv;
-                const _a$3 = _Double._0;
-                if (rv.$tag === 4) {
-                  const _Double$2 = rv;
-                  const _b = _Double$2._0;
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 * _b));
-                } else {
-                  break _L$5;
-                }
-              }
-              default: {
-                break _L$5;
-              }
-            }
-          }
-          const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$8 = "'*' not defined on (";
-          _string_builder$4.val = `${_string_builder$4.val}${_p$8}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
-          const _p$9 = ", ";
-          _string_builder$4.val = `${_string_builder$4.val}${_p$9}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
-          const _p$10 = ")";
-          _string_builder$4.val = `${_string_builder$4.val}${_p$10}`;
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$4.val));
-        }
-        case 3: {
-          _L$6: {
-            switch (lv.$tag) {
-              case 2: {
-                const _Int = lv;
-                const _a = _Int._0;
-                if (rv.$tag === 2) {
-                  const _Int$2 = rv;
-                  const _b = _Int$2._0;
-                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64(_a, _b);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
-                  } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                } else {
-                  break _L$6;
-                }
-              }
-              case 3: {
-                const _Uint = lv;
-                const _a$2 = _Uint._0;
-                if (rv.$tag === 3) {
-                  const _Uint$2 = rv;
-                  const _b = _Uint$2._0;
-                  let _bind$4;
-                  if (BigInt.asUintN(64, _b) === BigInt.asUintN(64, 0n)) {
-                    _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7366;
-                  } else {
-                    if (_b === 0n) {
-                      $panic();
+          case 1: {
+            _L$5: {
+              switch (lv.$tag) {
+                case 2: {
+                  const _Int = lv;
+                  const _a = _Int._0;
+                  if (rv.$tag === 2) {
+                    const _Int$2 = rv;
+                    const _b = _Int$2._0;
+                    const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__sub__i64(_a, _b);
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
                     }
-                    _bind$4 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, BigInt.asUintN(64, _a$2) / BigInt.asUintN(64, _b)));
-                  }
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
                   } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    break _L$5;
                   }
-                } else {
-                  break _L$6;
                 }
-              }
-              case 4: {
-                const _Double = lv;
-                const _a$3 = _Double._0;
-                if (rv.$tag === 4) {
-                  const _Double$2 = rv;
-                  const _b = _Double$2._0;
-                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 / _b));
-                } else {
-                  break _L$6;
+                case 3: {
+                  const _Uint = lv;
+                  const _a$2 = _Uint._0;
+                  if (rv.$tag === 3) {
+                    const _Uint$2 = rv;
+                    const _b = _Uint$2._0;
+                    const _bind$4 = BigInt.asUintN(64, _a$2) < BigInt.asUintN(64, _b) ? _M0FP39XinOrigin9moon__cel7runtime17checked__sub__u64N6constrS7990 : new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, _a$2 - _b));
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
+                  } else {
+                    break _L$5;
+                  }
                 }
-              }
-              default: {
-                break _L$6;
+                case 4: {
+                  const _Double = lv;
+                  const _a$3 = _Double._0;
+                  if (rv.$tag === 4) {
+                    const _Double$2 = rv;
+                    const _b = _Double$2._0;
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 - _b));
+                  } else {
+                    break _L$5;
+                  }
+                }
+                case 9: {
+                  const _Timestamp = lv;
+                  const _t = _Timestamp._0;
+                  switch (rv.$tag) {
+                    case 10: {
+                      const _Duration = rv;
+                      const _d = _Duration._0;
+                      const _bind$4 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp13sub__duration(_t, _d);
+                      if (_bind$4.$tag === 1) {
+                        const _Ok = _bind$4;
+                        const _res = _Ok._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value9Timestamp(_res));
+                      } else {
+                        const _Err = _bind$4;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                      }
+                    }
+                    case 9: {
+                      const _Timestamp$2 = rv;
+                      const _b = _Timestamp$2._0;
+                      const _bind$5 = _M0MP39XinOrigin9moon__cel6chrono9Timestamp14sub__timestamp(_t, _b);
+                      if (_bind$5.$tag === 1) {
+                        const _Ok = _bind$5;
+                        const _res = _Ok._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Duration(_res));
+                      } else {
+                        const _Err = _bind$5;
+                        const _e = _Err._0;
+                        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                      }
+                    }
+                    default: {
+                      break _L$5;
+                    }
+                  }
+                }
+                case 10: {
+                  const _Duration$2 = lv;
+                  const _a$4 = _Duration$2._0;
+                  if (rv.$tag === 10) {
+                    const _Duration$3 = rv;
+                    const _b$2 = _Duration$3._0;
+                    const _bind$6 = _M0MP39XinOrigin9moon__cel6chrono8Duration3sub(_a$4, _b$2);
+                    if (_bind$6.$tag === 1) {
+                      const _Ok = _bind$6;
+                      const _res = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Duration(_res));
+                    } else {
+                      const _Err = _bind$6;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11IntOverflow(_M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel6chrono11ChronoErrorPC15debug5Debug8to__repr(_e))));
+                    }
+                  } else {
+                    break _L$5;
+                  }
+                }
+                default: {
+                  break _L$5;
+                }
               }
             }
+            const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$5 = "'-' not defined on (";
+            _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
+            const _p$6 = ", ";
+            _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
+            const _p$7 = ")";
+            _string_builder$3.val = `${_string_builder$3.val}${_p$7}`;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$3.val));
           }
-          const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$11 = "'/' not defined on (";
-          _string_builder$5.val = `${_string_builder$5.val}${_p$11}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
-          const _p$12 = ", ";
-          _string_builder$5.val = `${_string_builder$5.val}${_p$12}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
-          const _p$13 = ")";
-          _string_builder$5.val = `${_string_builder$5.val}${_p$13}`;
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$5.val));
-        }
-        case 4: {
-          _L$7: {
-            switch (lv.$tag) {
-              case 2: {
-                const _Int = lv;
-                const _a = _Int._0;
-                if (rv.$tag === 2) {
-                  const _Int$2 = rv;
-                  const _b = _Int$2._0;
-                  const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64(_a, _b);
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
+          case 2: {
+            _L$6: {
+              switch (lv.$tag) {
+                case 2: {
+                  const _Int = lv;
+                  const _a = _Int._0;
+                  if (rv.$tag === 2) {
+                    const _Int$2 = rv;
+                    const _b = _Int$2._0;
+                    const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mul__i64(_a, _b);
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
                   } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    break _L$6;
                   }
-                } else {
+                }
+                case 3: {
+                  const _Uint = lv;
+                  const _a$2 = _Uint._0;
+                  if (rv.$tag === 3) {
+                    const _Uint$2 = rv;
+                    const _b = _Uint$2._0;
+                    const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mul__u64(_a$2, _b);
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
+                  } else {
+                    break _L$6;
+                  }
+                }
+                case 4: {
+                  const _Double = lv;
+                  const _a$3 = _Double._0;
+                  if (rv.$tag === 4) {
+                    const _Double$2 = rv;
+                    const _b = _Double$2._0;
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 * _b));
+                  } else {
+                    break _L$6;
+                  }
+                }
+                default: {
+                  break _L$6;
+                }
+              }
+            }
+            const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$8 = "'*' not defined on (";
+            _string_builder$4.val = `${_string_builder$4.val}${_p$8}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
+            const _p$9 = ", ";
+            _string_builder$4.val = `${_string_builder$4.val}${_p$9}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
+            const _p$10 = ")";
+            _string_builder$4.val = `${_string_builder$4.val}${_p$10}`;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$4.val));
+          }
+          case 3: {
+            _L$7: {
+              switch (lv.$tag) {
+                case 2: {
+                  const _Int = lv;
+                  const _a = _Int._0;
+                  if (rv.$tag === 2) {
+                    const _Int$2 = rv;
+                    const _b = _Int$2._0;
+                    const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__div__i64(_a, _b);
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
+                  } else {
+                    break _L$7;
+                  }
+                }
+                case 3: {
+                  const _Uint = lv;
+                  const _a$2 = _Uint._0;
+                  if (rv.$tag === 3) {
+                    const _Uint$2 = rv;
+                    const _b = _Uint$2._0;
+                    let _bind$4;
+                    if (BigInt.asUintN(64, _b) === BigInt.asUintN(64, 0n)) {
+                      _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__div__u64N6constrS7959;
+                    } else {
+                      if (_b === 0n) {
+                        $panic();
+                      }
+                      _bind$4 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, BigInt.asUintN(64, _a$2) / BigInt.asUintN(64, _b)));
+                    }
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
+                  } else {
+                    break _L$7;
+                  }
+                }
+                case 4: {
+                  const _Double = lv;
+                  const _a$3 = _Double._0;
+                  if (rv.$tag === 4) {
+                    const _Double$2 = rv;
+                    const _b = _Double$2._0;
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_a$3 / _b));
+                  } else {
+                    break _L$7;
+                  }
+                }
+                default: {
                   break _L$7;
                 }
               }
-              case 3: {
-                const _Uint = lv;
-                const _a$2 = _Uint._0;
-                if (rv.$tag === 3) {
-                  const _Uint$2 = rv;
-                  const _b = _Uint$2._0;
-                  let _bind$4;
-                  if (BigInt.asUintN(64, _b) === BigInt.asUintN(64, 0n)) {
-                    _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7376;
-                  } else {
-                    if (_b === 0n) {
-                      $panic();
+            }
+            const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$11 = "'/' not defined on (";
+            _string_builder$5.val = `${_string_builder$5.val}${_p$11}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
+            const _p$12 = ", ";
+            _string_builder$5.val = `${_string_builder$5.val}${_p$12}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
+            const _p$13 = ")";
+            _string_builder$5.val = `${_string_builder$5.val}${_p$13}`;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$5.val));
+          }
+          case 4: {
+            _L$8: {
+              switch (lv.$tag) {
+                case 2: {
+                  const _Int = lv;
+                  const _a = _Int._0;
+                  if (rv.$tag === 2) {
+                    const _Int$2 = rv;
+                    const _b = _Int$2._0;
+                    const _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mod__i64(_a, _b);
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
                     }
-                    _bind$4 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, BigInt.asUintN(64, _a$2) % BigInt.asUintN(64, _b)));
-                  }
-                  if (_bind$4.$tag === 1) {
-                    const _Ok = _bind$4;
-                    const _x = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
                   } else {
-                    const _Err = _bind$4;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    break _L$8;
                   }
-                } else {
-                  break _L$7;
+                }
+                case 3: {
+                  const _Uint = lv;
+                  const _a$2 = _Uint._0;
+                  if (rv.$tag === 3) {
+                    const _Uint$2 = rv;
+                    const _b = _Uint$2._0;
+                    let _bind$4;
+                    if (BigInt.asUintN(64, _b) === BigInt.asUintN(64, 0n)) {
+                      _bind$4 = _M0FP39XinOrigin9moon__cel7runtime17checked__mod__u64N6constrS7969;
+                    } else {
+                      if (_b === 0n) {
+                        $panic();
+                      }
+                      _bind$4 = new _M0DTPB6ResultGmRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, BigInt.asUintN(64, _a$2) % BigInt.asUintN(64, _b)));
+                    }
+                    if (_bind$4.$tag === 1) {
+                      const _Ok = _bind$4;
+                      const _x = _Ok._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_x));
+                    } else {
+                      const _Err = _bind$4;
+                      const _e = _Err._0;
+                      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                    }
+                  } else {
+                    break _L$8;
+                  }
+                }
+                default: {
+                  break _L$8;
                 }
               }
-              default: {
-                break _L$7;
-              }
             }
+            const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$14 = "'%' not defined on (";
+            _string_builder$6.val = `${_string_builder$6.val}${_p$14}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
+            const _p$15 = ", ";
+            _string_builder$6.val = `${_string_builder$6.val}${_p$15}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
+            const _p$16 = ")";
+            _string_builder$6.val = `${_string_builder$6.val}${_p$16}`;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$6.val));
           }
-          const _string_builder$6 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p$14 = "'%' not defined on (";
-          _string_builder$6.val = `${_string_builder$6.val}${_p$14}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(lv)));
-          const _p$15 = ", ";
-          _string_builder$6.val = `${_string_builder$6.val}${_p$15}`;
-          _M0MPB13StringBuilder13write__objectGsE(_string_builder$6, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(rv)));
-          const _p$16 = ")";
-          _string_builder$6.val = `${_string_builder$6.val}${_p$16}`;
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$6.val));
-        }
-        case 12: {
-          break _L;
-        }
-        default: {
-          break _L;
+          case 12: {
+            break _L;
+          }
+          default: {
+            break _L;
+          }
         }
       }
+      let extra;
+      switch (lv.$tag) {
+        case 7: {
+          const _List = lv;
+          const _xs = _List._0;
+          if (rv.$tag === 7) {
+            const _List$2 = rv;
+            const _ys = _List$2._0;
+            extra = BigInt.asUintN(64, BigInt((_xs.len + _ys.len | 0) / 2 | 0));
+          } else {
+            extra = 0n;
+          }
+          break;
+        }
+        case 8: {
+          const _Map = lv;
+          const _xs$2 = _Map._0;
+          if (rv.$tag === 8) {
+            const _Map$2 = rv;
+            const _ys = _Map$2._0;
+            extra = BigInt.asUintN(64, BigInt((_xs$2.len + _ys.len | 0) / 2 | 0));
+          } else {
+            extra = 0n;
+          }
+          break;
+        }
+        case 5: {
+          const _String = lv;
+          const _a = _String._0;
+          if (rv.$tag === 5) {
+            const _String$2 = rv;
+            const _b = _String$2._0;
+            extra = BigInt.asUintN(64, BigInt((_a.length + _b.length | 0) / 20 | 0));
+          } else {
+            extra = 0n;
+          }
+          break;
+        }
+        case 6: {
+          const _Bytes = lv;
+          const _a$2 = _Bytes._0;
+          if (rv.$tag === 6) {
+            const _Bytes$2 = rv;
+            const _b = _Bytes$2._0;
+            extra = BigInt.asUintN(64, BigInt((_a$2.length + _b.length | 0) / 20 | 0));
+          } else {
+            extra = 0n;
+          }
+          break;
+        }
+        default: {
+          extra = 0n;
+        }
+      }
+      if (BigInt.asIntN(64, extra) > BigInt.asIntN(64, 0n)) {
+        const _bind = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
+        if (_bind.$tag === 1) {
+        } else {
+          const _Err = _bind;
+          const _e = _Err._0;
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+        }
+      }
+      const eq = _M0FP39XinOrigin9moon__cel7runtime7cel__eq(lv, rv);
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_M0IP39XinOrigin9moon__cel3ast8BinaryOpPB2Eq5equal(op, 5) ? eq : !eq));
     }
     const _bind = _M0FP39XinOrigin9moon__cel7runtime12cel__compare(lv, rv);
     if (_bind.$tag === 1) {
       const _Ok = _bind;
       const _x = _Ok._0;
       if (_x === undefined) {
-        return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7403;
+        return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7996;
       } else {
         const _Some = _x;
         const _c = _Some;
@@ -25205,10 +27311,10 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concrete(se
       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
     }
   }
-  return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7401;
+  return _M0MP39XinOrigin9moon__cel7runtime9EvalState22eval__binary__concreteN6constrS7994;
 }
 function _M0FP39XinOrigin9moon__cel7runtime8b64__val(code) {
-  return code >= 65 && code <= 90 ? code - 65 | 0 : code >= 97 && code <= 122 ? (code - 97 | 0) + 26 | 0 : code >= 48 && code <= 57 ? (code - 48 | 0) + 52 | 0 : code === 43 || code === 45 ? _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS7635 : code === 47 || code === 95 ? _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS7636 : undefined;
+  return code >= 65 && code <= 90 ? code - 65 | 0 : code >= 97 && code <= 122 ? (code - 97 | 0) + 26 | 0 : code >= 48 && code <= 57 ? (code - 48 | 0) + 52 | 0 : code === 43 || code === 45 ? _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS8262 : code === 47 || code === 95 ? _M0FP39XinOrigin9moon__cel7runtime8b64__valN6constrS8263 : undefined;
 }
 function _M0FP39XinOrigin9moon__cel7runtime14base64__decode(raw) {
   const s = _M0MPC16string10StringView9to__owned(raw);
@@ -25231,19 +27337,32 @@ function _M0FP39XinOrigin9moon__cel7runtime14base64__decode(raw) {
     }
   }
   if ((s.length % 4 | 0) !== 0 || (pad > 2 || (end % 4 | 0) === 1)) {
-    return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7639;
+    return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8266;
   }
   const out = _M0MPC16buffer6Buffer14Buffer_2einner(((Math.imul(end, 3) | 0) / 4 | 0) + 1 | 0);
   let bits = 0;
   let nbits = 0;
+  let saw_std = false;
+  let saw_url = false;
   const _bind = end;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
     if (i < _bind) {
-      const _bind$2 = _M0FP39XinOrigin9moon__cel7runtime8b64__val(i >>> 0 < s.length ? s.charCodeAt(i) : $oob());
+      const ch_code = i >>> 0 < s.length ? s.charCodeAt(i) : $oob();
+      if (ch_code === 43 || ch_code === 47) {
+        saw_std = true;
+      } else {
+        if (ch_code === 45 || ch_code === 95) {
+          saw_url = true;
+        }
+      }
+      if (saw_std && saw_url) {
+        return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8268;
+      }
+      const _bind$2 = _M0FP39XinOrigin9moon__cel7runtime8b64__val(ch_code);
       if (_bind$2 === undefined) {
-        return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7641;
+        return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8270;
       } else {
         const _Some = _bind$2;
         const _v = _Some;
@@ -25263,7 +27382,7 @@ function _M0FP39XinOrigin9moon__cel7runtime14base64__decode(raw) {
   if (nbits > 0) {
     const mask = (1 << nbits) - 1 | 0;
     if ((bits & mask) !== 0) {
-      return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS7643;
+      return _M0FP39XinOrigin9moon__cel7runtime14base64__decodeN6constrS8272;
     }
   }
   return new _M0DTPB6ResultGzRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_M0MPC16buffer6Buffer9to__bytes(out));
@@ -25326,9 +27445,9 @@ function _M0FP39XinOrigin9moon__cel7runtime19eval__convert__bool(v) {
             }
           }
         }
-        return _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7662;
+        return _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8294;
       }
-      return _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS7660;
+      return _M0FP39XinOrigin9moon__cel7runtime19eval__convert__boolN6constrS8292;
     }
     default: {
       const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -25422,12 +27541,12 @@ function _M0FP39XinOrigin9moon__cel7runtime18eval__convert__int(v) {
     case 3: {
       const _Uint = v;
       const _u = _Uint._0;
-      return BigInt.asUintN(64, _u) > BigInt.asUintN(64, 9223372036854775807n) ? _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7693 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_u));
+      return BigInt.asUintN(64, _u) > BigInt.asUintN(64, 9223372036854775807n) ? _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8325 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_u));
     }
     case 4: {
       const _Double = v;
       const _d = _Double._0;
-      return _d !== _d || (_d < -9.22337203685477581e+18 || _d >= 9.22337203685477581e+18) ? _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS7695 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int($i64_trunc_f64(_M0FPC16double5trunc(_d))));
+      return _d !== _d || (_d < -9.22337203685477581e+18 || _d >= 9.22337203685477581e+18) ? _M0FP39XinOrigin9moon__cel7runtime18eval__convert__intN6constrS8327 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int($i64_trunc_f64(_M0FPC16double5trunc(_d))));
     }
     case 5: {
       const _String = v;
@@ -25480,9 +27599,9 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__convert__string(v) {
       const _Bool = v;
       const _x = _Bool._0;
       if (_x === true) {
-        return _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7713;
+        return _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8345;
       } else {
-        return _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7715;
+        return _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8347;
       }
     }
     case 2: {
@@ -25518,7 +27637,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__convert__string(v) {
           }
           break _L;
         }
-        return _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS7717;
+        return _M0FP39XinOrigin9moon__cel7runtime21eval__convert__stringN6constrS8349;
       }
       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(decoded));
     }
@@ -25551,13 +27670,13 @@ function _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uint(v) {
     case 2: {
       const _Int = v;
       const _i = _Int._0;
-      return BigInt.asIntN(64, _i) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7740 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_i));
+      return BigInt.asIntN(64, _i) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8372 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(_i));
     }
     case 4: {
       const _Double = v;
       const _d = _Double._0;
       if (_d !== _d || (_d < 0 || _d >= 1.84467440737095516e+19)) {
-        return _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS7742;
+        return _M0FP39XinOrigin9moon__cel7runtime19eval__convert__uintN6constrS8374;
       } else {
         const tr = _M0FPC16double5trunc(_d);
         const u = tr >= 9.22337203685477581e+18 ? BigInt.asUintN(64, $i64_trunc_f64(tr - 9.22337203685477581e+18) + 9223372036854775808n) : $i64_trunc_f64(tr);
@@ -25619,7 +27738,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               case 2: {
                 const _Int = _bind;
                 const _i = _Int._0;
-                return BigInt.asUintN(64, _i) === BigInt.asUintN(64, 9223372036854775808n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7760 : BigInt.asIntN(64, _i) < BigInt.asIntN(64, 0n) ? new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(BigInt.asUintN(64, -_i))) : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_i));
+                return BigInt.asUintN(64, _i) === BigInt.asUintN(64, 9223372036854775808n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8392 : BigInt.asIntN(64, _i) < BigInt.asIntN(64, 0n) ? new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(BigInt.asUintN(64, -_i))) : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(_i));
               }
               case 3: {
                 const _Uint = _bind;
@@ -25632,7 +27751,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_d < 0 ? -_d : _d));
               }
               default: {
-                return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7762;
+                return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8394;
               }
             }
           } else {
@@ -25659,10 +27778,10 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               case 4: {
                 const _Double = _bind;
                 const _d = _Double._0;
-                return _d !== _d ? new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_M0FPC16double14not__a__number)) : _d < 0 ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7764 : _d > 0 ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7766 : _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7768;
+                return _d !== _d ? new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_M0FPC16double14not__a__number)) : _d < 0 ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8396 : _d > 0 ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8398 : _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8400;
               }
               default: {
-                return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7770;
+                return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8402;
               }
             }
           } else {
@@ -25680,7 +27799,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_M0FPC16double4ceil(_d)));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7772;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8404;
             }
           } else {
             break _L;
@@ -25697,7 +27816,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_M0FPC16double5floor(_d)));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7774;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8406;
             }
           } else {
             break _L;
@@ -25714,7 +27833,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_M0FPC16double5round(_d)));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7776;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8408;
             }
           } else {
             break _L;
@@ -25731,7 +27850,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6Double(_M0FPC16double5trunc(_d)));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7778;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8410;
             }
           } else {
             break _L;
@@ -25748,7 +27867,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_d !== _d));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7780;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8412;
             }
           } else {
             break _L;
@@ -25765,7 +27884,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_d === _M0FPC16double8infinity || _d === _M0FPC16double13neg__infinity));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7782;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8414;
             }
           } else {
             break _L;
@@ -25782,7 +27901,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
               const _d = _Double._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_d === _d && (_d !== _M0FPC16double8infinity && _d !== _M0FPC16double13neg__infinity)));
             } else {
-              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7784;
+              return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8416;
             }
           } else {
             break _L;
@@ -25827,7 +27946,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 }
               }
             }
-            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7786;
+            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8418;
           } else {
             break _L;
           }
@@ -25871,7 +27990,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 }
               }
             }
-            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7788;
+            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8420;
           } else {
             break _L;
           }
@@ -25915,7 +28034,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 }
               }
             }
-            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7790;
+            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8422;
           } else {
             break _L;
           }
@@ -25938,7 +28057,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(BigInt.asUintN(64, ~_a$2)));
               }
               default: {
-                return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7792;
+                return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8424;
               }
             }
           } else {
@@ -25963,7 +28082,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                   if (_bind$2.$tag === 2) {
                     const _Int$2 = _bind$2;
                     const _s = _Int$2._0;
-                    return BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7796 : BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7798 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(BigInt.asUintN(64, _a << BigInt(Number(BigInt.asIntN(32, _s)) & 63))));
+                    return BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8428 : BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8430 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(BigInt.asUintN(64, _a << BigInt(Number(BigInt.asIntN(32, _s)) & 63))));
                   } else {
                     break _L$3;
                   }
@@ -25974,7 +28093,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                   if (_bind$2.$tag === 2) {
                     const _Int$2 = _bind$2;
                     const _s = _Int$2._0;
-                    return BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7800 : BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7802 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(BigInt.asUintN(64, _a$2 << BigInt(Number(BigInt.asIntN(32, _s)) & 63))));
+                    return BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8432 : BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8434 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(BigInt.asUintN(64, _a$2 << BigInt(Number(BigInt.asIntN(32, _s)) & 63))));
                   } else {
                     break _L$3;
                   }
@@ -25984,7 +28103,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 }
               }
             }
-            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7794;
+            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8426;
           } else {
             break _L;
           }
@@ -26008,10 +28127,10 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                     const _Int$2 = _bind$2;
                     const _s = _Int$2._0;
                     if (BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n)) {
-                      return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7806;
+                      return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8438;
                     } else {
                       if (BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n)) {
-                        return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7808;
+                        return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8440;
                       } else {
                         const shifted = BigInt.asUintN(64, BigInt.asUintN(64, _a) >> BigInt(Number(BigInt.asIntN(32, _s)) & 63));
                         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(shifted));
@@ -26027,7 +28146,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                   if (_bind$2.$tag === 2) {
                     const _Int$2 = _bind$2;
                     const _s = _Int$2._0;
-                    return BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7810 : BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7812 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(BigInt.asUintN(64, BigInt.asUintN(64, _a$2) >> BigInt(Number(BigInt.asIntN(32, _s)) & 63))));
+                    return BigInt.asIntN(64, _s) < BigInt.asIntN(64, 0n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8442 : BigInt.asIntN(64, _s) >= BigInt.asIntN(64, 64n) ? _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8444 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Uint(BigInt.asUintN(64, BigInt.asUintN(64, _a$2) >> BigInt(Number(BigInt.asIntN(32, _s)) & 63))));
                   } else {
                     break _L$3;
                   }
@@ -26037,7 +28156,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15eval__math__ext(name, args) {
                 }
               }
             }
-            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS7804;
+            return _M0FP39XinOrigin9moon__cel7runtime15eval__math__extN6constrS8436;
           } else {
             break _L;
           }
@@ -26497,7 +28616,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                     const _sub = _String$2._0;
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_M0MPC16string6String8contains(_s, new _M0TPC16string10StringView(_sub, 0, _sub.length))));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8014;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8646;
                   }
                 } else {
                   break _L;
@@ -26514,7 +28633,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                     const _pre = _String$2._0;
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_M0MPC16string6String11has__prefix(_s, new _M0TPC16string10StringView(_pre, 0, _pre.length))));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8016;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8648;
                   }
                 } else {
                   break _L;
@@ -26531,7 +28650,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                     const _suf = _String$2._0;
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_M0MPC16string6String11has__suffix(_s, new _M0TPC16string10StringView(_suf, 0, _suf.length))));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8018;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8650;
                   }
                 } else {
                   break _L;
@@ -26561,7 +28680,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument(_string_builder.val));
                     }
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8020;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8652;
                   }
                 } else {
                   break _L;
@@ -26609,10 +28728,10 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                     const cs = _M0FP39XinOrigin9moon__cel7runtime17string__to__chars(_s);
                     const len = BigInt.asUintN(64, BigInt(cs.len));
                     if (BigInt.asIntN(64, _idx) < BigInt.asIntN(64, 0n) || BigInt.asIntN(64, _idx) > BigInt.asIntN(64, len)) {
-                      return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8022;
+                      return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8654;
                     } else {
                       if (BigInt.asUintN(64, _idx) === BigInt.asUintN(64, len)) {
-                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8024;
+                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8656;
                       } else {
                         const _bind$2 = Number(BigInt.asIntN(32, _idx)) | 0;
                         if (_bind$2 < 0 || _bind$2 >= cs.len) {
@@ -26622,7 +28741,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                       }
                     }
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8026;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8658;
                   }
                 } else {
                   break _L;
@@ -26649,19 +28768,19 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                         const _Int = _bind$2;
                         const _o = _Int._0;
                         if (BigInt.asIntN(64, _o) < BigInt.asIntN(64, 0n) || BigInt.asIntN(64, _o) > BigInt.asIntN(64, BigInt.asUintN(64, BigInt(cs.len)))) {
-                          return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8028;
+                          return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8660;
                         } else {
                           from = Number(BigInt.asIntN(32, _o)) | 0;
                         }
                       } else {
-                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8030;
+                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8662;
                       }
                     } else {
                       from = 0;
                     }
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(BigInt.asUintN(64, BigInt(_M0FP39XinOrigin9moon__cel7runtime14find__subchars(cs, ns, from)))));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8032;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8664;
                   }
                 } else {
                   break _L;
@@ -26688,19 +28807,19 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                         const _Int = _bind$2;
                         const _o = _Int._0;
                         if (BigInt.asIntN(64, _o) < BigInt.asIntN(64, 0n) || BigInt.asIntN(64, _o) > BigInt.asIntN(64, BigInt.asUintN(64, BigInt(cs.len)))) {
-                          return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8034;
+                          return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8666;
                         } else {
                           max_i = Number(BigInt.asIntN(32, _o)) | 0;
                         }
                       } else {
-                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8036;
+                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8668;
                       }
                     } else {
                       max_i = cs.len;
                     }
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Int(BigInt.asUintN(64, BigInt(_M0FP39XinOrigin9moon__cel7runtime15rfind__subchars(cs, ns, max_i)))));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8038;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8670;
                   }
                 } else {
                   break _L;
@@ -26727,14 +28846,14 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                         const _Int$2 = _bind$2;
                         end_i64 = _Int$2._0;
                       } else {
-                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8040;
+                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8672;
                       }
                     } else {
                       end_i64 = len;
                     }
-                    return BigInt.asIntN(64, _start_i64) < BigInt.asIntN(64, 0n) || (BigInt.asIntN(64, end_i64) < BigInt.asIntN(64, _start_i64) || BigInt.asIntN(64, end_i64) > BigInt.asIntN(64, len)) ? _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8042 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(_M0FP39XinOrigin9moon__cel7runtime17chars__to__string(cs, Number(BigInt.asIntN(32, _start_i64)) | 0, Number(BigInt.asIntN(32, end_i64)) | 0)));
+                    return BigInt.asIntN(64, _start_i64) < BigInt.asIntN(64, 0n) || (BigInt.asIntN(64, end_i64) < BigInt.asIntN(64, _start_i64) || BigInt.asIntN(64, end_i64) > BigInt.asIntN(64, len)) ? _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8674 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(_M0FP39XinOrigin9moon__cel7runtime17chars__to__string(cs, Number(BigInt.asIntN(32, _start_i64)) | 0, Number(BigInt.asIntN(32, end_i64)) | 0)));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8044;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8676;
                   }
                 } else {
                   break _L;
@@ -26767,7 +28886,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                             const _Int = _bind$3;
                             limit = _Int._0;
                           } else {
-                            return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8048;
+                            return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8680;
                           }
                         } else {
                           limit = 18446744073709551615n;
@@ -26777,9 +28896,17 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                         }
                         const cs = _M0FP39XinOrigin9moon__cel7runtime17string__to__chars(_s);
                         const os = _M0FP39XinOrigin9moon__cel7runtime17string__to__chars(_old);
+                        const rep_len = BigInt.asUintN(64, BigInt(_rep.length));
+                        if (os.len === 0) {
+                          const max_ins = BigInt.asIntN(64, limit) < BigInt.asIntN(64, 0n) ? BigInt.asUintN(64, BigInt.asUintN(64, BigInt(cs.len)) + 1n) : BigInt.asIntN(64, limit) < BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt(cs.len)) + 1n)) ? limit : BigInt.asUintN(64, BigInt.asUintN(64, BigInt(cs.len)) + 1n);
+                          if (BigInt.asIntN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt(cs.len)) + BigInt.asUintN(64, max_ins * rep_len))) > BigInt.asIntN(64, 1048576n)) {
+                            return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8682;
+                          }
+                        }
                         const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                         let pos = 0;
                         let count = 0n;
+                        let out_len = 0n;
                         if (os.len === 0) {
                           while (true) {
                             if (pos <= cs.len) {
@@ -26815,6 +28942,10 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                               sb.val = `${sb.val}${_p}`;
                               break;
                             }
+                            out_len = BigInt.asUintN(64, BigInt.asUintN(64, out_len + BigInt.asUintN(64, BigInt(hit - pos | 0))) + rep_len);
+                            if (BigInt.asIntN(64, out_len) > BigInt.asIntN(64, 1048576n)) {
+                              return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8684;
+                            }
                             const _p = _M0FP39XinOrigin9moon__cel7runtime17chars__to__string(cs, pos, hit);
                             sb.val = `${sb.val}${_p}`;
                             sb.val = `${sb.val}${_rep}`;
@@ -26833,7 +28964,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                       break _L$3;
                     }
                   }
-                  return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8046;
+                  return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8678;
                 } else {
                   break _L;
                 }
@@ -26857,7 +28988,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                         const _Int = _bind$2;
                         limit = _Int._0;
                       } else {
-                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8050;
+                        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8686;
                       }
                     } else {
                       limit = 18446744073709551615n;
@@ -26910,7 +29041,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                     }
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4List(out));
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8052;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8688;
                   }
                 } else {
                   break _L;
@@ -26936,7 +29067,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                     const _String$2 = _bind;
                     sep = _String$2._0;
                   } else {
-                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8054;
+                    return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8690;
                   }
                 } else {
                   sep = "";
@@ -26954,7 +29085,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
                       const _s$2 = _String$2._0;
                       _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(parts, _s$2);
                     } else {
-                      return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8056;
+                      return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8692;
                     }
                     _tmp = _ + 1 | 0;
                     continue;
@@ -27041,7 +29172,7 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtin(recv, name, a
         const _tz = _String._0;
         tz_opt = _tz;
       } else {
-        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8012;
+        return _M0FP39XinOrigin9moon__cel7runtime21eval__method__builtinN6constrS8644;
       }
     } else {
       tz_opt = undefined;
@@ -27187,6 +29318,9 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, expr) {
   }
   const res = _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, expr);
   self.depth = self.depth - 1 | 0;
+  if (self.partial && self.loop_depth === 0) {
+    _M0MPB3Map3setGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, expr.id, res);
+  }
   return res;
 }
 function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, expr) {
@@ -27287,7 +29421,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
         const _e = _Err._0;
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
       }
-      if (v.$tag === 12) {
+      if (v.$tag === 13) {
         const _Unknown = v;
         const _paths = _Unknown._0;
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_paths));
@@ -27297,7 +29431,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
             case 2: {
               const _Int$2 = v;
               const _i$2 = _Int$2._0;
-              const _bind$5 = BigInt.asUintN(64, _i$2) === BigInt.asUintN(64, 9223372036854775808n) ? _M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7349 : new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, -_i$2));
+              const _bind$5 = BigInt.asUintN(64, _i$2) === BigInt.asUintN(64, 9223372036854775808n) ? _M0FP39XinOrigin9moon__cel7runtime17checked__neg__i64N6constrS7942 : new _M0DTPB6ResultGlRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(BigInt.asUintN(64, -_i$2));
               if (_bind$5.$tag === 1) {
                 const _Ok = _bind$5;
                 const _n = _Ok._0;
@@ -27373,10 +29507,10 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
             const _e = _Err._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
           }
-          if (lv.$tag === 12) {
+          if (lv.$tag === 13) {
             const _Unknown = lv;
             const _a = _Unknown._0;
-            if (rv.$tag === 12) {
+            if (rv.$tag === 13) {
               const _Unknown$2 = rv;
               const _b$3 = _Unknown$2._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_a, _b$3)));
@@ -27384,7 +29518,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_a));
             }
           } else {
-            if (rv.$tag === 12) {
+            if (rv.$tag === 13) {
               const _Unknown = rv;
               const _b$3 = _Unknown._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_b$3));
@@ -27420,7 +29554,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
             return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _else_e);
           }
         }
-        case 12: {
+        case 13: {
           const _Unknown = cv;
           const _cpaths = _Unknown._0;
           const tv = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _then_e);
@@ -27450,7 +29584,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
                       } else {
                         const _Ok = fv;
                         const _x$3 = _Ok._0;
-                        if (_x$3.$tag === 12) {
+                        if (_x$3.$tag === 13) {
                           const _Unknown$2 = _x$3;
                           const _fp = _Unknown$2._0;
                           fp = _fp;
@@ -27470,7 +29604,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
                       } else {
                         const _Ok = tv;
                         const _x$3 = _Ok._0;
-                        if (_x$3.$tag === 12) {
+                        if (_x$3.$tag === 13) {
                           const _Unknown$2 = _x$3;
                           const _tp = _Unknown$2._0;
                           tp = _tp;
@@ -27482,12 +29616,12 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
                     } else {
                       const _Ok = tv;
                       const _x$3 = _Ok._0;
-                      if (_x$3.$tag === 12) {
+                      if (_x$3.$tag === 13) {
                         const _Unknown$2 = _x$3;
                         const _tp = _Unknown$2._0;
                         const _Ok$2 = fv;
                         const _x$4 = _Ok$2._0;
-                        if (_x$4.$tag === 12) {
+                        if (_x$4.$tag === 13) {
                           const _Unknown$3 = _x$4;
                           const _fp = _Unknown$3._0;
                           return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_cpaths, _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_tp, _fp))));
@@ -27498,7 +29632,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
                       } else {
                         const _Ok$2 = fv;
                         const _x$4 = _Ok$2._0;
-                        if (_x$4.$tag === 12) {
+                        if (_x$4.$tag === 13) {
                           const _Unknown$2 = _x$4;
                           const _fp = _Unknown$2._0;
                           fp = _fp;
@@ -27536,28 +29670,37 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
       const _target = _Select._0;
       const _field = _Select._1;
       const _test_only = _Select._2;
-      const _bind$8 = _M0FP39XinOrigin9moon__cel7runtime18expr__dotted__path(_target);
-      if (_bind$8 === undefined) {
+      let _tmp;
+      if (self.partial) {
+        const _p$2 = self.activation.unknowns;
+        _tmp = !(_p$2.len === 0);
       } else {
-        const _Some = _bind$8;
-        const _prefix = _Some;
-        const full_path = `${_prefix}.${_field}`;
-        if (_M0MP39XinOrigin9moon__cel7runtime9EvalState17is__unknown__path(self, full_path)) {
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(new _M0TPB5ArrayGsE([full_path], 1)));
+        _tmp = false;
+      }
+      if (_tmp) {
+        const _bind$8 = _M0FP39XinOrigin9moon__cel7runtime18expr__dotted__path(_target);
+        if (_bind$8 === undefined) {
+        } else {
+          const _Some = _bind$8;
+          const _prefix = _Some;
+          const full_path = `${_prefix}.${_field}`;
+          if (_M0MP39XinOrigin9moon__cel7runtime9EvalState17is__unknown__path(self, full_path)) {
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(new _M0TPB5ArrayGsE([full_path], 1)));
+          }
         }
       }
-      const _bind$9 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _target);
+      const _bind$8 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _target);
       let tv$2;
-      if (_bind$9.$tag === 1) {
-        const _Ok = _bind$9;
+      if (_bind$8.$tag === 1) {
+        const _Ok = _bind$8;
         tv$2 = _Ok._0;
       } else {
-        const _Err = _bind$9;
+        const _Err = _bind$8;
         const _e = _Err._0;
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
       }
       switch (tv$2.$tag) {
-        case 12: {
+        case 13: {
           const _Unknown$2 = tv$2;
           const _paths = _Unknown$2._0;
           return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_paths));
@@ -27565,10 +29708,10 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
         case 8: {
           const _Map = tv$2;
           const _entries = _Map._0;
-          const _bind$10 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_entries, new _M0DTP39XinOrigin9moon__cel7runtime6MapKey6String(_field));
-          if (_bind$10 === undefined) {
+          const _bind$9 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_entries, new _M0DTP39XinOrigin9moon__cel7runtime6MapKey6String(_field));
+          if (_bind$9 === undefined) {
             if (_test_only) {
-              return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8210;
+              return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8849;
             } else {
               const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
               const _p$2 = "no such field '";
@@ -27579,9 +29722,9 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11NoSuchField(_string_builder$2.val));
             }
           } else {
-            const _Some = _bind$10;
+            const _Some = _bind$9;
             const _v = _Some;
-            return _test_only ? _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8208 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_v);
+            return _test_only ? _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__innerN6constrS8847 : new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_v);
           }
         }
         default: {
@@ -27597,14 +29740,91 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
       }
     }
     case 6: {
-      const _Index = _bind$2;
-      const _target$2 = _Index._0;
-      const _idx = _Index._1;
-      const _bind$11 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _target$2);
+      const _SelectOpt = _bind$2;
+      const _target$2 = _SelectOpt._0;
+      const _field$2 = _SelectOpt._1;
+      let _tmp$2;
+      if (self.partial) {
+        const _p$4 = self.activation.unknowns;
+        _tmp$2 = !(_p$4.len === 0);
+      } else {
+        _tmp$2 = false;
+      }
+      if (_tmp$2) {
+        const _bind$10 = _M0FP39XinOrigin9moon__cel7runtime18expr__dotted__path(_target$2);
+        if (_bind$10 === undefined) {
+        } else {
+          const _Some = _bind$10;
+          const _prefix = _Some;
+          const full_path = `${_prefix}.${_field$2}`;
+          if (_M0MP39XinOrigin9moon__cel7runtime9EvalState17is__unknown__path(self, full_path)) {
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(new _M0TPB5ArrayGsE([full_path], 1)));
+          }
+        }
+      }
+      const _bind$10 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _target$2);
       let tv$3;
+      if (_bind$10.$tag === 1) {
+        const _Ok = _bind$10;
+        tv$3 = _Ok._0;
+      } else {
+        const _Err = _bind$10;
+        const _e = _Err._0;
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+      }
+      let inner;
+      switch (tv$3.$tag) {
+        case 13: {
+          const _Unknown$3 = tv$3;
+          const _paths$2 = _Unknown$3._0;
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_paths$2));
+        }
+        case 12: {
+          const _Optional = tv$3;
+          const _x$3 = _Optional._0;
+          if (_x$3 === undefined) {
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+          } else {
+            const _Some = _x$3;
+            inner = _Some;
+          }
+          break;
+        }
+        default: {
+          inner = tv$3;
+        }
+      }
+      if (inner.$tag === 8) {
+        const _Map$2 = inner;
+        const _entries$2 = _Map$2._0;
+        const _bind$11 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_entries$2, new _M0DTP39XinOrigin9moon__cel7runtime6MapKey6String(_field$2));
+        if (_bind$11 === undefined) {
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+        } else {
+          const _Some = _bind$11;
+          const _v = _Some;
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_v));
+        }
+      } else {
+        const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$4 = "cannot optional-select field '";
+        _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _field$2);
+        const _p$5 = "' on ";
+        _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(inner)));
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError11NoSuchField(_string_builder$3.val));
+      }
+    }
+    case 7: {
+      const _Index = _bind$2;
+      const _target$3 = _Index._0;
+      const _idx = _Index._1;
+      const _bind$11 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _target$3);
+      let tv$4;
       if (_bind$11.$tag === 1) {
         const _Ok = _bind$11;
-        tv$3 = _Ok._0;
+        tv$4 = _Ok._0;
       } else {
         const _Err = _bind$11;
         const _e = _Err._0;
@@ -27621,25 +29841,25 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
       }
       _L$2: {
-        if (tv$3.$tag === 12) {
-          const _Unknown$3 = tv$3;
-          const _a = _Unknown$3._0;
-          if (iv.$tag === 12) {
-            const _Unknown$4 = iv;
-            const _b$3 = _Unknown$4._0;
+        if (tv$4.$tag === 13) {
+          const _Unknown$4 = tv$4;
+          const _a = _Unknown$4._0;
+          if (iv.$tag === 13) {
+            const _Unknown$5 = iv;
+            const _b$3 = _Unknown$5._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_a, _b$3)));
           } else {
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_a));
           }
         } else {
-          if (iv.$tag === 12) {
-            const _Unknown$3 = iv;
-            const _b$3 = _Unknown$3._0;
+          if (iv.$tag === 13) {
+            const _Unknown$4 = iv;
+            const _b$3 = _Unknown$4._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_b$3));
           } else {
-            switch (tv$3.$tag) {
+            switch (tv$4.$tag) {
               case 7: {
-                const _List = tv$3;
+                const _List = tv$4;
                 const _xs = _List._0;
                 switch (iv.$tag) {
                   case 2: {
@@ -27687,7 +29907,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
                 }
               }
               case 8: {
-                const _Map$2 = tv$3;
+                const _Map$2 = tv$4;
                 const _entries$2 = _Map$2._0;
                 const _bind$13 = _M0MP39XinOrigin9moon__cel7runtime5Value12as__map__key(iv);
                 let mk;
@@ -27724,203 +29944,223 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
       const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
       const _p$4 = "cannot index ";
       _string_builder$3.val = `${_string_builder$3.val}${_p$4}`;
-      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(tv$3)));
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(tv$4)));
       const _p$5 = " with ";
       _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
       _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(iv)));
       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$3.val));
     }
     case 8: {
+      const _IndexOpt = _bind$2;
+      const _target$4 = _IndexOpt._0;
+      const _idx$2 = _IndexOpt._1;
+      const _bind$13 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _target$4);
+      let tv$5;
+      if (_bind$13.$tag === 1) {
+        const _Ok = _bind$13;
+        tv$5 = _Ok._0;
+      } else {
+        const _Err = _bind$13;
+        const _e = _Err._0;
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+      }
+      const _bind$14 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, _idx$2);
+      let iv$2;
+      if (_bind$14.$tag === 1) {
+        const _Ok = _bind$14;
+        iv$2 = _Ok._0;
+      } else {
+        const _Err = _bind$14;
+        const _e = _Err._0;
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+      }
+      if (tv$5.$tag === 13) {
+        const _Unknown$4 = tv$5;
+        const _a = _Unknown$4._0;
+        if (iv$2.$tag === 13) {
+          const _Unknown$5 = iv$2;
+          const _b$3 = _Unknown$5._0;
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_a, _b$3)));
+        } else {
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_a));
+        }
+      } else {
+        if (iv$2.$tag === 13) {
+          const _Unknown$4 = iv$2;
+          const _b$3 = _Unknown$4._0;
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_b$3));
+        } else {
+          if (tv$5.$tag === 12) {
+            const _Optional$2 = tv$5;
+            const _x$4 = _Optional$2._0;
+            if (_x$4 === undefined) {
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+            }
+          }
+        }
+      }
+      let inner$2;
+      if (tv$5.$tag === 12) {
+        const _Optional$2 = tv$5;
+        const _x$4 = _Optional$2._0;
+        if (_x$4 === undefined) {
+          inner$2 = tv$5;
+        } else {
+          const _Some = _x$4;
+          inner$2 = _Some;
+        }
+      } else {
+        inner$2 = tv$5;
+      }
+      _L$3: {
+        switch (inner$2.$tag) {
+          case 7: {
+            const _List = inner$2;
+            const _xs = _List._0;
+            switch (iv$2.$tag) {
+              case 2: {
+                const _Int$2 = iv$2;
+                const _i$2 = _Int$2._0;
+                if (BigInt.asIntN(64, _i$2) < BigInt.asIntN(64, 0n) || BigInt.asIntN(64, _i$2) >= BigInt.asIntN(64, BigInt.asUintN(64, BigInt(_xs.len)))) {
+                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+                } else {
+                  const _bind$15 = Number(BigInt.asIntN(32, _i$2)) | 0;
+                  if (_bind$15 < 0 || _bind$15 >= _xs.len) {
+                    $panic();
+                  }
+                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_xs.buf[_bind$15]));
+                }
+              }
+              case 3: {
+                const _Uint$2 = iv$2;
+                const _u$2 = _Uint$2._0;
+                const _p$6 = _xs.len;
+                if (BigInt.asUintN(64, _u$2) >= BigInt.asUintN(64, BigInt.asUintN(64, BigInt(_p$6)))) {
+                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+                } else {
+                  const _bind$15 = Number(BigInt.asIntN(32, _u$2)) | 0;
+                  if (_bind$15 < 0 || _bind$15 >= _xs.len) {
+                    $panic();
+                  }
+                  return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_xs.buf[_bind$15]));
+                }
+              }
+              default: {
+                break _L$3;
+              }
+            }
+          }
+          case 8: {
+            const _Map$2 = inner$2;
+            const _entries$2 = _Map$2._0;
+            const _bind$15 = _M0MP39XinOrigin9moon__cel7runtime5Value12as__map__key(iv$2);
+            let mk;
+            if (_bind$15.$tag === 1) {
+              const _Ok = _bind$15;
+              mk = _Ok._0;
+            } else {
+              const _Err = _bind$15;
+              const _e = _Err._0;
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+            }
+            const _bind$16 = _M0FP39XinOrigin9moon__cel7runtime8map__get(_entries$2, mk);
+            if (_bind$16 === undefined) {
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+            } else {
+              const _Some = _bind$16;
+              const _v = _Some;
+              return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_v));
+            }
+          }
+          default: {
+            break _L$3;
+          }
+        }
+      }
+      const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$6 = "cannot optional-index ";
+      _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(inner$2)));
+      const _p$7 = " with ";
+      _string_builder$4.val = `${_string_builder$4.val}${_p$7}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(iv$2)));
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder$4.val));
+    }
+    case 10: {
       const _List = _bind$2;
       const _elems = _List._0;
       const out = new _M0TPB5ArrayGRP39XinOrigin9moon__cel7runtime5ValueE([], 0);
       let unknowns = undefined;
-      const _bind$13 = _elems.len;
-      const _bind$14 = _elems.buf;
-      let _tmp = 0;
+      const _bind$15 = _elems.len;
+      const _bind$16 = _elems.buf;
+      let _tmp$3 = 0;
       while (true) {
-        const _ = _tmp;
-        if (_ < _bind$13) {
-          const e = _bind$14[_];
-          const _bind$15 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, e);
+        const _ = _tmp$3;
+        if (_ < _bind$15) {
+          const e = _bind$16[_];
+          const _bind$17 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, e);
           let v$2;
-          if (_bind$15.$tag === 1) {
-            const _Ok = _bind$15;
+          if (_bind$17.$tag === 1) {
+            const _Ok = _bind$17;
             v$2 = _Ok._0;
           } else {
-            const _Err = _bind$15;
+            const _Err = _bind$17;
             const _err = _Err._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
           }
-          if (v$2.$tag === 12) {
-            const _Unknown$3 = v$2;
-            const _ps = _Unknown$3._0;
-            const _bind$16 = unknowns;
-            let _tmp$2;
-            if (_bind$16 === undefined) {
-              _tmp$2 = _ps;
+          if (v$2.$tag === 13) {
+            const _Unknown$4 = v$2;
+            const _ps = _Unknown$4._0;
+            const _bind$18 = unknowns;
+            let _tmp$4;
+            if (_bind$18 === undefined) {
+              _tmp$4 = _ps;
             } else {
-              const _Some = _bind$16;
+              const _Some = _bind$18;
               const _acc = _Some;
-              _tmp$2 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _ps);
+              _tmp$4 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _ps);
             }
-            unknowns = _tmp$2;
+            unknowns = _tmp$4;
           } else {
             _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out, v$2);
           }
-          _tmp = _ + 1 | 0;
+          _tmp$3 = _ + 1 | 0;
           continue;
         } else {
           break;
         }
       }
-      const _bind$15 = unknowns;
-      if (_bind$15 === undefined) {
+      const _bind$17 = unknowns;
+      if (_bind$17 === undefined) {
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4List(out));
       } else {
-        const _Some = _bind$15;
+        const _Some = _bind$17;
         const _ps = _Some;
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
       }
     }
-    case 9: {
+    case 11: {
       const _Map$2 = _bind$2;
       const _entries$2 = _Map$2._0;
       const out$2 = new _M0TPB5ArrayGURP39XinOrigin9moon__cel7runtime6MapKeyRP39XinOrigin9moon__cel7runtime5ValueEE([], 0);
       let unknowns$2 = undefined;
-      const _bind$16 = _entries$2.len;
-      const _bind$17 = _entries$2.buf;
-      let _tmp$2 = 0;
+      const _bind$18 = _entries$2.len;
+      const _bind$19 = _entries$2.buf;
+      let _tmp$4 = 0;
       while (true) {
-        const _ = _tmp$2;
-        if (_ < _bind$16) {
-          const pair = _bind$17[_];
-          const _bind$18 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, pair._0);
+        const _ = _tmp$4;
+        if (_ < _bind$18) {
+          const pair = _bind$19[_];
+          const _bind$20 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, pair._0);
           let kv;
-          if (_bind$18.$tag === 1) {
-            const _Ok = _bind$18;
+          if (_bind$20.$tag === 1) {
+            const _Ok = _bind$20;
             kv = _Ok._0;
           } else {
-            const _Err = _bind$18;
+            const _Err = _bind$20;
             const _err = _Err._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
           }
-          const _bind$19 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, pair._1);
-          let vv;
-          if (_bind$19.$tag === 1) {
-            const _Ok = _bind$19;
-            vv = _Ok._0;
-          } else {
-            const _Err = _bind$19;
-            const _err = _Err._0;
-            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
-          }
-          if (kv.$tag === 12) {
-            const _Unknown$3 = kv;
-            const _a = _Unknown$3._0;
-            if (vv.$tag === 12) {
-              const _Unknown$4 = vv;
-              const _b$3 = _Unknown$4._0;
-              const m = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_a, _b$3);
-              const _bind$20 = unknowns$2;
-              let _tmp$3;
-              if (_bind$20 === undefined) {
-                _tmp$3 = m;
-              } else {
-                const _Some = _bind$20;
-                const _acc = _Some;
-                _tmp$3 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, m);
-              }
-              unknowns$2 = _tmp$3;
-            } else {
-              const _bind$20 = unknowns$2;
-              let _tmp$3;
-              if (_bind$20 === undefined) {
-                _tmp$3 = _a;
-              } else {
-                const _Some = _bind$20;
-                const _acc = _Some;
-                _tmp$3 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _a);
-              }
-              unknowns$2 = _tmp$3;
-            }
-          } else {
-            if (vv.$tag === 12) {
-              const _Unknown$3 = vv;
-              const _b$3 = _Unknown$3._0;
-              const _bind$20 = unknowns$2;
-              let _tmp$3;
-              if (_bind$20 === undefined) {
-                _tmp$3 = _b$3;
-              } else {
-                const _Some = _bind$20;
-                const _acc = _Some;
-                _tmp$3 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _b$3);
-              }
-              unknowns$2 = _tmp$3;
-            } else {
-              const _bind$20 = _M0MP39XinOrigin9moon__cel7runtime5Value12as__map__key(kv);
-              let mk;
-              if (_bind$20.$tag === 1) {
-                const _Ok = _bind$20;
-                mk = _Ok._0;
-              } else {
-                const _Err = _bind$20;
-                const _err = _Err._0;
-                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
-              }
-              const _bind$21 = out$2.len;
-              const _bind$22 = out$2.buf;
-              let _tmp$3 = 0;
-              while (true) {
-                const _$2 = _tmp$3;
-                if (_$2 < _bind$21) {
-                  const existing = _bind$22[_$2];
-                  if (_M0MP39XinOrigin9moon__cel7runtime6MapKey7cel__eq(existing._0, mk)) {
-                    const _string_builder$4 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                    const _p$6 = "duplicate map literal key '";
-                    _string_builder$4.val = `${_string_builder$4.val}${_p$6}`;
-                    _M0MPB13StringBuilder13write__objectGsE(_string_builder$4, _M0MP39XinOrigin9moon__cel7runtime5Value7display(kv));
-                    const _p$7 = "'";
-                    _string_builder$4.val = `${_string_builder$4.val}${_p$7}`;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument(_string_builder$4.val));
-                  }
-                  _tmp$3 = _$2 + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out$2, { _0: mk, _1: vv });
-            }
-          }
-          _tmp$2 = _ + 1 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      const _bind$18 = unknowns$2;
-      if (_bind$18 === undefined) {
-        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Map(out$2));
-      } else {
-        const _Some = _bind$18;
-        const _ps = _Some;
-        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
-      }
-    }
-    case 10: {
-      const _Struct = _bind$2;
-      const _fields = _Struct._1;
-      const out$3 = new _M0TPB5ArrayGURP39XinOrigin9moon__cel7runtime6MapKeyRP39XinOrigin9moon__cel7runtime5ValueEE([], 0);
-      let unknowns$3 = undefined;
-      const _bind$19 = _fields.len;
-      const _bind$20 = _fields.buf;
-      let _tmp$3 = 0;
-      while (true) {
-        const _ = _tmp$3;
-        if (_ < _bind$19) {
-          const pair = _bind$20[_];
           const _bind$21 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, pair._1);
           let vv;
           if (_bind$21.$tag === 1) {
@@ -27931,38 +30171,154 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__expr__inner(self, e
             const _err = _Err._0;
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
           }
-          if (vv.$tag === 12) {
-            const _Unknown$3 = vv;
-            const _ps = _Unknown$3._0;
-            const _bind$22 = unknowns$3;
-            let _tmp$4;
-            if (_bind$22 === undefined) {
-              _tmp$4 = _ps;
+          if (kv.$tag === 13) {
+            const _Unknown$4 = kv;
+            const _a = _Unknown$4._0;
+            if (vv.$tag === 13) {
+              const _Unknown$5 = vv;
+              const _b$3 = _Unknown$5._0;
+              const m = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_a, _b$3);
+              const _bind$22 = unknowns$2;
+              let _tmp$5;
+              if (_bind$22 === undefined) {
+                _tmp$5 = m;
+              } else {
+                const _Some = _bind$22;
+                const _acc = _Some;
+                _tmp$5 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, m);
+              }
+              unknowns$2 = _tmp$5;
             } else {
-              const _Some = _bind$22;
-              const _acc = _Some;
-              _tmp$4 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _ps);
+              const _bind$22 = unknowns$2;
+              let _tmp$5;
+              if (_bind$22 === undefined) {
+                _tmp$5 = _a;
+              } else {
+                const _Some = _bind$22;
+                const _acc = _Some;
+                _tmp$5 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _a);
+              }
+              unknowns$2 = _tmp$5;
             }
-            unknowns$3 = _tmp$4;
           } else {
-            _M0FP39XinOrigin9moon__cel7runtime8map__set(out$3, new _M0DTP39XinOrigin9moon__cel7runtime6MapKey6String(pair._0), vv);
+            if (vv.$tag === 13) {
+              const _Unknown$4 = vv;
+              const _b$3 = _Unknown$4._0;
+              const _bind$22 = unknowns$2;
+              let _tmp$5;
+              if (_bind$22 === undefined) {
+                _tmp$5 = _b$3;
+              } else {
+                const _Some = _bind$22;
+                const _acc = _Some;
+                _tmp$5 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _b$3);
+              }
+              unknowns$2 = _tmp$5;
+            } else {
+              const _bind$22 = _M0MP39XinOrigin9moon__cel7runtime5Value12as__map__key(kv);
+              let mk;
+              if (_bind$22.$tag === 1) {
+                const _Ok = _bind$22;
+                mk = _Ok._0;
+              } else {
+                const _Err = _bind$22;
+                const _err = _Err._0;
+                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
+              }
+              const _bind$23 = out$2.len;
+              const _bind$24 = out$2.buf;
+              let _tmp$5 = 0;
+              while (true) {
+                const _$2 = _tmp$5;
+                if (_$2 < _bind$23) {
+                  const existing = _bind$24[_$2];
+                  if (_M0MP39XinOrigin9moon__cel7runtime6MapKey7cel__eq(existing._0, mk)) {
+                    const _string_builder$5 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                    const _p$8 = "duplicate map literal key '";
+                    _string_builder$5.val = `${_string_builder$5.val}${_p$8}`;
+                    _M0MPB13StringBuilder13write__objectGsE(_string_builder$5, _M0MP39XinOrigin9moon__cel7runtime5Value7display(kv));
+                    const _p$9 = "'";
+                    _string_builder$5.val = `${_string_builder$5.val}${_p$9}`;
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument(_string_builder$5.val));
+                  }
+                  _tmp$5 = _$2 + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out$2, { _0: mk, _1: vv });
+            }
           }
-          _tmp$3 = _ + 1 | 0;
+          _tmp$4 = _ + 1 | 0;
           continue;
         } else {
           break;
         }
       }
-      const _bind$21 = unknowns$3;
-      if (_bind$21 === undefined) {
-        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Map(out$3));
+      const _bind$20 = unknowns$2;
+      if (_bind$20 === undefined) {
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Map(out$2));
       } else {
-        const _Some = _bind$21;
+        const _Some = _bind$20;
         const _ps = _Some;
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
       }
     }
-    case 7: {
+    case 12: {
+      const _Struct = _bind$2;
+      const _fields = _Struct._1;
+      const out$3 = new _M0TPB5ArrayGURP39XinOrigin9moon__cel7runtime6MapKeyRP39XinOrigin9moon__cel7runtime5ValueEE([], 0);
+      let unknowns$3 = undefined;
+      const _bind$21 = _fields.len;
+      const _bind$22 = _fields.buf;
+      let _tmp$5 = 0;
+      while (true) {
+        const _ = _tmp$5;
+        if (_ < _bind$21) {
+          const pair = _bind$22[_];
+          const _bind$23 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, pair._1);
+          let vv;
+          if (_bind$23.$tag === 1) {
+            const _Ok = _bind$23;
+            vv = _Ok._0;
+          } else {
+            const _Err = _bind$23;
+            const _err = _Err._0;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_err);
+          }
+          if (vv.$tag === 13) {
+            const _Unknown$4 = vv;
+            const _ps = _Unknown$4._0;
+            const _bind$24 = unknowns$3;
+            let _tmp$6;
+            if (_bind$24 === undefined) {
+              _tmp$6 = _ps;
+            } else {
+              const _Some = _bind$24;
+              const _acc = _Some;
+              _tmp$6 = _M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_acc, _ps);
+            }
+            unknowns$3 = _tmp$6;
+          } else {
+            _M0FP39XinOrigin9moon__cel7runtime8map__set(out$3, new _M0DTP39XinOrigin9moon__cel7runtime6MapKey6String(pair._0), vv);
+          }
+          _tmp$5 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind$23 = unknowns$3;
+      if (_bind$23 === undefined) {
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value3Map(out$3));
+      } else {
+        const _Some = _bind$23;
+        const _ps = _Some;
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
+      }
+    }
+    case 9: {
       const _Call = _bind$2;
       const _recv_opt = _Call._0;
       const _name = _Call._1;
@@ -28000,7 +30356,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
               const _Bool = _x;
               const _x$2 = _Bool._0;
               if (_x$2 === false) {
-                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8505;
+                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9215;
               } else {
                 break _L;
               }
@@ -28009,7 +30365,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
             }
           }
         }
-        return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8503;
+        return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9213;
       }
     }
   }
@@ -28070,9 +30426,19 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                       if (_bind$6.$tag === 6) {
                         const _Bytes = _bind$6;
                         const _b = _Bytes._0;
+                        const extra = BigInt.asUintN(64, BigInt(_b.length / 10 | 0));
+                        if (BigInt.asIntN(64, extra) > BigInt.asIntN(64, 0n)) {
+                          const _bind$7 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
+                          if (_bind$7.$tag === 1) {
+                          } else {
+                            const _Err = _bind$7;
+                            const _e = _Err._0;
+                            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                          }
+                        }
                         _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(_M0FP39XinOrigin9moon__cel7runtime14base64__encode(new _M0TPC15bytes9BytesView(_b, 0, _b.length))));
                       } else {
-                        _tmp = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8507;
+                        _tmp = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9217;
                       }
                     } else {
                       break _L$2;
@@ -28088,6 +30454,16 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                       if (_bind$6.$tag === 5) {
                         const _String = _bind$6;
                         const _s = _String._0;
+                        const extra = BigInt.asUintN(64, BigInt(_s.length / 10 | 0));
+                        if (BigInt.asIntN(64, extra) > BigInt.asIntN(64, 0n)) {
+                          const _bind$7 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
+                          if (_bind$7.$tag === 1) {
+                          } else {
+                            const _Err = _bind$7;
+                            const _e = _Err._0;
+                            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                          }
+                        }
                         const _bind$7 = _M0FP39XinOrigin9moon__cel7runtime14base64__decode(new _M0TPC16string10StringView(_s, 0, _s.length));
                         if (_bind$7.$tag === 1) {
                           const _Ok = _bind$7;
@@ -28099,7 +30475,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                           _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
                         }
                       } else {
-                        _tmp = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8509;
+                        _tmp = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9219;
                       }
                     } else {
                       break _L$2;
@@ -28150,9 +30526,19 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
               if (_bind$8.$tag === 5) {
                 const _String = _bind$8;
                 const _s = _String._0;
+                const extra = BigInt.asUintN(64, BigInt(_s.length / 10 | 0));
+                if (BigInt.asIntN(64, extra) > BigInt.asIntN(64, 0n)) {
+                  const _bind$9 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
+                  if (_bind$9.$tag === 1) {
+                  } else {
+                    const _Err = _bind$9;
+                    const _e = _Err._0;
+                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                  }
+                }
                 _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(_M0FP39XinOrigin9moon__cel7runtime14strings__quote(_s)));
               } else {
-                _tmp = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8511;
+                _tmp = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9221;
               }
               return _tmp;
             } else {
@@ -28162,6 +30548,159 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
             }
           }
           break;
+        }
+        case "optional": {
+          const _bind$6 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__args(self, args);
+          let _bind$7;
+          if (_bind$6.$tag === 1) {
+            const _Ok = _bind$6;
+            _bind$7 = _Ok._0;
+          } else {
+            const _Err = _bind$6;
+            const _e = _Err._0;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+          }
+          const _vals$3 = _bind$7._0;
+          const _unk$3 = _bind$7._1;
+          if (_unk$3 === undefined) {
+            let _tmp;
+            _L: {
+              _L$2: {
+                switch (name) {
+                  case "of": {
+                    if (_vals$3.len === 1) {
+                      if (0 >= _vals$3.len) {
+                        $panic();
+                      }
+                      _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_vals$3.buf[0]));
+                    } else {
+                      break _L$2;
+                    }
+                    break;
+                  }
+                  case "ofNonZeroValue": {
+                    if (_vals$3.len === 1) {
+                      if (0 >= _vals$3.len) {
+                        $panic();
+                      }
+                      const _bind$8 = _vals$3.buf[0];
+                      let is_zero;
+                      switch (_bind$8.$tag) {
+                        case 0: {
+                          is_zero = true;
+                          break;
+                        }
+                        case 1: {
+                          const _Bool = _bind$8;
+                          const _x$2 = _Bool._0;
+                          if (_x$2 === false) {
+                            is_zero = true;
+                          } else {
+                            is_zero = false;
+                          }
+                          break;
+                        }
+                        case 2: {
+                          const _Int = _bind$8;
+                          const _x$3 = _Int._0;
+                          if (_x$3 === 0n) {
+                            is_zero = true;
+                          } else {
+                            is_zero = false;
+                          }
+                          break;
+                        }
+                        case 3: {
+                          const _Uint = _bind$8;
+                          const _x$4 = _Uint._0;
+                          if (_x$4 === 0n) {
+                            is_zero = true;
+                          } else {
+                            is_zero = false;
+                          }
+                          break;
+                        }
+                        case 4: {
+                          const _Double = _bind$8;
+                          const _d = _Double._0;
+                          is_zero = _d === 0;
+                          break;
+                        }
+                        case 5: {
+                          const _String = _bind$8;
+                          const _s = _String._0;
+                          is_zero = _s === "";
+                          break;
+                        }
+                        case 6: {
+                          const _Bytes = _bind$8;
+                          const _b = _Bytes._0;
+                          is_zero = _b.length === 0;
+                          break;
+                        }
+                        case 7: {
+                          const _List = _bind$8;
+                          const _xs = _List._0;
+                          is_zero = _xs.len === 0;
+                          break;
+                        }
+                        case 8: {
+                          const _Map = _bind$8;
+                          const _entries = _Map._0;
+                          is_zero = _entries.len === 0;
+                          break;
+                        }
+                        case 10: {
+                          const _Duration = _bind$8;
+                          const _d$2 = _Duration._0;
+                          is_zero = BigInt.asUintN(64, _d$2.seconds) === BigInt.asUintN(64, 0n) && _d$2.nanos === 0;
+                          break;
+                        }
+                        default: {
+                          is_zero = false;
+                        }
+                      }
+                      if (is_zero) {
+                        _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+                      } else {
+                        if (0 >= _vals$3.len) {
+                          $panic();
+                        }
+                        _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_vals$3.buf[0]));
+                      }
+                    } else {
+                      break _L$2;
+                    }
+                    break;
+                  }
+                  case "none": {
+                    if (_vals$3.len === 0) {
+                      _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(undefined));
+                    } else {
+                      break _L$2;
+                    }
+                    break;
+                  }
+                  default: {
+                    break _L$2;
+                  }
+                }
+                break _L;
+              }
+              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p = "unknown optional function 'optional.";
+              _string_builder.val = `${_string_builder.val}${_p}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, name);
+              const _p$2 = "'";
+              _string_builder.val = `${_string_builder.val}${_p$2}`;
+              _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError14NoSuchOverload(_string_builder.val));
+            }
+            return _tmp;
+          } else {
+            const _Some$2 = _unk$3;
+            const _ps = _Some$2;
+            return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
+          }
         }
       }
     }
@@ -28214,28 +30753,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                 if (_bind$4.$tag === 5) {
                   const _String$2 = _bind$4;
                   const _pat = _String$2._0;
-                  const extra = BigInt.asUintN(64, BigInt((_s.length / 4 | 0) + 4 | 0));
-                  const _bind$5 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
-                  if (_bind$5.$tag === 1) {
-                  } else {
-                    const _Err = _bind$5;
-                    const _e = _Err._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
-                  }
-                  const _bind$6 = _M0FP39XinOrigin9moon__cel5regex9is__match(new _M0TPC16string10StringView(_pat, 0, _pat.length), new _M0TPC16string10StringView(_s, 0, _s.length));
-                  if (_bind$6.$tag === 1) {
-                    const _Ok = _bind$6;
-                    const _m = _Ok._0;
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(_m));
-                  } else {
-                    const _Err = _bind$6;
-                    const _e = _Err._0;
-                    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                    const _p = "invalid regex in matches(): ";
-                    _string_builder.val = `${_string_builder.val}${_p}`;
-                    _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel5regex10RegexErrorPC15debug5Debug8to__repr(_e)));
-                    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError15InvalidArgument(_string_builder.val));
-                  }
+                  return _M0MP39XinOrigin9moon__cel7runtime9EvalState20match__regex__cached(self, _pat, _s);
                 } else {
                   break _L$2;
                 }
@@ -28243,7 +30761,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                 break _L$2;
               }
             }
-            return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8513;
+            return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9225;
           } else {
             break _L;
           }
@@ -28349,7 +30867,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                 }
               }
               default: {
-                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8515;
+                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9227;
               }
             }
           } else {
@@ -28383,7 +30901,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
                 }
               }
               default: {
-                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8517;
+                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9229;
               }
             }
           } else {
@@ -28421,7 +30939,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
               const _s = _String._0;
               return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value6String(_M0FP39XinOrigin9moon__cel7runtime14strings__quote(_s)));
             } else {
-              return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS8519;
+              return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9231;
             }
           } else {
             break _L;
@@ -28460,6 +30978,101 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
       const _e = _Err._0;
       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
     }
+    if (rv.$tag === 12) {
+      const _Optional = rv;
+      const _opt = _Optional._0;
+      if (name === "hasValue") {
+        if (args.len === 0) {
+          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(!(_opt === undefined)));
+        } else {
+          if (_opt === undefined) {
+          }
+        }
+      } else {
+        if (_opt === undefined) {
+          switch (name) {
+            case "value": {
+              if (args.len === 0) {
+                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__callN6constrS9223;
+              }
+              break;
+            }
+            case "or": {
+              if (args.len === 1) {
+                if (0 >= args.len) {
+                  $panic();
+                }
+                const _bind$2 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, args.buf[0]);
+                let _tmp;
+                if (_bind$2.$tag === 1) {
+                  const _Ok = _bind$2;
+                  const _x = _Ok._0;
+                  switch (_x.$tag) {
+                    case 12: {
+                      const _Optional$2 = _x;
+                      const _other = _Optional$2._0;
+                      _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_other));
+                      break;
+                    }
+                    case 13: {
+                      const _Unknown = _x;
+                      const _ps = _Unknown._0;
+                      _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
+                      break;
+                    }
+                    default: {
+                      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                      const _p = "optional.or() expects optional argument, got ";
+                      _string_builder.val = `${_string_builder.val}${_p}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(_x)));
+                      _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch(_string_builder.val));
+                    }
+                  }
+                } else {
+                  const _Err = _bind$2;
+                  const _e = _Err._0;
+                  _tmp = new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+                }
+                return _tmp;
+              }
+              break;
+            }
+            case "orValue": {
+              if (args.len === 1) {
+                if (0 >= args.len) {
+                  $panic();
+                }
+                return _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, args.buf[0]);
+              }
+              break;
+            }
+          }
+        } else {
+          const _Some$2 = _opt;
+          const _v = _Some$2;
+          switch (name) {
+            case "value": {
+              if (args.len === 0) {
+                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_v);
+              }
+              break;
+            }
+            case "or": {
+              if (args.len === 1) {
+                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value8Optional(_v));
+              }
+              break;
+            }
+            case "orValue": {
+              if (args.len === 1) {
+                return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(_v);
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
     const _bind$2 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__args(self, args);
     let _bind$3;
     if (_bind$2.$tag === 1) {
@@ -28472,7 +31085,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
     }
     const _vals = _bind$3._0;
     const _arg_unk = _bind$3._1;
-    if (rv.$tag === 12) {
+    if (rv.$tag === 13) {
       const _Unknown = rv;
       const _a = _Unknown._0;
       if (_arg_unk === undefined) {
@@ -28490,17 +31103,18 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__call(self, recv_opt
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_b));
       }
     }
-    if (name === "matches") {
+    if (name === "matches" && _vals.len === 1) {
+      if (0 >= _vals.len) {
+        $panic();
+      }
+      const _bind$4 = _vals.buf[0];
       if (rv.$tag === 5) {
         const _String = rv;
         const _s = _String._0;
-        const extra = BigInt.asUintN(64, BigInt((_s.length / 4 | 0) + 4 | 0));
-        const _bind$4 = _M0MP39XinOrigin9moon__cel7runtime9EvalState6charge(self, extra);
-        if (_bind$4.$tag === 1) {
-        } else {
-          const _Err = _bind$4;
-          const _e = _Err._0;
-          return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+        if (_bind$4.$tag === 5) {
+          const _String$2 = _bind$4;
+          const _pat = _String$2._0;
+          return _M0MP39XinOrigin9moon__cel7runtime9EvalState20match__regex__cached(self, _pat, _s);
         }
       }
     }
@@ -28527,7 +31141,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__args(self, args) {
         const _e = _Err._0;
         return new _M0DTPB6ResultGURPB5ArrayGRP39XinOrigin9moon__cel7runtime5ValueEORPB5ArrayGsEERP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
       }
-      if (v.$tag === 12) {
+      if (v.$tag === 13) {
         const _Unknown = v;
         const _ps = _Unknown._0;
         const _bind$4 = unknowns;
@@ -28564,7 +31178,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
   }
   let items;
   switch (range_val.$tag) {
-    case 12: {
+    case 13: {
       const _Unknown = range_val;
       const _ps = _Unknown._0;
       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_ps));
@@ -28616,6 +31230,9 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
   const frame = _M0MPB3Map3MapGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(new _M0TPB9ArrayViewGUsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEEE(_bind$2, 0, 0), undefined);
   _M0MPB3Map3setGsRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(frame, comp.accu_var, init_res);
   _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(self.scopes, frame);
+  if (!(items.len === 0)) {
+    self.loop_depth = self.loop_depth + 1 | 0;
+  }
   const _bind$3 = items.len;
   const _bind$4 = items.buf;
   let _tmp$2 = 0;
@@ -28628,6 +31245,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
       } else {
         const _Err = _bind$5;
         const _e = _Err._0;
+        self.loop_depth = self.loop_depth - 1 | 0;
         _M0MPC15array5Array3popGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE(self.scopes);
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
       }
@@ -28635,6 +31253,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
       if (cond.$tag === 0) {
         const _Err = cond;
         const _e = _Err._0;
+        self.loop_depth = self.loop_depth - 1 | 0;
         _M0MPC15array5Array3popGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE(self.scopes);
         return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
       } else {
@@ -28649,10 +31268,11 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
             }
             break;
           }
-          case 12: {
+          case 13: {
             break;
           }
           default: {
+            self.loop_depth = self.loop_depth - 1 | 0;
             _M0MPC15array5Array3popGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE(self.scopes);
             const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
             const _p$5 = "comprehension loop_condition must be bool, got ";
@@ -28669,6 +31289,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
           const _Err = next_accu;
           const _e = _Err._0;
           if (_M0FP39XinOrigin9moon__cel7runtime23is__fatal__limit__error(_e)) {
+            self.loop_depth = self.loop_depth - 1 | 0;
             _M0MPC15array5Array3popGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE(self.scopes);
             return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
           } else {
@@ -28685,6 +31306,9 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState19eval__comprehension(self,
       break;
     }
   }
+  if (!(items.len === 0)) {
+    self.loop_depth = self.loop_depth - 1 | 0;
+  }
   const final_res = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(self, comp.result);
   _M0MPC15array5Array3popGRPB3MapGsRP39XinOrigin9moon__cel3ast7CelTypeEE(self.scopes);
   return final_res;
@@ -28700,11 +31324,24 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__and(self, l
   } else {
     const _Ok = lres;
     const _x = _Ok._0;
-    if (_x.$tag === 1) {
-      const _Bool = _x;
-      const _x$2 = _Bool._0;
-      if (_x$2 === false) {
-        return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8729;
+    switch (_x.$tag) {
+      case 1: {
+        const _Bool = _x;
+        const _x$2 = _Bool._0;
+        if (_x$2 === false) {
+          return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9487;
+        }
+        break;
+      }
+      case 13: {
+        break;
+      }
+      default: {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "&& expects bool operands, got ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(_x)));
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch(_string_builder.val));
       }
     }
   }
@@ -28718,11 +31355,24 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__and(self, l
   } else {
     const _Ok = rres;
     const _x = _Ok._0;
-    if (_x.$tag === 1) {
-      const _Bool = _x;
-      const _x$2 = _Bool._0;
-      if (_x$2 === false) {
-        return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8731;
+    switch (_x.$tag) {
+      case 1: {
+        const _Bool = _x;
+        const _x$2 = _Bool._0;
+        if (_x$2 === false) {
+          return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9489;
+        }
+        break;
+      }
+      case 13: {
+        break;
+      }
+      default: {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "&& expects bool operands, got ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(_x)));
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch(_string_builder.val));
       }
     }
   }
@@ -28749,14 +31399,14 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__and(self, l
                       const _Bool$2 = _x$3;
                       const _x$4 = _Bool$2._0;
                       if (_x$4 === true) {
-                        return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS8733;
+                        return _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__andN6constrS9491;
                       } else {
                         a = _x;
                         b = _x$3;
                         break _L;
                       }
                     }
-                    case 12: {
+                    case 13: {
                       const _Unknown = _x$3;
                       const _u = _Unknown._0;
                       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_u));
@@ -28785,7 +31435,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__and(self, l
                 }
               }
             }
-            case 12: {
+            case 13: {
               const _Unknown = _x;
               const _u = _Unknown._0;
               if (rres.$tag === 1) {
@@ -28803,7 +31453,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__and(self, l
                       break _L;
                     }
                   }
-                  case 12: {
+                  case 13: {
                     const _Unknown$2 = _x$3;
                     const _b = _Unknown$2._0;
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_u, _b)));
@@ -28848,7 +31498,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState17eval__kleene__and(self, l
                   break _L$3;
                 }
               }
-              case 12: {
+              case 13: {
                 const _Unknown = _x;
                 const _u = _Unknown._0;
                 return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_u));
@@ -28893,11 +31543,24 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__or(self, lh
   } else {
     const _Ok = lres;
     const _x = _Ok._0;
-    if (_x.$tag === 1) {
-      const _Bool = _x;
-      const _x$2 = _Bool._0;
-      if (_x$2 === true) {
-        return _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8793;
+    switch (_x.$tag) {
+      case 1: {
+        const _Bool = _x;
+        const _x$2 = _Bool._0;
+        if (_x$2 === true) {
+          return _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9553;
+        }
+        break;
+      }
+      case 13: {
+        break;
+      }
+      default: {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "|| expects bool operands, got ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(_x)));
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch(_string_builder.val));
       }
     }
   }
@@ -28911,11 +31574,24 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__or(self, lh
   } else {
     const _Ok = rres;
     const _x = _Ok._0;
-    if (_x.$tag === 1) {
-      const _Bool = _x;
-      const _x$2 = _Bool._0;
-      if (_x$2 === true) {
-        return _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8795;
+    switch (_x.$tag) {
+      case 1: {
+        const _Bool = _x;
+        const _x$2 = _Bool._0;
+        if (_x$2 === true) {
+          return _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9555;
+        }
+        break;
+      }
+      case 13: {
+        break;
+      }
+      default: {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "|| expects bool operands, got ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0MP39XinOrigin9moon__cel3ast7CelType7display(_M0MP39XinOrigin9moon__cel7runtime5Value9cel__type(_x)));
+        return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(new _M0DTP39XinOrigin9moon__cel7runtime12RuntimeError12TypeMismatch(_string_builder.val));
       }
     }
   }
@@ -28942,14 +31618,14 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__or(self, lh
                       const _Bool$2 = _x$3;
                       const _x$4 = _Bool$2._0;
                       if (_x$4 === false) {
-                        return _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS8797;
+                        return _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__orN6constrS9557;
                       } else {
                         a = _x;
                         b = _x$3;
                         break _L;
                       }
                     }
-                    case 12: {
+                    case 13: {
                       const _Unknown = _x$3;
                       const _u = _Unknown._0;
                       return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_u));
@@ -28978,7 +31654,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__or(self, lh
                 }
               }
             }
-            case 12: {
+            case 13: {
               const _Unknown = _x;
               const _u = _Unknown._0;
               if (rres.$tag === 1) {
@@ -28996,7 +31672,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__or(self, lh
                       break _L;
                     }
                   }
-                  case 12: {
+                  case 13: {
                     const _Unknown$2 = _x$3;
                     const _b = _Unknown$2._0;
                     return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_M0FP39XinOrigin9moon__cel7runtime15merge__unknowns(_u, _b)));
@@ -29041,7 +31717,7 @@ function _M0MP39XinOrigin9moon__cel7runtime9EvalState16eval__kleene__or(self, lh
                   break _L$3;
                 }
               }
-              case 12: {
+              case 13: {
                 const _Unknown = _x;
                 const _u = _Unknown._0;
                 return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorE2Ok(new _M0DTP39XinOrigin9moon__cel7runtime5Value7Unknown(_u));
@@ -29137,169 +31813,109 @@ function _M0FP39XinOrigin9moon__cel7runtime24value__to__literal__expr(v, id, spa
       }
       return _M0MP39XinOrigin9moon__cel3ast4Expr3new(id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(elems), span);
     }
+    case 8: {
+      const _Map = v;
+      const _entries = _Map._0;
+      const out = new _M0TPB5ArrayGURP39XinOrigin9moon__cel3ast4ExprRP39XinOrigin9moon__cel3ast4ExprEE([], 0);
+      const _bind$3 = _entries.len;
+      const _bind$4 = _entries.buf;
+      let _tmp$2 = 0;
+      while (true) {
+        const _ = _tmp$2;
+        if (_ < _bind$3) {
+          const pair = _bind$4[_];
+          const _bind$5 = _M0FP39XinOrigin9moon__cel7runtime24value__to__literal__expr(_M0MP39XinOrigin9moon__cel7runtime6MapKey9to__value(pair._0), id, span);
+          let ke;
+          if (_bind$5 === undefined) {
+            return undefined;
+          } else {
+            const _Some = _bind$5;
+            ke = _Some;
+          }
+          const _bind$6 = _M0FP39XinOrigin9moon__cel7runtime24value__to__literal__expr(pair._1, id, span);
+          let ve;
+          if (_bind$6 === undefined) {
+            return undefined;
+          } else {
+            const _Some = _bind$6;
+            ve = _Some;
+          }
+          _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(out, { _0: ke, _1: ve });
+          _tmp$2 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return _M0MP39XinOrigin9moon__cel3ast4Expr3new(id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map(out), span);
+    }
     default: {
       return undefined;
     }
   }
 }
-function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, expr) {
+function _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, expr) {
   let _tmp = expr;
   _L: while (true) {
     const expr$2 = _tmp;
-    const probe = _M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, true);
-    const _bind = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(probe, expr$2);
-    if (_bind.$tag === 1) {
-      const _Ok = _bind;
-      const _x = _Ok._0;
-      if (_x.$tag === 12) {
-      } else {
-        const _bind$2 = _M0FP39XinOrigin9moon__cel7runtime24value__to__literal__expr(_x, expr$2.id, expr$2.span);
-        if (_bind$2 === undefined) {
-          return expr$2;
+    _L$2: {
+      _L$3: {
+        const _bind = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, expr$2.id);
+        if (_bind === undefined) {
+          break _L$3;
         } else {
-          const _Some = _bind$2;
-          const _lit_expr = _Some;
-          return _lit_expr;
+          const _Some = _bind;
+          const _x = _Some;
+          if (_x.$tag === 1) {
+            const _Ok = _x;
+            const _x$2 = _Ok._0;
+            if (_x$2.$tag === 13) {
+            } else {
+              const _bind$2 = _M0FP39XinOrigin9moon__cel7runtime24value__to__literal__expr(_x$2, expr$2.id, expr$2.span);
+              if (_bind$2 === undefined) {
+                return expr$2;
+              } else {
+                const _Some$2 = _bind$2;
+                const _lit_expr = _Some$2;
+                return _lit_expr;
+              }
+            }
+          } else {
+            break _L$3;
+          }
         }
+        break _L$2;
       }
-    } else {
       return expr$2;
     }
-    const _bind$2 = expr$2.kind;
-    switch (_bind$2.$tag) {
+    const _bind = expr$2.kind;
+    switch (_bind.$tag) {
       case 3: {
-        const _Binary = _bind$2;
+        const _Binary = _bind;
         const _x = _Binary._0;
         switch (_x) {
           case 12: {
             const _l = _Binary._1;
             const _r = _Binary._2;
-            const lv = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(_M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, true), _l);
-            const rv = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(_M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, true), _r);
-            _L$2: {
-              _L$3: {
-                _L$4: {
-                  _L$5: {
-                    if (lv.$tag === 1) {
-                      const _Ok = lv;
-                      const _x$2 = _Ok._0;
-                      if (_x$2.$tag === 1) {
-                        const _Bool = _x$2;
-                        const _x$3 = _Bool._0;
-                        if (_x$3 === false) {
-                          break _L$5;
-                        } else {
-                          if (rv.$tag === 1) {
-                            const _Ok$2 = rv;
-                            const _x$4 = _Ok$2._0;
-                            if (_x$4.$tag === 1) {
-                              const _Bool$2 = _x$4;
-                              const _x$5 = _Bool$2._0;
-                              if (_x$5 === false) {
-                                break _L$5;
-                              } else {
-                                break _L$4;
-                              }
-                            } else {
-                              break _L$4;
-                            }
-                          } else {
-                            break _L$4;
-                          }
-                        }
-                      } else {
-                        if (rv.$tag === 1) {
-                          const _Ok$2 = rv;
-                          const _x$3 = _Ok$2._0;
-                          if (_x$3.$tag === 1) {
-                            const _Bool = _x$3;
-                            const _x$4 = _Bool._0;
-                            if (_x$4 === false) {
-                              break _L$5;
-                            } else {
-                              break _L$3;
-                            }
-                          } else {
-                            break _L$2;
-                          }
-                        } else {
-                          break _L$2;
-                        }
-                      }
-                    } else {
-                      if (rv.$tag === 1) {
-                        const _Ok = rv;
-                        const _x$2 = _Ok._0;
-                        if (_x$2.$tag === 1) {
-                          const _Bool = _x$2;
-                          const _x$3 = _Bool._0;
-                          if (_x$3 === false) {
-                            break _L$5;
-                          } else {
-                            break _L$3;
-                          }
-                        } else {
-                          break _L$2;
-                        }
-                      } else {
-                        break _L$2;
-                      }
-                    }
-                  }
-                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8883, expr$2.span);
-                }
-                _tmp = _r;
-                continue _L;
-              }
-              _tmp = _l;
-              continue _L;
-            }
-            return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(12, _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _l), _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _r)), expr$2.span);
-          }
-          case 13: {
-            const _l$2 = _Binary._1;
-            const _r$2 = _Binary._2;
-            const lv$2 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(_M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, true), _l$2);
-            const rv$2 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(_M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, true), _r$2);
             _L$3: {
               _L$4: {
                 _L$5: {
                   _L$6: {
-                    if (lv$2.$tag === 1) {
-                      const _Ok = lv$2;
-                      const _x$2 = _Ok._0;
-                      if (_x$2.$tag === 1) {
-                        const _Bool = _x$2;
-                        const _x$3 = _Bool._0;
-                        if (_x$3 === true) {
-                          break _L$6;
-                        } else {
-                          if (rv$2.$tag === 1) {
-                            const _Ok$2 = rv$2;
-                            const _x$4 = _Ok$2._0;
-                            if (_x$4.$tag === 1) {
-                              const _Bool$2 = _x$4;
-                              const _x$5 = _Bool$2._0;
-                              if (_x$5 === true) {
-                                break _L$6;
-                              } else {
-                                break _L$5;
-                              }
-                            } else {
-                              break _L$5;
-                            }
-                          } else {
-                            break _L$5;
-                          }
-                        }
+                    const _bind$2 = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, _l.id);
+                    const _bind$3 = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, _r.id);
+                    if (_bind$2 === undefined) {
+                      if (_bind$3 === undefined) {
+                        break _L$3;
                       } else {
-                        if (rv$2.$tag === 1) {
-                          const _Ok$2 = rv$2;
-                          const _x$3 = _Ok$2._0;
+                        const _Some = _bind$3;
+                        const _x$2 = _Some;
+                        if (_x$2.$tag === 1) {
+                          const _Ok = _x$2;
+                          const _x$3 = _Ok._0;
                           if (_x$3.$tag === 1) {
                             const _Bool = _x$3;
                             const _x$4 = _Bool._0;
-                            if (_x$4 === true) {
+                            if (_x$4 === false) {
                               break _L$6;
                             } else {
                               break _L$4;
@@ -29312,26 +31928,225 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
                         }
                       }
                     } else {
-                      if (rv$2.$tag === 1) {
-                        const _Ok = rv$2;
-                        const _x$2 = _Ok._0;
-                        if (_x$2.$tag === 1) {
-                          const _Bool = _x$2;
-                          const _x$3 = _Bool._0;
-                          if (_x$3 === true) {
+                      const _Some = _bind$2;
+                      const _x$2 = _Some;
+                      if (_x$2.$tag === 1) {
+                        const _Ok = _x$2;
+                        const _x$3 = _Ok._0;
+                        if (_x$3.$tag === 1) {
+                          const _Bool = _x$3;
+                          const _x$4 = _Bool._0;
+                          if (_x$4 === false) {
                             break _L$6;
+                          } else {
+                            if (_bind$3 === undefined) {
+                              break _L$5;
+                            } else {
+                              const _Some$2 = _bind$3;
+                              const _x$5 = _Some$2;
+                              if (_x$5.$tag === 1) {
+                                const _Ok$2 = _x$5;
+                                const _x$6 = _Ok$2._0;
+                                if (_x$6.$tag === 1) {
+                                  const _Bool$2 = _x$6;
+                                  const _x$7 = _Bool$2._0;
+                                  if (_x$7 === false) {
+                                    break _L$6;
+                                  } else {
+                                    break _L$5;
+                                  }
+                                } else {
+                                  break _L$5;
+                                }
+                              } else {
+                                break _L$5;
+                              }
+                            }
+                          }
+                        } else {
+                          if (_bind$3 === undefined) {
+                            break _L$3;
+                          } else {
+                            const _Some$2 = _bind$3;
+                            const _x$4 = _Some$2;
+                            if (_x$4.$tag === 1) {
+                              const _Ok$2 = _x$4;
+                              const _x$5 = _Ok$2._0;
+                              if (_x$5.$tag === 1) {
+                                const _Bool = _x$5;
+                                const _x$6 = _Bool._0;
+                                if (_x$6 === false) {
+                                  break _L$6;
+                                } else {
+                                  break _L$4;
+                                }
+                              } else {
+                                break _L$3;
+                              }
+                            } else {
+                              break _L$3;
+                            }
+                          }
+                        }
+                      } else {
+                        if (_bind$3 === undefined) {
+                          break _L$3;
+                        } else {
+                          const _Some$2 = _bind$3;
+                          const _x$3 = _Some$2;
+                          if (_x$3.$tag === 1) {
+                            const _Ok = _x$3;
+                            const _x$4 = _Ok._0;
+                            if (_x$4.$tag === 1) {
+                              const _Bool = _x$4;
+                              const _x$5 = _Bool._0;
+                              if (_x$5 === false) {
+                                break _L$6;
+                              } else {
+                                break _L$4;
+                              }
+                            } else {
+                              break _L$3;
+                            }
+                          } else {
+                            break _L$3;
+                          }
+                        }
+                      }
+                    }
+                  }
+                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9659, expr$2.span);
+                }
+                _tmp = _r;
+                continue _L;
+              }
+              _tmp = _l;
+              continue _L;
+            }
+            return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(12, _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _l), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _r)), expr$2.span);
+          }
+          case 13: {
+            const _l$2 = _Binary._1;
+            const _r$2 = _Binary._2;
+            _L$4: {
+              _L$5: {
+                _L$6: {
+                  _L$7: {
+                    const _bind$2 = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, _l$2.id);
+                    const _bind$3 = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, _r$2.id);
+                    if (_bind$2 === undefined) {
+                      if (_bind$3 === undefined) {
+                        break _L$4;
+                      } else {
+                        const _Some = _bind$3;
+                        const _x$2 = _Some;
+                        if (_x$2.$tag === 1) {
+                          const _Ok = _x$2;
+                          const _x$3 = _Ok._0;
+                          if (_x$3.$tag === 1) {
+                            const _Bool = _x$3;
+                            const _x$4 = _Bool._0;
+                            if (_x$4 === true) {
+                              break _L$7;
+                            } else {
+                              break _L$5;
+                            }
                           } else {
                             break _L$4;
                           }
                         } else {
-                          break _L$3;
+                          break _L$4;
+                        }
+                      }
+                    } else {
+                      const _Some = _bind$2;
+                      const _x$2 = _Some;
+                      if (_x$2.$tag === 1) {
+                        const _Ok = _x$2;
+                        const _x$3 = _Ok._0;
+                        if (_x$3.$tag === 1) {
+                          const _Bool = _x$3;
+                          const _x$4 = _Bool._0;
+                          if (_x$4 === true) {
+                            break _L$7;
+                          } else {
+                            if (_bind$3 === undefined) {
+                              break _L$6;
+                            } else {
+                              const _Some$2 = _bind$3;
+                              const _x$5 = _Some$2;
+                              if (_x$5.$tag === 1) {
+                                const _Ok$2 = _x$5;
+                                const _x$6 = _Ok$2._0;
+                                if (_x$6.$tag === 1) {
+                                  const _Bool$2 = _x$6;
+                                  const _x$7 = _Bool$2._0;
+                                  if (_x$7 === true) {
+                                    break _L$7;
+                                  } else {
+                                    break _L$6;
+                                  }
+                                } else {
+                                  break _L$6;
+                                }
+                              } else {
+                                break _L$6;
+                              }
+                            }
+                          }
+                        } else {
+                          if (_bind$3 === undefined) {
+                            break _L$4;
+                          } else {
+                            const _Some$2 = _bind$3;
+                            const _x$4 = _Some$2;
+                            if (_x$4.$tag === 1) {
+                              const _Ok$2 = _x$4;
+                              const _x$5 = _Ok$2._0;
+                              if (_x$5.$tag === 1) {
+                                const _Bool = _x$5;
+                                const _x$6 = _Bool._0;
+                                if (_x$6 === true) {
+                                  break _L$7;
+                                } else {
+                                  break _L$5;
+                                }
+                              } else {
+                                break _L$4;
+                              }
+                            } else {
+                              break _L$4;
+                            }
+                          }
                         }
                       } else {
-                        break _L$3;
+                        if (_bind$3 === undefined) {
+                          break _L$4;
+                        } else {
+                          const _Some$2 = _bind$3;
+                          const _x$3 = _Some$2;
+                          if (_x$3.$tag === 1) {
+                            const _Ok = _x$3;
+                            const _x$4 = _Ok._0;
+                            if (_x$4.$tag === 1) {
+                              const _Bool = _x$4;
+                              const _x$5 = _Bool._0;
+                              if (_x$5 === true) {
+                                break _L$7;
+                              } else {
+                                break _L$5;
+                              }
+                            } else {
+                              break _L$4;
+                            }
+                          } else {
+                            break _L$4;
+                          }
+                        }
                       }
                     }
                   }
-                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0FP39XinOrigin9moon__cel7runtime15prune__residualN6constrS8885, expr$2.span);
+                  return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memoN6constrS9661, expr$2.span);
                 }
                 _tmp = _r$2;
                 continue _L;
@@ -29339,85 +32154,103 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
               _tmp = _l$2;
               continue _L;
             }
-            return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(13, _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _l$2), _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _r$2)), expr$2.span);
+            return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(13, _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _l$2), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _r$2)), expr$2.span);
           }
           default: {
             const _l$3 = _Binary._1;
             const _r$3 = _Binary._2;
-            return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(_x, _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _l$3), _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _r$3)), expr$2.span);
+            return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Binary(_x, _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _l$3), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _r$3)), expr$2.span);
           }
         }
       }
       case 2: {
-        const _Unary = _bind$2;
+        const _Unary = _bind;
         const _x$2 = _Unary._0;
         if (_x$2 === 1) {
           const _inner = _Unary._1;
-          const p = _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _inner);
-          _L$4: {
-            const _bind$3 = p.kind;
-            if (_bind$3.$tag === 2) {
-              const _Unary$2 = _bind$3;
+          const p = _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _inner);
+          _L$5: {
+            const _bind$2 = p.kind;
+            if (_bind$2.$tag === 2) {
+              const _Unary$2 = _bind$2;
               const _x$3 = _Unary$2._0;
               if (_x$3 === 1) {
                 return _Unary$2._1;
               } else {
-                break _L$4;
+                break _L$5;
               }
             } else {
-              break _L$4;
+              break _L$5;
             }
           }
           return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Unary(1, p), expr$2.span);
         } else {
           const _inner = _Unary._1;
-          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Unary(_x$2, _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _inner)), expr$2.span);
+          return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Unary(_x$2, _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _inner)), expr$2.span);
         }
       }
       case 4: {
-        const _Ternary = _bind$2;
+        const _Ternary = _bind;
         const _c = _Ternary._0;
         const _t = _Ternary._1;
         const _f = _Ternary._2;
-        _L$4: {
-          const _bind$3 = _M0MP39XinOrigin9moon__cel7runtime9EvalState10eval__expr(_M0MP39XinOrigin9moon__cel7runtime9EvalState3new(activation, limits, true), _c);
-          if (_bind$3.$tag === 1) {
-            const _Ok = _bind$3;
-            const _x$3 = _Ok._0;
+        _L$5: {
+          const _bind$2 = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, _c.id);
+          if (_bind$2 === undefined) {
+            break _L$5;
+          } else {
+            const _Some = _bind$2;
+            const _x$3 = _Some;
             if (_x$3.$tag === 1) {
-              const _Bool = _x$3;
-              const _x$4 = _Bool._0;
-              if (_x$4 === true) {
-                _tmp = _t;
-                continue _L;
+              const _Ok = _x$3;
+              const _x$4 = _Ok._0;
+              if (_x$4.$tag === 1) {
+                const _Bool = _x$4;
+                const _x$5 = _Bool._0;
+                if (_x$5 === true) {
+                  _tmp = _t;
+                  continue _L;
+                } else {
+                  _tmp = _f;
+                  continue _L;
+                }
               } else {
-                _tmp = _f;
-                continue _L;
+                break _L$5;
               }
             } else {
-              break _L$4;
+              break _L$5;
             }
-          } else {
-            break _L$4;
           }
         }
-        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(_M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _c), _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _t), _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _f)), expr$2.span);
+        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind7Ternary(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _c), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _t), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _f)), expr$2.span);
       }
       case 5: {
-        const _Select = _bind$2;
+        const _Select = _bind;
         const _t$2 = _Select._0;
         const _field = _Select._1;
         const _test_only = _Select._2;
-        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(_M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _t$2), _field, _test_only), expr$2.span);
+        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Select(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _t$2), _field, _test_only), expr$2.span);
       }
       case 6: {
-        const _Index = _bind$2;
-        const _t$3 = _Index._0;
-        const _idx = _Index._1;
-        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(_M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _t$3), _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _idx)), expr$2.span);
+        const _SelectOpt = _bind;
+        const _t$3 = _SelectOpt._0;
+        const _field$2 = _SelectOpt._1;
+        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind9SelectOpt(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _t$3), _field$2), expr$2.span);
       }
       case 7: {
-        const _Call = _bind$2;
+        const _Index = _bind;
+        const _t$4 = _Index._0;
+        const _idx = _Index._1;
+        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind5Index(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _t$4), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _idx)), expr$2.span);
+      }
+      case 8: {
+        const _IndexOpt = _bind;
+        const _t$5 = _IndexOpt._0;
+        const _idx$2 = _IndexOpt._1;
+        return _M0MP39XinOrigin9moon__cel3ast4Expr3new(expr$2.id, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind8IndexOpt(_M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _t$5), _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _idx$2)), expr$2.span);
+      }
+      case 9: {
+        const _Call = _bind;
         const _recv_opt = _Call._0;
         const _name = _Call._1;
         const _args = _Call._2;
@@ -29427,35 +32260,38 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
         } else {
           const _Some = _recv_opt;
           const _r$4 = _Some;
-          _L$5: {
-            _L$6: {
-              _L$7: {
-                const _bind$3 = _r$4.kind;
-                if (_bind$3.$tag === 1) {
-                  const _Ident = _bind$3;
+          _L$6: {
+            _L$7: {
+              _L$8: {
+                const _bind$2 = _r$4.kind;
+                if (_bind$2.$tag === 1) {
+                  const _Ident = _bind$2;
                   const _x$3 = _Ident._0;
                   switch (_x$3) {
                     case "math": {
-                      break _L$7;
+                      break _L$8;
                     }
                     case "base64": {
-                      break _L$7;
+                      break _L$8;
                     }
                     case "strings": {
-                      break _L$7;
+                      break _L$8;
+                    }
+                    case "optional": {
+                      break _L$8;
                     }
                     default: {
-                      break _L$6;
+                      break _L$7;
                     }
                   }
                 } else {
-                  break _L$6;
+                  break _L$7;
                 }
               }
               pruned_recv = _r$4;
-              break _L$5;
+              break _L$6;
             }
-            pruned_recv = _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _r$4);
+            pruned_recv = _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _r$4);
           }
         }
         const _tmp$2 = expr$2.id;
@@ -29467,7 +32303,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
           const _p$4 = _tmp$3;
           if (_p$4 < _p$2) {
             const _p$5 = _p$3[_p$4];
-            const _p$6 = _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _p$5);
+            const _p$6 = _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _p$5);
             _p.buf[_p$4] = _p$6;
             _tmp$3 = _p$4 + 1 | 0;
             continue;
@@ -29477,8 +32313,8 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
         }
         return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$2, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4Call(pruned_recv, _name, _p), expr$2.span);
       }
-      case 8: {
-        const _List = _bind$2;
+      case 10: {
+        const _List = _bind;
         const _elems = _List._0;
         const _tmp$4 = expr$2.id;
         const _p$4 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_elems.len);
@@ -29489,7 +32325,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
           const _p$7 = _tmp$5;
           if (_p$7 < _p$5) {
             const _p$8 = _p$6[_p$7];
-            const _p$9 = _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _p$8);
+            const _p$9 = _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _p$8);
             _p$4.buf[_p$7] = _p$9;
             _tmp$5 = _p$7 + 1 | 0;
             continue;
@@ -29499,8 +32335,8 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
         }
         return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$4, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind4List(_p$4), expr$2.span);
       }
-      case 9: {
-        const _Map = _bind$2;
+      case 11: {
+        const _Map = _bind;
         const _entries = _Map._0;
         const _tmp$6 = expr$2.id;
         const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(_entries.len);
@@ -29511,7 +32347,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
           const _p$10 = _tmp$7;
           if (_p$10 < _p$8) {
             const _p$11 = _p$9[_p$10];
-            const _p$12 = { _0: _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _p$11._0), _1: _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _p$11._1) };
+            const _p$12 = { _0: _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _p$11._0), _1: _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _p$11._1) };
             _p$7.buf[_p$10] = _p$12;
             _tmp$7 = _p$10 + 1 | 0;
             continue;
@@ -29521,8 +32357,8 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
         }
         return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$6, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind3Map(_p$7), expr$2.span);
       }
-      case 10: {
-        const _Struct = _bind$2;
+      case 12: {
+        const _Struct = _bind;
         const _name$2 = _Struct._0;
         const _fields = _Struct._1;
         const _tmp$8 = expr$2.id;
@@ -29534,7 +32370,7 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
           const _p$13 = _tmp$9;
           if (_p$13 < _p$11) {
             const _p$14 = _p$12[_p$13];
-            const _p$15 = { _0: _p$14._0, _1: _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, _p$14._1) };
+            const _p$15 = { _0: _p$14._0, _1: _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(self, _p$14._1) };
             _p$10.buf[_p$13] = _p$15;
             _tmp$9 = _p$13 + 1 | 0;
             continue;
@@ -29543,6 +32379,46 @@ function _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits,
           }
         }
         return _M0MP39XinOrigin9moon__cel3ast4Expr3new(_tmp$8, new _M0DTP39XinOrigin9moon__cel3ast8ExprKind6Struct(_name$2, _p$10), expr$2.span);
+      }
+      case 13: {
+        const _Comprehension = _bind;
+        const _comp = _Comprehension._0;
+        _L$6: {
+          const _bind$2 = _comp.iter_range.kind;
+          if (_bind$2.$tag === 10) {
+            const _List$2 = _bind$2;
+            const _elems$2 = _List$2._0;
+            if (_elems$2.len === 0) {
+              _L$7: {
+                const _bind$3 = _M0MPB3Map3getGiRPB6ResultGRP39XinOrigin9moon__cel7runtime5ValueRP39XinOrigin9moon__cel7runtime12RuntimeErrorEE(self.node_vals, _comp.accu_init.id);
+                if (_bind$3 === undefined) {
+                  break _L$7;
+                } else {
+                  const _Some = _bind$3;
+                  const _x$3 = _Some;
+                  if (_x$3.$tag === 1) {
+                    const _Ok = _x$3;
+                    const _x$4 = _Ok._0;
+                    if (_x$4.$tag === 13) {
+                      break _L$7;
+                    } else {
+                      _tmp = _comp.result;
+                      continue _L;
+                    }
+                  } else {
+                    break _L$7;
+                  }
+                }
+              }
+              return expr$2;
+            } else {
+              break _L$6;
+            }
+          } else {
+            break _L$6;
+          }
+        }
+        return expr$2;
       }
       default: {
         return expr$2;
@@ -29570,8 +32446,8 @@ function _M0FP39XinOrigin9moon__cel7runtime21eval__partial_2einner(expr, activat
     const _Ok = _bind;
     const _value = _Ok._0;
     let residual;
-    if (_value.$tag === 12) {
-      residual = _M0FP39XinOrigin9moon__cel7runtime15prune__residual(activation, limits, expr);
+    if (_value.$tag === 13) {
+      residual = _M0MP39XinOrigin9moon__cel7runtime9EvalState17prune__from__memo(state, expr);
     } else {
       residual = undefined;
     }
@@ -29615,7 +32491,7 @@ function _M0MP29XinOrigin9moon__cel12CompileError7display(self) {
           break;
         }
       }
-      return `type error: ${_M0MPC15array5Array4joinGsE(_p$2, _M0MP29XinOrigin9moon__cel12CompileError7displayN6recordS9019)}`;
+      return `type error: ${_M0MPC15array5Array4joinGsE(_p$2, _M0MP29XinOrigin9moon__cel12CompileError7displayN6recordS9844)}`;
     }
     default: {
       const _CostBudgetExceeded = self;
@@ -29641,7 +32517,7 @@ function _M0MP29XinOrigin9moon__cel7Program12eval_2einner(self, activation, limi
 function _M0MP29XinOrigin9moon__cel7Program4eval(self, activation, limits$46$opt) {
   let limits;
   if (limits$46$opt === undefined) {
-    limits = _M0MP39XinOrigin9moon__cel7runtime10EvalLimits7defaultN6recordS7266;
+    limits = _M0MP39XinOrigin9moon__cel7runtime10EvalLimits7defaultN6recordS7835;
   } else {
     const _Some = limits$46$opt;
     limits = _Some;
@@ -29654,12 +32530,72 @@ function _M0MP29XinOrigin9moon__cel7Program21eval__partial_2einner(self, activat
 function _M0MP29XinOrigin9moon__cel7Program13eval__partial(self, activation, limits$46$opt) {
   let limits;
   if (limits$46$opt === undefined) {
-    limits = _M0MP39XinOrigin9moon__cel7runtime10EvalLimits7defaultN6recordS7266;
+    limits = _M0MP39XinOrigin9moon__cel7runtime10EvalLimits7defaultN6recordS7835;
   } else {
     const _Some = limits$46$opt;
     limits = _Some;
   }
   return _M0MP29XinOrigin9moon__cel7Program21eval__partial_2einner(self, activation, limits);
+}
+function _M0MP29XinOrigin9moon__cel7Program18eval__json_2einner(self, json_context, limits) {
+  const _bind = _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), json_context);
+  let act;
+  if (_bind.$tag === 1) {
+    const _Ok = _bind;
+    act = _Ok._0;
+  } else {
+    const _Err = _bind;
+    const _e = _Err._0;
+    return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+  }
+  return _M0MP29XinOrigin9moon__cel7Program12eval_2einner(self, act, limits);
+}
+function _M0MP29XinOrigin9moon__cel7Program27eval__json__partial_2einner(self, json_context, unknowns, limits) {
+  let act;
+  const _p = _M0MPC16string6String4trim(json_context, undefined);
+  if ((_p.end - _p.start | 0) === 0) {
+    act = _M0MP39XinOrigin9moon__cel7runtime10Activation3new();
+  } else {
+    const _bind = _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), json_context);
+    if (_bind.$tag === 1) {
+      const _Ok = _bind;
+      act = _Ok._0;
+    } else {
+      const _Err = _bind;
+      const _e = _Err._0;
+      return new _M0DTPB6ResultGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE3Err(_e);
+    }
+  }
+  const _bind = unknowns.len;
+  const _bind$2 = unknowns.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const u = _bind$2[_];
+      const trimmed = _M0MPC16string10StringView9to__owned(_M0MPC16string6String4trim(u, undefined));
+      if (!(trimmed === "")) {
+        act = _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(act, trimmed);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MP29XinOrigin9moon__cel7Program21eval__partial_2einner(self, act, limits);
+}
+function _M0FP29XinOrigin9moon__cel17type__env_2einner(allow_undeclared_vars) {
+  return _M0MP39XinOrigin9moon__cel7checker7TypeEnv11new_2einner(allow_undeclared_vars);
+}
+function _M0FP29XinOrigin9moon__cel10activation() {
+  return _M0MP39XinOrigin9moon__cel7runtime10Activation3new();
+}
+function _M0FP29XinOrigin9moon__cel22activation__from__json(raw_json) {
+  return _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), raw_json);
+}
+function _M0FP29XinOrigin9moon__cel12eval__limits(max_cost, max_depth) {
+  return new _M0TP39XinOrigin9moon__cel7runtime10EvalLimits(max_cost, max_depth);
 }
 function _M0FP29XinOrigin9moon__cel15compile_2einner(source, env, options) {
   const _bind = _M0FP39XinOrigin9moon__cel6parser13parse_2einner(new _M0TPC16string10StringView(source, 0, source.length), true, options.max_parse_depth);
@@ -29695,11 +32631,11 @@ function _M0FP29XinOrigin9moon__cel15compile_2einner(source, env, options) {
       break _L;
     } else {
       optimized_ast = ast;
-      opt_stats = _M0FP29XinOrigin9moon__cel15compile_2einnerN6recordS9050;
+      opt_stats = _M0FP29XinOrigin9moon__cel15compile_2einnerN6recordS9906;
       break _L;
     }
   }
-  return new _M0DTPB6ResultGRP29XinOrigin9moon__cel7ProgramRP29XinOrigin9moon__cel12CompileErrorE2Ok(new _M0TP29XinOrigin9moon__cel7Program(source, ast, checked, optimized_ast, opt_stats));
+  return new _M0DTPB6ResultGRP29XinOrigin9moon__cel7ProgramRP29XinOrigin9moon__cel12CompileErrorE2Ok(new _M0TP29XinOrigin9moon__cel7Program(source, checked, optimized_ast, opt_stats));
 }
 function _M0FP29XinOrigin9moon__cel7compile(source, env$46$opt, options$46$opt) {
   let env;
@@ -29718,15 +32654,57 @@ function _M0FP29XinOrigin9moon__cel7compile(source, env$46$opt, options$46$opt) 
   }
   return _M0FP29XinOrigin9moon__cel15compile_2einner(source, env, options);
 }
-function _M0FP29XinOrigin9moon__cel21agent__guardrail__env() {
-  return _M0MP39XinOrigin9moon__cel7checker7TypeEnv9with__var(_M0MP39XinOrigin9moon__cel7checker7TypeEnv9with__var(_M0MP39XinOrigin9moon__cel7checker7TypeEnv12with__schema(_M0MP39XinOrigin9moon__cel7checker7TypeEnv12with__schema(_M0MP39XinOrigin9moon__cel7checker7TypeEnv11new_2einner(false), "ToolCall", new _M0TPB5ArrayGUsRP39XinOrigin9moon__cel3ast7CelTypeEE([{ _0: "name", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }, { _0: "category", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }, { _0: "command", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }, { _0: "target_host", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }, { _0: "estimated_cost_usd", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6Double__ }, { _0: "paths", _1: new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_M0DTP39XinOrigin9moon__cel3ast7CelType6String__) }], 6)), "AgentContext", new _M0TPB5ArrayGUsRP39XinOrigin9moon__cel3ast7CelTypeEE([{ _0: "agent_id", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }, { _0: "env", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }, { _0: "trust_tier", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__ }, { _0: "human_approved", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__ }, { _0: "allowed_tools", _1: new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_M0DTP39XinOrigin9moon__cel3ast7CelType6String__) }, { _0: "timestamp", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }], 6)), "tool", _M0FP29XinOrigin9moon__cel21agent__guardrail__envN6constrS9074), "agent", _M0FP29XinOrigin9moon__cel21agent__guardrail__envN6constrS9075);
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp14guardrail__env() {
+  const _tmp = _M0FP29XinOrigin9moon__cel17type__env_2einner(false);
+  const _tmp$2 = { _0: "name", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ };
+  const _tmp$3 = { _0: "category", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ };
+  const _tmp$4 = { _0: "command", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ };
+  const _tmp$5 = { _0: "target_host", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ };
+  const _tmp$6 = { _0: "estimated_cost_usd", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6Double__ };
+  const _p = _M0DTP39XinOrigin9moon__cel3ast7CelType6String__;
+  const _tmp$7 = _M0MP39XinOrigin9moon__cel7checker7TypeEnv12with__schema(_tmp, "ToolCall", new _M0TPB5ArrayGUsRP39XinOrigin9moon__cel3ast7CelTypeEE([_tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, { _0: "paths", _1: new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_p) }], 6));
+  const _tmp$8 = { _0: "agent_id", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ };
+  const _tmp$9 = { _0: "env", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ };
+  const _tmp$10 = { _0: "trust_tier", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType3Int__ };
+  const _tmp$11 = { _0: "human_approved", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType4Bool__ };
+  const _p$2 = _M0DTP39XinOrigin9moon__cel3ast7CelType6String__;
+  const _tmp$12 = _M0MP39XinOrigin9moon__cel7checker7TypeEnv12with__schema(_tmp$7, "AgentContext", new _M0TPB5ArrayGUsRP39XinOrigin9moon__cel3ast7CelTypeEE([_tmp$8, _tmp$9, _tmp$10, _tmp$11, { _0: "allowed_tools", _1: new _M0DTP39XinOrigin9moon__cel3ast7CelType4List(_p$2) }, { _0: "timestamp", _1: _M0DTP39XinOrigin9moon__cel3ast7CelType6String__ }], 6));
+  const _p$3 = "ToolCall";
+  const _tmp$13 = _M0MP39XinOrigin9moon__cel7checker7TypeEnv9with__var(_tmp$12, "tool", new _M0DTP39XinOrigin9moon__cel3ast7CelType6Object(_p$3));
+  const _p$4 = "AgentContext";
+  return _M0MP39XinOrigin9moon__cel7checker7TypeEnv9with__var(_tmp$13, "agent", new _M0DTP39XinOrigin9moon__cel3ast7CelType6Object(_p$4));
 }
-function _M0FP29XinOrigin9moon__cel27sample__guardrail__policies() {
-  return new _M0TPB5ArrayGUsssEE([_M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9076, _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9077, _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9078, _M0FP29XinOrigin9moon__cel27sample__guardrail__policiesN5tupleS9079], 4);
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specs() {
+  return new _M0TPB5ArrayGUsssEE([_M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9930, _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9931, _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9932, _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specsN5tupleS9933], 4);
 }
-function _M0FP29XinOrigin9moon__cel26evaluate__playground__json(expr_src, context_json, unknowns_csv, max_cost) {
-  const env = _M0MP39XinOrigin9moon__cel7checker7TypeEnv11new_2einner(true);
-  const _bind = _M0FP29XinOrigin9moon__cel7compile(expr_src, env, undefined);
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp25get__compiled__guardrails() {
+  if (_M0FP39XinOrigin9moon__cel15__web__cel__tmp18cached__guardrails.len === 0) {
+    const env = _M0FP39XinOrigin9moon__cel15__web__cel__tmp14guardrail__env();
+    const _bind = _M0FP39XinOrigin9moon__cel15__web__cel__tmp16guardrail__specs();
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind$2) {
+        const p = _bind$3[_];
+        const _bind$4 = _M0FP29XinOrigin9moon__cel7compile(p._2, env, undefined);
+        if (_bind$4.$tag === 1) {
+          const _Ok = _bind$4;
+          const _pr = _Ok._0;
+          _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(_M0FP39XinOrigin9moon__cel15__web__cel__tmp18cached__guardrails, { _0: p._0, _1: p._1, _2: p._2, _3: _pr });
+        }
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return _M0FP39XinOrigin9moon__cel15__web__cel__tmp18cached__guardrails;
+}
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__playground__impl(expr_src, context_json, unknowns_csv, max_cost) {
+  const _bind = _M0FP29XinOrigin9moon__cel7compile(expr_src, undefined, undefined);
   let prog;
   if (_bind.$tag === 1) {
     const _Ok = _bind;
@@ -29740,58 +32718,39 @@ function _M0FP29XinOrigin9moon__cel26evaluate__playground__json(expr_src, contex
     const _p$2 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$2, 0, 2), undefined);
     return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$2), false, 0, undefined);
   }
-  let base_act;
-  const _p = _M0MPC16string6String4trim(context_json, undefined);
-  if ((_p.end - _p.start | 0) === 0) {
-    base_act = _M0MP39XinOrigin9moon__cel7runtime10Activation3new();
-  } else {
-    const _bind$2 = _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), context_json);
-    if (_bind$2.$tag === 1) {
-      const _Ok = _bind$2;
-      base_act = _Ok._0;
-    } else {
-      const _Err = _bind$2;
-      const _e = _Err._0;
-      const _tmp = { _0: "ok", _1: _M0DTPC14json4Json5False__ };
-      const _p$2 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(prog.checked.result_type);
-      const _tmp$2 = { _0: "static_type", _1: new _M0DTPC14json4Json6String(_p$2) };
-      const _p$3 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.min_cost));
-      const _p$4 = undefined;
-      const _tmp$3 = { _0: "min_cost", _1: new _M0DTPC14json4Json6Number(_p$3, _p$4) };
-      const _p$5 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.max_cost));
-      const _p$6 = undefined;
-      const _tmp$4 = { _0: "max_cost", _1: new _M0DTPC14json4Json6Number(_p$5, _p$6) };
-      const _p$7 = _M0MP29XinOrigin9moon__cel7Program17pretty__optimized(prog);
-      const _tmp$5 = { _0: "optimized_expr", _1: new _M0DTPC14json4Json6String(_p$7) };
-      const _p$8 = _M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel7runtime12RuntimeErrorPC15debug5Debug8to__repr(_e));
-      const _bind$3 = [_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$8) }];
-      const _p$9 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$3, 0, 6), undefined);
-      return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$9), false, 0, undefined);
-    }
-  }
-  let act = base_act;
-  let has_unknowns = false;
-  const _p$2 = _M0MPC16string6String4trim(unknowns_csv, undefined);
-  if (!((_p$2.end - _p$2.start | 0) === 0)) {
-    const _it = _M0MPC16string6String5split(unknowns_csv, _M0FP29XinOrigin9moon__cel26evaluate__playground__jsonN6recordS9080);
+  const est = prog.checked.cost;
+  const stats = prog.opt_stats;
+  const unknowns = new _M0TPB5ArrayGsE([], 0);
+  const _p = _M0MPC16string6String4trim(unknowns_csv, undefined);
+  if (!((_p.end - _p.start | 0) === 0)) {
+    const _it = _M0MPC16string6String5split(unknowns_csv, _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__playground__implN6recordS9944);
     while (true) {
       const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
       if (_bind$2 === undefined) {
         break;
       } else {
         const _Some = _bind$2;
-        const _raw_part = _Some;
-        const trimmed = _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView4trim(_raw_part, undefined));
-        if (!(trimmed === "")) {
-          act = _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(act, trimmed);
-          has_unknowns = true;
+        const _part = _Some;
+        const t = _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView4trim(_part, undefined));
+        if (!(t === "")) {
+          _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(unknowns, t);
         }
         continue;
       }
     }
   }
-  const budget = new _M0TP39XinOrigin9moon__cel7runtime10EvalLimits(BigInt.asIntN(64, max_cost) > BigInt.asIntN(64, 0n) ? max_cost : 1000000n, 128);
-  const eval_res = has_unknowns ? _M0MP29XinOrigin9moon__cel7Program21eval__partial_2einner(prog, act, budget) : _M0MP29XinOrigin9moon__cel7Program12eval_2einner(prog, act, budget);
+  const lim = _M0FP29XinOrigin9moon__cel12eval__limits(BigInt.asIntN(64, max_cost) > BigInt.asIntN(64, 0n) ? max_cost : 1000000n, 128);
+  let eval_res;
+  if (unknowns.len === 0) {
+    const _p$2 = _M0MPC16string6String4trim(context_json, undefined);
+    if ((_p$2.end - _p$2.start | 0) === 0) {
+      eval_res = _M0MP29XinOrigin9moon__cel7Program12eval_2einner(prog, _M0FP29XinOrigin9moon__cel10activation(), lim);
+    } else {
+      eval_res = _M0MP29XinOrigin9moon__cel7Program18eval__json_2einner(prog, context_json, lim);
+    }
+  } else {
+    eval_res = _M0MP29XinOrigin9moon__cel7Program27eval__json__partial_2einner(prog, context_json, unknowns, lim);
+  }
   if (eval_res.$tag === 1) {
     const _Ok = eval_res;
     const _rep = _Ok._0;
@@ -29805,73 +32764,240 @@ function _M0FP29XinOrigin9moon__cel26evaluate__playground__json(expr_src, contex
       residual_str = _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_r);
     }
     const _tmp = { _0: "ok", _1: _M0DTPC14json4Json4True__ };
-    const _p$3 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(prog.checked.result_type);
-    const _tmp$2 = { _0: "static_type", _1: new _M0DTPC14json4Json6String(_p$3) };
-    const _p$4 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.min_cost));
-    const _p$5 = undefined;
-    const _tmp$3 = { _0: "min_cost", _1: new _M0DTPC14json4Json6Number(_p$4, _p$5) };
-    const _p$6 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.max_cost));
-    const _p$7 = undefined;
-    const _tmp$4 = { _0: "max_cost", _1: new _M0DTPC14json4Json6Number(_p$6, _p$7) };
-    const _p$8 = prog.opt_stats.folded_nodes + 0;
-    const _p$9 = undefined;
-    const _tmp$5 = { _0: "folded_nodes", _1: new _M0DTPC14json4Json6Number(_p$8, _p$9) };
-    const _p$10 = prog.opt_stats.eliminated_branches + 0;
-    const _p$11 = undefined;
-    const _tmp$6 = { _0: "eliminated_branches", _1: new _M0DTPC14json4Json6Number(_p$10, _p$11) };
-    const _p$12 = _M0MP29XinOrigin9moon__cel7Program17pretty__optimized(prog);
-    const _tmp$7 = { _0: "optimized_expr", _1: new _M0DTPC14json4Json6String(_p$12) };
-    const _p$13 = _M0MP39XinOrigin9moon__cel7runtime5Value7display(_rep.value);
-    const _tmp$8 = { _0: "value_display", _1: new _M0DTPC14json4Json6String(_p$13) };
+    const _p$2 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(prog.checked.result_type);
+    const _tmp$2 = { _0: "static_type", _1: new _M0DTPC14json4Json6String(_p$2) };
+    const _p$3 = $f64_convert_i64(BigInt.asIntN(64, est.min_cost));
+    const _p$4 = undefined;
+    const _tmp$3 = { _0: "min_cost", _1: new _M0DTPC14json4Json6Number(_p$3, _p$4) };
+    const _p$5 = $f64_convert_i64(BigInt.asIntN(64, est.max_cost));
+    const _p$6 = undefined;
+    const _tmp$4 = { _0: "max_cost", _1: new _M0DTPC14json4Json6Number(_p$5, _p$6) };
+    const _p$7 = stats.folded_nodes + 0;
+    const _p$8 = undefined;
+    const _tmp$5 = { _0: "folded_nodes", _1: new _M0DTPC14json4Json6Number(_p$7, _p$8) };
+    const _p$9 = stats.eliminated_branches + 0;
+    const _p$10 = undefined;
+    const _tmp$6 = { _0: "eliminated_branches", _1: new _M0DTPC14json4Json6Number(_p$9, _p$10) };
+    const _p$11 = _M0MP29XinOrigin9moon__cel7Program17pretty__optimized(prog);
+    const _tmp$7 = { _0: "optimized_expr", _1: new _M0DTPC14json4Json6String(_p$11) };
+    const _p$12 = _M0MP39XinOrigin9moon__cel7runtime5Value7display(_rep.value);
+    const _tmp$8 = { _0: "value_display", _1: new _M0DTPC14json4Json6String(_p$12) };
     const _tmp$9 = { _0: "value_json", _1: _M0MP39XinOrigin9moon__cel7runtime5Value8to__json(_rep.value) };
-    const _p$14 = $f64_convert_i64(BigInt.asIntN(64, _rep.cost_used));
-    const _p$15 = undefined;
-    const _tmp$10 = { _0: "cost_used", _1: new _M0DTPC14json4Json6Number(_p$14, _p$15) };
-    const _p$16 = $f64_convert_i64(BigInt.asIntN(64, _rep.steps));
-    const _p$17 = undefined;
-    const _tmp$11 = { _0: "steps", _1: new _M0DTPC14json4Json6Number(_p$16, _p$17) };
+    const _p$13 = $f64_convert_i64(BigInt.asIntN(64, _rep.cost_used));
+    const _p$14 = undefined;
+    const _tmp$10 = { _0: "cost_used", _1: new _M0DTPC14json4Json6Number(_p$13, _p$14) };
+    const _p$15 = $f64_convert_i64(BigInt.asIntN(64, _rep.steps));
+    const _p$16 = undefined;
+    const _tmp$11 = { _0: "steps", _1: new _M0DTPC14json4Json6Number(_p$15, _p$16) };
     const _tmp$12 = { _0: "residual", _1: new _M0DTPC14json4Json6String(residual_str) };
-    const _p$18 = "";
-    const _bind$3 = [_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, _tmp$10, _tmp$11, _tmp$12, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$18) }];
-    const _p$19 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$3, 0, 13), undefined);
-    return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$19), false, 0, undefined);
+    const _p$17 = "";
+    const _bind$3 = [_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, _tmp$10, _tmp$11, _tmp$12, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$17) }];
+    const _p$18 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$3, 0, 13), undefined);
+    return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$18), false, 0, undefined);
   } else {
     const _Err = eval_res;
     const _e = _Err._0;
     const _tmp = { _0: "ok", _1: _M0DTPC14json4Json5False__ };
-    const _p$3 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(prog.checked.result_type);
-    const _tmp$2 = { _0: "static_type", _1: new _M0DTPC14json4Json6String(_p$3) };
-    const _p$4 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.min_cost));
-    const _p$5 = undefined;
-    const _tmp$3 = { _0: "min_cost", _1: new _M0DTPC14json4Json6Number(_p$4, _p$5) };
-    const _p$6 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.max_cost));
-    const _p$7 = undefined;
-    const _tmp$4 = { _0: "max_cost", _1: new _M0DTPC14json4Json6Number(_p$6, _p$7) };
-    const _p$8 = prog.opt_stats.folded_nodes + 0;
-    const _p$9 = undefined;
-    const _tmp$5 = { _0: "folded_nodes", _1: new _M0DTPC14json4Json6Number(_p$8, _p$9) };
-    const _p$10 = prog.opt_stats.eliminated_branches + 0;
-    const _p$11 = undefined;
-    const _tmp$6 = { _0: "eliminated_branches", _1: new _M0DTPC14json4Json6Number(_p$10, _p$11) };
-    const _p$12 = _M0MP29XinOrigin9moon__cel7Program17pretty__optimized(prog);
-    const _tmp$7 = { _0: "optimized_expr", _1: new _M0DTPC14json4Json6String(_p$12) };
-    const _p$13 = _M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel7runtime12RuntimeErrorPC15debug5Debug8to__repr(_e));
-    const _bind$2 = [_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$13) }];
-    const _p$14 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$2, 0, 8), undefined);
-    return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$14), false, 0, undefined);
+    const _p$2 = _M0MP39XinOrigin9moon__cel3ast7CelType7display(prog.checked.result_type);
+    const _tmp$2 = { _0: "static_type", _1: new _M0DTPC14json4Json6String(_p$2) };
+    const _p$3 = $f64_convert_i64(BigInt.asIntN(64, est.min_cost));
+    const _p$4 = undefined;
+    const _tmp$3 = { _0: "min_cost", _1: new _M0DTPC14json4Json6Number(_p$3, _p$4) };
+    const _p$5 = $f64_convert_i64(BigInt.asIntN(64, est.max_cost));
+    const _p$6 = undefined;
+    const _tmp$4 = { _0: "max_cost", _1: new _M0DTPC14json4Json6Number(_p$5, _p$6) };
+    const _p$7 = stats.folded_nodes + 0;
+    const _p$8 = undefined;
+    const _tmp$5 = { _0: "folded_nodes", _1: new _M0DTPC14json4Json6Number(_p$7, _p$8) };
+    const _p$9 = stats.eliminated_branches + 0;
+    const _p$10 = undefined;
+    const _tmp$6 = { _0: "eliminated_branches", _1: new _M0DTPC14json4Json6Number(_p$9, _p$10) };
+    const _p$11 = _M0MP29XinOrigin9moon__cel7Program17pretty__optimized(prog);
+    const _tmp$7 = { _0: "optimized_expr", _1: new _M0DTPC14json4Json6String(_p$11) };
+    const _p$12 = _M0MP39XinOrigin9moon__cel7runtime12RuntimeError7display(_e);
+    const _bind$2 = [_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$12) }];
+    const _p$13 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$2, 0, 8), undefined);
+    return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$13), false, 0, undefined);
   }
 }
-function _M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters) {
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp21eval__guardrail__impl(context_json, unknowns_csv) {
+  const _bind = _M0FP29XinOrigin9moon__cel22activation__from__json(context_json);
+  let base_act;
+  if (_bind.$tag === 1) {
+    const _Ok = _bind;
+    base_act = _Ok._0;
+  } else {
+    const _Err = _bind;
+    const _e = _Err._0;
+    const _tmp = { _0: "ok", _1: _M0DTPC14json4Json5False__ };
+    const _p = _M0MP39XinOrigin9moon__cel7runtime12RuntimeError7display(_e);
+    const _bind$2 = [_tmp, { _0: "error", _1: new _M0DTPC14json4Json6String(_p) }];
+    const _p$2 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$2, 0, 2), undefined);
+    return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$2), false, 0, undefined);
+  }
+  let act = base_act;
+  let has_unknowns = false;
+  const _p = _M0MPC16string6String4trim(unknowns_csv, undefined);
+  if (!((_p.end - _p.start | 0) === 0)) {
+    const _it = _M0MPC16string6String5split(unknowns_csv, _M0FP39XinOrigin9moon__cel15__web__cel__tmp21eval__guardrail__implN6recordS9976);
+    while (true) {
+      const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+      if (_bind$2 === undefined) {
+        break;
+      } else {
+        const _Some = _bind$2;
+        const _raw_part = _Some;
+        const t = _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView4trim(_raw_part, undefined));
+        if (!(t === "")) {
+          act = _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(act, t);
+          has_unknowns = true;
+        }
+        continue;
+      }
+    }
+  }
+  const compiled = _M0FP39XinOrigin9moon__cel15__web__cel__tmp25get__compiled__guardrails();
+  const results = new _M0TPB5ArrayGRPC14json4JsonE([], 0);
+  let denied = 0;
+  let pending = 0;
+  const _bind$2 = compiled.len;
+  const _bind$3 = compiled.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const item = _bind$3[_];
+      const prog = item._3;
+      const rep_res = has_unknowns ? _M0MP29XinOrigin9moon__cel7Program13eval__partial(prog, act, undefined) : _M0MP29XinOrigin9moon__cel7Program4eval(prog, act, undefined);
+      if (rep_res.$tag === 1) {
+        const _Ok = rep_res;
+        const _rep = _Ok._0;
+        let status;
+        let waiting;
+        let residual;
+        _L: {
+          const _bind$4 = _rep.value;
+          switch (_bind$4.$tag) {
+            case 1: {
+              const _Bool = _bind$4;
+              const _x = _Bool._0;
+              if (_x === true) {
+                status = "ALLOW";
+                waiting = new _M0TPB5ArrayGsE([], 0);
+                residual = "";
+                break _L;
+              } else {
+                denied = denied + 1 | 0;
+                status = "DENY";
+                waiting = new _M0TPB5ArrayGsE([], 0);
+                residual = "";
+                break _L;
+              }
+            }
+            case 13: {
+              const _Unknown = _bind$4;
+              const _paths = _Unknown._0;
+              pending = pending + 1 | 0;
+              const _bind$5 = _rep.residual;
+              let res_str;
+              if (_bind$5 === undefined) {
+                res_str = "";
+              } else {
+                const _Some = _bind$5;
+                const _r = _Some;
+                res_str = _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_r);
+              }
+              status = "PENDING";
+              waiting = _paths;
+              residual = res_str;
+              break _L;
+            }
+            default: {
+              denied = denied + 1 | 0;
+              status = "DENY";
+              waiting = new _M0TPB5ArrayGsE([], 0);
+              residual = "";
+              break _L;
+            }
+          }
+        }
+        const _p$2 = item._0;
+        const _tmp$2 = { _0: "id", _1: new _M0DTPC14json4Json6String(_p$2) };
+        const _p$3 = item._1;
+        const _tmp$3 = { _0: "title", _1: new _M0DTPC14json4Json6String(_p$3) };
+        const _p$4 = item._2;
+        const _tmp$4 = { _0: "expr", _1: new _M0DTPC14json4Json6String(_p$4) };
+        const _tmp$5 = { _0: "status", _1: new _M0DTPC14json4Json6String(status) };
+        const _p$5 = $f64_convert_i64(BigInt.asIntN(64, _rep.cost_used));
+        const _p$6 = undefined;
+        const _tmp$6 = { _0: "cost_used", _1: new _M0DTPC14json4Json6Number(_p$5, _p$6) };
+        const _p$7 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.max_cost));
+        const _p$8 = undefined;
+        const _tmp$7 = { _0: "max_static_cost", _1: new _M0DTPC14json4Json6Number(_p$7, _p$8) };
+        const _p$9 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(waiting.len);
+        const _p$10 = waiting.len;
+        const _p$11 = waiting.buf;
+        let _tmp$8 = 0;
+        while (true) {
+          const _p$12 = _tmp$8;
+          if (_p$12 < _p$10) {
+            const _p$13 = _p$11[_p$12];
+            const _p$14 = new _M0DTPC14json4Json6String(_p$13);
+            _p$9.buf[_p$12] = _p$14;
+            _tmp$8 = _p$12 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        const _p$12 = _p$9;
+        const _bind$4 = [_tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, { _0: "waiting_for", _1: new _M0DTPC14json4Json5Array(_p$12) }, { _0: "residual", _1: new _M0DTPC14json4Json6String(residual) }];
+        const _p$13 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$4, 0, 8), undefined);
+        _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(results, new _M0DTPC14json4Json6Object(_p$13));
+      } else {
+        const _Err = rep_res;
+        const _e = _Err._0;
+        denied = denied + 1 | 0;
+        const _p$2 = item._0;
+        const _tmp$2 = { _0: "id", _1: new _M0DTPC14json4Json6String(_p$2) };
+        const _p$3 = item._1;
+        const _tmp$3 = { _0: "title", _1: new _M0DTPC14json4Json6String(_p$3) };
+        const _p$4 = item._2;
+        const _tmp$4 = { _0: "expr", _1: new _M0DTPC14json4Json6String(_p$4) };
+        const _p$5 = "ERROR";
+        const _tmp$5 = { _0: "status", _1: new _M0DTPC14json4Json6String(_p$5) };
+        const _p$6 = _M0MP39XinOrigin9moon__cel7runtime12RuntimeError7display(_e);
+        const _bind$4 = [_tmp$2, _tmp$3, _tmp$4, _tmp$5, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$6) }];
+        const _p$7 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$4, 0, 5), undefined);
+        _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(results, new _M0DTPC14json4Json6Object(_p$7));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const verdict = denied > 0 ? "BLOCKED" : pending > 0 ? "REQUIRE_HUMAN_APPROVAL" : "APPROVED";
+  const _bind$4 = [{ _0: "ok", _1: _M0DTPC14json4Json4True__ }, { _0: "verdict", _1: new _M0DTPC14json4Json6String(verdict) }, { _0: "policies", _1: new _M0DTPC14json4Json5Array(results) }];
+  const _p$2 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$4, 0, 3), undefined);
+  return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$2), false, 0, undefined);
+}
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp18fold__i64__to__i32(x) {
+  const lo = Number(BigInt.asIntN(32, BigInt.asUintN(64, x & 4294967295n))) | 0;
+  const hi = Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, x) >> BigInt(32 & 63)) & 4294967295n))) | 0;
+  return lo ^ hi;
+}
+function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__impl(workload_id, iters) {
   const n = iters <= 0 ? 1 : iters;
   let acc = 5871781006564002453n;
   switch (workload_id) {
     case 0: {
-      const env = _M0FP29XinOrigin9moon__cel21agent__guardrail__env();
+      const env = _M0FP39XinOrigin9moon__cel15__web__cel__tmp14guardrail__env();
       let _tmp = 0;
       while (true) {
         const i = _tmp;
         if (i < n) {
-          const _bind = _M0FP29XinOrigin9moon__cel7compile(_M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9123, env, undefined);
+          const _bind = _M0FP29XinOrigin9moon__cel7compile(_M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10030, env, undefined);
           if (_bind.$tag === 1) {
             const _Ok = _bind;
             const _p = _Ok._0;
@@ -29894,14 +33020,14 @@ function _M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters) {
       break;
     }
     case 1: {
-      const prog = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9124, _M0FP29XinOrigin9moon__cel21agent__guardrail__env(), undefined));
-      const act = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), "{\"tool\":{\"name\":\"git_diff\",\"category\":\"vcs\",\"command\":\"git diff HEAD~1\",\"target_host\":\"api.github.com\",\"estimated_cost_usd\":0.15,\"paths\":[\"src/main.mbt\"]},\"agent\":{\"agent_id\":\"agt-7\",\"env\":\"prod\",\"trust_tier\":3,\"human_approved\":false,\"allowed_tools\":[\"read_file\",\"git_diff\",\"run_tests\"],\"timestamp\":\"2026-12-07T14:30:00Z\"}}"));
+      const prog = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10031, _M0FP39XinOrigin9moon__cel15__web__cel__tmp14guardrail__env(), undefined));
+      const act = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel22activation__from__json("{\"tool\":{\"name\":\"git_diff\",\"category\":\"vcs\",\"command\":\"git diff HEAD~1\",\"target_host\":\"api.github.com\",\"estimated_cost_usd\":0.15,\"paths\":[\"src/main.mbt\"]},\"agent\":{\"agent_id\":\"agt-7\",\"env\":\"prod\",\"trust_tier\":3,\"human_approved\":false,\"allowed_tools\":[\"read_file\",\"git_diff\",\"run_tests\"],\"timestamp\":\"2026-12-07T14:30:00Z\"}}"));
       let _tmp$2 = 0;
       while (true) {
         const i = _tmp$2;
         if (i < n) {
           const rep = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0MP29XinOrigin9moon__cel7Program4eval(prog, act, undefined));
-          const bit = _M0IP39XinOrigin9moon__cel7runtime5ValuePB2Eq5equal(rep.value, _M0FP29XinOrigin9moon__cel20arena__run__workloadN6constrS9120) ? 1n : 0n;
+          const bit = _M0IP39XinOrigin9moon__cel7runtime5ValuePB2Eq5equal(rep.value, new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true)) ? 1n : 0n;
           const _p = acc;
           const _p$2 = BigInt.asUintN(64, BigInt.asUintN(64, rep.cost_used + bit) + BigInt.asUintN(64, BigInt(i)));
           acc = BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, _p ^ _p$2) * 6364136223846793005n) + 1442695040888963407n);
@@ -29914,14 +33040,14 @@ function _M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters) {
       break;
     }
     case 2: {
-      const prog$2 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9125, undefined, undefined));
-      const act$2 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), "{\"pod\":{\"containers\":[{\"name\":\"api\",\"privileged\":false,\"image\":\"gcr.io/corp/api:v2\",\"cpu_millis\":1000},{\"name\":\"worker\",\"privileged\":false,\"image\":\"gcr.io/corp/worker:v2\",\"cpu_millis\":1500},{\"name\":\"sidecar\",\"privileged\":false,\"image\":\"gcr.io/corp/envoy:v1\",\"cpu_millis\":250}],\"volumes\":[{\"name\":\"cfg\",\"type\":\"configMap\"},{\"name\":\"tmp\",\"type\":\"emptyDir\"}]}}"));
+      const prog$2 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10032, undefined, undefined));
+      const act$2 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel22activation__from__json("{\"pod\":{\"containers\":[{\"name\":\"api\",\"privileged\":false,\"image\":\"gcr.io/corp/api:v2\",\"cpu_millis\":1000},{\"name\":\"worker\",\"privileged\":false,\"image\":\"gcr.io/corp/worker:v2\",\"cpu_millis\":1500},{\"name\":\"sidecar\",\"image\":\"gcr.io/corp/envoy:v1\",\"cpu_millis\":250}],\"volumes\":[{\"name\":\"cfg\",\"type\":\"configMap\"},{\"name\":\"tmp\",\"type\":\"emptyDir\"}]}}"));
       let _tmp$3 = 0;
       while (true) {
         const i = _tmp$3;
         if (i < n) {
           const rep = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0MP29XinOrigin9moon__cel7Program4eval(prog$2, act$2, undefined));
-          const bit = _M0IP39XinOrigin9moon__cel7runtime5ValuePB2Eq5equal(rep.value, _M0FP29XinOrigin9moon__cel20arena__run__workloadN6constrS9121) ? 1n : 0n;
+          const bit = _M0IP39XinOrigin9moon__cel7runtime5ValuePB2Eq5equal(rep.value, new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true)) ? 1n : 0n;
           const _p = acc;
           const _p$2 = BigInt.asUintN(64, BigInt.asUintN(64, rep.steps + bit) + BigInt.asUintN(64, BigInt(i)));
           acc = BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, _p ^ _p$2) * 6364136223846793005n) + 1442695040888963407n);
@@ -29934,8 +33060,8 @@ function _M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters) {
       break;
     }
     case 3: {
-      const prog$3 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9126, undefined, undefined));
-      const act$3 = _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(_M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(_M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), "{\"request\":{\"env\":\"prod\"},\"user\":{\"role\":\"sre\",\"clearance\":4},\"device\":{}}")), "device.trusted"), "user.mfa_verified");
+      const prog$3 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10033, undefined, undefined));
+      const act$3 = _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(_M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(_M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel22activation__from__json("{\"request\":{\"env\":\"prod\"},\"user\":{\"role\":\"sre\",\"clearance\":4},\"device\":{}}")), "device.trusted"), "user.mfa_verified");
       let _tmp$4 = 0;
       while (true) {
         const i = _tmp$4;
@@ -29962,14 +33088,14 @@ function _M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters) {
       break;
     }
     default: {
-      const prog$4 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP29XinOrigin9moon__cel20arena__run__workloadN3srcS9127, undefined, undefined));
-      const act$4 = _M0MP39XinOrigin9moon__cel7runtime10Activation3new();
+      const prog$4 = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0FP29XinOrigin9moon__cel7compile(_M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__implN3srcS10034, undefined, undefined));
+      const act$4 = _M0FP29XinOrigin9moon__cel10activation();
       let _tmp$5 = 0;
       while (true) {
         const i = _tmp$5;
         if (i < n) {
           const rep = _M0MPB6Result6unwrapGRP39XinOrigin9moon__cel7runtime10EvalReportRP39XinOrigin9moon__cel7runtime12RuntimeErrorE(_M0MP29XinOrigin9moon__cel7Program4eval(prog$4, act$4, undefined));
-          const bit = _M0IP39XinOrigin9moon__cel7runtime5ValuePB2Eq5equal(rep.value, _M0FP29XinOrigin9moon__cel20arena__run__workloadN6constrS9122) ? 1n : 0n;
+          const bit = _M0IP39XinOrigin9moon__cel7runtime5ValuePB2Eq5equal(rep.value, new _M0DTP39XinOrigin9moon__cel7runtime5Value4Bool(true)) ? 1n : 0n;
           const _p = acc;
           const _p$2 = BigInt.asUintN(64, BigInt.asUintN(64, rep.cost_used + bit) + BigInt.asUintN(64, BigInt(i)));
           acc = BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, _p ^ _p$2) * 6364136223846793005n) + 1442695040888963407n);
@@ -29981,209 +33107,19 @@ function _M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters) {
       }
     }
   }
-  return acc;
+  return _M0FP39XinOrigin9moon__cel15__web__cel__tmp18fold__i64__to__i32(acc);
 }
 function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16library__version() {
   return "0.1.0";
 }
 function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16eval__playground(expr_src, context_json, unknowns_csv, max_cost) {
-  return _M0FP29XinOrigin9moon__cel26evaluate__playground__json(expr_src, context_json, unknowns_csv, BigInt.asUintN(64, BigInt(max_cost)));
+  return _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__playground__impl(expr_src, context_json, unknowns_csv, BigInt.asUintN(64, BigInt(max_cost)));
 }
 function _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__guardrail__suite(context_json, unknowns_csv) {
-  const env = _M0FP29XinOrigin9moon__cel21agent__guardrail__env();
-  const _bind = _M0MP39XinOrigin9moon__cel7runtime10Activation18with__json__object(_M0MP39XinOrigin9moon__cel7runtime10Activation3new(), context_json);
-  let base_act;
-  if (_bind.$tag === 1) {
-    const _Ok = _bind;
-    base_act = _Ok._0;
-  } else {
-    const _Err = _bind;
-    const _e = _Err._0;
-    const _tmp = { _0: "ok", _1: _M0DTPC14json4Json5False__ };
-    const _p = _M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel7runtime12RuntimeErrorPC15debug5Debug8to__repr(_e));
-    const _bind$2 = [_tmp, { _0: "error", _1: new _M0DTPC14json4Json6String(_p) }];
-    const _p$2 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$2, 0, 2), undefined);
-    return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$2), false, 0, undefined);
-  }
-  let act = base_act;
-  let has_unknowns = false;
-  const _p = _M0MPC16string6String4trim(unknowns_csv, undefined);
-  if (!((_p.end - _p.start | 0) === 0)) {
-    const _it = _M0MPC16string6String5split(unknowns_csv, _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__guardrail__suiteN6recordS9169);
-    while (true) {
-      const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
-      if (_bind$2 === undefined) {
-        break;
-      } else {
-        const _Some = _bind$2;
-        const _raw_part = _Some;
-        const t = _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView4trim(_raw_part, undefined));
-        if (!(t === "")) {
-          act = _M0MP39XinOrigin9moon__cel7runtime10Activation13with__unknown(act, t);
-          has_unknowns = true;
-        }
-        continue;
-      }
-    }
-  }
-  const policies = _M0FP29XinOrigin9moon__cel27sample__guardrail__policies();
-  const results = new _M0TPB5ArrayGRPC14json4JsonE([], 0);
-  let denied = 0;
-  let pending = 0;
-  const _bind$2 = policies.len;
-  const _bind$3 = policies.buf;
-  let _tmp = 0;
-  while (true) {
-    const _ = _tmp;
-    if (_ < _bind$2) {
-      const p = _bind$3[_];
-      _L: {
-        const _bind$4 = _M0FP29XinOrigin9moon__cel7compile(p._2, env, undefined);
-        let prog;
-        if (_bind$4.$tag === 1) {
-          const _Ok = _bind$4;
-          prog = _Ok._0;
-        } else {
-          const _Err = _bind$4;
-          const _e = _Err._0;
-          denied = denied + 1 | 0;
-          const _p$2 = p._0;
-          const _tmp$2 = { _0: "id", _1: new _M0DTPC14json4Json6String(_p$2) };
-          const _p$3 = p._1;
-          const _tmp$3 = { _0: "title", _1: new _M0DTPC14json4Json6String(_p$3) };
-          const _p$4 = p._2;
-          const _tmp$4 = { _0: "expr", _1: new _M0DTPC14json4Json6String(_p$4) };
-          const _p$5 = "ERROR";
-          const _tmp$5 = { _0: "status", _1: new _M0DTPC14json4Json6String(_p$5) };
-          const _p$6 = _M0MP29XinOrigin9moon__cel12CompileError7display(_e);
-          const _bind$5 = [_tmp$2, _tmp$3, _tmp$4, _tmp$5, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$6) }];
-          const _p$7 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$5, 0, 5), undefined);
-          _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(results, new _M0DTPC14json4Json6Object(_p$7));
-          break _L;
-        }
-        const rep_res = has_unknowns ? _M0MP29XinOrigin9moon__cel7Program13eval__partial(prog, act, undefined) : _M0MP29XinOrigin9moon__cel7Program4eval(prog, act, undefined);
-        if (rep_res.$tag === 1) {
-          const _Ok = rep_res;
-          const _rep = _Ok._0;
-          let status;
-          let waiting;
-          let residual;
-          _L$2: {
-            const _bind$5 = _rep.value;
-            switch (_bind$5.$tag) {
-              case 1: {
-                const _Bool = _bind$5;
-                const _x = _Bool._0;
-                if (_x === true) {
-                  status = "ALLOW";
-                  waiting = new _M0TPB5ArrayGsE([], 0);
-                  residual = "";
-                  break _L$2;
-                } else {
-                  denied = denied + 1 | 0;
-                  status = "DENY";
-                  waiting = new _M0TPB5ArrayGsE([], 0);
-                  residual = "";
-                  break _L$2;
-                }
-              }
-              case 12: {
-                const _Unknown = _bind$5;
-                const _paths = _Unknown._0;
-                pending = pending + 1 | 0;
-                const _bind$6 = _rep.residual;
-                let res_str;
-                if (_bind$6 === undefined) {
-                  res_str = "";
-                } else {
-                  const _Some = _bind$6;
-                  const _r = _Some;
-                  res_str = _M0MP39XinOrigin9moon__cel3ast4Expr6pretty(_r);
-                }
-                status = "PENDING";
-                waiting = _paths;
-                residual = res_str;
-                break _L$2;
-              }
-              default: {
-                denied = denied + 1 | 0;
-                status = "DENY";
-                waiting = new _M0TPB5ArrayGsE([], 0);
-                residual = "";
-                break _L$2;
-              }
-            }
-          }
-          const _p$2 = p._0;
-          const _tmp$2 = { _0: "id", _1: new _M0DTPC14json4Json6String(_p$2) };
-          const _p$3 = p._1;
-          const _tmp$3 = { _0: "title", _1: new _M0DTPC14json4Json6String(_p$3) };
-          const _p$4 = p._2;
-          const _tmp$4 = { _0: "expr", _1: new _M0DTPC14json4Json6String(_p$4) };
-          const _tmp$5 = { _0: "status", _1: new _M0DTPC14json4Json6String(status) };
-          const _p$5 = $f64_convert_i64(BigInt.asIntN(64, _rep.cost_used));
-          const _p$6 = undefined;
-          const _tmp$6 = { _0: "cost_used", _1: new _M0DTPC14json4Json6Number(_p$5, _p$6) };
-          const _p$7 = $f64_convert_i64(BigInt.asIntN(64, prog.checked.cost.max_cost));
-          const _p$8 = undefined;
-          const _tmp$7 = { _0: "max_static_cost", _1: new _M0DTPC14json4Json6Number(_p$7, _p$8) };
-          const _p$9 = _M0MPC15array5Array20unsafe__make__uninitGUiiEE(waiting.len);
-          const _p$10 = waiting.len;
-          const _p$11 = waiting.buf;
-          let _tmp$8 = 0;
-          while (true) {
-            const _p$12 = _tmp$8;
-            if (_p$12 < _p$10) {
-              const _p$13 = _p$11[_p$12];
-              const _p$14 = new _M0DTPC14json4Json6String(_p$13);
-              _p$9.buf[_p$12] = _p$14;
-              _tmp$8 = _p$12 + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          const _p$12 = _p$9;
-          const _bind$5 = [_tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, { _0: "waiting_for", _1: new _M0DTPC14json4Json5Array(_p$12) }, { _0: "residual", _1: new _M0DTPC14json4Json6String(residual) }];
-          const _p$13 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$5, 0, 8), undefined);
-          _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(results, new _M0DTPC14json4Json6Object(_p$13));
-        } else {
-          const _Err = rep_res;
-          const _e = _Err._0;
-          denied = denied + 1 | 0;
-          const _p$2 = p._0;
-          const _tmp$2 = { _0: "id", _1: new _M0DTPC14json4Json6String(_p$2) };
-          const _p$3 = p._1;
-          const _tmp$3 = { _0: "title", _1: new _M0DTPC14json4Json6String(_p$3) };
-          const _p$4 = p._2;
-          const _tmp$4 = { _0: "expr", _1: new _M0DTPC14json4Json6String(_p$4) };
-          const _p$5 = "ERROR";
-          const _tmp$5 = { _0: "status", _1: new _M0DTPC14json4Json6String(_p$5) };
-          const _p$6 = _M0IP016_24default__implPB4Show10to__stringGRPC15debug4ReprE(_M0IP39XinOrigin9moon__cel7runtime12RuntimeErrorPC15debug5Debug8to__repr(_e));
-          const _bind$5 = [_tmp$2, _tmp$3, _tmp$4, _tmp$5, { _0: "error", _1: new _M0DTPC14json4Json6String(_p$6) }];
-          const _p$7 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$5, 0, 5), undefined);
-          _M0MPC15array5Array4pushGRP39XinOrigin9moon__cel3ast10DiagnosticE(results, new _M0DTPC14json4Json6Object(_p$7));
-        }
-        break _L;
-      }
-      _tmp = _ + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  const verdict = denied > 0 ? "BLOCKED" : pending > 0 ? "REQUIRE_HUMAN_APPROVAL" : "APPROVED";
-  const _bind$4 = [{ _0: "ok", _1: _M0DTPC14json4Json4True__ }, { _0: "verdict", _1: new _M0DTPC14json4Json6String(verdict) }, { _0: "policies", _1: new _M0DTPC14json4Json5Array(results) }];
-  const _p$2 = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$4, 0, 3), undefined);
-  return _M0MPC14json4Json17stringify_2einner(new _M0DTPC14json4Json6Object(_p$2), false, 0, undefined);
-}
-function _M0FP39XinOrigin9moon__cel15__web__cel__tmp18fold__i64__to__i32(x) {
-  const lo = Number(BigInt.asIntN(32, BigInt.asUintN(64, x & 4294967295n))) | 0;
-  const hi = Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asIntN(64, x) >> BigInt(32 & 63)) & 4294967295n))) | 0;
-  return lo ^ hi;
+  return _M0FP39XinOrigin9moon__cel15__web__cel__tmp21eval__guardrail__impl(context_json, unknowns_csv);
 }
 function _M0FP39XinOrigin9moon__cel15__web__cel__tmp10arena__run(workload_id, iters) {
-  return _M0FP39XinOrigin9moon__cel15__web__cel__tmp18fold__i64__to__i32(_M0FP29XinOrigin9moon__cel20arena__run__workload(workload_id, iters));
+  return _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__impl(workload_id, iters);
 }
 
   return {

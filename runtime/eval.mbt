@@ -189,6 +189,7 @@ priv struct EvalState {
   mut cost_used : Int64
   mut steps : Int64
   mut depth : Int32
+  mut loop_depth : Int32
   partial : Bool
 }
 
@@ -207,6 +208,7 @@ fn EvalState::new(
     cost_used: 0L,
     steps: 0L,
     depth: 0,
+    loop_depth: 0,
     partial,
   }
 }
@@ -320,7 +322,7 @@ fn EvalState::eval_expr(
   }
   let res = self.eval_expr_inner(expr)
   self.leave()
-  if self.partial && self.scopes.is_empty() {
+  if self.partial && self.loop_depth == 0 {
     self.node_vals[expr.id] = res
   }
   res
@@ -1413,10 +1415,14 @@ fn EvalState::eval_comprehension(
   let frame : Map[String, Result[Value, RuntimeError]] = Map([])
   frame[comp.accu_var] = init_res
   self.scopes.push(frame)
+  if !items.is_empty() {
+    self.loop_depth = self.loop_depth + 1
+  }
   for item in items {
     match self.charge(1L) {
       Ok(_) => ()
       Err(e) => {
+        self.loop_depth = self.loop_depth - 1
         ignore(self.scopes.pop())
         return Err(e)
       }
@@ -1424,6 +1430,7 @@ fn EvalState::eval_comprehension(
     let cond = self.eval_expr(comp.loop_condition)
     match cond {
       Err(e) => {
+        self.loop_depth = self.loop_depth - 1
         ignore(self.scopes.pop())
         return Err(e)
       }
@@ -1431,6 +1438,7 @@ fn EvalState::eval_comprehension(
       Ok(Value::Bool(true)) => ()
       Ok(Value::Unknown(_)) => ()
       Ok(other) => {
+        self.loop_depth = self.loop_depth - 1
         ignore(self.scopes.pop())
         return Err(
           TypeMismatch(
@@ -1443,11 +1451,15 @@ fn EvalState::eval_comprehension(
     let next_accu = self.eval_expr(comp.loop_step)
     match next_accu {
       Err(e) if is_fatal_limit_error(e) => {
+        self.loop_depth = self.loop_depth - 1
         ignore(self.scopes.pop())
         return Err(e)
       }
       _ => frame[comp.accu_var] = next_accu
     }
+  }
+  if !items.is_empty() {
+    self.loop_depth = self.loop_depth - 1
   }
   let final_res = self.eval_expr(comp.result)
   ignore(self.scopes.pop())
@@ -1665,6 +1677,15 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
         ),
         expr.span,
       )
+    @ast.Comprehension(comp) =>
+      match comp.iter_range.kind {
+        @ast.List(elems) if elems.is_empty() =>
+          match self.node_vals.get(comp.accu_init.id) {
+            Some(Ok(Value::Unknown(_))) | Some(Err(_)) | None => expr
+            Some(Ok(_)) => self.prune_from_memo(comp.result)
+          }
+        _ => expr
+      }
     _ => expr
   }
 }

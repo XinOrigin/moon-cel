@@ -1,0 +1,39 @@
+{
+  "name": "@xinorigin/moon-cel",
+  "version": "0.1.0",
+  "description": "Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to 0-import WasmGC (~316 KiB) with pre-compiled handles, cel.bind, optional (?.), Kleene 3-valued logic, partial evaluation, and ReDoS-proof Thompson NFA regex.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "types": "./index.d.ts"
+    }
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "moon_cel_gc.wasm",
+    "mcp_guardrail_example.mjs"
+  ],
+  "scripts": {
+    "test": "node ./test.mjs",
+    "example": "node ./mcp_guardrail_example.mjs"
+  },
+  "keywords": [
+    "cel",
+    "google-cel",
+    "policy-engine",
+    "mcp",
+    "ai-agent",
+    "guardrails",
+    "wasm-gc",
+    "moonbit",
+    "redos-safe"
+  ],
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

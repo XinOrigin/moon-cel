@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Build 3-backend browser artifacts for XinOrigin/moon_cel:
-- docs/moon_cel_web.js        (--target js --release)
-- docs/moon_cel_arena_gc.wasm (--target wasm-gc --release, 0 JS imports)
-- docs/moon_cel_arena_wasm.wasm (--target wasm --release, 0 JS imports)
-And verify zero-import instantiation + BIT_EXACT 3-backend parity in Node.js.
+"""Build 3-backend browser & edge WasmGC/Wasm/JS artifacts for XinOrigin/moon_cel:
+- docs/moon_cel_arena_gc.wasm   (--target wasm-gc --release, 0 JS imports, full String+Handle FFI + Arena)
+- docs/moon_cel_arena_wasm.wasm (--target wasm --release, 0 JS imports, full String+Handle FFI + Arena)
+- docs/moon_cel_web.js          (--target js --release, UMD JS engine for 3-backend comparison)
+- npm/moon_cel_gc.wasm          (copy of zero-import WasmGC binary for zero-dep JS/TS/Edge SDK)
+
+Verifies:
+1. 0 host imports on both WasmGC and Wasm 1.0 binaries.
+2. Live dynamic CEL compilation (`cel_compile_handle`), pre-compiled handle evaluation (`cel_eval_handle`),
+   dynamic playground (`cel_eval_playground`), and cached AI Agent guardrail suite (`cel_eval_guardrail`)
+   executing 100% INSIDE the 0-import WasmGC & Wasm 1.0 binaries.
+3. BIT_EXACT identical checksums across WasmGC, Wasm 1.0, and JS on all 5 CEL Arena workloads.
 """
 
 from __future__ import annotations
@@ -23,7 +30,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TMP_WEB_PKG = "_web_cel_tmp"
-TMP_ARENA_PKG = "_arena_cel_tmp"
+TMP_ARENA_PKG = "_wasm_cel_tmp"
 
 
 def resolve_moon_env() -> tuple[str, dict[str, str]]:
@@ -68,50 +75,168 @@ def run_cmd(cmd: list[str], env: dict[str, str]) -> str:
     return proc.stdout
 
 
-WEB_MOON_PKG = """import {
-  "XinOrigin/moon_cel" @cel,
-  "XinOrigin/moon_cel/runtime",
-}
-
-pkgtype(kind: "foreign_library")
-"""
-
-WEB_MBT = r'''///|
-#export_name("libraryVersion")
-pub fn library_version() -> String {
-  @cel.library_version()
+SHARED_LOGIC_MBT = r'''///|
+fn guardrail_env() -> @cel.TypeEnv {
+  @cel.type_env()
+    .with_schema("ToolCall", [
+      ("name", @cel.t_string()),
+      ("category", @cel.t_string()),
+      ("command", @cel.t_string()),
+      ("target_host", @cel.t_string()),
+      ("estimated_cost_usd", @cel.t_double()),
+      ("paths", @cel.t_list(@cel.t_string())),
+    ])
+    .with_schema("AgentContext", [
+      ("agent_id", @cel.t_string()),
+      ("env", @cel.t_string()),
+      ("trust_tier", @cel.t_int()),
+      ("human_approved", @cel.t_bool()),
+      ("allowed_tools", @cel.t_list(@cel.t_string())),
+      ("timestamp", @cel.t_string()),
+    ])
+    .with_var("tool", @cel.t_object("ToolCall"))
+    .with_var("agent", @cel.t_object("AgentContext"))
 }
 
 ///|
-#export_name("evalPlayground")
-pub fn eval_playground(
+fn guardrail_specs() -> Array[(String, String, String)] {
+  [
+    (
+      "mcp-no-destructive-shell",
+      "Block destructive shell commands unless human-approved",
+      "tool.category != 'shell' || (!tool.command.matches(r'(?i)(rm\\s+-rf|mkfs|dd\\s+if=|curl.*\\|\\s*sh)') && (agent.env != 'prod' || agent.human_approved))",
+    ),
+    (
+      "mcp-no-secret-exfil",
+      "Prevent reading credential files or exfiltrating to unapproved hosts",
+      "tool.paths.all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.target_host == '' || tool.target_host.endsWith('.internal.corp') || tool.target_host == 'api.github.com')",
+    ),
+    (
+      "mcp-budget-and-allowlist",
+      "Enforce tool allowlist, trust tier, and per-call USD spend cap",
+      "tool.name in agent.allowed_tools && (tool.estimated_cost_usd <= 2.50 || (agent.trust_tier >= 3 && agent.human_approved))",
+    ),
+    (
+      "mcp-business-hours-prod",
+      "Require human approval for production mutations outside 08:00-20:00 UTC",
+      "agent.env != 'prod' || cel.bind(hr, timestamp(agent.timestamp).getHours(), hr >= 8 && hr < 20) || agent.human_approved",
+    ),
+  ]
+}
+
+///|
+let cached_guardrails : Array[(String, String, String, @cel.Program)] = []
+
+///|
+fn get_compiled_guardrails() -> Array[(String, String, String, @cel.Program)] {
+  if cached_guardrails.is_empty() {
+    let env = guardrail_env()
+    for p in guardrail_specs() {
+      match @cel.compile(p.2, env~) {
+        Ok(pr) => cached_guardrails.push((p.0, p.1, p.2, pr))
+        Err(_) => ()
+      }
+    }
+  }
+  cached_guardrails
+}
+
+///|
+fn eval_playground_impl(
   expr_src : String,
   context_json : String,
   unknowns_csv : String,
-  max_cost : Int32,
+  max_cost : Int64,
 ) -> String {
-  @cel.evaluate_playground_json(
-    expr_src,
-    context_json,
-    unknowns_csv,
-    max_cost.to_int64(),
+  let prog = match @cel.compile(expr_src) {
+    Ok(p) => p
+    Err(e) =>
+      return Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("error", Json::string(e.display())),
+        ]),
+      ).stringify()
+  }
+  let est = prog.cost_estimate()
+  let stats = prog.optimize_stats()
+  let unknowns : Array[String] = []
+  if !unknowns_csv.trim().is_empty() {
+    for part in unknowns_csv.split(",") {
+      let t = part.trim().to_owned()
+      if !t.is_empty() {
+        unknowns.push(t)
+      }
+    }
+  }
+  let lim = @cel.eval_limits(
+    if max_cost > 0L { max_cost } else { 1_000_000L },
+    128,
   )
+  let eval_res = if unknowns.is_empty() {
+    if context_json.trim().is_empty() {
+      prog.eval(@cel.activation(), limits=lim)
+    } else {
+      prog.eval_json(context_json, limits=lim)
+    }
+  } else {
+    prog.eval_json_partial(context_json, unknowns, limits=lim)
+  }
+  match eval_res {
+    Ok(rep) => {
+      let residual_str = match rep.residual {
+        Some(r) => r.pretty()
+        None => ""
+      }
+      Json::object(
+        Map([
+          ("ok", Json::boolean(true)),
+          ("static_type", Json::string(prog.result_type().display())),
+          ("min_cost", Json::number(est.min_cost.to_double())),
+          ("max_cost", Json::number(est.max_cost.to_double())),
+          ("folded_nodes", Json::number(stats.folded_nodes.to_double())),
+          (
+            "eliminated_branches",
+            Json::number(stats.eliminated_branches.to_double()),
+          ),
+          ("optimized_expr", Json::string(prog.pretty_optimized())),
+          ("value_display", Json::string(rep.value.display())),
+          ("value_json", rep.value.to_json()),
+          ("cost_used", Json::number(rep.cost_used.to_double())),
+          ("steps", Json::number(rep.steps.to_double())),
+          ("residual", Json::string(residual_str)),
+          ("error", Json::string("")),
+        ]),
+      ).stringify()
+    }
+    Err(e) =>
+      Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("static_type", Json::string(prog.result_type().display())),
+          ("min_cost", Json::number(est.min_cost.to_double())),
+          ("max_cost", Json::number(est.max_cost.to_double())),
+          ("folded_nodes", Json::number(stats.folded_nodes.to_double())),
+          (
+            "eliminated_branches",
+            Json::number(stats.eliminated_branches.to_double()),
+          ),
+          ("optimized_expr", Json::string(prog.pretty_optimized())),
+          ("error", Json::string(e.display())),
+        ]),
+      ).stringify()
+  }
 }
 
 ///|
-#export_name("evalGuardrailSuite")
-pub fn eval_guardrail_suite(
-  context_json : String,
-  unknowns_csv : String,
-) -> String {
-  let env = @cel.agent_guardrail_env()
-  let base_act = match @runtime.Activation::new().with_json_object(context_json) {
+fn eval_guardrail_impl(context_json : String, unknowns_csv : String) -> String {
+  let base_act = match @cel.activation_from_json(context_json) {
     Ok(a) => a
     Err(e) =>
       return Json::object(
         Map([
           ("ok", Json::boolean(false)),
-          ("error", Json::string(Debug::to_repr(e).to_string())),
+          ("error", Json::string(e.display())),
         ]),
       ).stringify()
   }
@@ -126,29 +251,12 @@ pub fn eval_guardrail_suite(
       }
     }
   }
-  let policies = @cel.sample_guardrail_policies()
+  let compiled = get_compiled_guardrails()
   let results : Array[Json] = []
   let mut denied = 0
   let mut pending = 0
-  for p in policies {
-    let prog = match @cel.compile(p.2, env~) {
-      Ok(pr) => pr
-      Err(e) => {
-        denied = denied + 1
-        results.push(
-          Json::object(
-            Map([
-              ("id", Json::string(p.0)),
-              ("title", Json::string(p.1)),
-              ("expr", Json::string(p.2)),
-              ("status", Json::string("ERROR")),
-              ("error", Json::string(e.display())),
-            ]),
-          ),
-        )
-        continue
-      }
-    }
+  for item in compiled {
+    let prog = item.3
     let rep_res = if has_unknowns {
       prog.eval_partial(act)
     } else {
@@ -178,12 +286,15 @@ pub fn eval_guardrail_suite(
         results.push(
           Json::object(
             Map([
-              ("id", Json::string(p.0)),
-              ("title", Json::string(p.1)),
-              ("expr", Json::string(p.2)),
+              ("id", Json::string(item.0)),
+              ("title", Json::string(item.1)),
+              ("expr", Json::string(item.2)),
               ("status", Json::string(status)),
               ("cost_used", Json::number(rep.cost_used.to_double())),
-              ("max_static_cost", Json::number(prog.cost_estimate().max_cost.to_double())),
+              (
+                "max_static_cost",
+                Json::number(prog.cost_estimate().max_cost.to_double()),
+              ),
               ("waiting_for", Json::array(waiting.map(Json::string))),
               ("residual", Json::string(residual)),
             ]),
@@ -195,11 +306,11 @@ pub fn eval_guardrail_suite(
         results.push(
           Json::object(
             Map([
-              ("id", Json::string(p.0)),
-              ("title", Json::string(p.1)),
-              ("expr", Json::string(p.2)),
+              ("id", Json::string(item.0)),
+              ("title", Json::string(item.1)),
+              ("expr", Json::string(item.2)),
               ("status", Json::string("ERROR")),
-              ("error", Json::string(Debug::to_repr(e).to_string())),
+              ("error", Json::string(e.display())),
             ]),
           ),
         )
@@ -223,47 +334,541 @@ pub fn eval_guardrail_suite(
 }
 
 ///|
+fn mix64(acc : Int64, x : Int64) -> Int64 {
+  ((acc ^ x) * 6364136223846793005L) + 1442695040888963407L
+}
+
+///|
 fn fold_i64_to_i32(x : Int64) -> Int32 {
   let lo = (x & 0xffffffffL).to_int()
   let hi = ((x >> 32) & 0xffffffffL).to_int()
   lo ^ hi
+}
+
+///|
+fn arena_run_impl(workload_id : Int32, iters : Int32) -> Int32 {
+  let n = if iters <= 0 { 1 } else { iters }
+  let mut acc = 0x517cc1b727220a95L
+  match workload_id {
+    0 => {
+      let src = "agent.env == 'prod' && (1 + 2 * 3 == 7) && tool.paths.all(p, !p.matches(r'(?i)(\\.env|secret|id_rsa)')) && (tool.estimated_cost_usd <= 2.50 || agent.human_approved)"
+      let env = guardrail_env()
+      for i in 0..<n {
+        match @cel.compile(src, env~) {
+          Ok(p) => {
+            acc = mix64(acc, p.cost_estimate().max_cost)
+            acc = mix64(
+              acc,
+              p.optimize_stats().folded_nodes.to_int64() + i.to_int64(),
+            )
+          }
+          Err(_) => acc = mix64(acc, -1L)
+        }
+      }
+    }
+    1 => {
+      let src = "tool.name in agent.allowed_tools && !tool.command.matches(r'(?i)(rm\\s+-rf|curl.*\\|\\s*sh)') && cel.bind(h, timestamp(agent.timestamp).getHours(), h >= 8 && h < 20) && (tool.estimated_cost_usd <= 2.5 || agent.human_approved)"
+      let prog = @cel.compile(src, env=guardrail_env()).unwrap()
+      let act = @cel.activation_from_json(
+        "{\"tool\":{\"name\":\"git_diff\",\"category\":\"vcs\",\"command\":\"git diff HEAD~1\",\"target_host\":\"api.github.com\",\"estimated_cost_usd\":0.15,\"paths\":[\"src/main.mbt\"]},\"agent\":{\"agent_id\":\"agt-7\",\"env\":\"prod\",\"trust_tier\":3,\"human_approved\":false,\"allowed_tools\":[\"read_file\",\"git_diff\",\"run_tests\"],\"timestamp\":\"2026-12-07T14:30:00Z\"}}",
+      ).unwrap()
+      for i in 0..<n {
+        let rep = prog.eval(act).unwrap()
+        let bit = if rep.value == @cel.val_bool(true) { 1L } else { 0L }
+        acc = mix64(acc, rep.cost_used + bit + i.to_int64())
+      }
+    }
+    2 => {
+      let src = "pod.containers.all(c, !c.?privileged.orValue(false) && c.image.startsWith('gcr.io/corp/') && c.cpu_millis <= 2000) && pod.containers.map(c, c.cpu_millis).filter(m, m >= 500).size() >= 2 && !pod.volumes.exists(v, v.type == 'hostPath')"
+      let prog = @cel.compile(src).unwrap()
+      let act = @cel.activation_from_json(
+        "{\"pod\":{\"containers\":[{\"name\":\"api\",\"privileged\":false,\"image\":\"gcr.io/corp/api:v2\",\"cpu_millis\":1000},{\"name\":\"worker\",\"privileged\":false,\"image\":\"gcr.io/corp/worker:v2\",\"cpu_millis\":1500},{\"name\":\"sidecar\",\"image\":\"gcr.io/corp/envoy:v1\",\"cpu_millis\":250}],\"volumes\":[{\"name\":\"cfg\",\"type\":\"configMap\"},{\"name\":\"tmp\",\"type\":\"emptyDir\"}]}}",
+      ).unwrap()
+      for i in 0..<n {
+        let rep = prog.eval(act).unwrap()
+        let bit = if rep.value == @cel.val_bool(true) { 1L } else { 0L }
+        acc = mix64(acc, rep.steps + bit + i.to_int64())
+      }
+    }
+    3 => {
+      let src = "request.env == 'prod' && (user.role == 'admin' || (user.clearance >= 3 && device.trusted && user.mfa_verified))"
+      let prog = @cel.compile(src).unwrap()
+      let act = @cel.activation_from_json(
+        "{\"request\":{\"env\":\"prod\"},\"user\":{\"role\":\"sre\",\"clearance\":4},\"device\":{}}",
+      )
+        .unwrap()
+        .with_unknown("device.trusted")
+        .with_unknown("user.mfa_verified")
+      for i in 0..<n {
+        let rep = prog.eval_partial(act).unwrap()
+        let rlen = match rep.residual {
+          Some(r) => r.pretty().length().to_int64()
+          None => 0L
+        }
+        acc = mix64(acc, rlen + rep.cost_used + i.to_int64())
+      }
+    }
+    _ => {
+      let src = "!'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$') && string(base64.decode(base64.encode(b'moon-cel-wasm'))).upperAscii().split('-').join('_') == 'MOON_CEL_WASM' && math.greatest(10, 42, 7) == 42"
+      let prog = @cel.compile(src).unwrap()
+      let act = @cel.activation()
+      for i in 0..<n {
+        let rep = prog.eval(act).unwrap()
+        let bit = if rep.value == @cel.val_bool(true) { 1L } else { 0L }
+        acc = mix64(acc, rep.cost_used + bit + i.to_int64())
+      }
+    }
+  }
+  fold_i64_to_i32(acc)
+}
+'''
+
+WEB_MOON_PKG = """import {
+  "XinOrigin/moon_cel" @cel,
+  "XinOrigin/moon_cel/runtime",
+}
+
+pkgtype(kind: "foreign_library")
+"""
+
+WEB_MBT = SHARED_LOGIC_MBT + r'''
+///|
+#export_name("libraryVersion")
+pub fn library_version() -> String {
+  @cel.library_version()
+}
+
+///|
+#export_name("evalPlayground")
+pub fn eval_playground(
+  expr_src : String,
+  context_json : String,
+  unknowns_csv : String,
+  max_cost : Int32,
+) -> String {
+  eval_playground_impl(expr_src, context_json, unknowns_csv, max_cost.to_int64())
+}
+
+///|
+#export_name("evalGuardrailSuite")
+pub fn eval_guardrail_suite(
+  context_json : String,
+  unknowns_csv : String,
+) -> String {
+  eval_guardrail_impl(context_json, unknowns_csv)
 }
 
 ///|
 #export_name("arenaRun")
 pub fn arena_run(workload_id : Int32, iters : Int32) -> Int32 {
-  fold_i64_to_i32(@cel.arena_run_workload(workload_id, iters))
+  arena_run_impl(workload_id, iters)
 }
 '''
 
-ARENA_MOON_PKG = """import {
+WASM_MOON_PKG = """import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
   "XinOrigin/moon_cel" @cel,
+  "XinOrigin/moon_cel/runtime",
 }
 
 options(
   link: {
     "wasm": {
-      "exports": ["arena_run"],
+      "exports": [
+        "in_begin",
+        "in_push_u32",
+        "in_push_byte",
+        "out_len",
+        "out_byte",
+        "out_u32",
+        "cel_compile_handle",
+        "cel_eval_handle",
+        "cel_eval_playground",
+        "cel_eval_guardrail",
+        "arena_run",
+      ],
     },
     "wasm-gc": {
-      "exports": ["arena_run"],
+      "exports": [
+        "in_begin",
+        "in_push_u32",
+        "in_push_byte",
+        "out_len",
+        "out_byte",
+        "out_u32",
+        "cel_compile_handle",
+        "cel_eval_handle",
+        "cel_eval_playground",
+        "cel_eval_guardrail",
+        "arena_run",
+      ],
     },
   },
 )
 """
 
-ARENA_MBT = """///|
-fn fold_i64_to_i32(x : Int64) -> Int32 {
-  let lo = (x & 0xffffffffL).to_int()
-  let hi = ((x >> 32) & 0xffffffffL).to_int()
-  lo ^ hi
+WASM_MBT = SHARED_LOGIC_MBT + r'''
+///|
+priv struct WasmState {
+  mut in_buf : FixedArray[Byte]
+  mut in_cap : Int32
+  mut in_pos : Int32
+  mut out_buf : Bytes
+  handles : Array[@cel.Program]
+}
+
+///|
+let ws : WasmState = {
+  in_buf: FixedArray::make(0, b'\x00'),
+  in_cap: 0,
+  in_pos: 0,
+  out_buf: b"",
+  handles: [],
+}
+
+///|
+fn set_out_str(s : String) -> Int32 {
+  ws.out_buf = @utf8.encode(s)
+  ws.out_buf.length()
+}
+
+///|
+fn get_in_str() -> Result[String, String] {
+  let bytes = Bytes::from_array(ws.in_buf[:ws.in_pos])
+  let s = @utf8.decode(bytes[:]) catch {
+    _ => return Err("input buffer is not valid UTF-8")
+  }
+  Ok(s)
+}
+
+///|
+pub fn in_begin(len : Int32) -> Int32 {
+  if len < 0 || len > 2_097_152 {
+    return -1
+  }
+  ws.in_buf = FixedArray::make(len, b'\x00')
+  ws.in_cap = len
+  ws.in_pos = 0
+  len
+}
+
+///|
+pub fn in_push_u32(word : Int32) -> Int32 {
+  if ws.in_pos + 4 > ws.in_cap {
+    return -1
+  }
+  ws.in_buf[ws.in_pos] = (word & 0xff).to_byte()
+  ws.in_buf[ws.in_pos + 1] = ((word >> 8) & 0xff).to_byte()
+  ws.in_buf[ws.in_pos + 2] = ((word >> 16) & 0xff).to_byte()
+  ws.in_buf[ws.in_pos + 3] = ((word >> 24) & 0xff).to_byte()
+  ws.in_pos = ws.in_pos + 4
+  ws.in_pos
+}
+
+///|
+pub fn in_push_byte(b : Int32) -> Int32 {
+  if ws.in_pos >= ws.in_cap {
+    return -1
+  }
+  ws.in_buf[ws.in_pos] = (b & 0xff).to_byte()
+  ws.in_pos = ws.in_pos + 1
+  ws.in_pos
+}
+
+///|
+pub fn out_len() -> Int32 {
+  ws.out_buf.length()
+}
+
+///|
+pub fn out_byte(idx : Int32) -> Int32 {
+  if idx < 0 || idx >= ws.out_buf.length() {
+    -1
+  } else {
+    ws.out_buf[idx].to_int()
+  }
+}
+
+///|
+pub fn out_u32(offset : Int32) -> Int32 {
+  if offset < 0 || offset + 4 > ws.out_buf.length() {
+    0
+  } else {
+    ws.out_buf[offset].to_int() |
+    (ws.out_buf[offset + 1].to_int() << 8) |
+    (ws.out_buf[offset + 2].to_int() << 16) |
+    (ws.out_buf[offset + 3].to_int() << 24)
+  }
+}
+
+///|
+/// Compiles a CEL expression from the UTF-8 input buffer and caches the `Program` handle.
+/// Returns `handle_id >= 0` on success (and writes metadata JSON to output), or `-1` on error.
+pub fn cel_compile_handle() -> Int32 {
+  let src = match get_in_str() {
+    Ok(s) => s
+    Err(msg) => {
+      ignore(
+        set_out_str(
+          Json::object(
+            Map([("ok", Json::boolean(false)), ("error", Json::string(msg))]),
+          ).stringify(),
+        ),
+      )
+      return -1
+    }
+  }
+  match @cel.compile(src) {
+    Ok(prog) => {
+      let id = ws.handles.length()
+      ws.handles.push(prog)
+      let est = prog.cost_estimate()
+      let stats = prog.optimize_stats()
+      ignore(
+        set_out_str(
+          Json::object(
+            Map([
+              ("ok", Json::boolean(true)),
+              ("handle", Json::number(id.to_double())),
+              ("static_type", Json::string(prog.result_type().display())),
+              ("min_cost", Json::number(est.min_cost.to_double())),
+              ("max_cost", Json::number(est.max_cost.to_double())),
+              ("folded_nodes", Json::number(stats.folded_nodes.to_double())),
+              ("optimized_expr", Json::string(prog.pretty_optimized())),
+            ]),
+          ).stringify(),
+        ),
+      )
+      id
+    }
+    Err(e) => {
+      ignore(
+        set_out_str(
+          Json::object(
+            Map([
+              ("ok", Json::boolean(false)),
+              ("error", Json::string(e.display())),
+            ]),
+          ).stringify(),
+        ),
+      )
+      -1
+    }
+  }
+}
+
+///|
+/// Evaluates a pre-compiled `Program` handle against JSON `{"ctx": {...}, "unknowns": [...]}`
+/// from the input buffer without recompiling the CEL expression.
+pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
+  if handle_id < 0 || handle_id >= ws.handles.length() {
+    return set_out_str(
+      Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("error", Json::string("invalid program handle")),
+        ]),
+      ).stringify(),
+    )
+  }
+  let raw = match get_in_str() {
+    Ok(s) => s
+    Err(msg) =>
+      return set_out_str(
+        Json::object(
+          Map([("ok", Json::boolean(false)), ("error", Json::string(msg))]),
+        ).stringify(),
+      )
+  }
+  let parsed = @json.parse(raw) catch {
+    _ =>
+      return set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("invalid JSON payload")),
+          ]),
+        ).stringify(),
+      )
+  }
+  let (ctx_json, unknowns) = match parsed {
+    Object(obj) => {
+      let ctx_str = match obj.get("ctx") {
+        Some(c) => c.stringify()
+        None => "{}"
+      }
+      let unks : Array[String] = []
+      match obj.get("unknowns") {
+        Some(Array(arr)) =>
+          for u in arr {
+            match u {
+              String(s) => unks.push(s)
+              _ => ()
+            }
+          }
+        Some(String(csv)) =>
+          if !csv.trim().is_empty() {
+            for part in csv.split(",") {
+              let t = part.trim().to_owned()
+              if !t.is_empty() {
+                unks.push(t)
+              }
+            }
+          }
+        _ => ()
+      }
+      (ctx_str, unks)
+    }
+    _ => ("{}", [])
+  }
+  let prog = ws.handles[handle_id]
+  let lim = @cel.eval_limits(
+    if max_cost > 0 { max_cost.to_int64() } else { 1_000_000L },
+    128,
+  )
+  let res = if unknowns.is_empty() {
+    prog.eval_json(ctx_json, limits=lim)
+  } else {
+    prog.eval_json_partial(ctx_json, unknowns, limits=lim)
+  }
+  match res {
+    Ok(rep) => {
+      let residual_str = match rep.residual {
+        Some(r) => r.pretty()
+        None => ""
+      }
+      set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(true)),
+            ("value_display", Json::string(rep.value.display())),
+            ("value_json", rep.value.to_json()),
+            ("cost_used", Json::number(rep.cost_used.to_double())),
+            ("steps", Json::number(rep.steps.to_double())),
+            ("residual", Json::string(residual_str)),
+            ("error", Json::string("")),
+          ]),
+        ).stringify(),
+      )
+    }
+    Err(e) =>
+      set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string(e.display())),
+          ]),
+        ).stringify(),
+      )
+  }
+}
+
+///|
+/// Dynamic one-shot playground call from JSON `{"expr":"...", "ctx":"...", "unknowns":"..."}`.
+pub fn cel_eval_playground(max_cost : Int32) -> Int32 {
+  let raw = match get_in_str() {
+    Ok(s) => s
+    Err(msg) =>
+      return set_out_str(
+        Json::object(
+          Map([("ok", Json::boolean(false)), ("error", Json::string(msg))]),
+        ).stringify(),
+      )
+  }
+  let parsed = @json.parse(raw) catch {
+    _ =>
+      return set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("invalid playground request JSON")),
+          ]),
+        ).stringify(),
+      )
+  }
+  match parsed {
+    Object(obj) => {
+      let expr = match obj.get("expr") {
+        Some(String(s)) => s
+        _ => ""
+      }
+      let ctx = match obj.get("ctx") {
+        Some(String(s)) => s
+        Some(other) => other.stringify()
+        None => "{}"
+      }
+      let unks = match obj.get("unknowns") {
+        Some(String(s)) => s
+        _ => ""
+      }
+      set_out_str(eval_playground_impl(expr, ctx, unks, max_cost.to_int64()))
+    }
+    _ =>
+      set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("playground payload must be JSON object")),
+          ]),
+        ).stringify(),
+      )
+  }
+}
+
+///|
+/// Evaluates the 4 cached AI Agent MCP guardrail policies against JSON `{"ctx":"...", "unknowns":"..."}`.
+pub fn cel_eval_guardrail() -> Int32 {
+  let raw = match get_in_str() {
+    Ok(s) => s
+    Err(msg) =>
+      return set_out_str(
+        Json::object(
+          Map([("ok", Json::boolean(false)), ("error", Json::string(msg))]),
+        ).stringify(),
+      )
+  }
+  let parsed = @json.parse(raw) catch {
+    _ =>
+      return set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("invalid guardrail request JSON")),
+          ]),
+        ).stringify(),
+      )
+  }
+  match parsed {
+    Object(obj) => {
+      let ctx = match obj.get("ctx") {
+        Some(String(s)) => s
+        Some(other) => other.stringify()
+        None => "{}"
+      }
+      let unks = match obj.get("unknowns") {
+        Some(String(s)) => s
+        _ => ""
+      }
+      set_out_str(eval_guardrail_impl(ctx, unks))
+    }
+    _ =>
+      set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("guardrail payload must be JSON object")),
+          ]),
+        ).stringify(),
+      )
+  }
 }
 
 ///|
 pub fn arena_run(workload_id : Int32, iters : Int32) -> Int32 {
-  fold_i64_to_i32(@cel.arena_run_workload(workload_id, iters))
+  arena_run_impl(workload_id, iters)
 }
-"""
+'''
 
 
 def wrap_umd(raw_js: str) -> str:
@@ -302,18 +907,20 @@ def wrap_umd(raw_js: str) -> str:
 def main() -> int:
     moon_cmd, env = resolve_moon_env()
     web_dir = REPO_ROOT / TMP_WEB_PKG
-    arena_dir = REPO_ROOT / TMP_ARENA_PKG
+    wasm_dir = REPO_ROOT / TMP_ARENA_PKG
     docs_dir = REPO_ROOT / "docs"
+    npm_dir = REPO_ROOT / "npm"
     docs_dir.mkdir(parents=True, exist_ok=True)
+    npm_dir.mkdir(parents=True, exist_ok=True)
 
     def cleanup() -> None:
         shutil.rmtree(web_dir, ignore_errors=True)
-        shutil.rmtree(arena_dir, ignore_errors=True)
+        shutil.rmtree(wasm_dir, ignore_errors=True)
 
     atexit.register(cleanup)
     cleanup()
 
-    # 1. Build JS release bundle
+    # 1. Build JS release bundle (for 3-backend Arena comparison)
     web_dir.mkdir(parents=True, exist_ok=True)
     (web_dir / "moon.pkg").write_text(WEB_MOON_PKG, encoding="utf-8")
     (web_dir / "web.mbt").write_text(WEB_MBT, encoding="utf-8")
@@ -322,10 +929,10 @@ def main() -> int:
     js_dest = docs_dir / "moon_cel_web.js"
     js_dest.write_text(wrap_umd(js_src.read_text(encoding="utf-8")), encoding="utf-8")
 
-    # 2. Build zero-import WasmGC and Wasm 1.0 release binaries
-    arena_dir.mkdir(parents=True, exist_ok=True)
-    (arena_dir / "moon.pkg").write_text(ARENA_MOON_PKG, encoding="utf-8")
-    (arena_dir / "arena.mbt").write_text(ARENA_MBT, encoding="utf-8")
+    # 2. Build zero-import WasmGC and Wasm 1.0 release binaries with full String + Handle FFI
+    wasm_dir.mkdir(parents=True, exist_ok=True)
+    (wasm_dir / "moon.pkg").write_text(WASM_MOON_PKG, encoding="utf-8")
+    (wasm_dir / "wasm_ffi.mbt").write_text(WASM_MBT, encoding="utf-8")
 
     gc_dest = docs_dir / "moon_cel_arena_gc.wasm"
     w1_dest = docs_dir / "moon_cel_arena_wasm.wasm"
@@ -334,51 +941,108 @@ def main() -> int:
         built = REPO_ROOT / "_build" / target / "release" / "build" / TMP_ARENA_PKG / f"{TMP_ARENA_PKG}.wasm"
         shutil.copyfile(built, dest)
 
-    # 3. Verify all 3 artifacts in Node.js (zero imports + BIT_EXACT checksums across all 5 workloads)
+    # Copy zero-import WasmGC binary into npm/ for the standalone zero-dep SDK
+    shutil.copyfile(gc_dest, npm_dir / "moon_cel_gc.wasm")
+
+    # 3. Verify all 3 artifacts + live WasmGC/Wasm String & Handle FFI + BIT_EXACT parity in Node.js
     verify_js = r"""
 const fs = require('fs');
 const api = require(process.argv[1]);
 const gcPath = process.argv[2];
 const w1Path = process.argv[3];
 
-(async () => {
-  const ver = api.libraryVersion();
-  const pg = JSON.parse(api.evalPlayground(
-    "request.env == 'prod' && user.clearance >= 3 && user.mfa_verified",
-    JSON.stringify({ request: { env: 'prod' }, user: { clearance: 5 } }),
-    "user.mfa_verified",
-    100000
-  ));
-  if (!pg.ok || pg.residual !== 'user.mfa_verified') {
-    throw new Error('Playground partial eval failed: ' + JSON.stringify(pg));
-  }
-  const suite = JSON.parse(api.evalGuardrailSuite(
-    JSON.stringify({
-      tool: { name: 'deploy_prod', category: 'deploy', command: 'rollout', target_host: 'k8s.internal.corp', estimated_cost_usd: 15.0, paths: ['deploy.yaml'] },
-      agent: { agent_id: 'sre-1', env: 'prod', trust_tier: 4, allowed_tools: ['deploy_prod'], timestamp: '2026-12-07T23:00:00Z' }
-    }),
-    "agent.human_approved"
-  ));
-  if (!suite.ok || suite.verdict !== 'REQUIRE_HUMAN_APPROVAL') {
-    throw new Error('Guardrail suite failed: ' + JSON.stringify(suite));
-  }
-  console.log('WEB_BUNDLE_OK', 'v' + ver, 'residual=' + pg.residual, 'verdict=' + suite.verdict);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
 
+function pushStr(exp, str) {
+  const u8 = enc.encode(str);
+  if (exp.in_begin(u8.length) !== u8.length) throw new Error('in_begin failed');
+  const aligned = u8.length & ~3;
+  let i = 0;
+  for (; i < aligned; i += 4) {
+    const w = (u8[i] | (u8[i + 1] << 8) | (u8[i + 2] << 16) | (u8[i + 3] << 24)) | 0;
+    if (exp.in_push_u32(w) !== i + 4) throw new Error('in_push_u32 failed');
+  }
+  for (; i < u8.length; i++) {
+    if (exp.in_push_byte(u8[i]) !== i + 1) throw new Error('in_push_byte failed');
+  }
+}
+
+function readOutStr(exp) {
+  const len = exp.out_len();
+  const out = new Uint8Array(len);
+  const aligned = len & ~3;
+  let i = 0;
+  for (; i < aligned; i += 4) {
+    const w = exp.out_u32(i);
+    out[i] = w & 0xff;
+    out[i + 1] = (w >>> 8) & 0xff;
+    out[i + 2] = (w >>> 16) & 0xff;
+    out[i + 3] = (w >>> 24) & 0xff;
+  }
+  for (; i < len; i++) {
+    out[i] = exp.out_byte(i) & 0xff;
+  }
+  return dec.decode(out);
+}
+
+(async () => {
   const gcBytes = fs.readFileSync(gcPath);
   const w1Bytes = fs.readFileSync(w1Path);
   const gcMod = await WebAssembly.compile(gcBytes);
   const w1Mod = await WebAssembly.compile(w1Bytes);
-  const gcImports = WebAssembly.Module.imports(gcMod);
-  const w1Imports = WebAssembly.Module.imports(w1Mod);
-  if (gcImports.length !== 0) {
-    throw new Error('Expected 0 WasmGC imports, got: ' + JSON.stringify(gcImports));
+  if (WebAssembly.Module.imports(gcMod).length !== 0) {
+    throw new Error('Expected 0 WasmGC imports');
   }
-  if (w1Imports.length !== 0) {
-    throw new Error('Expected 0 Wasm 1.0 imports, got: ' + JSON.stringify(w1Imports));
+  if (WebAssembly.Module.imports(w1Mod).length !== 0) {
+    throw new Error('Expected 0 Wasm 1.0 imports');
   }
   const gc = (await WebAssembly.instantiate(gcMod, {})).exports;
   const w1 = (await WebAssembly.instantiate(w1Mod, {})).exports;
 
+  // Test LIVE dynamic WasmGC & Wasm 1.0 String + Handle FFI!
+  for (const [label, exp] of [['wasm-gc', gc], ['wasm', w1]]) {
+    // Bounds guard
+    if (exp.in_begin(-1) !== -1 || exp.in_begin(3_000_000) !== -1) {
+      throw new Error(label + ' in_begin bounds guard failed');
+    }
+    // 1) Pre-compiled handle compile + eval + partial eval
+    pushStr(exp, "cel.bind(lvl, user.?level.orValue(0), env == 'prod' && lvl >= 3 && user.mfa_verified)");
+    const h = exp.cel_compile_handle();
+    if (h < 0) throw new Error(label + ' compile handle failed: ' + readOutStr(exp));
+    pushStr(exp, JSON.stringify({ ctx: { env: 'prod', user: { level: 5 } }, unknowns: ['user.mfa_verified'] }));
+    exp.cel_eval_handle(h, 100000);
+    const hRes = JSON.parse(readOutStr(exp));
+    if (!hRes.ok || hRes.residual !== 'user.mfa_verified') {
+      throw new Error(label + ' handle partial eval failed: ' + JSON.stringify(hRes));
+    }
+    // 2) Dynamic playground call
+    pushStr(exp, JSON.stringify({
+      expr: "size('🚀🔥中文字') == 5 && !'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$')",
+      ctx: "{}",
+      unknowns: ""
+    }));
+    exp.cel_eval_playground(100000);
+    const pgRes = JSON.parse(readOutStr(exp));
+    if (!pgRes.ok || pgRes.value_json !== true) {
+      throw new Error(label + ' playground failed: ' + JSON.stringify(pgRes));
+    }
+    // 3) Cached AI Agent guardrail suite
+    pushStr(exp, JSON.stringify({
+      ctx: JSON.stringify({
+        tool: { name: 'deploy_prod', category: 'deploy', command: 'rollout', target_host: 'k8s.internal.corp', estimated_cost_usd: 15.0, paths: ['deploy.yaml'] },
+        agent: { agent_id: 'sre-1', env: 'prod', trust_tier: 4, allowed_tools: ['deploy_prod'], timestamp: '2026-12-07T23:00:00Z' }
+      }),
+      unknowns: 'agent.human_approved'
+    }));
+    exp.cel_eval_guardrail();
+    const grRes = JSON.parse(readOutStr(exp));
+    if (!grRes.ok || grRes.verdict !== 'REQUIRE_HUMAN_APPROVAL') {
+      throw new Error(label + ' guardrail failed: ' + JSON.stringify(grRes));
+    }
+  }
+
+  // 4) 3-Backend Arena BIT_EXACT checksum parity across all 5 workloads
   const checksums = [];
   for (let id = 0; id < 5; id++) {
     const cGc = gc.arena_run(id, 5);
@@ -389,6 +1053,7 @@ const w1Path = process.argv[3];
     }
     checksums.push(cGc);
   }
+  console.log('WASM_STRING_HANDLE_FFI_OK', 'v' + api.libraryVersion(), 'imports=0', 'handles=OK');
   console.log(
     'ARENA_3BACKEND_OK',
     'parity=BIT_EXACT',
