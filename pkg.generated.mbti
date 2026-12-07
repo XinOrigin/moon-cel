@@ -1,0 +1,103 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel"
+
+import {
+  "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/checker",
+  "XinOrigin/moon_cel/chrono",
+  "XinOrigin/moon_cel/optimize",
+  "XinOrigin/moon_cel/regex",
+  "XinOrigin/moon_cel/runtime",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn agent_guardrail_env() -> @checker.TypeEnv
+
+pub fn arena_run_workload(Int32, Int32) -> Int64
+
+pub fn check(@ast.Expr, @checker.TypeEnv) -> @checker.CheckedExpr
+
+pub fn compile(String, env? : @checker.TypeEnv, options? : CompileOptions) -> Result[Program, CompileError]
+
+pub fn eval_expr(String, activation? : @runtime.Activation, limits? : @runtime.EvalLimits) -> Result[@runtime.Value, String]
+
+pub fn eval_json(String, String, limits? : @runtime.EvalLimits) -> Result[@runtime.Value, String]
+
+pub fn evaluate_playground_json(String, String, String, Int64) -> String
+
+pub fn lexer_token_count(String) -> Result[Int32, @ast.Diagnostic]
+
+pub fn library_version() -> String
+
+pub fn optimize_ast(@ast.Expr) -> @optimize.OptimizedExpr
+
+pub fn parse(String, max_depth? : Int32) -> Result[@ast.Expr, @ast.Diagnostic]
+
+pub fn parse_timestamp(StringView) -> Result[@chrono.Timestamp, @chrono.ChronoError]
+
+pub fn regex_is_match(StringView, StringView) -> Result[Bool, @regex.RegexError]
+
+pub fn sample_guardrail_policies() -> Array[(String, String, String)]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CompileError {
+  ParseError(@ast.Diagnostic)
+  TypeErrors(Array[@ast.Diagnostic])
+  CostBudgetExceeded(@checker.CostEstimate, Int64)
+}
+pub fn CompileError::display(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompileOptions {
+  optimize : Bool
+  max_static_cost : Int64?
+  max_parse_depth : Int32
+}
+pub fn CompileOptions::default() -> Self
+
+pub struct Program {
+  source : String
+  ast : @ast.Expr
+  checked : @checker.CheckedExpr
+  optimized_ast : @ast.Expr
+  opt_stats : @optimize.OptimizeStats
+}
+pub fn Program::cost_estimate(Self) -> @checker.CostEstimate
+pub fn Program::eval(Self, @runtime.Activation, limits? : @runtime.EvalLimits) -> Result[@runtime.EvalReport, @runtime.RuntimeError]
+pub fn Program::eval_json(Self, String, limits? : @runtime.EvalLimits) -> Result[@runtime.EvalReport, @runtime.RuntimeError]
+pub fn Program::eval_partial(Self, @runtime.Activation, limits? : @runtime.EvalLimits) -> Result[@runtime.EvalReport, @runtime.RuntimeError]
+pub fn Program::pretty_optimized(Self) -> String
+pub fn Program::result_type(Self) -> @ast.CelType
+
+// Type aliases
+pub using @runtime {type Activation}
+
+pub using @ast {type CelType}
+
+pub using @checker {type CheckedExpr}
+
+pub using @checker {type CostEstimate}
+
+pub using @ast {type Diagnostic}
+
+pub using @runtime {type EvalLimits}
+
+pub using @runtime {type EvalReport}
+
+pub using @ast {type Expr}
+
+pub using @runtime {type MapKey}
+
+pub using @optimize {type OptimizeStats}
+
+pub using @runtime {type RuntimeError}
+
+pub using @checker {type TypeEnv}
+
+pub using @runtime {type Value}
+
+// Traits

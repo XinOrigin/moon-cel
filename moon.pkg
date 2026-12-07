@@ -1,0 +1,14 @@
+import {
+  "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/chrono",
+  "XinOrigin/moon_cel/regex",
+  "XinOrigin/moon_cel/lexer",
+  "XinOrigin/moon_cel/parser",
+  "XinOrigin/moon_cel/checker",
+  "XinOrigin/moon_cel/optimize",
+  "XinOrigin/moon_cel/runtime",
+}
+
+import {
+  "moonbitlang/core/bench",
+} for "test"
