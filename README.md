@@ -1,6 +1,9 @@
 # moon-cel (`XinOrigin/moon_cel`)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Live WasmGC Playground](https://img.shields.io/badge/Live%20Demo-WasmGC%20Playground%20%26%20ReDoS%20Duel-10b981.svg)](https://xinorigin.github.io/moon-cel/)
+
+**Live Interactive WasmGC Playground, AI Agent Guardrail Sandbox & 3-Backend Arena**: https://xinorigin.github.io/moon-cel/
 
 **Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine** — compiling to a **315.9 KiB zero-import WasmGC sandbox** (1.2×–5.2× faster and 4.5× smaller than JS on V8), **Wasm 1.0**, **JS**, and **Native** (`14.5 µs` pre-parsed / `30.2 µs` end-to-end JSON guardrail eval, `6.1 µs` $O(N)$ partial eval).
 
