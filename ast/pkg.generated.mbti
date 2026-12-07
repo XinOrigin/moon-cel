@@ -1,0 +1,128 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel/ast"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BinaryOp {
+  Add
+  Sub
+  Mul
+  Div
+  Mod
+  Eq
+  Ne
+  Lt
+  Le
+  Gt
+  Ge
+  In
+  And
+  Or
+}
+pub fn BinaryOp::symbol(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CelType {
+  Dyn
+  Null
+  Bool
+  Int
+  Uint
+  Double
+  String
+  Bytes
+  Timestamp
+  Duration
+  Type
+  List(CelType)
+  Map(CelType, CelType)
+  Object(String)
+}
+pub fn CelType::display(Self) -> String
+pub fn CelType::is_map_key(Self) -> Bool
+pub fn CelType::is_numeric(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ComprehensionExpr {
+  iter_var : String
+  iter_range : Expr
+  accu_var : String
+  accu_init : Expr
+  loop_condition : Expr
+  loop_step : Expr
+  result : Expr
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  code : String
+  message : String
+  span : Span
+}
+pub fn Diagnostic::format(Self) -> String
+pub fn Diagnostic::new(String, String, Span) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Expr {
+  id : Int32
+  kind : ExprKind
+  span : Span
+}
+pub fn Expr::new(Int32, ExprKind, Span) -> Self
+pub fn Expr::pretty(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExprKind {
+  Literal(Literal)
+  Ident(String)
+  Unary(UnaryOp, Expr)
+  Binary(BinaryOp, Expr, Expr)
+  Ternary(Expr, Expr, Expr)
+  Select(Expr, String, Bool)
+  Index(Expr, Expr)
+  Call(Expr?, String, Array[Expr])
+  List(Array[Expr])
+  Map(Array[(Expr, Expr)])
+  Struct(String, Array[(String, Expr)])
+  Comprehension(ComprehensionExpr)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Literal {
+  Null
+  Bool(Bool)
+  Int(Int64)
+  Uint(UInt64)
+  Double(Double)
+  String(String)
+  Bytes(Bytes)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start : Int32
+  end : Int32
+  line : Int32
+  col : Int32
+}
+pub fn Span::merge(Self, Self) -> Self
+pub fn Span::new(Int32, Int32, Int32, Int32) -> Self
+pub fn Span::zero() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum UnaryOp {
+  Neg
+  Not
+}
+
+// Type aliases
+
+// Traits
