@@ -1,0 +1,70 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel/chrono"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let max_duration_seconds : Int64
+
+pub let max_timestamp_seconds : Int64
+
+pub let min_timestamp_seconds : Int64
+
+pub fn parse_timezone_offset(StringView) -> Result[Int64, ChronoError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ChronoError {
+  InvalidTimestamp(String)
+  InvalidDuration(String)
+  InvalidTimezone(String)
+  Overflow(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Duration {
+  seconds : Int64
+  nanos : Int32
+}
+pub fn Duration::add(Self, Self) -> Result[Self, ChronoError]
+pub fn Duration::compare(Self, Self) -> Int32
+pub fn Duration::format(Self) -> String
+pub fn Duration::get_hours(Self) -> Int64
+pub fn Duration::get_milliseconds(Self) -> Int64
+pub fn Duration::get_minutes(Self) -> Int64
+pub fn Duration::get_seconds(Self) -> Int64
+pub fn Duration::neg(Self) -> Result[Self, ChronoError]
+pub fn Duration::new(Int64, Int32) -> Result[Self, ChronoError]
+pub fn Duration::parse(StringView) -> Result[Self, ChronoError]
+pub fn Duration::sub(Self, Self) -> Result[Self, ChronoError]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Timestamp {
+  seconds : Int64
+  nanos : Int32
+}
+pub fn Timestamp::add_duration(Self, Duration) -> Result[Self, ChronoError]
+pub fn Timestamp::compare(Self, Self) -> Int32
+pub fn Timestamp::format(Self) -> String
+pub fn Timestamp::get_date(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_day_of_month(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_day_of_week(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_day_of_year(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_full_year(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_hours(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_milliseconds(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_minutes(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_month(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::get_seconds(Self, tz? : StringView) -> Result[Int64, ChronoError]
+pub fn Timestamp::new(Int64, Int32) -> Result[Self, ChronoError]
+pub fn Timestamp::parse(StringView) -> Result[Self, ChronoError]
+pub fn Timestamp::sub_duration(Self, Duration) -> Result[Self, ChronoError]
+pub fn Timestamp::sub_timestamp(Self, Self) -> Result[Duration, ChronoError]
+
+// Type aliases
+
+// Traits
