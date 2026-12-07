@@ -184,6 +184,8 @@ priv struct EvalState {
   activation : Activation
   limits : EvalLimits
   scopes : Array[Map[String, Result[Value, RuntimeError]]]
+  regex_cache : Map[String, @regex.Regex]
+  node_vals : Map[Int32, Result[Value, RuntimeError]]
   mut cost_used : Int64
   mut steps : Int64
   mut depth : Int32
@@ -200,11 +202,43 @@ fn EvalState::new(
     activation,
     limits,
     scopes: [],
+    regex_cache: Map([]),
+    node_vals: Map([]),
     cost_used: 0L,
     steps: 0L,
     depth: 0,
     partial,
   }
+}
+
+///|
+fn EvalState::match_regex_cached(
+  self : EvalState,
+  pat : String,
+  text : String,
+) -> Result[Value, RuntimeError] {
+  let re = match self.regex_cache.get(pat) {
+    Some(r) => r
+    None =>
+      match @regex.Regex::compile(pat) {
+        Ok(r) => {
+          self.regex_cache[pat] = r
+          r
+        }
+        Err(e) =>
+          return Err(
+            InvalidArgument(
+              "invalid regex in matches(): \{Debug::to_repr(e).to_string()}",
+            ),
+          )
+      }
+  }
+  let extra = (text.length() / 4 + pat.length() / 4 + 4).to_int64()
+  match self.charge(extra) {
+    Ok(_) => ()
+    Err(e) => return Err(e)
+  }
+  Ok(Value::Bool(re.is_match(text)))
 }
 
 ///|
@@ -286,6 +320,9 @@ fn EvalState::eval_expr(
   }
   let res = self.eval_expr_inner(expr)
   self.leave()
+  if self.partial && self.scopes.is_empty() {
+    self.node_vals[expr.id] = res
+  }
   res
 }
 
@@ -418,14 +455,16 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.Select(target, field, test_only) => {
-      match expr_dotted_path(target) {
-        Some(prefix) => {
-          let full_path = prefix + "." + field
-          if self.is_unknown_path(full_path) {
-            return Ok(Value::Unknown([full_path]))
+      if self.partial && !self.activation.unknowns.is_empty() {
+        match expr_dotted_path(target) {
+          Some(prefix) => {
+            let full_path = prefix + "." + field
+            if self.is_unknown_path(full_path) {
+              return Ok(Value::Unknown([full_path]))
+            }
           }
+          None => ()
         }
-        None => ()
       }
       let tv = match self.eval_expr(target) {
         Ok(v) => v
@@ -607,13 +646,25 @@ fn EvalState::eval_kleene_and(
   match lres {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(false)) => return Ok(Value::Bool(false))
-    _ => ()
+    Ok(Value::Bool(true)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(other) =>
+      return Err(
+        TypeMismatch(
+          "&& expects bool operands, got \{other.cel_type().display()}",
+        ),
+      )
   }
   let rres = self.eval_expr(rhs)
   match rres {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(false)) => return Ok(Value::Bool(false))
-    _ => ()
+    Ok(Value::Bool(true)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(other) =>
+      return Err(
+        TypeMismatch(
+          "&& expects bool operands, got \{other.cel_type().display()}",
+        ),
+      )
   }
   match (lres, rres) {
     (Ok(Value::Bool(true)), Ok(Value::Bool(true))) => Ok(Value::Bool(true))
@@ -652,13 +703,25 @@ fn EvalState::eval_kleene_or(
   match lres {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(true)) => return Ok(Value::Bool(true))
-    _ => ()
+    Ok(Value::Bool(false)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(other) =>
+      return Err(
+        TypeMismatch(
+          "|| expects bool operands, got \{other.cel_type().display()}",
+        ),
+      )
   }
   let rres = self.eval_expr(rhs)
   match rres {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(true)) => return Ok(Value::Bool(true))
-    _ => ()
+    Ok(Value::Bool(false)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(other) =>
+      return Err(
+        TypeMismatch(
+          "|| expects bool operands, got \{other.cel_type().display()}",
+        ),
+      )
   }
   match (lres, rres) {
     (Ok(Value::Bool(false)), Ok(Value::Bool(false))) => Ok(Value::Bool(false))
@@ -693,8 +756,27 @@ fn EvalState::eval_binary_concrete(
   rv : Value,
 ) -> Result[Value, RuntimeError] {
   match op {
-    @ast.Eq => Ok(Value::Bool(cel_eq(lv, rv)))
-    @ast.Ne => Ok(Value::Bool(!cel_eq(lv, rv)))
+    @ast.Eq | @ast.Ne => {
+      let extra = match (lv, rv) {
+        (Value::List(xs), Value::List(ys)) =>
+          ((xs.length() + ys.length()) / 2).to_int64()
+        (Value::Map(xs), Value::Map(ys)) =>
+          ((xs.length() + ys.length()) / 2).to_int64()
+        (Value::String(a), Value::String(b)) =>
+          ((a.length() + b.length()) / 20).to_int64()
+        (Value::Bytes(a), Value::Bytes(b)) =>
+          ((a.length() + b.length()) / 20).to_int64()
+        _ => 0L
+      }
+      if extra > 0L {
+        match self.charge(extra) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
+      }
+      let eq = cel_eq(lv, rv)
+      Ok(Value::Bool(if op == @ast.Eq { eq } else { !eq }))
+    }
     @ast.Lt | @ast.Le | @ast.Gt | @ast.Ge =>
       match cel_compare(lv, rv) {
         Ok(Some(c)) => {
@@ -724,11 +806,19 @@ fn EvalState::eval_binary_concrete(
           }
           Ok(Value::Bool(false))
         }
-        Value::Map(entries) =>
+        Value::Map(entries) => {
+          let extra = (entries.length() / 4).to_int64()
+          if extra > 0L {
+            match self.charge(extra) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
           match lv.as_map_key() {
             Ok(mk) => Ok(Value::Bool(map_get(entries, mk) is Some(_)))
             Err(_) => Ok(Value::Bool(false))
           }
+        }
         _ =>
           Err(
             NoSuchOverload(
@@ -760,12 +850,26 @@ fn EvalState::eval_binary_concrete(
           Ok(Value::String(a + b))
         }
         (Value::Bytes(a), Value::Bytes(b)) => {
+          let cost = ((a.length() + b.length()) / 10).to_int64()
+          if cost > 0L {
+            match self.charge(cost) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
           let buf = @buffer.Buffer(capacity=a.length() + b.length())
           buf.write_bytes(a)
           buf.write_bytes(b)
           Ok(Value::Bytes(buf.to_bytes()))
         }
         (Value::List(a), Value::List(b)) => {
+          let cost = ((a.length() + b.length()) / 4).to_int64()
+          if cost > 0L {
+            match self.charge(cost) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
           let out : Array[Value] = Array(capacity=a.length() + b.length())
           for x in a {
             out.push(x)
@@ -960,7 +1064,16 @@ fn EvalState::eval_call(
               return match name {
                 "encode" if vals.length() == 1 =>
                   match vals[0] {
-                    Value::Bytes(b) => Ok(Value::String(base64_encode(b[:])))
+                    Value::Bytes(b) => {
+                      let extra = (b.length() / 10).to_int64()
+                      if extra > 0L {
+                        match self.charge(extra) {
+                          Ok(_) => ()
+                          Err(e) => return Err(e)
+                        }
+                      }
+                      Ok(Value::String(base64_encode(b[:])))
+                    }
                     _ =>
                       Err(
                         NoSuchOverload("base64.encode() expects bytes argument"),
@@ -968,11 +1081,19 @@ fn EvalState::eval_call(
                   }
                 "decode" if vals.length() == 1 =>
                   match vals[0] {
-                    Value::String(s) =>
+                    Value::String(s) => {
+                      let extra = (s.length() / 10).to_int64()
+                      if extra > 0L {
+                        match self.charge(extra) {
+                          Ok(_) => ()
+                          Err(e) => return Err(e)
+                        }
+                      }
                       match base64_decode(s) {
                         Ok(b) => Ok(Value::Bytes(b))
                         Err(e) => Err(e)
                       }
+                    }
                     _ =>
                       Err(
                         NoSuchOverload(
@@ -1023,16 +1144,10 @@ fn EvalState::eval_call(
         (_, Some(b)) => return Ok(Value::Unknown(b))
         _ => ()
       }
-      // Extra regex cost proportional to input length.
-      if name == "matches" {
-        match rv {
-          Value::String(s) => {
-            let extra = (s.length() / 4 + 4).to_int64()
-            match self.charge(extra) {
-              Ok(_) => ()
-              Err(e) => return Err(e)
-            }
-          }
+      if name == "matches" && vals.length() == 1 {
+        match (rv, vals[0]) {
+          (Value::String(s), Value::String(pat)) =>
+            return self.match_regex_cached(pat, s)
           _ => ()
         }
       }
@@ -1051,22 +1166,8 @@ fn EvalState::eval_call(
         "size" if vals.length() == 1 => eval_size(vals[0])
         "matches" if vals.length() == 2 =>
           match (vals[0], vals[1]) {
-            (Value::String(s), Value::String(pat)) => {
-              let extra = (s.length() / 4 + 4).to_int64()
-              match self.charge(extra) {
-                Ok(_) => ()
-                Err(e) => return Err(e)
-              }
-              match @regex.is_match(pat, s) {
-                Ok(m) => Ok(Value::Bool(m))
-                Err(e) =>
-                  Err(
-                    InvalidArgument(
-                      "invalid regex in matches(): \{Debug::to_repr(e).to_string()}",
-                    ),
-                  )
-              }
-            }
+            (Value::String(s), Value::String(pat)) =>
+              self.match_regex_cached(pat, s)
             _ => Err(NoSuchOverload("matches(string, string) type mismatch"))
           }
         "int" if vals.length() == 1 => eval_convert_int(vals[0])
@@ -1220,79 +1321,83 @@ fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? 
       }
       Some(@ast.Expr::new(id, @ast.ExprKind::List(elems), span))
     }
+    Value::Map(entries) => {
+      let out : Array[(@ast.Expr, @ast.Expr)] = []
+      for pair in entries {
+        let ke = match value_to_literal_expr(pair.0.to_value(), id, span) {
+          Some(e) => e
+          None => return None
+        }
+        let ve = match value_to_literal_expr(pair.1, id, span) {
+          Some(e) => e
+          None => return None
+        }
+        out.push((ke, ve))
+      }
+      Some(@ast.Expr::new(id, @ast.ExprKind::Map(out), span))
+    }
     _ => None
   }
 }
 
 ///|
-/// Simplifies an AST expression under a partial `Activation` into a minimal residual AST
-/// by replacing resolved subtrees with concrete literals and pruning Kleene/ternary branches.
-fn prune_residual(
-  activation : Activation,
-  limits : EvalLimits,
-  expr : @ast.Expr,
-) -> @ast.Expr {
-  let probe = EvalState::new(activation, limits, true)
-  match probe.eval_expr(expr) {
-    Ok(Value::Unknown(_)) => ()
-    Ok(concrete) =>
+/// Single-pass O(N) residual AST pruner powered by memoized partial-evaluation node results.
+/// Never allocates fresh `EvalState` instances, never resets cost budgets, and never swallows errors.
+fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
+  match self.node_vals.get(expr.id) {
+    Some(Ok(Value::Unknown(_))) => ()
+    Some(Ok(concrete)) =>
       match value_to_literal_expr(concrete, expr.id, expr.span) {
         Some(lit_expr) => return lit_expr
         None => return expr
       }
-    Err(_) => return expr
+    Some(Err(_)) | None => return expr
   }
   match expr.kind {
-    @ast.Binary(@ast.And, l, r) => {
-      let lv = EvalState::new(activation, limits, true).eval_expr(l)
-      let rv = EvalState::new(activation, limits, true).eval_expr(r)
-      match (lv, rv) {
-        (Ok(Value::Bool(false)), _) | (_, Ok(Value::Bool(false))) =>
+    @ast.Binary(@ast.And, l, r) =>
+      match (self.node_vals.get(l.id), self.node_vals.get(r.id)) {
+        (Some(Ok(Value::Bool(false))), _) | (_, Some(Ok(Value::Bool(false)))) =>
           @ast.Expr::new(
             expr.id,
             @ast.Literal(@ast.Literal::Bool(false)),
             expr.span,
           )
-        (Ok(Value::Bool(true)), _) => prune_residual(activation, limits, r)
-        (_, Ok(Value::Bool(true))) => prune_residual(activation, limits, l)
+        (Some(Ok(Value::Bool(true))), _) => self.prune_from_memo(r)
+        (_, Some(Ok(Value::Bool(true)))) => self.prune_from_memo(l)
         _ =>
           @ast.Expr::new(
             expr.id,
             @ast.Binary(
               @ast.And,
-              prune_residual(activation, limits, l),
-              prune_residual(activation, limits, r),
+              self.prune_from_memo(l),
+              self.prune_from_memo(r),
             ),
             expr.span,
           )
       }
-    }
-    @ast.Binary(@ast.Or, l, r) => {
-      let lv = EvalState::new(activation, limits, true).eval_expr(l)
-      let rv = EvalState::new(activation, limits, true).eval_expr(r)
-      match (lv, rv) {
-        (Ok(Value::Bool(true)), _) | (_, Ok(Value::Bool(true))) =>
+    @ast.Binary(@ast.Or, l, r) =>
+      match (self.node_vals.get(l.id), self.node_vals.get(r.id)) {
+        (Some(Ok(Value::Bool(true))), _) | (_, Some(Ok(Value::Bool(true)))) =>
           @ast.Expr::new(
             expr.id,
             @ast.Literal(@ast.Literal::Bool(true)),
             expr.span,
           )
-        (Ok(Value::Bool(false)), _) => prune_residual(activation, limits, r)
-        (_, Ok(Value::Bool(false))) => prune_residual(activation, limits, l)
+        (Some(Ok(Value::Bool(false))), _) => self.prune_from_memo(r)
+        (_, Some(Ok(Value::Bool(false)))) => self.prune_from_memo(l)
         _ =>
           @ast.Expr::new(
             expr.id,
             @ast.Binary(
               @ast.Or,
-              prune_residual(activation, limits, l),
-              prune_residual(activation, limits, r),
+              self.prune_from_memo(l),
+              self.prune_from_memo(r),
             ),
             expr.span,
           )
       }
-    }
     @ast.Unary(@ast.Not, inner) => {
-      let p = prune_residual(activation, limits, inner)
+      let p = self.prune_from_memo(inner)
       match p.kind {
         @ast.Unary(@ast.Not, inner2) => inner2
         _ => @ast.Expr::new(expr.id, @ast.Unary(@ast.Not, p), expr.span)
@@ -1301,20 +1406,20 @@ fn prune_residual(
     @ast.Unary(op, inner) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Unary(op, prune_residual(activation, limits, inner)),
+        @ast.Unary(op, self.prune_from_memo(inner)),
         expr.span,
       )
     @ast.Ternary(c, t, f) =>
-      match EvalState::new(activation, limits, true).eval_expr(c) {
-        Ok(Value::Bool(true)) => prune_residual(activation, limits, t)
-        Ok(Value::Bool(false)) => prune_residual(activation, limits, f)
+      match self.node_vals.get(c.id) {
+        Some(Ok(Value::Bool(true))) => self.prune_from_memo(t)
+        Some(Ok(Value::Bool(false))) => self.prune_from_memo(f)
         _ =>
           @ast.Expr::new(
             expr.id,
             @ast.Ternary(
-              prune_residual(activation, limits, c),
-              prune_residual(activation, limits, t),
-              prune_residual(activation, limits, f),
+              self.prune_from_memo(c),
+              self.prune_from_memo(t),
+              self.prune_from_memo(f),
             ),
             expr.span,
           )
@@ -1322,26 +1427,19 @@ fn prune_residual(
     @ast.Binary(op, l, r) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Binary(
-          op,
-          prune_residual(activation, limits, l),
-          prune_residual(activation, limits, r),
-        ),
+        @ast.Binary(op, self.prune_from_memo(l), self.prune_from_memo(r)),
         expr.span,
       )
     @ast.Select(t, field, test_only) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Select(prune_residual(activation, limits, t), field, test_only),
+        @ast.Select(self.prune_from_memo(t), field, test_only),
         expr.span,
       )
     @ast.Index(t, idx) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Index(
-          prune_residual(activation, limits, t),
-          prune_residual(activation, limits, idx),
-        ),
+        @ast.Index(self.prune_from_memo(t), self.prune_from_memo(idx)),
         expr.span,
       )
     @ast.Call(recv_opt, name, args) => {
@@ -1350,7 +1448,7 @@ fn prune_residual(
           match r.kind {
             @ast.Ident("math") | @ast.Ident("base64") | @ast.Ident("strings") =>
               Some(r)
-            _ => Some(prune_residual(activation, limits, r))
+            _ => Some(self.prune_from_memo(r))
           }
         None => None
       }
@@ -1359,7 +1457,7 @@ fn prune_residual(
         @ast.Call(
           pruned_recv,
           name,
-          args.map(fn(a) { prune_residual(activation, limits, a) }),
+          args.map(fn(a) { self.prune_from_memo(a) }),
         ),
         expr.span,
       )
@@ -1367,9 +1465,7 @@ fn prune_residual(
     @ast.List(elems) =>
       @ast.Expr::new(
         expr.id,
-        @ast.ExprKind::List(
-          elems.map(fn(e) { prune_residual(activation, limits, e) }),
-        ),
+        @ast.ExprKind::List(elems.map(fn(e) { self.prune_from_memo(e) })),
         expr.span,
       )
     @ast.Map(entries) =>
@@ -1377,10 +1473,7 @@ fn prune_residual(
         expr.id,
         @ast.ExprKind::Map(
           entries.map(fn(p) {
-            (
-              prune_residual(activation, limits, p.0),
-              prune_residual(activation, limits, p.1),
-            )
+            (self.prune_from_memo(p.0), self.prune_from_memo(p.1))
           }),
         ),
         expr.span,
@@ -1390,7 +1483,7 @@ fn prune_residual(
         expr.id,
         @ast.ExprKind::Struct(
           name,
-          fields.map(fn(p) { (p.0, prune_residual(activation, limits, p.1)) }),
+          fields.map(fn(p) { (p.0, self.prune_from_memo(p.1)) }),
         ),
         expr.span,
       )
@@ -1430,7 +1523,7 @@ pub fn eval_partial(
   match state.eval_expr(expr) {
     Ok(value) => {
       let residual = match value {
-        Value::Unknown(_) => Some(prune_residual(activation, limits, expr))
+        Value::Unknown(_) => Some(state.prune_from_memo(expr))
         _ => None
       }
       Ok({ value, cost_used: state.cost_used, steps: state.steps, residual, })

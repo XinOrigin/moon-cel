@@ -118,8 +118,19 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
       match op {
         @ast.And =>
           match (ol.kind, or_.kind) {
-            (@ast.Literal(@ast.Literal::Bool(false)), _)
-            | (_, @ast.Literal(@ast.Literal::Bool(false))) => {
+            (@ast.Literal(@ast.Literal::Bool(false)), _) if is_definitely_bool(
+                or_,
+              ) => {
+              self.eliminated = self.eliminated + 1
+              return @ast.Expr::new(
+                expr.id,
+                @ast.Literal(@ast.Literal::Bool(false)),
+                expr.span,
+              )
+            }
+            (_, @ast.Literal(@ast.Literal::Bool(false))) if is_definitely_bool(
+                ol,
+              ) => {
               self.eliminated = self.eliminated + 1
               return @ast.Expr::new(
                 expr.id,
@@ -143,8 +154,19 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
           }
         @ast.Or =>
           match (ol.kind, or_.kind) {
-            (@ast.Literal(@ast.Literal::Bool(true)), _)
-            | (_, @ast.Literal(@ast.Literal::Bool(true))) => {
+            (@ast.Literal(@ast.Literal::Bool(true)), _) if is_definitely_bool(
+                or_,
+              ) => {
+              self.eliminated = self.eliminated + 1
+              return @ast.Expr::new(
+                expr.id,
+                @ast.Literal(@ast.Literal::Bool(true)),
+                expr.span,
+              )
+            }
+            (_, @ast.Literal(@ast.Literal::Bool(true))) if is_definitely_bool(
+                ol,
+              ) => {
               self.eliminated = self.eliminated + 1
               return @ast.Expr::new(
                 expr.id,

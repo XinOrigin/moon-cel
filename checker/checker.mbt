@@ -139,11 +139,12 @@ fn unify_types(a : @ast.CelType, b : @ast.CelType) -> @ast.CelType {
   if a == b {
     return a
   }
-  if a == @ast.Dyn || b == @ast.Dyn {
-    return @ast.Dyn
-  }
   match (a, b) {
+    (@ast.List(@ast.Dyn), @ast.List(eb)) => @ast.List(eb)
+    (@ast.List(ea), @ast.List(@ast.Dyn)) => @ast.List(ea)
     (@ast.List(ea), @ast.List(eb)) => @ast.List(unify_types(ea, eb))
+    (@ast.Map(@ast.Dyn, @ast.Dyn), @ast.Map(kb, vb)) => @ast.Map(kb, vb)
+    (@ast.Map(ka, va), @ast.Map(@ast.Dyn, @ast.Dyn)) => @ast.Map(ka, va)
     (@ast.Map(ka, va), @ast.Map(kb, vb)) =>
       @ast.Map(unify_types(ka, kb), unify_types(va, vb))
     _ => @ast.Dyn
@@ -333,9 +334,36 @@ fn CheckerState::check_expr(
                   }
                 }
               }
-            None => if test_only { @ast.Bool } else { @ast.Dyn }
+            None => {
+              if !schema_name.has_prefix("__namespace__.") &&
+                !self.env.allow_undeclared_vars {
+                self.error(
+                  "TYPE_UNKNOWN_SCHEMA",
+                  "unregistered object schema '\{schema_name}'",
+                  expr.span,
+                )
+              }
+              if test_only {
+                @ast.Bool
+              } else {
+                @ast.Dyn
+              }
+            }
           }
-        @ast.Map(_, val_ty) => if test_only { @ast.Bool } else { val_ty }
+        @ast.Map(k_ty, val_ty) => {
+          if k_ty != @ast.String && k_ty != @ast.Dyn {
+            self.error(
+              "TYPE_MISMATCH",
+              "field selection requires string map keys, got map<\{k_ty.display()}, ...>",
+              expr.span,
+            )
+          }
+          if test_only {
+            @ast.Bool
+          } else {
+            val_ty
+          }
+        }
         @ast.Dyn => if test_only { @ast.Bool } else { @ast.Dyn }
         _ => {
           self.error(
@@ -496,7 +524,17 @@ fn CheckerState::check_expr(
       let refined_accu : @ast.CelType = match (accu_ty, step_ty) {
         (@ast.CelType::List(@ast.Dyn), @ast.CelType::List(elem)) =>
           @ast.CelType::List(elem)
-        _ => accu_ty
+        _ => {
+          if !is_assignable(step_ty, accu_ty) &&
+            !is_assignable(accu_ty, step_ty) {
+            self.error(
+              "TYPE_MISMATCH",
+              "comprehension step type \{step_ty.display()} incompatible with accumulator type \{accu_ty.display()}",
+              comp.loop_step.span,
+            )
+          }
+          accu_ty
+        }
       }
       accu_scope[comp.accu_var] = refined_accu
       let res_ty = self.check_expr(comp.result)
@@ -536,7 +574,24 @@ fn CheckerState::check_binary(
       }
       @ast.Bool
     }
-    @ast.Eq | @ast.Ne => @ast.Bool
+    @ast.Eq | @ast.Ne => {
+      let ok_eq = lt == rt ||
+        lt == @ast.Dyn ||
+        rt == @ast.Dyn ||
+        (lt.is_numeric() && rt.is_numeric()) ||
+        (lt == @ast.Null && rt is @ast.Object(_)) ||
+        (rt == @ast.Null && lt is @ast.Object(_)) ||
+        (lt is @ast.List(_) && rt is @ast.List(_)) ||
+        (lt is @ast.Map(_, _) && rt is @ast.Map(_, _))
+      if !ok_eq {
+        self.error(
+          "TYPE_MISMATCH",
+          "operator '\{op.symbol()}' cannot compare \{lt.display()} with \{rt.display()}",
+          span,
+        )
+      }
+      @ast.Bool
+    }
     @ast.Lt | @ast.Le | @ast.Gt | @ast.Ge => {
       if !is_ordered_type(lt) || !is_ordered_type(rt) {
         self.error(
@@ -881,14 +936,115 @@ fn CheckerState::check_call(
           self.validate_const_regex(args[1])
           @ast.Bool
         }
-        "int" if arg_types.length() == 1 => @ast.Int
-        "uint" if arg_types.length() == 1 => @ast.Uint
-        "double" if arg_types.length() == 1 => @ast.Double
-        "string" if arg_types.length() == 1 => @ast.String
-        "bytes" if arg_types.length() == 1 => @ast.Bytes
-        "bool" if arg_types.length() == 1 => @ast.Bool
-        "timestamp" if arg_types.length() == 1 => @ast.Timestamp
-        "duration" if arg_types.length() == 1 => @ast.Duration
+        "int" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Int
+            | @ast.Uint
+            | @ast.Double
+            | @ast.String
+            | @ast.Timestamp
+            | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "int() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Int
+        }
+        "uint" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Uint | @ast.Int | @ast.Double | @ast.String | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "uint() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Uint
+        }
+        "double" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Double | @ast.Int | @ast.Uint | @ast.String | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "double() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Double
+        }
+        "string" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.String
+            | @ast.Bool
+            | @ast.Int
+            | @ast.Uint
+            | @ast.Double
+            | @ast.Bytes
+            | @ast.Timestamp
+            | @ast.Duration
+            | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "string() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.String
+        }
+        "bytes" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Bytes | @ast.String | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "bytes() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Bytes
+        }
+        "bool" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Bool | @ast.String | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "bool() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Bool
+        }
+        "timestamp" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Timestamp | @ast.String | @ast.Int | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "timestamp() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Timestamp
+        }
+        "duration" if arg_types.length() == 1 => {
+          match arg_types[0] {
+            @ast.Duration | @ast.String | @ast.Dyn => ()
+            other =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "duration() does not accept \{other.display()}",
+                span,
+              )
+          }
+          @ast.Duration
+        }
         "type" if arg_types.length() == 1 => @ast.Type
         "dyn" if arg_types.length() == 1 => @ast.Dyn
         "strings.quote" if arg_types.length() == 1 => @ast.String

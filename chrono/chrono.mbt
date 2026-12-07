@@ -218,9 +218,17 @@ pub fn Timestamp::parse(raw : StringView) -> Result[Timestamp, ChronoError] {
   if pos >= len {
     return Err(InvalidTimestamp("missing timezone designator: \{s}"))
   }
-  let tz_offset_secs = match parse_timezone_offset(s[pos:len]) {
-    Ok(off) => off
-    Err(_) => return Err(InvalidTimestamp("invalid timezone offset: \{s}"))
+  let tz_raw = s[pos:len].to_owned()
+  let tz_offset_secs = if tz_raw == "Z" || tz_raw == "z" {
+    0L
+  } else if tz_raw.length() == 6 &&
+    (tz_raw[0].to_int() == 43 || tz_raw[0].to_int() == 45) {
+    match parse_timezone_offset(tz_raw) {
+      Ok(off) => off
+      Err(_) => return Err(InvalidTimestamp("invalid timezone offset: \{s}"))
+    }
+  } else {
+    return Err(InvalidTimestamp("invalid RFC 3339 timezone designator: \{s}"))
   }
   let days = days_from_civil(year, month, day)
   let total_secs = days * 86400L +
@@ -523,7 +531,7 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
         break
       }
       let d = (c - 48).to_int64()
-      if int_val > (max_duration_seconds * 1000L - d) / 10L {
+      if int_val > (9223372036854775807L - d) / 10L {
         return Err(Overflow("duration component overflow: \{s}"))
       }
       int_val = int_val * 10L + d

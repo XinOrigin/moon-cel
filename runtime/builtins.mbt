@@ -190,8 +190,21 @@ pub fn base64_decode(raw : StringView) -> Result[Bytes, RuntimeError] {
   let out = @buffer.Buffer(capacity=end * 3 / 4 + 1)
   let mut bits = 0
   let mut nbits = 0
+  let mut saw_std = false
+  let mut saw_url = false
   for i in 0..<end {
-    match b64_val(s[i].to_int()) {
+    let ch_code = s[i].to_int()
+    if ch_code == 43 || ch_code == 47 {
+      saw_std = true
+    } else if ch_code == 45 || ch_code == 95 {
+      saw_url = true
+    }
+    if saw_std && saw_url {
+      return Err(
+        InvalidArgument("mixed standard and URL-safe base64 alphabets"),
+      )
+    }
+    match b64_val(ch_code) {
       Some(v) => {
         bits = (bits << 6) | v
         nbits = nbits + 6
@@ -778,9 +791,27 @@ fn eval_method_builtin(
           }
           let cs = string_to_chars(s)
           let os = string_to_chars(old)
+          let rep_len = rep.length().to_int64()
+          if os.is_empty() {
+            let max_ins = if limit < 0L {
+              cs.length().to_int64() + 1L
+            } else if limit < cs.length().to_int64() + 1L {
+              limit
+            } else {
+              cs.length().to_int64() + 1L
+            }
+            if cs.length().to_int64() + max_ins * rep_len > 1_048_576L {
+              return Err(
+                CostLimitExceeded(
+                  "string replace() output exceeds 1 MiB safety cap",
+                ),
+              )
+            }
+          }
           let sb = StringBuilder()
           let mut pos = 0
           let mut count = 0L
+          let mut out_len = 0L
           if os.is_empty() {
             // Replace empty string between codepoints per CEL spec
             while pos <= cs.length() {
@@ -804,6 +835,14 @@ fn eval_method_builtin(
             if hit < 0 {
               sb.write_string(chars_to_string(cs, pos, cs.length()))
               break
+            }
+            out_len = out_len + (hit - pos).to_int64() + rep_len
+            if out_len > 1_048_576L {
+              return Err(
+                CostLimitExceeded(
+                  "string replace() output exceeds 1 MiB safety cap",
+                ),
+              )
             }
             sb.write_string(chars_to_string(cs, pos, hit))
             sb.write_string(rep)

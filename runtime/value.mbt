@@ -16,6 +16,24 @@ pub(all) enum RuntimeError {
 }
 
 ///|
+/// Formats a `RuntimeError` into a human-readable diagnostic string.
+pub fn RuntimeError::display(self : RuntimeError) -> String {
+  match self {
+    DivisionByZero(msg) => "division by zero: \{msg}"
+    IntOverflow(msg) => "integer overflow: \{msg}"
+    NoSuchKey(msg) => "no such key: \{msg}"
+    NoSuchField(msg) => "no such field: \{msg}"
+    IndexOutOfBounds(msg) => "index out of bounds: \{msg}"
+    TypeMismatch(msg) => "type mismatch: \{msg}"
+    NoSuchOverload(msg) => "no such overload: \{msg}"
+    UndeclaredIdent(msg) => "undeclared identifier: \{msg}"
+    InvalidArgument(msg) => "invalid argument: \{msg}"
+    CostLimitExceeded(msg) => "cost limit exceeded: \{msg}"
+    DepthLimitExceeded(msg) => "depth limit exceeded: \{msg}"
+  }
+}
+
+///|
 /// Legal CEL map keys (`bool`, `int`, `uint`, `string`).
 #derive(Eq, Debug)
 pub(all) enum MapKey {

@@ -228,3 +228,52 @@ test "hardening: full Kleene truth table across true, false, error, and unknown"
     @runtime.Value::Bool(true),
   )
 }
+
+///|
+test "hardening: red-team audit regressions (regex DoS/ci-class, chrono, base64, kleene typing, checker)" {
+  // 1. Regex empty-group repetition DoS bomb rejected cleanly by step budget!
+  assert_true(@regex.Regex::compile("(((?:){1000}){1000}){1000}") is Err(_))
+  // 2. Regex deep parenthesis nesting rejected cleanly!
+  let mut deep_re = "a"
+  for _ in 0..<150 {
+    deep_re = "(" + deep_re + ")"
+  }
+  assert_true(@regex.Regex::compile(deep_re) is Err(_))
+  // 3. Exact (?i) character-class range matching (no interval inversion or expansion)
+  assert_eq(@regex.is_match("(?i)^[A-_]$", "b"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[A-_]$", "["), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[@-Z]$", "["), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[@-Z]$", "z"), Ok(true))
+  // 4. Valid large nanosecond duration (~11.57 days) no longer falsely overflows
+  let dur = @chrono.Duration::parse("999999999999999ns").unwrap()
+  assert_eq(dur.seconds, 999999L)
+  assert_eq(dur.nanos, 999999999)
+  // 5. Strict RFC 3339 rejects space before Z and non-RFC "UTC" suffix
+  assert_true(@chrono.Timestamp::parse("2026-12-07T00:00:00 Z") is Err(_))
+  assert_true(@chrono.Timestamp::parse("2026-12-07T00:00:00UTC") is Err(_))
+  // 6. Base64 rejects mixing standard (+/) and URL-safe (-_) alphabets
+  assert_true(
+    @moon_cel.compile("base64.decode('ab+_')")
+    .unwrap()
+    .eval(@runtime.Activation::new())
+    is Err(@runtime.InvalidArgument(_)),
+  )
+  // 7. Static type checker catches cross-type equality ("a" == 1) and invalid conversion args (int([1]))
+  assert_true(@moon_cel.compile("'a' == 1") is Err(@moon_cel.TypeErrors(_)))
+  assert_true(@moon_cel.compile("int([1])") is Err(@moon_cel.TypeErrors(_)))
+  // 8. filter() preserves concrete List element type (list<int>, not list<dyn>)
+  let fprog = @moon_cel.compile("[1, 2, 3].filter(x, x > 1)").unwrap()
+  assert_eq(fprog.result_type(), @ast.CelType::List(@ast.CelType::Int))
+  // 9. Runtime Kleene rejects non-bool left operand (1 && false -> TypeMismatch)
+  let raw_bad_and = @moon_cel.parse("1 && false").unwrap()
+  assert_true(
+    @runtime.eval(raw_bad_and, @runtime.Activation::new())
+    is Err(@runtime.TypeMismatch(_)),
+  )
+  // 10. Optimizer does NOT silently swallow `123 && false`
+  let opt_bad = @moon_cel.optimize_ast(@moon_cel.parse("123 && false").unwrap())
+  assert_true(
+    @runtime.eval(opt_bad.expr, @runtime.Activation::new())
+    is Err(@runtime.TypeMismatch(_)),
+  )
+}

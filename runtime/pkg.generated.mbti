@@ -84,6 +84,7 @@ pub(all) enum RuntimeError {
   CostLimitExceeded(String)
   DepthLimitExceeded(String)
 }
+pub fn RuntimeError::display(Self) -> String
 
 #derive(@debug.Debug)
 pub(all) enum Value {

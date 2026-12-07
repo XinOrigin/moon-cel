@@ -56,6 +56,7 @@ priv enum AstNode {
 priv struct Parser {
   chars : Array[Char]
   mut pos : Int32
+  mut depth : Int32
   mut case_insensitive : Bool
   mut dotall : Bool
   mut multiline : Bool
@@ -291,18 +292,30 @@ fn Parser::parse_int_opt(self : Parser) -> Int32? {
 
 ///|
 fn Parser::parse_expr(self : Parser) -> Result[AstNode, RegexError] {
+  self.depth = self.depth + 1
+  if self.depth > 128 {
+    self.depth = self.depth - 1
+    return Err(LimitExceeded("regex group nesting depth exceeded limit (128)"))
+  }
   let branches : Array[AstNode] = []
   match self.parse_concat() {
     Ok(b) => branches.push(b)
-    Err(e) => return Err(e)
+    Err(e) => {
+      self.depth = self.depth - 1
+      return Err(e)
+    }
   }
   while self.peek() == Some(124) {
     self.pos = self.pos + 1
     match self.parse_concat() {
       Ok(b) => branches.push(b)
-      Err(e) => return Err(e)
+      Err(e) => {
+        self.depth = self.depth - 1
+        return Err(e)
+      }
     }
   }
+  self.depth = self.depth - 1
   if branches.length() == 1 {
     Ok(branches[0])
   } else {
@@ -526,6 +539,23 @@ fn Parser::parse_atom(self : Parser) -> Result[AstNode, RegexError] {
 priv struct Compiler {
   insts : Array[NfaInst]
   max_states : Int32
+  mut steps : Int32
+  max_steps : Int32
+  mut depth : Int32
+}
+
+///|
+fn Compiler::tick(self : Compiler) -> Result[Unit, RegexError] {
+  self.steps = self.steps + 1
+  if self.steps > self.max_steps {
+    Err(
+      LimitExceeded(
+        "regex compilation exceeded maximum step budget (\{self.max_steps.to_string()})",
+      ),
+    )
+  } else {
+    Ok(())
+  }
 }
 
 ///|
@@ -548,7 +578,16 @@ fn Compiler::compile_node(
   node : AstNode,
   next_state : Int32,
 ) -> Result[Int32, RegexError] {
-  match node {
+  match self.tick() {
+    Ok(_) => ()
+    Err(e) => return Err(e)
+  }
+  self.depth = self.depth + 1
+  if self.depth > 128 {
+    self.depth = self.depth - 1
+    return Err(LimitExceeded("regex compiler depth exceeded limit (128)"))
+  }
+  let res = match node {
     Empty => Ok(next_state)
     Atom(m) => self.emit(Consume(m, next_state))
     Assert(kind) =>
@@ -628,14 +667,26 @@ fn Compiler::compile_node(
         }
       }
       for _ in 0..<min_rep {
+        match self.tick() {
+          Ok(_) => ()
+          Err(e) => {
+            self.depth = self.depth - 1
+            return Err(e)
+          }
+        }
         cur = match self.compile_node(inner, cur) {
           Ok(s) => s
-          Err(e) => return Err(e)
+          Err(e) => {
+            self.depth = self.depth - 1
+            return Err(e)
+          }
         }
       }
       Ok(cur)
     }
   }
+  self.depth = self.depth - 1
+  res
 }
 
 ///|
@@ -652,6 +703,7 @@ pub fn Regex::compile(
   let parser : Parser = {
     chars,
     pos: 0,
+    depth: 0,
     case_insensitive: false,
     dotall: false,
     multiline: false,
@@ -663,7 +715,13 @@ pub fn Regex::compile(
   if parser.pos < chars.length() {
     return Err(InvalidSyntax("unexpected ')' in regex"))
   }
-  let comp : Compiler = { insts: [Match], max_states, }
+  let comp : Compiler = {
+    insts: [Match],
+    max_states,
+    steps: 0,
+    max_steps: max_states * 4,
+    depth: 0,
+  }
   let start = match comp.compile_node(ast, 0) {
     Ok(s) => s
     Err(e) => return Err(e)
@@ -682,17 +740,21 @@ fn matches_char(m : CharMatcher, code : Int32) -> Bool {
         code == target
       }
     Class(negated, ranges, ci) => {
-      let c_norm = if ci { ascii_lower(code) } else { code }
+      let alt_code = if ci {
+        if code >= 65 && code <= 90 {
+          code + 32
+        } else if code >= 97 && code <= 122 {
+          code - 32
+        } else {
+          code
+        }
+      } else {
+        code
+      }
       let mut hit = false
       for r in ranges {
-        if ci {
-          let lo = ascii_lower(r.0)
-          let hi = ascii_lower(r.1)
-          if (c_norm >= lo && c_norm <= hi) || (code >= r.0 && code <= r.1) {
-            hit = true
-            break
-          }
-        } else if code >= r.0 && code <= r.1 {
+        if (code >= r.0 && code <= r.1) ||
+          (ci && alt_code >= r.0 && alt_code <= r.1) {
           hit = true
           break
         }
