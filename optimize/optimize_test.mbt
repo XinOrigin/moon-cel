@@ -65,10 +65,10 @@ fn make_repeated_a(n : Int32) -> String {
 ///|
 test "optimize: caps constant-folded string concatenation at 1 MiB" {
   let span = @ast.Span::zero()
-  let half = make_repeated_a(524_288)
-  let half_plus_one = make_repeated_a(524_289)
+  let half = make_repeated_a(262_144)
+  let half_plus_one = make_repeated_a(262_145)
 
-  // Exactly 1 MiB (1_048_576) still folds
+  // Exactly 1 MiB of UTF-16 (524_288 code units) still folds
   let exact_ast = @ast.Expr::new(
     3,
     @ast.Binary(
@@ -81,11 +81,11 @@ test "optimize: caps constant-folded string concatenation at 1 MiB" {
   let o_exact = @optimize.optimize(exact_ast)
   assert_eq(o_exact.stats.folded_nodes, 1)
   match o_exact.expr.kind {
-    @ast.Literal(@ast.Literal::String(s)) => assert_eq(s.length(), 1_048_576)
+    @ast.Literal(@ast.Literal::String(s)) => assert_eq(s.length(), 524_288)
     _ => assert_true(false)
   }
 
-  // Exceeding 1 MiB (1_048_577) MUST NOT fold
+  // Exceeding 1 MiB of UTF-16 (524_289 code units) MUST NOT fold
   let over_ast = @ast.Expr::new(
     6,
     @ast.Binary(
@@ -99,8 +99,8 @@ test "optimize: caps constant-folded string concatenation at 1 MiB" {
   assert_eq(o_over.stats.folded_nodes, 0)
   assert_true(o_over.expr.kind is @ast.Binary(@ast.Add, _, _))
 
-  // Nested tree (400K + 400K) + (400K + 400K): inner pairs fold to 800K, outer 1.6M does not
-  let part = make_repeated_a(400_000)
+  // Nested tree (200K + 200K) + (200K + 200K): inner pairs fold to 400K each, outer 800K does not
+  let part = make_repeated_a(200_000)
   let left = @ast.Expr::new(
     9,
     @ast.Binary(
@@ -123,4 +123,85 @@ test "optimize: caps constant-folded string concatenation at 1 MiB" {
   let o_tree = @optimize.optimize(tree)
   assert_eq(o_tree.stats.folded_nodes, 2)
   assert_true(o_tree.expr.kind is @ast.Binary(@ast.Add, _, _))
+}
+
+///|
+test "optimize: DAG memoization, cumulative 4 MiB cap, depth guard, and id==0 non-aliasing" {
+  let span = @ast.Span::zero()
+
+  // Depth-25 shared e + e string DAG finishes in O(D) with folded_nodes <= 25
+  let mut str_dag = @ast.Expr::new(
+    0,
+    @ast.Literal(@ast.Literal::String("a")),
+    span,
+  )
+  for i in 1..<=25 {
+    str_dag = @ast.Expr::new(i, @ast.Binary(@ast.Add, str_dag, str_dag), span)
+  }
+  let o_str_dag = @optimize.optimize(str_dag)
+  assert_true(o_str_dag.stats.folded_nodes <= 25)
+  assert_eq(o_str_dag.stats.folded_nodes, 19)
+
+  // Depth-25 shared integer DAG folds in O(D)
+  let mut int_dag = @ast.Expr::new(0, @ast.Literal(@ast.Literal::Int(1L)), span)
+  for i in 1..<=25 {
+    int_dag = @ast.Expr::new(i, @ast.Binary(@ast.Add, int_dag, int_dag), span)
+  }
+  let o_int_dag = @optimize.optimize(int_dag)
+  assert_eq(o_int_dag.stats.folded_nodes, 25)
+  match o_int_dag.expr.kind {
+    @ast.Literal(@ast.Literal::Int(v)) => assert_eq(v, 33_554_432L)
+    _ => assert_true(false)
+  }
+
+  // 64 x 16 KiB (8192 UTF-16 code units) chain stops folding at 4 MiB cumulative budget
+  let chunk = make_repeated_a(8_192)
+  let mut chain = @ast.Expr::new(
+    1,
+    @ast.Literal(@ast.Literal::String(chunk)),
+    span,
+  )
+  for i in 2..<=64 {
+    let rhs = @ast.Expr::new(
+      i * 2 + 1,
+      @ast.Literal(@ast.Literal::String(chunk)),
+      span,
+    )
+    chain = @ast.Expr::new(i * 2, @ast.Binary(@ast.Add, chain, rhs), span)
+  }
+  let o_chain = @optimize.optimize(chain)
+  assert_true(o_chain.stats.folded_nodes > 0)
+  assert_true(o_chain.stats.folded_nodes < 63)
+  assert_true(o_chain.expr.kind is @ast.Binary(@ast.Add, _, _))
+
+  // Depth > 128 AST returns safely without stack overflow
+  let mut deep = @ast.Expr::new(0, @ast.Literal(@ast.Literal::Bool(true)), span)
+  for i in 1..<=300 {
+    deep = @ast.Expr::new(i, @ast.Unary(@ast.Not, deep), span)
+  }
+  let o_deep = @optimize.optimize(deep)
+  assert_true(o_deep.stats.folded_nodes <= 128)
+
+  // Distinct nodes sharing expr.id == 0 MUST NOT alias in memo
+  let n1 = @ast.Expr::new(
+    0,
+    @ast.Binary(
+      @ast.Add,
+      @ast.Expr::new(0, @ast.Literal(@ast.Literal::Int(1L)), span),
+      @ast.Expr::new(0, @ast.Literal(@ast.Literal::Int(2L)), span),
+    ),
+    span,
+  )
+  let n2 = @ast.Expr::new(
+    0,
+    @ast.Binary(
+      @ast.Add,
+      @ast.Expr::new(0, @ast.Literal(@ast.Literal::Int(3L)), span),
+      @ast.Expr::new(0, @ast.Literal(@ast.Literal::Int(4L)), span),
+    ),
+    span,
+  )
+  let pair_list = @ast.Expr::new(0, @ast.List([n1, n2]), span)
+  let o_pair = @optimize.optimize(pair_list)
+  assert_eq(o_pair.expr.pretty(), "[3, 7]")
 }

@@ -73,3 +73,50 @@ test "lexer rejects out-of-range \\U80000000..FFFFFFFF and surrogate escapes wit
   )
   assert_eq(ok_hex[1].kind, @lexer.Bytes(b"\xff"))
 }
+
+///|
+test "lexer normalizes CRLF and bare CR in triple-quoted string and bytes literals (A01-004)" {
+  let str_cases = [
+    "\"\"\"a\r\nb\"\"\"", "\"\"\"a\rb\"\"\"", "'''a\r\nb'''", "r\"\"\"a\r\nb\"\"\"",
+    "r'''a\rb'''",
+  ]
+  for src in str_cases {
+    let toks = @lexer.tokenize(src).unwrap()
+    assert_eq(toks[0].kind, @lexer.String("a\nb"))
+  }
+
+  let bytes_cases = [
+    "b\"\"\"a\r\nb\"\"\"", "rb\"\"\"a\rb\"\"\"", "br\"\"\"a\r\nb\"\"\"",
+  ]
+  for src in bytes_cases {
+    let toks = @lexer.tokenize(src).unwrap()
+    assert_eq(toks[0].kind, @lexer.Bytes(b"a\nb"))
+  }
+
+  // Adjacent bare CR followed by CRLF produces two LFs
+  let multi = @lexer.tokenize("\"\"\"a\r\r\nb\"\"\"").unwrap()
+  assert_eq(multi[0].kind, @lexer.String("a\n\nb"))
+
+  // Escaped \r inside non-raw triple-quoted literals preserves literal 0x0d
+  let esc_str = @lexer.tokenize("\"\"\"a\\rb\"\"\"").unwrap()
+  assert_eq(esc_str[0].kind, @lexer.String("a\rb"))
+  let esc_bytes = @lexer.tokenize("b\"\"\"a\\rb\"\"\"").unwrap()
+  assert_eq(esc_bytes[0].kind, @lexer.Bytes(b"a\rb"))
+
+  // Line/column tracking stays consistent across LF, CRLF, and bare CR
+  let lf_toks = @lexer.tokenize("\"\"\"a\nb\"\"\" x").unwrap()
+  let crlf_toks = @lexer.tokenize("\"\"\"a\r\nb\"\"\" x").unwrap()
+  let cr_toks = @lexer.tokenize("\"\"\"a\rb\"\"\" x").unwrap()
+  assert_eq(crlf_toks[1].span.line, lf_toks[1].span.line)
+  assert_eq(crlf_toks[1].span.col, lf_toks[1].span.col)
+  assert_eq(cr_toks[1].span.line, lf_toks[1].span.line)
+  assert_eq(cr_toks[1].span.col, lf_toks[1].span.col)
+
+  // Single-quoted literals still reject unescaped CR / CRLF
+  for bad in ["\"a\rb\"", "\"a\r\nb\"", "r\"a\rb\"", "b\"a\r\nb\""] {
+    match @lexer.tokenize(bad) {
+      Err(d) => assert_eq(d.code, "LEX_UNTERMINATED_STRING")
+      Ok(_) => fail("expected LEX_UNTERMINATED_STRING for single-quoted CR")
+    }
+  }
+}

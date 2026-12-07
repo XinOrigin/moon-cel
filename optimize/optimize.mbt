@@ -15,9 +15,24 @@ pub(all) struct OptimizedExpr {
 }
 
 ///|
+let max_folded_string_units : Int32 = 524_288
+
+///|
+let max_cumulative_folded_units : Int32 = 2_097_152
+
+///|
+let max_opt_depth : Int32 = 128
+
+///|
+let max_opt_visits : Int32 = 65_536
+
+///|
 priv struct OptCtx {
   mut folded : Int32
   mut eliminated : Int32
+  mut folded_str_units : Int32
+  mut visited : Int32
+  memo : Map[Int32, (@ast.Expr, @ast.Expr)]
 }
 
 ///|
@@ -77,11 +92,30 @@ fn checked_mul_i64(a : Int64, b : Int64) -> Int64? {
 }
 
 ///|
-fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
+fn OptCtx::opt(self : OptCtx, expr : @ast.Expr, depth : Int32) -> @ast.Expr {
+  if depth > max_opt_depth || self.visited >= max_opt_visits {
+    return expr
+  }
+  match self.memo.get(expr.id) {
+    Some((orig, cached)) if physical_equal(orig, expr) => return cached
+    _ => ()
+  }
+  self.visited = self.visited + 1
+  let out = self.opt_inner(expr, depth + 1)
+  self.memo[expr.id] = (expr, out)
+  out
+}
+
+///|
+fn OptCtx::opt_inner(
+  self : OptCtx,
+  expr : @ast.Expr,
+  depth : Int32,
+) -> @ast.Expr {
   match expr.kind {
     @ast.Literal(_) | @ast.Ident(_) => expr
     @ast.Unary(op, inner) => {
-      let o = self.opt(inner)
+      let o = self.opt(inner, depth)
       match (op, o.kind) {
         (@ast.Not, @ast.Literal(@ast.Literal::Bool(b))) => {
           self.folded = self.folded + 1
@@ -112,8 +146,8 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
       }
     }
     @ast.Binary(op, lhs, rhs) => {
-      let ol = self.opt(lhs)
-      let or_ = self.opt(rhs)
+      let ol = self.opt(lhs, depth)
+      let or_ = self.opt(rhs, depth)
       // Sound Kleene dead-branch elimination
       match op {
         @ast.And =>
@@ -268,8 +302,14 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
           @ast.Add,
           @ast.Literal(@ast.Literal::String(a)),
           @ast.Literal(@ast.Literal::String(b)),
-        ) if a.length() <= 1_048_576 && b.length() <= 1_048_576 - a.length() => {
+        ) if a.length() <= max_folded_string_units &&
+          b.length() <= max_folded_string_units - a.length() &&
+          a.length() + b.length() <=
+          max_cumulative_folded_units - self.folded_str_units => {
           self.folded = self.folded + 1
+          self.folded_str_units = self.folded_str_units +
+            a.length() +
+            b.length()
           return @ast.Expr::new(
             expr.id,
             @ast.Literal(@ast.Literal::String(a + b)),
@@ -377,20 +417,20 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
       @ast.Expr::new(expr.id, @ast.Binary(op, ol, or_), expr.span)
     }
     @ast.Ternary(cond, t, f) => {
-      let oc = self.opt(cond)
+      let oc = self.opt(cond, depth)
       match oc.kind {
         @ast.Literal(@ast.Literal::Bool(true)) => {
           self.eliminated = self.eliminated + 1
-          self.opt(t)
+          self.opt(t, depth)
         }
         @ast.Literal(@ast.Literal::Bool(false)) => {
           self.eliminated = self.eliminated + 1
-          self.opt(f)
+          self.opt(f, depth)
         }
         _ =>
           @ast.Expr::new(
             expr.id,
-            @ast.Ternary(oc, self.opt(t), self.opt(f)),
+            @ast.Ternary(oc, self.opt(t, depth), self.opt(f, depth)),
             expr.span,
           )
       }
@@ -398,69 +438,78 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
     @ast.Select(target, field, test_only) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Select(self.opt(target), field, test_only),
+        @ast.Select(self.opt(target, depth), field, test_only),
         expr.span,
       )
     @ast.SelectOpt(target, field) =>
       @ast.Expr::new(
         expr.id,
-        @ast.SelectOpt(self.opt(target), field),
+        @ast.SelectOpt(self.opt(target, depth), field),
         expr.span,
       )
     @ast.Index(target, idx) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Index(self.opt(target), self.opt(idx)),
+        @ast.Index(self.opt(target, depth), self.opt(idx, depth)),
         expr.span,
       )
     @ast.IndexOpt(target, idx) =>
       @ast.Expr::new(
         expr.id,
-        @ast.IndexOpt(self.opt(target), self.opt(idx)),
+        @ast.IndexOpt(self.opt(target, depth), self.opt(idx, depth)),
         expr.span,
       )
     @ast.List(elems) =>
       @ast.Expr::new(
         expr.id,
-        @ast.List(elems.map(fn(e) { self.opt(e) })),
+        @ast.List(elems.map(fn(e) { self.opt(e, depth) })),
         expr.span,
       )
     @ast.OptList(elems) =>
       @ast.Expr::new(
         expr.id,
-        @ast.OptList(elems.map(fn(p) { (p.0, self.opt(p.1)) })),
+        @ast.OptList(elems.map(fn(p) { (p.0, self.opt(p.1, depth)) })),
         expr.span,
       )
     @ast.Map(entries) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Map(entries.map(fn(p) { (self.opt(p.0), self.opt(p.1)) })),
+        @ast.Map(
+          entries.map(fn(p) { (self.opt(p.0, depth), self.opt(p.1, depth)) }),
+        ),
         expr.span,
       )
     @ast.OptMap(entries) =>
       @ast.Expr::new(
         expr.id,
-        @ast.OptMap(entries.map(fn(p) { (p.0, self.opt(p.1), self.opt(p.2)) })),
+        @ast.OptMap(
+          entries.map(fn(p) {
+            (p.0, self.opt(p.1, depth), self.opt(p.2, depth))
+          }),
+        ),
         expr.span,
       )
     @ast.Struct(name, fields) =>
       @ast.Expr::new(
         expr.id,
-        @ast.Struct(name, fields.map(fn(p) { (p.0, self.opt(p.1)) })),
+        @ast.Struct(name, fields.map(fn(p) { (p.0, self.opt(p.1, depth)) })),
         expr.span,
       )
     @ast.OptStruct(name, fields) =>
       @ast.Expr::new(
         expr.id,
-        @ast.OptStruct(name, fields.map(fn(p) { (p.0, p.1, self.opt(p.2)) })),
+        @ast.OptStruct(
+          name,
+          fields.map(fn(p) { (p.0, p.1, self.opt(p.2, depth)) }),
+        ),
         expr.span,
       )
     @ast.Call(recv_opt, name, args) => {
       let o_recv = match recv_opt {
-        Some(r) => Some(self.opt(r))
+        Some(r) => Some(self.opt(r, depth))
         None => None
       }
-      let o_args = args.map(fn(a) { self.opt(a) })
+      let o_args = args.map(fn(a) { self.opt(a, depth) })
       match (o_recv, name) {
         (Some(r), "contains") if o_args.length() == 1 =>
           match (r.kind, o_args[0].kind) {
@@ -516,12 +565,12 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
         expr.id,
         @ast.Comprehension({
           iter_var: c.iter_var,
-          iter_range: self.opt(c.iter_range),
+          iter_range: self.opt(c.iter_range, depth),
           accu_var: c.accu_var,
-          accu_init: self.opt(c.accu_init),
-          loop_condition: self.opt(c.loop_condition),
-          loop_step: self.opt(c.loop_step),
-          result: self.opt(c.result),
+          accu_init: self.opt(c.accu_init, depth),
+          loop_condition: self.opt(c.loop_condition, depth),
+          loop_step: self.opt(c.loop_step, depth),
+          result: self.opt(c.result, depth),
         }),
         expr.span,
       )
@@ -531,12 +580,12 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
         @ast.Comprehension2({
           iter_var: c.iter_var,
           iter_var2: c.iter_var2,
-          iter_range: self.opt(c.iter_range),
+          iter_range: self.opt(c.iter_range, depth),
           accu_var: c.accu_var,
-          accu_init: self.opt(c.accu_init),
-          loop_condition: self.opt(c.loop_condition),
-          loop_step: self.opt(c.loop_step),
-          result: self.opt(c.result),
+          accu_init: self.opt(c.accu_init, depth),
+          loop_condition: self.opt(c.loop_condition, depth),
+          loop_step: self.opt(c.loop_step, depth),
+          result: self.opt(c.result, depth),
         }),
         expr.span,
       )
@@ -547,8 +596,14 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
 /// Optimizes a CEL AST using semantically sound constant folding and
 /// Kleene dead-branch elimination without swallowing runtime overflow/division errors.
 pub fn optimize(expr : @ast.Expr) -> OptimizedExpr {
-  let ctx : OptCtx = { folded: 0, eliminated: 0, }
-  let optimized = ctx.opt(expr)
+  let ctx : OptCtx = {
+    folded: 0,
+    eliminated: 0,
+    folded_str_units: 0,
+    visited: 0,
+    memo: Map([]),
+  }
+  let optimized = ctx.opt(expr, 0)
   {
     expr: optimized,
     stats: { folded_nodes: ctx.folded, eliminated_branches: ctx.eliminated, },

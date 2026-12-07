@@ -82,13 +82,27 @@ pub fn type_env(allow_undeclared_vars? : Bool) -> @checker.TypeEnv
 
 pub fn val_as_bool(@runtime.Value) -> Bool?
 
+pub fn val_as_bytes(@runtime.Value) -> Bytes?
+
 pub fn val_as_double(@runtime.Value) -> Double?
+
+pub fn val_as_duration(@runtime.Value) -> @chrono.Duration?
 
 pub fn val_as_int(@runtime.Value) -> Int64?
 
 pub fn val_as_list(@runtime.Value) -> Array[@runtime.Value]?
 
+pub fn val_as_map(@runtime.Value) -> Array[(@runtime.MapKey, @runtime.Value)]?
+
+pub fn val_as_object(@runtime.Value) -> (String, Array[(String, @runtime.Value)])?
+
+pub fn val_as_optional(@runtime.Value) -> @runtime.Value??
+
 pub fn val_as_string(@runtime.Value) -> String?
+
+pub fn val_as_timestamp(@runtime.Value) -> @chrono.Timestamp?
+
+pub fn val_as_type(@runtime.Value) -> @ast.CelType?
 
 pub fn val_as_uint(@runtime.Value) -> UInt64?
 
@@ -103,6 +117,8 @@ pub fn val_double(Double) -> @runtime.Value
 pub fn val_duration(@chrono.Duration) -> @runtime.Value
 
 pub fn val_int(Int64) -> @runtime.Value
+
+pub fn val_is_null(@runtime.Value) -> Bool
 
 pub fn val_list(Array[@runtime.Value]) -> @runtime.Value
 
@@ -185,6 +201,10 @@ pub using @runtime {type MapKey}
 pub using @checker {type ObjectSchema}
 
 pub using @optimize {type OptimizeStats}
+
+pub using @optimize {type OptimizedExpr}
+
+pub using @regex {type RegexError}
 
 pub using @runtime {type RuntimeError}
 

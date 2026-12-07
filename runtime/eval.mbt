@@ -168,15 +168,17 @@ fn strings_quote(s : String) -> String {
 }
 
 ///|
-fn expr_opt_root_and_dotted_path(expr : @ast.Expr) -> (String, String)? {
+fn expr_opt_root_and_dotted_path(expr : @ast.Expr) -> (String, String, Bool)? {
   match expr.kind {
     @ast.Ident(name) => {
+      let root_qualified = name.has_prefix(".")
       let clean = strip_leading_dot(name)
-      Some((clean, clean))
+      Some((clean, clean, root_qualified))
     }
     @ast.Select(target, field, false) | @ast.SelectOpt(target, field) =>
       match expr_opt_root_and_dotted_path(target) {
-        Some((root, prefix)) => Some((root, prefix + "." + field))
+        Some((root, prefix, root_qualified)) =>
+          Some((root, prefix + "." + field, root_qualified))
         None => None
       }
     _ => None
@@ -184,15 +186,17 @@ fn expr_opt_root_and_dotted_path(expr : @ast.Expr) -> (String, String)? {
 }
 
 ///|
-fn expr_root_and_dotted_path(expr : @ast.Expr) -> (String, String)? {
+fn expr_root_and_dotted_path(expr : @ast.Expr) -> (String, String, Bool)? {
   match expr.kind {
     @ast.Ident(name) => {
+      let root_qualified = name.has_prefix(".")
       let clean = strip_leading_dot(name)
-      Some((clean, clean))
+      Some((clean, clean, root_qualified))
     }
     @ast.Select(target, field, false) =>
       match expr_root_and_dotted_path(target) {
-        Some((root, prefix)) => Some((root, prefix + "." + field))
+        Some((root, prefix, root_qualified)) =>
+          Some((root, prefix + "." + field, root_qualified))
         None => None
       }
     _ => None
@@ -383,6 +387,26 @@ fn EvalState::cel_eq_metered(
       )
     }
     match (x, y) {
+      (Value::String(sx), Value::String(sy)) => {
+        let extra = (sx.length().to_int64() + sy.length().to_int64()) / 20L
+        if extra > 0L {
+          match st.charge(extra) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+        }
+        Ok(sx == sy)
+      }
+      (Value::Bytes(bx), Value::Bytes(by)) => {
+        let extra = (bx.length().to_int64() + by.length().to_int64()) / 20L
+        if extra > 0L {
+          match st.charge(extra) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+        }
+        Ok(bx == by)
+      }
       (Value::Optional(None), Value::Optional(None)) => Ok(true)
       (Value::Optional(Some(ix)), Value::Optional(Some(iy))) =>
         go(st, ix, iy, depth + 1)
@@ -409,7 +433,12 @@ fn EvalState::cel_eq_metered(
         }
         let step_cost = (ys.length() / 4 + 1).to_int64()
         for pair in xs {
-          match st.charge(step_cost) {
+          let key_cost = match pair.0 {
+            MapKey::String(ks) =>
+              ks.length().to_int64() * ys.length().to_int64() / 20L
+            _ => 0L
+          }
+          match st.charge(step_cost + key_cost) {
             Ok(_) => ()
             Err(e) => return Err(e)
           }
@@ -431,7 +460,12 @@ fn EvalState::cel_eq_metered(
         }
         let step_cost = (ys.length() / 4 + 1).to_int64()
         for pair in xs {
-          match st.charge(step_cost) {
+          let key_cost = match pair.0 {
+            MapKey::String(ks) =>
+              ks.length().to_int64() * ys.length().to_int64() / 20L
+            _ => 0L
+          }
+          match st.charge(step_cost + key_cost) {
             Ok(_) => ()
             Err(e) => return Err(e)
           }
@@ -451,6 +485,28 @@ fn EvalState::cel_eq_metered(
     }
   }
   go(self, a, b, 0)
+}
+
+///|
+fn EvalState::cel_compare_metered(
+  self : EvalState,
+  a : Value,
+  b : Value,
+) -> Result[Int32?, RuntimeError] {
+  let extra = match (a, b) {
+    (Value::String(x), Value::String(y)) =>
+      (x.length().to_int64() + y.length().to_int64()) / 20L
+    (Value::Bytes(x), Value::Bytes(y)) =>
+      (x.length().to_int64() + y.length().to_int64()) / 20L
+    _ => 0L
+  }
+  if extra > 0L {
+    match self.charge(extra) {
+      Ok(_) => ()
+      Err(e) => return Err(e)
+    }
+  }
+  cel_compare(a, b)
 }
 
 ///|
@@ -476,6 +532,8 @@ fn EvalState::same_value_types_metered(
       return Ok(false)
     }
     match (x, y) {
+      (Value::Double(dx), Value::Double(dy)) =>
+        Ok(is_neg_double(dx) == is_neg_double(dy))
       (Value::Optional(Some(ix)), Value::Optional(Some(iy))) =>
         go(st, ix, iy, depth + 1)
       (Value::List(xs), Value::List(ys)) => {
@@ -568,13 +626,104 @@ fn EvalState::lookup_local(
 }
 
 ///|
-fn EvalState::is_extension_namespace(self : EvalState, name : String) -> Bool {
-  match name {
-    "math" | "base64" | "strings" | "optional" | "sets" | "lists" =>
-      self.lookup_local(name) is None &&
-      !self.activation.vars.contains(name) &&
-      !self.is_unknown_path(name)
+fn is_known_extension_method(
+  ns : String,
+  method_name : String,
+  arity : Int32,
+) -> Bool {
+  match ns {
+    "math" =>
+      match method_name {
+        "greatest" | "least" => arity >= 1
+        "abs"
+        | "sign"
+        | "ceil"
+        | "floor"
+        | "round"
+        | "trunc"
+        | "isInf"
+        | "isNaN"
+        | "isFinite"
+        | "bitNot" => arity == 1
+        "bitAnd" | "bitOr" | "bitXor" | "bitShiftLeft" | "bitShiftRight" =>
+          arity == 2
+        _ => false
+      }
+    "base64" =>
+      (method_name == "encode" || method_name == "decode") && arity == 1
+    "strings" => method_name == "quote" && arity == 1
+    "optional" =>
+      match method_name {
+        "of" | "ofNonZeroValue" => arity == 1
+        "none" => arity == 0
+        _ => false
+      }
+    "sets" =>
+      match method_name {
+        "contains" | "equivalent" | "intersects" => arity == 2
+        _ => false
+      }
+    "lists" => method_name == "range" && arity == 1
     _ => false
+  }
+}
+
+///|
+fn EvalState::is_extension_namespace_call(
+  self : EvalState,
+  raw_ns : String,
+  method_name : String,
+  arity : Int32,
+) -> Bool {
+  let root_qualified = raw_ns.has_prefix(".")
+  let ns = strip_leading_dot(raw_ns)
+  if !is_known_extension_method(ns, method_name, arity) {
+    return false
+  }
+  root_qualified || self.lookup_local(ns) is None
+}
+
+///|
+fn EvalState::eval_math_ext_metered(
+  self : EvalState,
+  name : String,
+  args : Array[Value],
+) -> Result[Value, RuntimeError] {
+  match name {
+    "greatest" | "least" => {
+      let items : Array[Value] = if args.length() == 1 {
+        match args[0] {
+          Value::List(xs) => xs
+          other => [other]
+        }
+      } else {
+        args
+      }
+      if items.is_empty() {
+        return Err(InvalidArgument("math.\{name}() requires non-empty input"))
+      }
+      let extra = (items.length() / 4).to_int64()
+      if extra > 0L {
+        match self.charge(extra) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
+      }
+      let mut best = items[0]
+      for i in 1..<items.length() {
+        let cur = items[i]
+        match self.cel_compare_metered(cur, best) {
+          Ok(Some(c)) =>
+            if (name == "greatest" && c > 0) || (name == "least" && c < 0) {
+              best = cur
+            }
+          Ok(None) => return Ok(Value::Double(@double.not_a_number))
+          Err(e) => return Err(e)
+        }
+      }
+      Ok(best)
+    }
+    _ => eval_math_ext(name, args)
   }
 }
 
@@ -616,22 +765,24 @@ fn EvalState::eval_expr_inner(
         @ast.Literal::Bytes(b) => Ok(Value::Bytes(b))
       }
     @ast.Ident(raw_name) => {
+      let root_qualified = raw_name.has_prefix(".")
       let name = strip_leading_dot(raw_name)
-      match self.lookup_local(name) {
-        Some(v) => v
-        None => {
-          if self.is_unknown_path(name) {
-            return Ok(Value::Unknown([name]))
-          }
-          match self.activation.vars.get(name) {
-            Some(v) => Ok(v)
-            None =>
-              match builtin_type_ident(name) {
-                Some(ty) => Ok(Value::Type(ty))
-                None => Err(UndeclaredIdent("undeclared identifier '\{name}'"))
-              }
-          }
+      if !root_qualified {
+        match self.lookup_local(name) {
+          Some(v) => return v
+          None => ()
         }
+      }
+      if self.is_unknown_path(name) {
+        return Ok(Value::Unknown([name]))
+      }
+      match self.activation.vars.get(name) {
+        Some(v) => Ok(v)
+        None =>
+          match builtin_type_ident(name) {
+            Some(ty) => Ok(Value::Type(ty))
+            None => Err(UndeclaredIdent("undeclared identifier '\{name}'"))
+          }
       }
     }
     @ast.Unary(op, inner) => {
@@ -776,7 +927,8 @@ fn EvalState::eval_expr_inner(
       // Longest-prefix qualified identifier & well-known type resolution
       if !test_only {
         match expr_root_and_dotted_path(expr) {
-          Some((root, full_path)) if self.lookup_local(root) is None => {
+          Some((root, full_path, root_qualified)) if root_qualified ||
+            self.lookup_local(root) is None => {
             if self.is_unknown_path(full_path) {
               return Ok(Value::Unknown([full_path]))
             }
@@ -784,9 +936,11 @@ fn EvalState::eval_expr_inner(
               Some(v) => return Ok(v)
               None => ()
             }
-            match well_known_type_ident(full_path) {
-              Some(ty) => return Ok(Value::Type(ty))
-              None => ()
+            if !self.activation.vars.contains(root) {
+              match well_known_type_ident(full_path) {
+                Some(ty) => return Ok(Value::Type(ty))
+                None => ()
+              }
             }
           }
           _ => ()
@@ -794,7 +948,8 @@ fn EvalState::eval_expr_inner(
       }
       if self.partial && !self.activation.unknowns.is_empty() {
         match expr_opt_root_and_dotted_path(target) {
-          Some((root, prefix)) if self.lookup_local(root) is None => {
+          Some((root, prefix, root_qualified)) if root_qualified ||
+            self.lookup_local(root) is None => {
             let full_path = prefix + "." + field
             if self.is_unknown_path(full_path) {
               return Ok(Value::Unknown([full_path]))
@@ -861,7 +1016,8 @@ fn EvalState::eval_expr_inner(
     @ast.SelectOpt(target, field) => {
       if self.partial && !self.activation.unknowns.is_empty() {
         match expr_opt_root_and_dotted_path(target) {
-          Some((root, prefix)) if self.lookup_local(root) is None => {
+          Some((root, prefix, root_qualified)) if root_qualified ||
+            self.lookup_local(root) is None => {
             let full_path = prefix + "." + field
             if self.is_unknown_path(full_path) {
               return Ok(Value::Unknown([full_path]))
@@ -1462,10 +1618,6 @@ fn EvalState::eval_binary_concrete(
           ((xs.length() + ys.length()) / 2).to_int64()
         (Value::Map(xs), Value::Map(ys)) =>
           ((xs.length() + ys.length()) / 2).to_int64()
-        (Value::String(a), Value::String(b)) =>
-          ((a.length() + b.length()) / 20).to_int64()
-        (Value::Bytes(a), Value::Bytes(b)) =>
-          ((a.length() + b.length()) / 20).to_int64()
         _ => 0L
       }
       if extra > 0L {
@@ -1538,7 +1690,7 @@ fn EvalState::eval_binary_concrete(
       }
     }
     @ast.Lt | @ast.Le | @ast.Gt | @ast.Ge =>
-      match cel_compare(lv, rv) {
+      match self.cel_compare_metered(lv, rv) {
         Ok(Some(c)) => {
           let b = match op {
             @ast.Lt => c < 0
@@ -1587,7 +1739,12 @@ fn EvalState::eval_binary_concrete(
           }
         }
         Value::Map(entries) => {
-          let extra = (entries.length() / 4).to_int64()
+          let key_cost = match lv {
+            Value::String(ks) =>
+              ks.length().to_int64() * entries.length().to_int64() / 20L
+            _ => 0L
+          }
+          let extra = (entries.length() / 4).to_int64() + key_cost
           if extra > 0L {
             match self.charge(extra) {
               Ok(_) => ()
@@ -1847,197 +2004,215 @@ fn EvalState::eval_call(
       _ => return Err(TypeMismatch("__map_insert__ requires map accumulator"))
     }
   }
-  // Handle extension namespace receiver calls only when NOT shadowed by a declared/local variable.
+  // Handle known extension namespace receiver calls unless shadowed by a local binding
+  // (leading-dot `.ns.fn(...)` bypasses local bindings). Non-extension calls fall through to activation lookup.
   match recv_opt {
     Some(recv) =>
       match recv.kind {
-        @ast.Ident("math") if self.is_extension_namespace("math") => {
-          let (vals, unk) = match self.eval_args(args) {
-            Ok(x) => x
-            Err(e) => return Err(e)
-          }
-          match unk {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None => return eval_math_ext(name, vals)
-          }
-        }
-        @ast.Ident("base64") if self.is_extension_namespace("base64") => {
-          let (vals, unk) = match self.eval_args(args) {
-            Ok(x) => x
-            Err(e) => return Err(e)
-          }
-          match unk {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None =>
-              return match name {
-                "encode" if vals.length() == 1 =>
-                  match vals[0] {
-                    Value::Bytes(b) => {
-                      let extra = (b.length() / 10).to_int64()
-                      if extra > 0L {
-                        match self.charge(extra) {
-                          Ok(_) => ()
-                          Err(e) => return Err(e)
+        @ast.Ident(raw_ns) if self.is_extension_namespace_call(
+            raw_ns,
+            name,
+            args.length(),
+          ) =>
+          match strip_leading_dot(raw_ns) {
+            "math" => {
+              let (vals, unk) = match self.eval_args(args) {
+                Ok(x) => x
+                Err(e) => return Err(e)
+              }
+              match unk {
+                Some(ps) => return Ok(Value::Unknown(ps))
+                None => return self.eval_math_ext_metered(name, vals)
+              }
+            }
+            "base64" => {
+              let (vals, unk) = match self.eval_args(args) {
+                Ok(x) => x
+                Err(e) => return Err(e)
+              }
+              match unk {
+                Some(ps) => return Ok(Value::Unknown(ps))
+                None =>
+                  return match name {
+                    "encode" if vals.length() == 1 =>
+                      match vals[0] {
+                        Value::Bytes(b) => {
+                          let extra = (b.length() / 10).to_int64()
+                          if extra > 0L {
+                            match self.charge(extra) {
+                              Ok(_) => ()
+                              Err(e) => return Err(e)
+                            }
+                          }
+                          Ok(Value::String(base64_encode(b[:])))
                         }
+                        _ =>
+                          Err(
+                            NoSuchOverload(
+                              "base64.encode() expects bytes argument",
+                            ),
+                          )
                       }
-                      Ok(Value::String(base64_encode(b[:])))
-                    }
+                    "decode" if vals.length() == 1 =>
+                      match vals[0] {
+                        Value::String(s) => {
+                          let extra = (s.length() / 10).to_int64()
+                          if extra > 0L {
+                            match self.charge(extra) {
+                              Ok(_) => ()
+                              Err(e) => return Err(e)
+                            }
+                          }
+                          match base64_decode(s) {
+                            Ok(b) => Ok(Value::Bytes(b))
+                            Err(e) => Err(e)
+                          }
+                        }
+                        _ =>
+                          Err(
+                            NoSuchOverload(
+                              "base64.decode() expects string argument",
+                            ),
+                          )
+                      }
                     _ =>
                       Err(
-                        NoSuchOverload("base64.encode() expects bytes argument"),
+                        NoSuchOverload(
+                          "unknown base64 function 'base64.\{name}'",
+                        ),
                       )
                   }
-                "decode" if vals.length() == 1 =>
-                  match vals[0] {
+              }
+            }
+            "strings" => {
+              let (vals, unk) = match self.eval_args(args) {
+                Ok(x) => x
+                Err(e) => return Err(e)
+              }
+              match unk {
+                Some(ps) => return Ok(Value::Unknown(ps))
+                None =>
+                  return match vals[0] {
                     Value::String(s) => {
-                      let extra = (s.length() / 10).to_int64()
+                      let extra = (s.length() / 4).to_int64()
                       if extra > 0L {
                         match self.charge(extra) {
                           Ok(_) => ()
                           Err(e) => return Err(e)
                         }
                       }
-                      match base64_decode(s) {
-                        Ok(b) => Ok(Value::Bytes(b))
-                        Err(e) => Err(e)
-                      }
+                      Ok(Value::String(strings_quote(s)))
                     }
                     _ =>
                       Err(
                         NoSuchOverload(
-                          "base64.decode() expects string argument",
+                          "strings.quote() expects string argument",
                         ),
                       )
                   }
-                _ =>
-                  Err(
-                    NoSuchOverload("unknown base64 function 'base64.\{name}'"),
-                  )
               }
-          }
-        }
-        @ast.Ident("strings") if self.is_extension_namespace("strings") &&
-          name == "quote" &&
-          args.length() == 1 => {
-          let (vals, unk) = match self.eval_args(args) {
-            Ok(x) => x
-            Err(e) => return Err(e)
-          }
-          match unk {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None =>
-              return match vals[0] {
-                Value::String(s) => {
-                  let extra = (s.length() / 10).to_int64()
-                  if extra > 0L {
-                    match self.charge(extra) {
-                      Ok(_) => ()
+            }
+            "optional" => {
+              let (vals, unk) = match self.eval_args(args) {
+                Ok(x) => x
+                Err(e) => return Err(e)
+              }
+              match unk {
+                Some(ps) => return Ok(Value::Unknown(ps))
+                None =>
+                  return match name {
+                    "of" if vals.length() == 1 =>
+                      Ok(Value::Optional(Some(vals[0])))
+                    "ofNonZeroValue" if vals.length() == 1 => {
+                      let is_zero = match vals[0] {
+                        Value::Null => true
+                        Value::Bool(false) => true
+                        Value::Int(0L) => true
+                        Value::Uint(0UL) => true
+                        Value::Double(d) => d == 0.0
+                        Value::String(s) => s.is_empty()
+                        Value::Bytes(b) => b.length() == 0
+                        Value::List(xs) => xs.is_empty()
+                        Value::Map(entries) => entries.is_empty()
+                        Value::Object(_, entries) => entries.is_empty()
+                        Value::Duration(d) => d.seconds == 0L && d.nanos == 0
+                        _ => false
+                      }
+                      if is_zero {
+                        Ok(Value::Optional(None))
+                      } else {
+                        Ok(Value::Optional(Some(vals[0])))
+                      }
+                    }
+                    "none" if vals.is_empty() => Ok(Value::Optional(None))
+                    _ =>
+                      Err(
+                        NoSuchOverload(
+                          "unknown optional function 'optional.\{name}'",
+                        ),
+                      )
+                  }
+              }
+            }
+            "sets" => {
+              let (vals, unk) = match self.eval_args(args) {
+                Ok(x) => x
+                Err(e) => return Err(e)
+              }
+              match unk {
+                Some(ps) => return Ok(Value::Unknown(ps))
+                None => {
+                  for v in vals {
+                    match self.collect_unknowns_checked(v) {
+                      Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+                      Ok(None) => ()
                       Err(e) => return Err(e)
                     }
                   }
-                  Ok(Value::String(strings_quote(s)))
-                }
-                _ =>
-                  Err(NoSuchOverload("strings.quote() expects string argument"))
-              }
-          }
-        }
-        @ast.Ident("optional") if self.is_extension_namespace("optional") => {
-          let (vals, unk) = match self.eval_args(args) {
-            Ok(x) => x
-            Err(e) => return Err(e)
-          }
-          match unk {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None =>
-              return match name {
-                "of" if vals.length() == 1 => Ok(Value::Optional(Some(vals[0])))
-                "ofNonZeroValue" if vals.length() == 1 => {
-                  let is_zero = match vals[0] {
-                    Value::Null => true
-                    Value::Bool(false) => true
-                    Value::Int(0L) => true
-                    Value::Uint(0UL) => true
-                    Value::Double(d) => d == 0.0
-                    Value::String(s) => s.is_empty()
-                    Value::Bytes(b) => b.length() == 0
-                    Value::List(xs) => xs.is_empty()
-                    Value::Map(entries) => entries.is_empty()
-                    Value::Object(_, entries) => entries.is_empty()
-                    Value::Duration(d) => d.seconds == 0L && d.nanos == 0
-                    _ => false
-                  }
-                  if is_zero {
-                    Ok(Value::Optional(None))
-                  } else {
-                    Ok(Value::Optional(Some(vals[0])))
-                  }
-                }
-                "none" if vals.is_empty() => Ok(Value::Optional(None))
-                _ =>
-                  Err(
-                    NoSuchOverload(
-                      "unknown optional function 'optional.\{name}'",
-                    ),
-                  )
-              }
-          }
-        }
-        @ast.Ident("sets") if self.is_extension_namespace("sets") => {
-          let (vals, unk) = match self.eval_args(args) {
-            Ok(x) => x
-            Err(e) => return Err(e)
-          }
-          match unk {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None => {
-              for v in vals {
-                match self.collect_unknowns_checked(v) {
-                  Ok(Some(ps)) => return Ok(Value::Unknown(ps))
-                  Ok(None) => ()
-                  Err(e) => return Err(e)
+                  return self.eval_sets_ext_metered(name, vals)
                 }
               }
-              return self.eval_sets_ext_metered(name, vals)
             }
-          }
-        }
-        @ast.Ident("lists") if self.is_extension_namespace("lists") => {
-          let (vals, unk) = match self.eval_args(args) {
-            Ok(x) => x
-            Err(e) => return Err(e)
-          }
-          match unk {
-            Some(ps) => return Ok(Value::Unknown(ps))
-            None =>
-              return match name {
-                "range" if vals.length() == 1 =>
-                  match vals[0] {
-                    Value::Int(n) =>
-                      if n < 0L || n > 1000000L {
-                        Err(
-                          InvalidArgument(
-                            "lists.range() argument \{n} out of range [0..1000000]",
-                          ),
-                        )
-                      } else {
-                        match self.charge(n) {
-                          Ok(_) => ()
-                          Err(e) => return Err(e)
-                        }
-                        let out : Array[Value] = Array(capacity=n.to_int())
-                        for i in 0..<n.to_int() {
-                          out.push(Value::Int(i.to_int64()))
-                        }
-                        Ok(Value::List(out))
-                      }
-                    _ => Err(NoSuchOverload("lists.range() expects int"))
-                  }
-                _ =>
-                  Err(NoSuchOverload("unknown lists function 'lists.\{name}'"))
+            "lists" => {
+              let (vals, unk) = match self.eval_args(args) {
+                Ok(x) => x
+                Err(e) => return Err(e)
               }
+              match unk {
+                Some(ps) => return Ok(Value::Unknown(ps))
+                None =>
+                  return match name {
+                    "range" if vals.length() == 1 =>
+                      match vals[0] {
+                        Value::Int(n) =>
+                          if n < 0L || n > 1000000L {
+                            Err(
+                              InvalidArgument(
+                                "lists.range() argument \{n} out of range [0..1000000]",
+                              ),
+                            )
+                          } else {
+                            match self.charge(n) {
+                              Ok(_) => ()
+                              Err(e) => return Err(e)
+                            }
+                            let out : Array[Value] = Array(capacity=n.to_int())
+                            for i in 0..<n.to_int() {
+                              out.push(Value::Int(i.to_int64()))
+                            }
+                            Ok(Value::List(out))
+                          }
+                        _ => Err(NoSuchOverload("lists.range() expects int"))
+                      }
+                    _ =>
+                      Err(
+                        NoSuchOverload("unknown lists function 'lists.\{name}'"),
+                      )
+                  }
+              }
+            }
+            _ => ()
           }
-        }
         _ => ()
       }
     None => ()
@@ -2073,13 +2248,52 @@ fn EvalState::eval_call(
           return Ok(v)
         (Value::Optional(None), "orValue") if args.length() == 1 =>
           return self.eval_expr(args[0])
-        (Value::Unknown(ps), "optMap" | "optFlatMap" | "sortBy") =>
+        (Value::Unknown(ps), "optMap" | "optFlatMap" | "sortBy") => {
+          if args.length() == 2 {
+            match args[0].kind {
+              @ast.Ident(s) if !s.has_prefix(".") => ()
+              @ast.Ident(_) =>
+                return Err(
+                  InvalidArgument(
+                    "\{name}() first argument must be a simple identifier",
+                  ),
+                )
+              _ =>
+                return Err(
+                  InvalidArgument(
+                    "\{name}() first argument must be an identifier",
+                  ),
+                )
+            }
+          }
           return Ok(Value::Unknown(ps))
+        }
         (Value::Optional(None), "optMap" | "optFlatMap") if args.length() == 2 =>
-          return Ok(Value::Optional(None))
+          match args[0].kind {
+            @ast.Ident(s) if !s.has_prefix(".") =>
+              return Ok(Value::Optional(None))
+            @ast.Ident(_) =>
+              return Err(
+                InvalidArgument(
+                  "\{name}() first argument must be a simple identifier",
+                ),
+              )
+            _ =>
+              return Err(
+                InvalidArgument(
+                  "\{name}() first argument must be an identifier",
+                ),
+              )
+          }
         (Value::Optional(Some(v)), "optMap") if args.length() == 2 => {
           let var_name = match args[0].kind {
-            @ast.Ident(s) => s
+            @ast.Ident(s) if !s.has_prefix(".") => s
+            @ast.Ident(_) =>
+              return Err(
+                InvalidArgument(
+                  "optMap() first argument must be a simple identifier",
+                ),
+              )
             _ =>
               return Err(
                 InvalidArgument("optMap() first argument must be an identifier"),
@@ -2100,7 +2314,13 @@ fn EvalState::eval_call(
         }
         (Value::Optional(Some(v)), "optFlatMap") if args.length() == 2 => {
           let var_name = match args[0].kind {
-            @ast.Ident(s) => s
+            @ast.Ident(s) if !s.has_prefix(".") => s
+            @ast.Ident(_) =>
+              return Err(
+                InvalidArgument(
+                  "optFlatMap() first argument must be a simple identifier",
+                ),
+              )
             _ =>
               return Err(
                 InvalidArgument(
@@ -2128,17 +2348,23 @@ fn EvalState::eval_call(
           }
         }
         (Value::List(xs), "sortBy") if args.length() == 2 => {
-          match self.collect_unknowns_checked(rv) {
-            Ok(Some(ps)) => return Ok(Value::Unknown(ps))
-            Ok(None) => ()
-            Err(e) => return Err(e)
-          }
           let var_name = match args[0].kind {
-            @ast.Ident(s) => s
+            @ast.Ident(s) if !s.has_prefix(".") => s
+            @ast.Ident(_) =>
+              return Err(
+                InvalidArgument(
+                  "sortBy() first argument must be a simple identifier",
+                ),
+              )
             _ =>
               return Err(
                 InvalidArgument("sortBy() first argument must be an identifier"),
               )
+          }
+          match self.collect_unknowns_checked(rv) {
+            Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+            Ok(None) => ()
+            Err(e) => return Err(e)
           }
           let pairs : Array[(Value, Value)] = []
           let frame : Map[String, Result[Value, RuntimeError]] = Map([])
@@ -2174,7 +2400,7 @@ fn EvalState::eval_call(
             Ok(_) => ()
             Err(e) => return Err(e)
           }
-          return eval_list_sort_pairs(pairs)
+          return self.eval_list_sort_pairs_metered(pairs)
         }
         _ => ()
       }
@@ -2218,6 +2444,96 @@ fn EvalState::eval_call(
               eval_string_format_inner(s, fmt_args, Some(self))
             _ => Err(NoSuchOverload("format() expects list argument"))
           }
+        (Value::String(s), "lowerAscii" | "upperAscii" | "trim") if vals.is_empty() => {
+          let extra = (s.length() / 4).to_int64()
+          if extra > 0L {
+            match self.charge(extra) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
+        }
+        (Value::String(s), "charAt") if vals.length() == 1 =>
+          match vals[0] {
+            Value::Int(_) => {
+              let extra = (s.length() / 4).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+            }
+            _ => ()
+          }
+        (Value::String(s), "substring") if vals.length() == 1 ||
+          vals.length() == 2 =>
+          match vals[0] {
+            Value::Int(_) => {
+              let extra = (s.length() / 4).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+            }
+            _ => ()
+          }
+        (Value::String(s), "indexOf" | "lastIndexOf") if vals.length() == 1 ||
+          vals.length() == 2 =>
+          match vals[0] {
+            Value::String(needle) => {
+              let extra = (s.length().to_int64() + needle.length().to_int64()) /
+                4L +
+                1L
+              match self.charge(extra) {
+                Ok(_) => ()
+                Err(e) => return Err(e)
+              }
+            }
+            _ => ()
+          }
+        (Value::String(s), "contains") if vals.length() == 1 =>
+          match vals[0] {
+            Value::String(sub) => {
+              let extra = (s.length().to_int64() + sub.length().to_int64()) / 4L
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+            }
+            _ => ()
+          }
+        (Value::String(s), "startsWith" | "endsWith") if vals.length() == 1 =>
+          match vals[0] {
+            Value::String(affix) => {
+              let min_len = if s.length() < affix.length() {
+                s.length()
+              } else {
+                affix.length()
+              }
+              let extra = (min_len / 10).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+            }
+            _ => ()
+          }
+        (Value::String(s), "size") if vals.is_empty() => {
+          let extra = (s.length() / 10).to_int64()
+          if extra > 0L {
+            match self.charge(extra) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
+        }
         (Value::String(s), "reverse") if vals.is_empty() => {
           let extra = (s.length() / 4).to_int64()
           if extra > 0L {
@@ -2345,7 +2661,7 @@ fn EvalState::eval_call(
             Ok(_) => ()
             Err(e) => return Err(e)
           }
-          return eval_list_sort(xs)
+          return self.eval_list_sort_metered(xs)
         }
         (Value::List(xs), "join") if vals.length() <= 1 => {
           let sep = if vals.length() == 1 {
@@ -2586,7 +2902,21 @@ fn EvalState::eval_call(
         None => ()
       }
       match name {
-        "size" if vals.length() == 1 => eval_size(vals[0])
+        "size" if vals.length() == 1 => {
+          match vals[0] {
+            Value::String(s) => {
+              let extra = (s.length() / 10).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+            }
+            _ => ()
+          }
+          eval_size(vals[0])
+        }
         "matches" if vals.length() == 2 =>
           match (vals[0], vals[1]) {
             (Value::String(s), Value::String(pat)) =>
@@ -2631,7 +2961,16 @@ fn EvalState::eval_call(
         "dyn" if vals.length() == 1 => Ok(vals[0])
         "strings.quote" if vals.length() == 1 =>
           match vals[0] {
-            Value::String(s) => Ok(Value::String(strings_quote(s)))
+            Value::String(s) => {
+              let extra = (s.length() / 4).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+              Ok(Value::String(strings_quote(s)))
+            }
             _ => Err(NoSuchOverload("strings.quote() expects string"))
           }
         _ =>
@@ -2870,7 +3209,24 @@ fn value_to_literal_expr(
       Some(@ast.Expr::new(id, @ast.Literal(@ast.Literal::Uint(u)), span))
     Value::Double(d) =>
       if d == d && d != @double.infinity && d != @double.neg_infinity {
-        Some(@ast.Expr::new(id, @ast.Literal(@ast.Literal::Double(d)), span))
+        if d == 0.0 && is_neg_double(d) {
+          Some(
+            @ast.Expr::new(
+              id,
+              @ast.Unary(
+                @ast.Neg,
+                @ast.Expr::new(
+                  -1,
+                  @ast.Literal(@ast.Literal::Double(0.0)),
+                  span,
+                ),
+              ),
+              span,
+            ),
+          )
+        } else {
+          Some(@ast.Expr::new(id, @ast.Literal(@ast.Literal::Double(d)), span))
+        }
       } else {
         None
       }
@@ -2913,7 +3269,7 @@ fn value_to_literal_expr(
 fn expr_references_ident(expr : @ast.Expr, name : String) -> Bool {
   match expr.kind {
     @ast.Literal(_) => false
-    @ast.Ident(raw) => strip_leading_dot(raw) == name
+    @ast.Ident(raw) => !raw.has_prefix(".") && raw == name
     @ast.Unary(_, inner)
     | @ast.Select(inner, _, _)
     | @ast.SelectOpt(inner, _) => expr_references_ident(inner, name)
@@ -2935,7 +3291,8 @@ fn expr_references_ident(expr : @ast.Expr, name : String) -> Bool {
         ) &&
         args.length() == 2 {
         match args[0].kind {
-          @ast.Ident(bound) if strip_leading_dot(bound) == name => return false
+          @ast.Ident(bound) if !bound.has_prefix(".") && bound == name =>
+            return false
           @ast.Ident(_) => return expr_references_ident(args[1], name)
           _ => ()
         }
@@ -3160,13 +3517,6 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
             expr.span,
           )
       }
-    @ast.Unary(@ast.Not, inner) => {
-      let p = self.prune_from_memo(inner)
-      match p.kind {
-        @ast.Unary(@ast.Not, inner2) => inner2
-        _ => @ast.Expr::new(expr.id, @ast.Unary(@ast.Not, p), expr.span)
-      }
-    }
     @ast.Unary(op, inner) =>
       @ast.Expr::new(
         expr.id,
@@ -3222,7 +3572,11 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
       let pruned_recv = match recv_opt {
         Some(r) =>
           match r.kind {
-            @ast.Ident(ns) if self.is_extension_namespace(ns) => Some(r)
+            @ast.Ident(raw_ns) if self.is_extension_namespace_call(
+                raw_ns,
+                name,
+                args.length(),
+              ) => Some(r)
             _ => Some(self.prune_from_memo(r))
           }
         None => None

@@ -4,12 +4,13 @@ Zero-cold-start Google CEL policy enforcement at the edge using `@xinorigin/moon
 
 ## How Zero-Cold-Start Works
 
-1. `worker.mjs` uses a static ES module `.wasm` import:
+1. `worker.mjs` uses a static ES module `.wasm` import alongside the pure-Web edge entrypoint (zero `node:*` imports, no `nodejs_compat` flag required):
    ```js
-   import wasmMod from '../../npm/moon_cel_gc.wasm';
-   import { createCelEngine } from '../../npm/index.mjs';
+   import wasmMod from './moon_cel_gc.wasm';
+   import { createCelEngine } from '../../npm/edge.mjs';
    ```
-2. `wrangler.toml` compiles `../../npm/moon_cel_gc.wasm` into a `WebAssembly.Module` at deploy time (`type = "CompiledWasm"`).
+   (In standalone npm projects, import `@xinorigin/moon-cel/edge` and `@xinorigin/moon-cel/moon_cel_gc.wasm`.)
+2. `wrangler.toml` runs a cross-platform `[build]` hook to stage `./moon_cel_gc.wasm` inside the Worker root and compiles it into a `WebAssembly.Module` at deploy time (`type = "CompiledWasm"`).
 3. Inside the isolate, `createCelEngine(wasmMod)` instantiates the pre-compiled `WebAssembly.Module` directly (`0` host imports, no `fetch()`, no runtime `WebAssembly.compile()`), and compiles the CEL guardrail policies once into cached handles.
 
 ## Local Development & Deployment
@@ -24,9 +25,11 @@ npx wrangler deploy
 
 ## Endpoints
 
-- `GET /health`: returns WasmGC engine metadata (`imports_count: 0`, `policies_loaded`).
-- `POST /guardrail` (or `POST /`): evaluates `{ tool, agent, unknowns? }` against cached CEL guardrail policies (or `{ expr, ctx, unknowns }` for ad-hoc CEL evaluation).
-- `POST /mcp`: HTTP JSON-RPC 2.0 MCP endpoint (`initialize`, `tools/call`) returning `-32001 POLICY_BLOCKED` (`403`), `-32002 REQUIRE_HUMAN_APPROVAL` (`428`) with simplified `residual`, or `200` with `cost_used` audit metadata.
+- `GET /health`: returns WasmGC engine metadata (`version: "0.2.1"`, `imports_count: 0`, `policies_loaded`).
+- `POST /guardrail` (or `POST /`): evaluates `{ tool, agent, unknowns? }` against cached CEL guardrail policies, or `{ expr, ctx?, unknowns?, max_cost? }` for ad-hoc CEL evaluation (`max_cost` is server-capped to `[1, 1_000_000]` and payloads over `2 MiB` return HTTP `413`).
+- `POST /mcp`: HTTP JSON-RPC 2.0 MCP endpoint (`initialize`, `ping`, `tools/list`, `tools/call`, and notifications returning HTTP `202`), returning JSON-RPC `-32700` on malformed JSON (`400`), `-32000` on payloads exceeding `2 MiB` (`413`), `-32001 POLICY_BLOCKED` (`403`), `-32002 REQUIRE_HUMAN_APPROVAL` (`428`) with simplified `residual`, or `200` with `cost_used` audit metadata.
+
+> **Security note:** `agent` (REST) and `_meta.agent` / `_meta.unknowns` (MCP) represent authenticated gateway/server context and MUST be populated by your trusted API gateway — never forwarded from untrusted LLM tool arguments. On `/mcp`, untrusted `params.arguments.{agent,tool,unknowns}` and `params.tool` are ignored, and `tool.*` paths are blocked from `unknowns`.
 
 ## Example Requests
 
@@ -37,7 +40,7 @@ curl -sS -X POST http://127.0.0.1:8787/guardrail \
   -H 'Content-Type: application/json' \
   -d '{
     "tool": { "name": "git_diff", "command": "git diff HEAD~1", "estimated_cost_usd": 0.1 },
-    "agent": { "env": "prod", "trust_tier": 3, "allowed_tools": ["git_diff", "deploy_prod"] }
+    "agent": { "env": "prod", "trust_tier": 3, "allowed_tools": ["git_diff", "deploy_prod"], "timestamp": "2026-12-07T14:30:00Z" }
   }'
 ```
 

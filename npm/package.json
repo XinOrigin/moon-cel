@@ -7,13 +7,24 @@
   "types": "./index.d.ts",
   "exports": {
     ".": {
+      "types": "./index.d.ts",
+      "workerd": "./edge.mjs",
+      "worker": "./edge.mjs",
+      "browser": "./edge.mjs",
+      "edge-light": "./edge.mjs",
       "import": "./index.mjs",
-      "types": "./index.d.ts"
+      "default": "./index.mjs"
+    },
+    "./edge": {
+      "types": "./index.d.ts",
+      "import": "./edge.mjs",
+      "default": "./edge.mjs"
     },
     "./moon_cel_gc.wasm": "./moon_cel_gc.wasm"
   },
   "files": [
     "index.mjs",
+    "edge.mjs",
     "index.d.ts",
     "moon_cel_gc.wasm",
     "mcp_guardrail_example.mjs",

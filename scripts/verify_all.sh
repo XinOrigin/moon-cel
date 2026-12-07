@@ -1,8 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+
+if command -v python >/dev/null 2>&1 && python -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+  PY=python
+elif command -v python3 >/dev/null 2>&1 && python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+  PY=python3
+else
+  echo "ERROR: Python >= 3.9 not found" >&2
+  exit 1
+fi
+
 if ! command -v moon >/dev/null 2>&1; then
-  REAL_HOME="$(python3 -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)' 2>/dev/null || echo "${HOME}")"
+  REAL_HOME="$("$PY" -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)' 2>/dev/null || echo "${HOME}")"
   for cand in "${MOON_HOME:-}/bin" "${HOME}/.moon/bin" "${REAL_HOME}/.moon/bin"; do
     if [ -x "${cand}/moon" ]; then
       export PATH="${cand}:$PATH"
@@ -25,11 +37,16 @@ if [ -n "$(git ls-files --others --exclude-standard -- '*.mbti')" ]; then
   exit 1
 fi
 
-echo "=== Strict Check (--deny-warn --target all) ==="
-moon check --deny-warn --target all
+STRICT_WARN_FLAG=(--warn-list '@a')
+if ! moon check --help 2>&1 | grep -q -- '--warn-list'; then
+  STRICT_WARN_FLAG=(--deny-warn)
+fi
 
-echo "=== Strict Tests (--deny-warn --target all: wasm, wasm-gc, js, native) ==="
-moon test --deny-warn --target all
+echo "=== Strict Check (${STRICT_WARN_FLAG[*]} --target all) ==="
+moon check "${STRICT_WARN_FLAG[@]}" --target all
+
+echo "=== Strict Tests (${STRICT_WARN_FLAG[*]} --target all: wasm, wasm-gc, js, native) ==="
+moon test "${STRICT_WARN_FLAG[@]}" --target all
 
 echo "=== CLI Demo (native & js) ==="
 moon run cmd/main --target native
@@ -40,7 +57,7 @@ moon run examples/agent_guardrail --target native
 moon run examples/agent_guardrail --target js
 
 echo "=== Independent Python Differential Oracle ==="
-python3 scripts/verify_oracle.py
+"$PY" scripts/verify_oracle.py
 
 if [ -f npm/test.mjs ] && [ -f npm/moon_cel_gc.wasm ]; then
   echo "=== Standalone Zero-Dep npm WasmGC SDK Test ==="
@@ -54,12 +71,12 @@ fi
 
 if [ -f scripts/conformance/run_conformance.py ]; then
   echo "=== Official google/cel-spec v0.26.0 Conformance Gate (1,771/1,775) ==="
-  python3 scripts/conformance/run_conformance.py
+  "$PY" scripts/conformance/run_conformance.py
 fi
 
 echo "=== Package Archive Hygiene (moon package --list) ==="
 trap 'rm -f pkg-list.txt' EXIT
-moon package --list >pkg-list.txt 2>&1
+moon package --list 2>&1 | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' >pkg-list.txt
 cat pkg-list.txt
 if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_guardrail/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|README\.md$|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
   echo "ERROR: non-package files leaked into moon package"

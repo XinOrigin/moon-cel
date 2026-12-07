@@ -1,12 +1,24 @@
 ///|
+let accu_var_name : String = "@result"
+
+///|
 priv struct Parser {
   tokens : Array[@lexer.Token]
   mut pos : Int32
   mut next_id : Int32
   mut depth : Int32
-  mut chain_depth : Int32
+  heights : Array[Int32]
   max_depth : Int32
   expand_macros : Bool
+}
+
+///|
+fn max_i32(a : Int32, b : Int32) -> Int32 {
+  if a >= b {
+    a
+  } else {
+    b
+  }
 }
 
 ///|
@@ -17,12 +29,107 @@ fn Parser::alloc_id(self : Parser) -> Int32 {
 }
 
 ///|
+fn Parser::height_of(self : Parser, expr : @ast.Expr) -> Int32 {
+  if expr.id >= 0 && expr.id < self.heights.length() {
+    self.heights[expr.id]
+  } else {
+    1
+  }
+}
+
+///|
+fn Parser::compute_height(self : Parser, kind : @ast.ExprKind) -> Int32 {
+  match kind {
+    @ast.Literal(_) | @ast.Ident(_) => 1
+    @ast.Unary(_, inner)
+    | @ast.Select(inner, _, _)
+    | @ast.SelectOpt(inner, _) => 1 + self.height_of(inner)
+    @ast.Binary(_, l, r) | @ast.Index(l, r) | @ast.IndexOpt(l, r) =>
+      1 + max_i32(self.height_of(l), self.height_of(r))
+    @ast.Ternary(c, t, f) =>
+      1 +
+      max_i32(self.height_of(c), max_i32(self.height_of(t), self.height_of(f)))
+    @ast.Call(recv_opt, _, args) => {
+      let mut h : Int32 = match recv_opt {
+        Some(recv) => self.height_of(recv)
+        None => 0
+      }
+      for arg in args {
+        h = max_i32(h, self.height_of(arg))
+      }
+      1 + h
+    }
+    @ast.List(elems) => {
+      let mut h : Int32 = 0
+      for e in elems {
+        h = max_i32(h, self.height_of(e))
+      }
+      1 + h
+    }
+    @ast.OptList(elems) => {
+      let mut h : Int32 = 0
+      for p in elems {
+        h = max_i32(h, self.height_of(p.1))
+      }
+      1 + h
+    }
+    @ast.Map(entries) => {
+      let mut h : Int32 = 0
+      for p in entries {
+        h = max_i32(h, max_i32(self.height_of(p.0), self.height_of(p.1)))
+      }
+      1 + h
+    }
+    @ast.OptMap(entries) => {
+      let mut h : Int32 = 0
+      for p in entries {
+        h = max_i32(h, max_i32(self.height_of(p.1), self.height_of(p.2)))
+      }
+      1 + h
+    }
+    @ast.Struct(_, fields) => {
+      let mut h : Int32 = 0
+      for p in fields {
+        h = max_i32(h, self.height_of(p.1))
+      }
+      1 + h
+    }
+    @ast.OptStruct(_, fields) => {
+      let mut h : Int32 = 0
+      for p in fields {
+        h = max_i32(h, self.height_of(p.2))
+      }
+      1 + h
+    }
+    @ast.Comprehension(c) => {
+      let mut h = self.height_of(c.iter_range)
+      h = max_i32(h, self.height_of(c.accu_init))
+      h = max_i32(h, self.height_of(c.loop_condition))
+      h = max_i32(h, self.height_of(c.loop_step))
+      h = max_i32(h, self.height_of(c.result))
+      1 + h
+    }
+    @ast.Comprehension2(c) => {
+      let mut h = self.height_of(c.iter_range)
+      h = max_i32(h, self.height_of(c.accu_init))
+      h = max_i32(h, self.height_of(c.loop_condition))
+      h = max_i32(h, self.height_of(c.loop_step))
+      h = max_i32(h, self.height_of(c.result))
+      1 + h
+    }
+  }
+}
+
+///|
 fn Parser::mk(
   self : Parser,
   kind : @ast.ExprKind,
   span : @ast.Span,
 ) -> @ast.Expr {
-  @ast.Expr::new(self.alloc_id(), kind, span)
+  let id = self.alloc_id()
+  let h = self.compute_height(kind)
+  self.heights.push(h)
+  @ast.Expr::new(id, kind, span)
 }
 
 ///|
@@ -68,27 +175,22 @@ fn Parser::leave(self : Parser) -> Unit {
 }
 
 ///|
-fn Parser::enter_chain(
+fn Parser::check_height(
   self : Parser,
+  expr : @ast.Expr,
   span : @ast.Span,
-) -> Result[Unit, @ast.Diagnostic] {
-  let limit : Int64 = if self.max_depth <= 0 {
-    0L
-  } else {
-    self.max_depth.to_int64() * 2L
-  }
-  self.chain_depth = self.chain_depth + 1
-  if self.depth.to_int64() + self.chain_depth.to_int64() > limit {
-    self.chain_depth = self.chain_depth - 1
+) -> Result[@ast.Expr, @ast.Diagnostic] {
+  let limit : Int32 = if self.max_depth <= 0 { 0 } else { self.max_depth }
+  if self.height_of(expr) > limit {
     return Err(
       @ast.Diagnostic::new(
         "PARSE_DEPTH_EXCEEDED",
-        "expression chain depth exceeds maximum limit (\{limit.to_string()})",
+        "expression AST height exceeds maximum depth (\{limit.to_string()})",
         span,
       ),
     )
   }
-  Ok(())
+  Ok(expr)
 }
 
 ///|
@@ -112,16 +214,126 @@ fn Parser::expect(
 }
 
 ///|
+fn is_plain_ident_segment(s : String) -> Bool {
+  if s.is_empty() {
+    return false
+  }
+  match s {
+    "as"
+    | "break"
+    | "const"
+    | "continue"
+    | "else"
+    | "for"
+    | "function"
+    | "if"
+    | "import"
+    | "in"
+    | "let"
+    | "loop"
+    | "package"
+    | "namespace"
+    | "return"
+    | "var"
+    | "void"
+    | "while"
+    | "true"
+    | "false"
+    | "null" => return false
+    _ => ()
+  }
+  let mut first = true
+  for ch in s {
+    let c = ch.to_int()
+    let ok_start = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95
+    let ok_cont = ok_start || (c >= 48 && c <= 57)
+    if first {
+      if !ok_start {
+        return false
+      }
+      first = false
+    } else if !ok_cont {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn strip_leading_dot(s : String) -> String {
+  if !s.has_prefix(".") {
+    return s
+  }
+  let sb = StringBuilder()
+  let mut skipped = false
+  for ch in s {
+    if !skipped {
+      skipped = true
+    } else {
+      sb.write_char(ch)
+    }
+  }
+  sb.to_string()
+}
+
+///|
 fn extract_qualified_name(expr : @ast.Expr) -> String? {
   match expr.kind {
-    @ast.Ident(name) => Some(name)
+    @ast.Ident(name) =>
+      if is_plain_ident_segment(strip_leading_dot(name)) {
+        Some(name)
+      } else {
+        None
+      }
     @ast.Select(target, field, false) =>
-      match extract_qualified_name(target) {
-        Some(prefix) => Some(prefix + "." + field)
-        None => None
+      if !is_plain_ident_segment(field) {
+        None
+      } else {
+        match extract_qualified_name(target) {
+          Some(prefix) => Some(prefix + "." + field)
+          None => None
+        }
       }
     _ => None
   }
+}
+
+///|
+fn extract_macro_ident(
+  arg : @ast.Expr,
+  macro_name : String,
+  ordinal : String,
+) -> Result[String, @ast.Diagnostic] {
+  match arg.kind {
+    @ast.Ident(v) if !v.has_prefix(".") && is_plain_ident_segment(v) => Ok(v)
+    _ =>
+      Err(
+        @ast.Diagnostic::new(
+          "MACRO_INVALID_ARGS",
+          "\{macro_name}() \{ordinal} argument must be a simple identifier",
+          arg.span,
+        ),
+      )
+  }
+}
+
+///|
+fn check_distinct_binders(
+  v1 : String,
+  v2 : String,
+  macro_name : String,
+  span : @ast.Span,
+) -> Result[Unit, @ast.Diagnostic] {
+  if v1 == v2 {
+    return Err(
+      @ast.Diagnostic::new(
+        "MACRO_INVALID_ARGS",
+        "\{macro_name}() iteration variables must be distinct (duplicate '\{v1}')",
+        span,
+      ),
+    )
+  }
+  Ok(())
 }
 
 ///|
@@ -166,18 +378,11 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "all() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match extract_macro_ident(args[0], "all", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.Literal(@ast.Bool(true)), span)
       let accu_ref1 = self.mk(@ast.Ident(accu_var), span)
       let loop_condition = self.mk(
@@ -205,16 +410,13 @@ fn Parser::expand_macro(
           ),
         )
       } else {
-        let iter_var2 = match args[1].kind {
-          @ast.Ident(v) => v
-          _ =>
-            return Err(
-              @ast.Diagnostic::new(
-                "MACRO_INVALID_ARGS",
-                "all() second argument must be an identifier",
-                args[1].span,
-              ),
-            )
+        let iter_var2 = match extract_macro_ident(args[1], "all", "second") {
+          Ok(v) => v
+          Err(e) => return Err(e)
+        }
+        match check_distinct_binders(iter_var, iter_var2, "all", args[1].span) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
         }
         let loop_step = self.mk(@ast.Binary(@ast.And, accu_ref2, args[2]), span)
         Ok(
@@ -245,18 +447,11 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "exists() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match extract_macro_ident(args[0], "exists", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.Literal(@ast.Bool(false)), span)
       let accu_ref1 = self.mk(@ast.Ident(accu_var), span)
       let not_accu = self.mk(@ast.Unary(@ast.Not, accu_ref1), span)
@@ -285,16 +480,14 @@ fn Parser::expand_macro(
           ),
         )
       } else {
-        let iter_var2 = match args[1].kind {
-          @ast.Ident(v) => v
-          _ =>
-            return Err(
-              @ast.Diagnostic::new(
-                "MACRO_INVALID_ARGS",
-                "exists() second argument must be an identifier",
-                args[1].span,
-              ),
-            )
+        let iter_var2 = match extract_macro_ident(args[1], "exists", "second") {
+          Ok(v) => v
+          Err(e) => return Err(e)
+        }
+        match
+          check_distinct_binders(iter_var, iter_var2, "exists", args[1].span) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
         }
         let loop_step = self.mk(@ast.Binary(@ast.Or, accu_ref2, args[2]), span)
         Ok(
@@ -326,18 +519,11 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "\{name}() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match extract_macro_ident(args[0], name, "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.Literal(@ast.Int(0L)), span)
       let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
       let accu_plus_one = self.mk(
@@ -382,16 +568,13 @@ fn Parser::expand_macro(
           ),
         )
       } else {
-        let iter_var2 = match args[1].kind {
-          @ast.Ident(v) => v
-          _ =>
-            return Err(
-              @ast.Diagnostic::new(
-                "MACRO_INVALID_ARGS",
-                "\{name}() second argument must be an identifier",
-                args[1].span,
-              ),
-            )
+        let iter_var2 = match extract_macro_ident(args[1], name, "second") {
+          Ok(v) => v
+          Err(e) => return Err(e)
+        }
+        match check_distinct_binders(iter_var, iter_var2, name, args[1].span) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
         }
         let loop_step = self.mk(
           @ast.Ternary(
@@ -429,29 +612,27 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "transformList() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match
+        extract_macro_ident(args[0], "transformList", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let iter_var2 = match args[1].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "transformList() second argument must be an identifier",
-              args[1].span,
-            ),
-          )
+      let iter_var2 = match
+        extract_macro_ident(args[1], "transformList", "second") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      match
+        check_distinct_binders(
+          iter_var,
+          iter_var2,
+          "transformList",
+          args[1].span,
+        ) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.List([]), span)
       let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
       let transform = if args.length() == 3 { args[2] } else { args[3] }
@@ -499,29 +680,27 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "transformMap() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match
+        extract_macro_ident(args[0], "transformMap", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let iter_var2 = match args[1].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "transformMap() second argument must be an identifier",
-              args[1].span,
-            ),
-          )
+      let iter_var2 = match
+        extract_macro_ident(args[1], "transformMap", "second") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      match
+        check_distinct_binders(
+          iter_var,
+          iter_var2,
+          "transformMap",
+          args[1].span,
+        ) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.Map([]), span)
       let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
       let transform = if args.length() == 3 { args[2] } else { args[3] }
@@ -569,18 +748,11 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "map() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match extract_macro_ident(args[0], "map", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.List([]), span)
       let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
       let transform = if args.length() == 2 { args[1] } else { args[2] }
@@ -626,18 +798,11 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let iter_var = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "filter() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let iter_var = match extract_macro_ident(args[0], "filter", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
-      let accu_var = "__result__"
+      let accu_var = accu_var_name
       let accu_init = self.mk(@ast.List([]), span)
       let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
       let appended = self.mk(
@@ -679,16 +844,9 @@ fn Parser::expand_macro(
           ),
         )
       }
-      let var_name = match args[0].kind {
-        @ast.Ident(v) => v
-        _ =>
-          return Err(
-            @ast.Diagnostic::new(
-              "MACRO_INVALID_ARGS",
-              "cel.bind() first argument must be an identifier",
-              args[0].span,
-            ),
-          )
+      let var_name = match extract_macro_ident(args[0], "cel.bind", "first") {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
       // Official cel-spec expansion: 0-iteration comprehension binding `var_name = args[1]` over `args[2]`.
       Ok(
@@ -749,7 +907,10 @@ fn Parser::parse_expr(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
       }
     }
     let span = cond.span.merge(else_branch.span)
-    Ok(self.mk(@ast.Ternary(cond, then_branch, else_branch), span))
+    self.check_height(
+      self.mk(@ast.Ternary(cond, then_branch, else_branch), span),
+      span,
+    )
   } else {
     Ok(cond)
   }
@@ -763,27 +924,19 @@ fn Parser::parse_or(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
-  let saved_chain = self.chain_depth
   while self.peek().kind == @lexer.OrOr {
-    let op_tok = self.advance()
-    match self.enter_chain(op_tok.span) {
-      Ok(_) => ()
-      Err(e) => {
-        self.chain_depth = saved_chain
-        return Err(e)
-      }
-    }
+    ignore(self.advance())
     let rhs = match self.parse_and() {
       Ok(e) => e
-      Err(e) => {
-        self.chain_depth = saved_chain
-        return Err(e)
-      }
+      Err(e) => return Err(e)
     }
     let span = lhs.span.merge(rhs.span)
-    lhs = self.mk(@ast.Binary(@ast.Or, lhs, rhs), span)
+    lhs = match
+      self.check_height(self.mk(@ast.Binary(@ast.Or, lhs, rhs), span), span) {
+      Ok(e) => e
+      Err(e) => return Err(e)
+    }
   }
-  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -793,27 +946,19 @@ fn Parser::parse_and(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
-  let saved_chain = self.chain_depth
   while self.peek().kind == @lexer.AndAnd {
-    let op_tok = self.advance()
-    match self.enter_chain(op_tok.span) {
-      Ok(_) => ()
-      Err(e) => {
-        self.chain_depth = saved_chain
-        return Err(e)
-      }
-    }
+    ignore(self.advance())
     let rhs = match self.parse_relation() {
       Ok(e) => e
-      Err(e) => {
-        self.chain_depth = saved_chain
-        return Err(e)
-      }
+      Err(e) => return Err(e)
     }
     let span = lhs.span.merge(rhs.span)
-    lhs = self.mk(@ast.Binary(@ast.And, lhs, rhs), span)
+    lhs = match
+      self.check_height(self.mk(@ast.Binary(@ast.And, lhs, rhs), span), span) {
+      Ok(e) => e
+      Err(e) => return Err(e)
+    }
   }
-  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -823,7 +968,6 @@ fn Parser::parse_relation(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
-  let saved_chain = self.chain_depth
   while true {
     let op_opt : @ast.BinaryOp? = match self.peek().kind {
       @lexer.EqEq => Some(@ast.Eq)
@@ -838,27 +982,20 @@ fn Parser::parse_relation(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     match op_opt {
       None => break
       Some(op) => {
-        let op_tok = self.advance()
-        match self.enter_chain(op_tok.span) {
-          Ok(_) => ()
-          Err(e) => {
-            self.chain_depth = saved_chain
-            return Err(e)
-          }
-        }
+        ignore(self.advance())
         let rhs = match self.parse_addition() {
           Ok(e) => e
-          Err(e) => {
-            self.chain_depth = saved_chain
-            return Err(e)
-          }
+          Err(e) => return Err(e)
         }
         let span = lhs.span.merge(rhs.span)
-        lhs = self.mk(@ast.Binary(op, lhs, rhs), span)
+        lhs = match
+          self.check_height(self.mk(@ast.Binary(op, lhs, rhs), span), span) {
+          Ok(e) => e
+          Err(e) => return Err(e)
+        }
       }
     }
   }
-  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -868,7 +1005,6 @@ fn Parser::parse_addition(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
-  let saved_chain = self.chain_depth
   while true {
     let op_opt : @ast.BinaryOp? = match self.peek().kind {
       @lexer.Plus => Some(@ast.Add)
@@ -878,27 +1014,20 @@ fn Parser::parse_addition(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     match op_opt {
       None => break
       Some(op) => {
-        let op_tok = self.advance()
-        match self.enter_chain(op_tok.span) {
-          Ok(_) => ()
-          Err(e) => {
-            self.chain_depth = saved_chain
-            return Err(e)
-          }
-        }
+        ignore(self.advance())
         let rhs = match self.parse_multiplication() {
           Ok(e) => e
-          Err(e) => {
-            self.chain_depth = saved_chain
-            return Err(e)
-          }
+          Err(e) => return Err(e)
         }
         let span = lhs.span.merge(rhs.span)
-        lhs = self.mk(@ast.Binary(op, lhs, rhs), span)
+        lhs = match
+          self.check_height(self.mk(@ast.Binary(op, lhs, rhs), span), span) {
+          Ok(e) => e
+          Err(e) => return Err(e)
+        }
       }
     }
   }
-  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -910,7 +1039,6 @@ fn Parser::parse_multiplication(
     Ok(e) => e
     Err(e) => return Err(e)
   }
-  let saved_chain = self.chain_depth
   while true {
     let op_opt : @ast.BinaryOp? = match self.peek().kind {
       @lexer.Star => Some(@ast.Mul)
@@ -921,27 +1049,20 @@ fn Parser::parse_multiplication(
     match op_opt {
       None => break
       Some(op) => {
-        let op_tok = self.advance()
-        match self.enter_chain(op_tok.span) {
-          Ok(_) => ()
-          Err(e) => {
-            self.chain_depth = saved_chain
-            return Err(e)
-          }
-        }
+        ignore(self.advance())
         let rhs = match self.parse_unary() {
           Ok(e) => e
-          Err(e) => {
-            self.chain_depth = saved_chain
-            return Err(e)
-          }
+          Err(e) => return Err(e)
         }
         let span = lhs.span.merge(rhs.span)
-        lhs = self.mk(@ast.Binary(op, lhs, rhs), span)
+        lhs = match
+          self.check_height(self.mk(@ast.Binary(op, lhs, rhs), span), span) {
+          Ok(e) => e
+          Err(e) => return Err(e)
+        }
       }
     }
   }
-  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -963,7 +1084,8 @@ fn Parser::parse_unary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         }
       }
       self.leave()
-      Ok(self.mk(@ast.Unary(@ast.Not, inner), tok.span.merge(inner.span)))
+      let span = tok.span.merge(inner.span)
+      self.check_height(self.mk(@ast.Unary(@ast.Not, inner), span), span)
     }
     @lexer.Minus => {
       ignore(self.advance())
@@ -975,7 +1097,7 @@ fn Parser::parse_unary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
           @ast.Literal(@ast.Int(-9223372036854775808L)),
           tok.span.merge(num_tok.span),
         )
-        return self.parse_member_postfix(lit)
+        return self.parse_member_postfix_loop(lit, false)
       }
       match self.enter(tok.span) {
         Ok(_) => ()
@@ -989,7 +1111,8 @@ fn Parser::parse_unary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         }
       }
       self.leave()
-      Ok(self.mk(@ast.Unary(@ast.Neg, inner), tok.span.merge(inner.span)))
+      let span = tok.span.merge(inner.span)
+      self.check_height(self.mk(@ast.Unary(@ast.Neg, inner), span), span)
     }
     _ => self.parse_member()
   }
@@ -1023,38 +1146,30 @@ fn Parser::parse_expr_list(
 
 ///|
 fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
+  let start_kind = self.peek().kind
   let expr = match self.parse_primary() {
     Ok(e) => e
     Err(e) => return Err(e)
   }
-  self.parse_member_postfix(expr)
-}
-
-///|
-fn Parser::parse_member_postfix(
-  self : Parser,
-  initial : @ast.Expr,
-) -> Result[@ast.Expr, @ast.Diagnostic] {
-  let saved_chain = self.chain_depth
-  let res = self.parse_member_postfix_loop(initial)
-  self.chain_depth = saved_chain
-  res
+  let can_be_struct = match (start_kind, expr.kind) {
+    (@lexer.Ident(_), @ast.Ident(_)) | (@lexer.Dot, @ast.Ident(_)) => true
+    _ => false
+  }
+  self.parse_member_postfix_loop(expr, can_be_struct)
 }
 
 ///|
 fn Parser::parse_member_postfix_loop(
   self : Parser,
   initial : @ast.Expr,
+  initial_can_be_struct_type : Bool,
 ) -> Result[@ast.Expr, @ast.Diagnostic] {
   let mut expr = initial
+  let mut can_be_struct_type = initial_can_be_struct_type
   while true {
     match self.peek().kind {
       @lexer.Dot => {
-        let dot_tok = self.advance()
-        match self.enter_chain(dot_tok.span) {
-          Ok(_) => ()
-          Err(e) => return Err(e)
-        }
+        ignore(self.advance())
         let is_opt = if self.peek().kind == @lexer.Question {
           ignore(self.advance())
           true
@@ -1081,9 +1196,15 @@ fn Parser::parse_member_postfix_loop(
             )
         }
         if is_opt {
+          can_be_struct_type = false
           let span = expr.span.merge(field_tok.span)
-          expr = self.mk(@ast.SelectOpt(expr, field), span)
+          expr = match
+            self.check_height(self.mk(@ast.SelectOpt(expr, field), span), span) {
+            Ok(e) => e
+            Err(e) => return Err(e)
+          }
         } else if !is_escaped && self.peek().kind == @lexer.LParen {
+          can_be_struct_type = false
           ignore(self.advance())
           let args = match self.parse_expr_list(@lexer.RParen) {
             Ok(a) => a
@@ -1094,22 +1215,33 @@ fn Parser::parse_member_postfix_loop(
             Err(e) => return Err(e)
           }
           let span = expr.span.merge(close.span)
-          match self.expand_macro(Some(expr), field, args, span) {
-            Ok(Some(expanded)) => expr = expanded
-            Ok(None) => expr = self.mk(@ast.Call(Some(expr), field, args), span)
+          let next = match self.expand_macro(Some(expr), field, args, span) {
+            Ok(Some(expanded)) => expanded
+            Ok(None) => self.mk(@ast.Call(Some(expr), field, args), span)
+            Err(e) => return Err(e)
+          }
+          expr = match self.check_height(next, span) {
+            Ok(e) => e
             Err(e) => return Err(e)
           }
         } else {
+          if is_escaped {
+            can_be_struct_type = false
+          }
           let span = expr.span.merge(field_tok.span)
-          expr = self.mk(@ast.Select(expr, field, false), span)
+          expr = match
+            self.check_height(
+              self.mk(@ast.Select(expr, field, false), span),
+              span,
+            ) {
+            Ok(e) => e
+            Err(e) => return Err(e)
+          }
         }
       }
       @lexer.LBracket => {
-        let lb_tok = self.advance()
-        match self.enter_chain(lb_tok.span) {
-          Ok(_) => ()
-          Err(e) => return Err(e)
-        }
+        can_be_struct_type = false
+        ignore(self.advance())
         let is_opt = if self.peek().kind == @lexer.Question {
           ignore(self.advance())
           true
@@ -1124,83 +1256,91 @@ fn Parser::parse_member_postfix_loop(
           Ok(t) => t
           Err(e) => return Err(e)
         }
-        if is_opt {
-          expr = self.mk(@ast.IndexOpt(expr, idx), expr.span.merge(close.span))
+        let span = expr.span.merge(close.span)
+        let node = if is_opt {
+          self.mk(@ast.IndexOpt(expr, idx), span)
         } else {
-          expr = self.mk(@ast.Index(expr, idx), expr.span.merge(close.span))
+          self.mk(@ast.Index(expr, idx), span)
+        }
+        expr = match self.check_height(node, span) {
+          Ok(e) => e
+          Err(e) => return Err(e)
         }
       }
       @lexer.LBrace =>
-        match extract_qualified_name(expr) {
-          Some(type_name) => {
-            let lb_tok = self.advance()
-            match self.enter_chain(lb_tok.span) {
-              Ok(_) => ()
-              Err(e) => return Err(e)
-            }
-            let fields : Array[(Bool, String, @ast.Expr)] = []
-            let mut has_opt = false
-            if self.peek().kind != @lexer.RBrace {
-              while true {
-                let f_opt = if self.peek().kind == @lexer.Question {
-                  ignore(self.advance())
-                  has_opt = true
-                  true
-                } else {
-                  false
-                }
-                let k_tok = self.peek()
-                let k_name = match k_tok.kind {
-                  @lexer.Ident(s) | @lexer.EscapedIdent(s) => {
+        if !can_be_struct_type {
+          break
+        } else {
+          match extract_qualified_name(expr) {
+            Some(type_name) => {
+              can_be_struct_type = false
+              ignore(self.advance())
+              let fields : Array[(Bool, String, @ast.Expr)] = []
+              let mut has_opt = false
+              if self.peek().kind != @lexer.RBrace {
+                while true {
+                  let f_opt = if self.peek().kind == @lexer.Question {
                     ignore(self.advance())
-                    s
+                    has_opt = true
+                    true
+                  } else {
+                    false
                   }
-                  _ =>
-                    return Err(
-                      @ast.Diagnostic::new(
-                        "PARSE_EXPECTED_IDENT",
-                        "expected field identifier in struct literal",
-                        k_tok.span,
-                      ),
-                    )
-                }
-                match self.expect(@lexer.Colon, "':' in struct literal") {
-                  Ok(_) => ()
-                  Err(e) => return Err(e)
-                }
-                let v_expr = match self.parse_expr() {
-                  Ok(v) => v
-                  Err(e) => return Err(e)
-                }
-                fields.push((f_opt, k_name, v_expr))
-                if self.peek().kind == @lexer.Comma {
-                  ignore(self.advance())
-                  if self.peek().kind == @lexer.RBrace {
+                  let k_tok = self.peek()
+                  let k_name = match k_tok.kind {
+                    @lexer.Ident(s) | @lexer.EscapedIdent(s) => {
+                      ignore(self.advance())
+                      s
+                    }
+                    _ =>
+                      return Err(
+                        @ast.Diagnostic::new(
+                          "PARSE_EXPECTED_IDENT",
+                          "expected field identifier in struct literal",
+                          k_tok.span,
+                        ),
+                      )
+                  }
+                  match self.expect(@lexer.Colon, "':' in struct literal") {
+                    Ok(_) => ()
+                    Err(e) => return Err(e)
+                  }
+                  let v_expr = match self.parse_expr() {
+                    Ok(v) => v
+                    Err(e) => return Err(e)
+                  }
+                  fields.push((f_opt, k_name, v_expr))
+                  if self.peek().kind == @lexer.Comma {
+                    ignore(self.advance())
+                    if self.peek().kind == @lexer.RBrace {
+                      break
+                    }
+                  } else {
                     break
                   }
-                } else {
-                  break
                 }
               }
+              let close = match
+                self.expect(@lexer.RBrace, "'}' after struct literal") {
+                Ok(t) => t
+                Err(e) => return Err(e)
+              }
+              let span = expr.span.merge(close.span)
+              let node = if has_opt {
+                self.mk(@ast.OptStruct(type_name, fields), span)
+              } else {
+                self.mk(
+                  @ast.Struct(type_name, fields.map(fn(p) { (p.1, p.2) })),
+                  span,
+                )
+              }
+              expr = match self.check_height(node, span) {
+                Ok(e) => e
+                Err(e) => return Err(e)
+              }
             }
-            let close = match
-              self.expect(@lexer.RBrace, "'}' after struct literal") {
-              Ok(t) => t
-              Err(e) => return Err(e)
-            }
-            if has_opt {
-              expr = self.mk(
-                @ast.OptStruct(type_name, fields),
-                expr.span.merge(close.span),
-              )
-            } else {
-              expr = self.mk(
-                @ast.Struct(type_name, fields.map(fn(p) { (p.1, p.2) })),
-                expr.span.merge(close.span),
-              )
-            }
+            None => break
           }
-          None => break
         }
       _ => break
     }
@@ -1271,7 +1411,11 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
               Ok(t) => t
               Err(e) => return Err(e)
             }
-            Ok(self.mk(@ast.Call(None, qname, args), span.merge(close.span)))
+            let call_span = span.merge(close.span)
+            self.check_height(
+              self.mk(@ast.Call(None, qname, args), call_span),
+              call_span,
+            )
           } else {
             Ok(self.mk(@ast.Ident(qname), span))
           }
@@ -1299,11 +1443,12 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
           Err(e) => return Err(e)
         }
         let span = tok.span.merge(close.span)
-        match self.expand_macro(None, name, args, span) {
-          Ok(Some(expanded)) => Ok(expanded)
-          Ok(None) => Ok(self.mk(@ast.Call(None, name, args), span))
-          Err(e) => Err(e)
+        let node = match self.expand_macro(None, name, args, span) {
+          Ok(Some(expanded)) => expanded
+          Ok(None) => self.mk(@ast.Call(None, name, args), span)
+          Err(e) => return Err(e)
         }
+        self.check_height(node, span)
       } else {
         Ok(self.mk(@ast.Ident(name), tok.span))
       }
@@ -1350,16 +1495,13 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         Ok(t) => t
         Err(e) => return Err(e)
       }
-      if has_opt {
-        Ok(self.mk(@ast.OptList(items), tok.span.merge(close.span)))
+      let span = tok.span.merge(close.span)
+      let node = if has_opt {
+        self.mk(@ast.OptList(items), span)
       } else {
-        Ok(
-          self.mk(
-            @ast.List(items.map(fn(p) { p.1 })),
-            tok.span.merge(close.span),
-          ),
-        )
+        self.mk(@ast.List(items.map(fn(p) { p.1 })), span)
       }
+      self.check_height(node, span)
     }
     @lexer.LBrace => {
       ignore(self.advance())
@@ -1401,16 +1543,13 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         Ok(t) => t
         Err(e) => return Err(e)
       }
-      if has_opt {
-        Ok(self.mk(@ast.OptMap(entries), tok.span.merge(close.span)))
+      let span = tok.span.merge(close.span)
+      let node = if has_opt {
+        self.mk(@ast.OptMap(entries), span)
       } else {
-        Ok(
-          self.mk(
-            @ast.Map(entries.map(fn(p) { (p.1, p.2) })),
-            tok.span.merge(close.span),
-          ),
-        )
+        self.mk(@ast.Map(entries.map(fn(p) { (p.1, p.2) })), span)
       }
+      self.check_height(node, span)
     }
     _ =>
       Err(
@@ -1440,7 +1579,7 @@ pub fn parse(
     pos: 0,
     next_id: 1,
     depth: 0,
-    chain_depth: 0,
+    heights: [0],
     max_depth,
     expand_macros,
   }

@@ -48,10 +48,10 @@ See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md) §5–§6 for the f
 ## Human Oversight & Independent Verification Gates
 
 All code, specifications, and claims were verified through deterministic automated gates:
-1. `moon fmt --check`, `moon info` (`.mbti` interface freshness), and `moon check --deny-warn --target all` (0 warnings across `moonc v0.10.22` & `v1.0.0-rc1`).
-2. `moon test --deny-warn --target all` passing **131 / 131** tests across `wasm`, `wasm-gc`, `js`, and `native` (**524 runs**, including 4 `README.mbt.md` doc-tests).
-3. `python3 scripts/conformance/run_conformance.py` passing **1,771 / 1,775 (99.8%)** on Core + Standard Extension suites (**21/22 suites at 100.0%**).
+1. `moon fmt --check`, `moon info` (`.mbti` interface freshness), and `moon check --warn-list '@a' --target all` (0 errors / 0 warnings; `ci.yml` and `verify_all.sh` use `--warn-list '@a'` with `--deny-warn` fallback for `moonc v0.10.22` & `v1.0.0-rc1` compatibility).
+2. **153** MoonBit tests (including 4 `README.mbt.md` doc-tests) verified locally under `--warn-list '@a'` (`v0.2.0` 3-OS CI green; `v0.2.1` verified locally across all 4 backends `wasm`, `wasm-gc`, `js`, `native` and ready for PR 3-OS CI).
+3. `python3 scripts/conformance/run_conformance.py` passing **1,771 / 1,775 (99.8%)** on Core + Standard Extension suites (**21/22 suites at 100.0%**) with strict `VALID_ERROR_STAGES = {"parse", "check", "eval"}`, `106` proto + `13` non-proto container skip split, `unknowns.textproto` empty-stub accounting, and `5` disclosed type-display normalizations.
 4. `python3 scripts/verify_oracle.py` validating byte-identical `native == js` CLI/example parity and **80 / 80** differential vectors (4/4 residual re-evaluation equivalences).
-5. `node npm/test.mjs` & `node npm/test_mcp_stdio.mjs` validating zero-import `431.9 KiB` WasmGC instantiation and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
-6. `python3 scripts/bench_external.py` measuring real head-to-head baselines against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)).
+5. `node npm/test.mjs` & `node npm/test_mcp_stdio.mjs` validating zero-import `473.4 KiB` WasmGC instantiation (`npm/index.mjs` `2.4 KiB` + `npm/edge.mjs` `6.5 KiB`) and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
+6. `python3 scripts/bench_external.py --write-svg` measuring real head-to-head baselines (with symmetric 1-env / 1-policy lazy `cel-go` Wasm cold start) against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)).
 7. `moon package --list` confirming clean publish archive hygiene with zero external `[deps]`.

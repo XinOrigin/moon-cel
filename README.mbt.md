@@ -9,7 +9,7 @@
 **Live Interactive WasmGC Playground, AI Agent Guardrail Sandbox & 3-Backend Arena**: https://xinorigin.github.io/moon-cel/
 **中文评审导览 / Judging Dossier**: [docs/JUDGING_DOSSIER.md](docs/JUDGING_DOSSIER.md)
 
-**Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine (`v0.2.1`)** — passing **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance tests across all 22 core & standard extension suites (21/22 suites at 100.0%)**, and compiling to a **431.9 KiB zero-import WasmGC sandbox** (**59.9× smaller raw / 30.0× smaller gzip**, **9.1× faster cold start**, **128.1× faster Wasm compile**, and **34.2× faster Wasm FFI partial eval** than Google `cel.dev/cel-go` Go Wasm), **Wasm 1.0**, **JS**, and **Native** (`11.1 µs` pre-parsed / `17.0 µs` end-to-end JSON guardrail eval, `5.17 µs` $O(N)$ partial eval).
+**Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine (`v0.2.1`)** — passing **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance tests across all 22 core & standard extension suites (21/22 suites at 100.0%)**, and compiling to a **473.4 KiB zero-import WasmGC sandbox** (**54.6× smaller raw / 27.8× smaller gzip**, **5.2× faster symmetric cold start**, **44.2× faster Wasm compile**, and **22.1× faster Wasm FFI partial eval** than Google `cel.dev/cel-go` Go Wasm), **Wasm 1.0**, **JS**, and **Native** (`8.82 µs` pre-parsed / `9.64 µs` end-to-end JSON guardrail eval, `5.74 µs` $O(N)$ partial eval).
 
 Built for **AI Agent MCP tool-call guardrails** ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) & [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), **Kubernetes `ValidatingAdmissionPolicy`**, **feature flags**, and **edge WasmGC policy enforcement**.
 
@@ -137,7 +137,7 @@ test "readme: redos-proof regex, chrono, strings, math, base64" {
 ```js
 import { createCelEngine } from './npm/index.mjs';
 
-const cel = await createCelEngine(); // loads 431.9 KiB WasmGC, 0 host imports
+const cel = await createCelEngine(); // loads 473.4 KiB WasmGC, 0 host imports (npm/index.mjs 2.4 KiB + npm/edge.mjs 6.5 KiB)
 const policy = cel.compile(
   "cel.bind(cost, tool.?estimated_cost_usd.orValue(0.0), tool.name in agent.allowed_tools && (cost <= 2.5 || agent.human_approved))",
 );
@@ -157,16 +157,16 @@ const res = policy.evalPartial(
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Model & Deps** | Google CEL (`cel-spec v0.26.0`), `0` deps | Google CEL (`v0.25.3` bounded `v0.1` subset), `0` deps | AWS Cedar (`permit`/`forbid`), `moonbitlang/x` | Go CEL (+ Protobuf + ANTLR4) | Pure-JS CEL (`0` npm deps) |
 | **Official `cel-spec`** | **1,771 / 1,775 (99.8%)**, 21/22 suites 100% | Not claimed ("intentionally bounded v0.1 subset") | N/A (Cedar, 494 tests) | Reference ~100% (incl. `.proto`) | Partial (rejects `(?i)`) |
-| **Wasm Size & Cold Start** | **`431.9 KiB`** (`164.2 KiB` gz), **`0` imports**, **`69.8 ms`** | No Wasm SDK | No Wasm SDK | `25.25 MiB` (`4.80 MiB` gz), `24` imports, `633.7 ms` | N/A (~`222 KiB` JS) |
-| **Wasm Compile / Partial FFI** | **`37.0 µs`** / **`28.6 µs`** | No partial eval | `evaluate` + `reauthorize` | `4,734 µs` (**128.1×**) / `979.5 µs` (**34.2×**) | `11.9 µs` parse only (no partial) |
-| **ReDoS (`^(a+)+b$`, 24`'a'`)** | Linear Thompson NFA (**`17.2 µs`** WasmGC) | Bounded subset (no groups/classes/alternation) | Cedar `like` | Linear Go RE2 (`42.1 µs` Wasm) | **Vulnerable** (`162.7 ms` = **9,442× slower**) |
+| **Wasm Size & Cold Start** | **`473.4 KiB`** (`177.2 KiB` gz), **`0` imports**, **`35.5 ms`** | No Wasm SDK | No Wasm SDK | `25.26 MiB` (`4.81 MiB` gz), `24` imports, `184.1 ms` | N/A (~`222 KiB` JS) |
+| **Wasm Compile / Partial FFI** | **`53.5 µs`** / **`16.7 µs`** | No partial eval | `evaluate` + `reauthorize` | `2,364 µs` (**44.2×**) / `368.2 µs` (**22.1×**) | `7.36 µs` parse only (no partial) |
+| **ReDoS (`^(a+)+b$`, 24`'a'`)** | Linear Thompson NFA (**`7.99 µs`** WasmGC) | Bounded subset (no groups/classes/alternation) | Cedar `like` | Linear Go RE2 (`19.0 µs` Wasm) | **Vulnerable** (`136.1 ms` = **17,024× slower**) |
 
-- **Native Release (`arm64`)**: `moon-cel` compiles **4.4× faster** (`71.5 µs` vs `311.4 µs`; `11.22 µs` idle P-core) and partial-evaluates **10.4× faster** (`6.46 µs` vs `67.2 µs`; `5.17 µs` idle P-core) than `cel-go`, while `cel-go` leads steady-state pre-parsed Go-map eval (`2.49 µs` vs `11.0 µs`).
+- **Native Release (`arm64`)**: `moon-cel` compiles **7.5× faster** (`33.4 µs` vs `251.8 µs`; `11.22 µs` idle P-core), partial-evaluates **8.7× faster** (`5.74 µs` vs `50.2 µs`; `5.17 µs` idle P-core), and evaluates end-to-end JSON guardrails **1.2× faster** (`9.64 µs` vs `11.6 µs`) than `cel-go`, while `cel-go` leads steady-state pre-parsed Go-map eval (`2.29 µs` vs `8.82 µs`).
 
 ## Scope, Verification & Reproduction
 
-- **Official `google/cel-spec` v0.26.0 Conformance (`python3 scripts/conformance/run_conformance.py`)**: **1,771 / 1,775 (99.8%)** across 22 Core + Standard Extension suites (**21/22 suites at 100.0%**), 4 documented exact-arithmetic `big_lossy_double` divergences, `network_ext` **`0 / 69` (Out of Scope)**, and 8 binary `.proto` descriptor files (`808` cases) + `119` proto-reflection cases transparently excluded ([docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md)).
-- **Verification Gates**: **131 / 131** tests passing across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = **524 runs** with `--deny-warn`), **80 / 80** Python differential oracle vectors (4/4 residual re-evaluation equivalences), `npm/test.mjs` + `npm/test_mcp_stdio.mjs`, and 3-OS CI.
+- **Official `google/cel-spec` v0.26.0 Conformance (`python3 scripts/conformance/run_conformance.py`)**: **1,771 / 1,775 (99.8%)** across 22 Core + Standard Extension suites (**21/22 suites at 100.0%**), 4 documented exact-arithmetic `big_lossy_double` divergences, 5 disclosed `list<*>`/`map<*>` type-display normalizations, `network_ext` **`0 / 69` (Out of Scope)**, and 8 binary `.proto` descriptor files (`808` cases) + `119` skipped cases (`106` proto2/proto3 `TestAllTypes` + `13` non-proto CEL `container` namespace) + `unknowns.textproto` (`0`-case empty stub) transparently accounted for ([docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md)).
+- **Verification Gates**: **153** MoonBit tests (incl. 4 `README.mbt.md` doc-tests) under `--warn-list '@a'`, **80 / 80** Python differential oracle vectors (4/4 residual re-evaluation equivalences), `npm/test.mjs` + `npm/test_mcp_stdio.mjs`; `v0.2.0` 3-OS CI green; `v0.2.1` verified locally across all 4 backends (`wasm`, `wasm-gc`, `js`, `native`) and ready for PR 3-OS CI.
 
 See [docs/JUDGING_DOSSIER.md](docs/JUDGING_DOSSIER.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [AI_USAGE.md](AI_USAGE.md), and [NOTICE](NOTICE).
 
@@ -179,7 +179,7 @@ node npm/mcp_guardrail_example.mjs
 node npm/test_mcp_stdio.mjs
 python3 scripts/conformance/run_conformance.py
 python3 scripts/bench_external.py --write-svg
-moon test --deny-warn --target all
+moon test --warn-list '@a' --target all
 bash scripts/verify_all.sh
 ```
 

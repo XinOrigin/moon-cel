@@ -144,3 +144,47 @@ test "regex: quantifier integer overflow returns LimitExceeded instead of litera
   // Non-quantifier brace expression still parses literally
   assert_eq(@regex.is_match("^a{1000001x}$", "a{1000001x}"), Ok(true))
 }
+
+///|
+test "regex: (?i) ASCII case folding on POSIX classes before negation" {
+  // Negated POSIX lower/upper under (?i) reject all ASCII letters and match non-letters
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "a"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "A"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "z"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "Z"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "5"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "["), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]]$", "_"), Ok(true))
+
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "a"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "A"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "z"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "Z"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "5"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "["), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^upper:]]$", "_"), Ok(true))
+
+  // Positive POSIX lower/upper under (?i) match both cases and reject non-letters
+  assert_eq(@regex.is_match("(?i)^[[:lower:]]$", "a"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:lower:]]$", "A"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:lower:]]$", "5"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:upper:]]$", "a"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:upper:]]$", "A"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:upper:]]$", "5"), Ok(false))
+
+  // Double negation: (?i)[^[:^lower:]] matches ASCII letters only
+  assert_eq(@regex.is_match("(?i)^[^[:^lower:]]$", "a"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[^[:^lower:]]$", "A"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[^[:^lower:]]$", "5"), Ok(false))
+
+  // Mixed class: (?i)[[:^lower:]a] matches non-letters plus a/A, rejecting b/B
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]a]$", "a"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]a]$", "A"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]a]$", "5"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]a]$", "b"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[[:^lower:]a]$", "B"), Ok(false))
+
+  // Scoped flag disable restores case-sensitive POSIX negation
+  assert_eq(@regex.is_match("(?i:(?-i:^[[:^lower:]]$))", "A"), Ok(true))
+  assert_eq(@regex.is_match("(?i:(?-i:^[[:^lower:]]$))", "a"), Ok(false))
+}

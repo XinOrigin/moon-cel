@@ -225,10 +225,15 @@ fn Parser::parse_posix_class(
         InvalidSyntax("unsupported POSIX character class '[:\{name}:]'"),
       )
   }
-  if neg_posix {
-    Ok(invert_ranges(base_ranges))
+  let effective_ranges = if self.case_insensitive {
+    fold_ascii_case_ranges(base_ranges)
   } else {
-    Ok(base_ranges)
+    base_ranges
+  }
+  if neg_posix {
+    Ok(invert_ranges(effective_ranges))
+  } else {
+    Ok(effective_ranges)
   }
 }
 
@@ -331,6 +336,49 @@ fn invert_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
     out.push((cur, 0x10ffff))
   }
   out
+}
+
+///|
+fn fold_ascii_case_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
+  let expanded : Array[(Int32, Int32)] = []
+  for r in src {
+    let (lo, hi) = r
+    expanded.push((lo, hi))
+    let u_lo = if lo > 65 { lo } else { 65 }
+    let u_hi = if hi < 90 { hi } else { 90 }
+    if u_lo <= u_hi {
+      expanded.push((u_lo + 32, u_hi + 32))
+    }
+    let l_lo = if lo > 97 { lo } else { 97 }
+    let l_hi = if hi < 122 { hi } else { 122 }
+    if l_lo <= l_hi {
+      expanded.push((l_lo - 32, l_hi - 32))
+    }
+  }
+  if expanded.is_empty() {
+    return expanded
+  }
+  expanded.sort_by(fn(a, b) {
+    let c = a.0.compare(b.0)
+    if c != 0 {
+      c
+    } else {
+      a.1.compare(b.1)
+    }
+  })
+  let merged : Array[(Int32, Int32)] = [expanded[0]]
+  for i in 1..<expanded.length() {
+    let r = expanded[i]
+    let last_idx = merged.length() - 1
+    let last = merged[last_idx]
+    if r.0 <= last.1 + 1 {
+      let new_hi = if r.1 > last.1 { r.1 } else { last.1 }
+      merged[last_idx] = (last.0, new_hi)
+    } else {
+      merged.push(r)
+    }
+  }
+  merged
 }
 
 ///|

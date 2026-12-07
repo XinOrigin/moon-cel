@@ -230,6 +230,20 @@ fn Lexer::lex_string_or_bytes(
             @ast.Span::new(start_pos, self.pos, start_line, start_col),
           ),
         )
+      Some(13) if is_triple => {
+        ignore(self.advance())
+        if self.peek() == Some(10) {
+          ignore(self.advance())
+        } else {
+          self.line = self.line + 1
+          self.col = 1
+        }
+        if is_bytes {
+          byte_buf.write_byte(b'\n')
+        } else {
+          str_buf.write_char('\n')
+        }
+      }
       Some(c) if c == quote_code =>
         if is_triple {
           if self.peek(offset=1) == Some(quote_code) &&

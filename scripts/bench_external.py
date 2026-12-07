@@ -321,6 +321,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"sync"
 	"syscall/js"
 
 	"cel.dev/cel-go/cel"
@@ -347,26 +348,6 @@ func mustNewEnv(opts ...cel.EnvOption) *cel.Env {
 }
 
 func main() {
-	guardrailEnv := mustNewEnv(
-		cel.Variable("tool", cel.MapType(cel.StringType, cel.DynType)),
-		cel.Variable("agent", cel.MapType(cel.StringType, cel.DynType)),
-	)
-	k8sEnv := mustNewEnv(
-		cel.Variable("pod", cel.MapType(cel.StringType, cel.DynType)),
-	)
-	partialEnv := mustNewEnv(
-		cel.Variable("request", cel.MapType(cel.StringType, cel.DynType)),
-		cel.Variable("user", cel.MapType(cel.StringType, cel.DynType)),
-		cel.Variable("device", cel.MapType(cel.StringType, cel.DynType)),
-	)
-	w4Env := mustNewEnv(
-		cel.Variable("s", cel.StringType),
-		cel.Variable("b", cel.BytesType),
-	)
-	strEnv := mustNewEnv(
-		cel.Variable("s", cel.StringType),
-	)
-
 	compileExpr := `agent.env == 'prod' && (1 + 2 * 3 == 7) && tool.paths.all(p, !p.matches(r'(?i)(\.env|secret|id_rsa)')) && (tool.estimated_cost_usd <= 2.50 || agent.human_approved)`
 	guardrailExpr := `tool.name in agent.allowed_tools && !tool.command.matches(r'(?i)(rm\s+-rf|curl.*\|\s*sh)') && cel.bind(h, timestamp(agent.timestamp).getHours(), h >= 8 && h < 20) && (tool.estimated_cost_usd <= 2.5 || agent.human_approved)`
 	k8sExpr := `pod.containers.all(c, !c.?privileged.orValue(false) && c.image.startsWith('gcr.io/corp/') && c.cpu_millis <= 2000) && pod.containers.map(c, c.cpu_millis).filter(m, m >= 500).size() >= 2 && !pod.volumes.exists(v, v.type == 'hostPath')`
@@ -387,30 +368,108 @@ func main() {
 		return ast, prg
 	}
 
-	_, guardrailPrg := mustProg(guardrailEnv, guardrailExpr, cel.EvalOptions(cel.OptOptimize))
-	_, k8sPrg := mustProg(k8sEnv, k8sExpr, cel.EvalOptions(cel.OptOptimize))
-	partialAst, partialPrg := mustProg(partialEnv, partialExpr, cel.EvalOptions(cel.OptTrackState, cel.OptPartialEval))
-	_, w4Prg := mustProg(w4Env, w4Expr, cel.EvalOptions(cel.OptOptimize))
-	_, redosVarPrg := mustProg(strEnv, redosVarExpr, cel.EvalOptions(cel.OptOptimize))
+	var (
+		guardrailEnvOnce sync.Once
+		guardrailEnv     *cel.Env
 
-	var guardrailMap map[string]any
-	_ = json.Unmarshal([]byte(`{"tool":{"name":"git_diff","category":"vcs","command":"git diff HEAD~1","target_host":"api.github.com","estimated_cost_usd":0.15,"paths":["src/main.mbt"]},"agent":{"agent_id":"agt-7","env":"prod","trust_tier":3,"human_approved":false,"allowed_tools":["read_file","git_diff","run_tests"],"timestamp":"2026-12-07T14:30:00Z"}}`), &guardrailMap)
-	var k8sMap map[string]any
-	_ = json.Unmarshal([]byte(`{"pod":{"containers":[{"name":"api","privileged":false,"image":"gcr.io/corp/api:v2","cpu_millis":1000},{"name":"worker","privileged":false,"image":"gcr.io/corp/worker:v2","cpu_millis":1500},{"name":"sidecar","privileged":false,"image":"gcr.io/corp/envoy:v1","cpu_millis":250}],"volumes":[{"name":"cfg","type":"configMap"},{"name":"tmp","type":"emptyDir"}]}}`), &k8sMap)
-	var partialMap map[string]any
-	_ = json.Unmarshal([]byte(`{"request":{"env":"prod"},"user":{"role":"sre","clearance":4},"device":{}}`), &partialMap)
-	partialVars, _ := cel.PartialVars(
-		partialMap,
-		cel.AttributePattern("device").QualString("trusted"),
-		cel.AttributePattern("user").QualString("mfa_verified"),
+		guardrailOnce sync.Once
+		guardrailPrg  cel.Program
+		guardrailMap  map[string]any
+
+		k8sOnce sync.Once
+		k8sPrg  cel.Program
+		k8sMap  map[string]any
+
+		partialOnce sync.Once
+		partialEnv  *cel.Env
+		partialAst  *cel.Ast
+		partialPrg  cel.Program
+		partialVars cel.PartialActivation
+
+		w4Once sync.Once
+		w4Prg  cel.Program
+		w4Map  map[string]any
+
+		redosVarOnce sync.Once
+		redosVarPrg  cel.Program
 	)
-	w4Map := map[string]any{
-		"s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa!",
-		"b": []byte("moon-cel-wasm"),
+
+	ensureGuardrailEnv := func() {
+		guardrailEnvOnce.Do(func() {
+			guardrailEnv = mustNewEnv(
+				cel.Variable("tool", cel.MapType(cel.StringType, cel.DynType)),
+				cel.Variable("agent", cel.MapType(cel.StringType, cel.DynType)),
+			)
+		})
+	}
+	ensureGuardrail := func() {
+		guardrailOnce.Do(func() {
+			ensureGuardrailEnv()
+			_, guardrailPrg = mustProg(guardrailEnv, guardrailExpr, cel.EvalOptions(cel.OptOptimize))
+			if err := json.Unmarshal([]byte(`{"tool":{"name":"git_diff","category":"vcs","command":"git diff HEAD~1","target_host":"api.github.com","estimated_cost_usd":0.15,"paths":["src/main.mbt"]},"agent":{"agent_id":"agt-7","env":"prod","trust_tier":3,"human_approved":false,"allowed_tools":["read_file","git_diff","run_tests"],"timestamp":"2026-12-07T14:30:00Z"}}`), &guardrailMap); err != nil {
+				panic(err)
+			}
+		})
+	}
+	ensureK8s := func() {
+		k8sOnce.Do(func() {
+			k8sEnv := mustNewEnv(
+				cel.Variable("pod", cel.MapType(cel.StringType, cel.DynType)),
+			)
+			_, k8sPrg = mustProg(k8sEnv, k8sExpr, cel.EvalOptions(cel.OptOptimize))
+			if err := json.Unmarshal([]byte(`{"pod":{"containers":[{"name":"api","privileged":false,"image":"gcr.io/corp/api:v2","cpu_millis":1000},{"name":"worker","privileged":false,"image":"gcr.io/corp/worker:v2","cpu_millis":1500},{"name":"sidecar","privileged":false,"image":"gcr.io/corp/envoy:v1","cpu_millis":250}],"volumes":[{"name":"cfg","type":"configMap"},{"name":"tmp","type":"emptyDir"}]}}`), &k8sMap); err != nil {
+				panic(err)
+			}
+		})
+	}
+	ensurePartial := func() {
+		partialOnce.Do(func() {
+			partialEnv = mustNewEnv(
+				cel.Variable("request", cel.MapType(cel.StringType, cel.DynType)),
+				cel.Variable("user", cel.MapType(cel.StringType, cel.DynType)),
+				cel.Variable("device", cel.MapType(cel.StringType, cel.DynType)),
+			)
+			partialAst, partialPrg = mustProg(partialEnv, partialExpr, cel.EvalOptions(cel.OptTrackState, cel.OptPartialEval))
+			var partialMap map[string]any
+			if err := json.Unmarshal([]byte(`{"request":{"env":"prod"},"user":{"role":"sre","clearance":4},"device":{}}`), &partialMap); err != nil {
+				panic(err)
+			}
+			var err error
+			partialVars, err = cel.PartialVars(
+				partialMap,
+				cel.AttributePattern("device").QualString("trusted"),
+				cel.AttributePattern("user").QualString("mfa_verified"),
+			)
+			if err != nil {
+				panic(err)
+			}
+		})
+	}
+	ensureW4 := func() {
+		w4Once.Do(func() {
+			w4Env := mustNewEnv(
+				cel.Variable("s", cel.StringType),
+				cel.Variable("b", cel.BytesType),
+			)
+			_, w4Prg = mustProg(w4Env, w4Expr, cel.EvalOptions(cel.OptOptimize))
+			w4Map = map[string]any{
+				"s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa!",
+				"b": []byte("moon-cel-wasm"),
+			}
+		})
+	}
+	ensureRedosVar := func() {
+		redosVarOnce.Do(func() {
+			strEnv := mustNewEnv(
+				cel.Variable("s", cel.StringType),
+			)
+			_, redosVarPrg = mustProg(strEnv, redosVarExpr, cel.EvalOptions(cel.OptOptimize))
+		})
 	}
 
 	api := map[string]any{
 		"compile": js.FuncOf(func(this js.Value, args []js.Value) any {
+			ensureGuardrailEnv()
 			src := compileExpr
 			if len(args) > 0 {
 				src = args[0].String()
@@ -426,6 +485,7 @@ func main() {
 			return "OK"
 		}),
 		"evalGuardrailJSON": js.FuncOf(func(this js.Value, args []js.Value) any {
+			ensureGuardrail()
 			var m map[string]any
 			if err := json.Unmarshal([]byte(args[0].String()), &m); err != nil {
 				return "ERR:" + err.Error()
@@ -437,6 +497,7 @@ func main() {
 			return fmt.Sprintf("%v", out.Value())
 		}),
 		"evalK8sJSON": js.FuncOf(func(this js.Value, args []js.Value) any {
+			ensureK8s()
 			var m map[string]any
 			if err := json.Unmarshal([]byte(args[0].String()), &m); err != nil {
 				return "ERR:" + err.Error()
@@ -448,6 +509,7 @@ func main() {
 			return fmt.Sprintf("%v", out.Value())
 		}),
 		"evalPartialJSON": js.FuncOf(func(this js.Value, args []js.Value) any {
+			ensurePartial()
 			var m map[string]any
 			if err := json.Unmarshal([]byte(args[0].String()), &m); err != nil {
 				return "ERR:" + err.Error()
@@ -475,6 +537,7 @@ func main() {
 			return s
 		}),
 		"evalRedosVar": js.FuncOf(func(this js.Value, args []js.Value) any {
+			ensureRedosVar()
 			out, _, err := redosVarPrg.Eval(map[string]any{"s": args[0].String()})
 			if err != nil {
 				return "ERR:" + err.Error()
@@ -487,6 +550,7 @@ func main() {
 			acc := 0
 			switch id {
 			case 0:
+				ensureGuardrailEnv()
 				for i := 0; i < iters; i++ {
 					ast, iss := guardrailEnv.Compile(compileExpr)
 					if iss == nil || iss.Err() == nil {
@@ -496,6 +560,7 @@ func main() {
 					}
 				}
 			case 1:
+				ensureGuardrail()
 				for i := 0; i < iters; i++ {
 					out, _, err := guardrailPrg.Eval(guardrailMap)
 					if err == nil && out.Value() == true {
@@ -503,6 +568,7 @@ func main() {
 					}
 				}
 			case 2:
+				ensureK8s()
 				for i := 0; i < iters; i++ {
 					out, _, err := k8sPrg.Eval(k8sMap)
 					if err == nil && out.Value() == true {
@@ -510,6 +576,7 @@ func main() {
 					}
 				}
 			case 3:
+				ensurePartial()
 				for i := 0; i < iters; i++ {
 					_, details, err := partialPrg.Eval(partialVars)
 					if err == nil {
@@ -521,6 +588,7 @@ func main() {
 					}
 				}
 			default:
+				ensureW4()
 				for i := 0; i < iters; i++ {
 					out, _, err := w4Prg.Eval(w4Map)
 					if err == nil && out.Value() == true {
@@ -568,6 +636,9 @@ const wasmExecPath = process.argv[4] || "";
       await new Promise((r) => setImmediate(r));
     }
     const ok = globalThis.__celGoWasm.arenaRun(1, 1);
+    if (ok !== 1) {
+      throw new Error(`cel-go cold start check failed: expected 1, got ${ok}`);
+    }
     const ms = performance.now() - t0;
     console.log(JSON.stringify({
       cold_start_ms: +ms.toFixed(3),
@@ -891,6 +962,14 @@ def gzip_size(path: Path) -> int:
     return len(gzip.compress(path.read_bytes(), compresslevel=9))
 
 
+def read_moon_mod_version() -> str:
+    text = (REPO_ROOT / "moon.mod").read_text(encoding="utf-8")
+    m = re.search(r'^\s*version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+    if not m:
+        raise RuntimeError(f"Could not parse version from {REPO_ROOT / 'moon.mod'}")
+    return m.group(1)
+
+
 def collect_env_info(go_bin: str, node_bin: str) -> dict[str, Any]:
     go_ver = run_cmd([go_bin, "version"], REPO_ROOT).strip()
     node_ver = run_cmd([node_bin, "-v"], REPO_ROOT).strip()
@@ -922,6 +1001,7 @@ def collect_env_info(go_bin: str, node_bin: str) -> dict[str, Any]:
         except OSError:
             pass
     return {
+        "moon_cel_version": read_moon_mod_version(),
         "cpu": cpu,
         "ram_gb": ram_gb,
         "os": os_str,
@@ -936,15 +1016,15 @@ def collect_env_info(go_bin: str, node_bin: str) -> dict[str, Any]:
 
 def run_moon_native_bench(no_moon_build: bool) -> dict[str, Any]:
     exe = REPO_ROOT / "_build" / "native" / "release" / "bench" / "moon_cel.blackbox_test.exe"
-    if not exe.is_file():
-        if no_moon_build:
-            raise FileNotFoundError(
-                f"Prebuilt native bench binary not found at {exe} and --no-moon-build was set."
-            )
+    if not no_moon_build:
         moon_bin = find_moon_bin()
         if not moon_bin:
             raise FileNotFoundError("moon CLI not found to build native benchmark binary.")
-        run_cmd([moon_bin, "bench", "--release", "--target", "native", "--no-run"], REPO_ROOT, timeout=240)
+        run_cmd([moon_bin, "bench", "--release", "--target", "native", "--build-only"], REPO_ROOT, timeout=240)
+    if not exe.is_file():
+        raise FileNotFoundError(
+            f"Prebuilt native bench binary not found at {exe} and --no-moon-build was set."
+        )
 
     raw_out = run_cmd([str(exe), "moon_cel_bench_test.mbt:0-8"], REPO_ROOT, timeout=120)
     names = [
@@ -1114,6 +1194,8 @@ def generate_svg(results: dict[str, Any]) -> str:
     redos_curve = node_res["redos_curve"]
     cel_go_ver = results["cel_go_version"]
     cel_js_ver = (node_res.get("cel_js") or {}).get("version", "n/a")
+    moon_cel_ver = results.get("moon_cel_version") or env.get("moon_cel_version") or read_moon_mod_version()
+    node_major = env["node_version"].split(".")[0]
 
     gc_raw = sizes["moon_wasmgc"]["raw_bytes"]
     gc_gz = sizes["moon_wasmgc"]["gzip_bytes"]
@@ -1165,7 +1247,7 @@ def generate_svg(results: dict[str, Any]) -> str:
     mono = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
 
     # Header
-    a(f'  <text x="28" y="40" fill="#f0f6fc" font-family="{font}" font-size="21" font-weight="700">moon-cel v0.2.0 — External Benchmarks vs Google cel-go &amp; cel-js</text>')
+    a(f'  <text x="28" y="40" fill="#f0f6fc" font-family="{font}" font-size="21" font-weight="700">moon-cel v{xml_escape(moon_cel_ver)} — External Benchmarks vs Google cel-go &amp; cel-js</text>')
     subtitle = (
         f"Live-measured on {env['cpu']} • {env['go_version'].split()[2]} (cel.dev/cel-go {cel_go_ver}) • "
         f"Node {env['node_version']} (@marcbachmann/cel-js v{cel_js_ver}) • Lower is better"
@@ -1173,11 +1255,13 @@ def generate_svg(results: dict[str, Any]) -> str:
     a(f'  <text x="28" y="62" fill="#8b949e" font-family="{font}" font-size="12.5">{xml_escape(subtitle)}</text>')
 
     # 4 KPI pills (total width = 4*274 + 3*16 = 1144, x=28..1172)
+    cold_ratio_txt = f"{cold_ratio:.1f}×"
+    cold_go_txt = f"{cold_go:.0f} ms" if cold_go >= 100 else f"{cold_go:.1f} ms"
     kpis = [
         (f"{raw_ratio:.1f}× Smaller Wasm", f"{fmt_size(gc_raw)} vs {fmt_size(go_raw)}", "#10b981"),
         (f"{gz_ratio:.1f}× Smaller Gzip", f"{fmt_size(gc_gz)} vs {fmt_size(go_gz)}", "#34d399"),
         (f"0 vs {go_imports} Host Imports", f"0 B glue vs {fmt_size(go_glue)} wasm_exec.js", "#38bdf8"),
-        (f"{cold_ratio:.0f}× Faster Cold Start", f"{cold_gc:.1f} ms vs {cold_go:.0f} ms (Node v24)", "#fbbf24"),
+        (f"{cold_ratio_txt} Faster Cold Start", f"{cold_gc:.1f} ms vs {cold_go_txt} (Node {node_major})", "#fbbf24"),
     ]
     pill_w = 274
     pill_gap = 16
@@ -1199,7 +1283,7 @@ def generate_svg(results: dict[str, Any]) -> str:
     # PANEL 1 (Top-Left): Wasm Binary Size & Cold Startup
     # ------------------------------------------------------------------
     p1x, p1y, p1w, p1h = 28, 144, 564, 316
-    draw_panel(p1x, p1y, p1w, p1h, "1. WebAssembly Size & Cold Start (Node v24)", "Stripped Go Wasm (-s -w) vs 0-import MoonBit WasmGC & Wasm 1.0")
+    draw_panel(p1x, p1y, p1w, p1h, f"1. WebAssembly Size & Cold Start (Node {node_major})", "Stripped Go Wasm (-s -w) vs 0-import MoonBit WasmGC & Wasm 1.0")
 
     p1_groups = [
         (
@@ -1207,7 +1291,7 @@ def generate_svg(results: dict[str, Any]) -> str:
             [
                 ("moon-cel WasmGC (0 imp)", gc_raw, f"{fmt_size(gc_raw)}", "url(#emeraldBar)"),
                 ("moon-cel Wasm 1.0 (0 imp)", w1_raw, f"{fmt_size(w1_raw)}", "url(#cyanBar)"),
-                ("cel-go Go Wasm (24 imp)", go_raw, f"{fmt_size(go_raw)} ({raw_ratio:.0f}×)", "url(#amberBar)"),
+                (f"cel-go Go Wasm ({go_imports} imp)", go_raw, f"{fmt_size(go_raw)} ({raw_ratio:.1f}×)", "url(#amberBar)"),
             ],
         ),
         (
@@ -1215,14 +1299,14 @@ def generate_svg(results: dict[str, Any]) -> str:
             [
                 ("moon-cel WasmGC", gc_gz, f"{fmt_size(gc_gz)}", "url(#emeraldBar)"),
                 ("moon-cel Wasm 1.0", w1_gz, f"{fmt_size(w1_gz)}", "url(#cyanBar)"),
-                ("cel-go Go Wasm", go_gz, f"{fmt_size(go_gz)} ({gz_ratio:.0f}×)", "url(#amberBar)"),
+                ("cel-go Go Wasm", go_gz, f"{fmt_size(go_gz)} ({gz_ratio:.1f}×)", "url(#amberBar)"),
             ],
         ),
         (
-            "Cold Start (compile + boot)",
+            "Cold Start (1 env + 1 policy)",
             [
                 ("moon-cel WasmGC", cold_gc, f"{cold_gc:.1f} ms", "url(#emeraldBar)"),
-                ("cel-go Go Wasm + glue", cold_go, f"{cold_go:.0f} ms ({cold_ratio:.0f}×)", "url(#amberBar)"),
+                ("cel-go Go Wasm + glue", cold_go, f"{cold_go_txt} ({cold_ratio_txt})", "url(#amberBar)"),
             ],
         ),
     ]
@@ -1284,10 +1368,10 @@ def generate_svg(results: dict[str, Any]) -> str:
         cy += 40
 
     # ------------------------------------------------------------------
-    # PANEL 3 (Bottom-Left): Node v24 Wasm Latency (moon-cel WasmGC vs cel-go Wasm)
+    # PANEL 3 (Bottom-Left): Node Wasm Latency (moon-cel WasmGC vs cel-go Wasm)
     # ------------------------------------------------------------------
     p3x, p3y, p3w, p3h = 28, 476, 564, 316
-    draw_panel(p3x, p3y, p3w, p3h, "3. Node v24 Wasm: WasmGC vs Go Wasm", "Median µs/op • In-Wasm Arena (W0–W4) + JS↔Wasm JSON FFI (per-row scale)")
+    draw_panel(p3x, p3y, p3w, p3h, f"3. Node {node_major} Wasm: WasmGC vs Go Wasm", "Median µs/op • In-Wasm Arena (W0–W4) + JS↔Wasm JSON FFI (per-row scale)")
 
     a(f'  <rect x="{p3x + 372}" y="{p3y + 16}" width="10" height="10" rx="2" fill="url(#emeraldBar)"/>')
     a(f'  <text x="{p3x + 386}" y="{p3y + 25}" fill="#c9d1d9" font-family="{font}" font-size="10.5">WasmGC</text>')
@@ -1405,6 +1489,7 @@ def main() -> int:
     moon_w1_path = REPO_ROOT / "docs" / "moon_cel_arena_wasm.wasm"
     moon_js_path = REPO_ROOT / "docs" / "moon_cel_web.js"
     npm_index_path = REPO_ROOT / "npm" / "index.mjs"
+    npm_edge_path = REPO_ROOT / "npm" / "edge.mjs"
     for req_path in [moon_gc_path, moon_w1_path, moon_js_path, npm_index_path]:
         if not req_path.is_file():
             raise FileNotFoundError(f"Required artifact missing: {req_path}")
@@ -1439,6 +1524,11 @@ def main() -> int:
             "cel_go_wasm_default": {"raw_bytes": go_wasm_default.stat().st_size, "gzip_bytes": gzip_size(go_wasm_default)},
             "go_wasm_exec_js": {"raw_bytes": wasm_exec_path.stat().st_size, "gzip_bytes": gzip_size(wasm_exec_path)},
         }
+        if npm_edge_path.is_file():
+            artifacts["moon_npm_edge_mjs"] = {
+                "raw_bytes": npm_edge_path.stat().st_size,
+                "gzip_bytes": gzip_size(npm_edge_path),
+            }
         cold_start = measure_cold_starts(
             node_bin,
             tmp_dir,
@@ -1449,7 +1539,7 @@ def main() -> int:
             runs=args.cold_runs,
         )
 
-        print("[6/6] Running Node.js v24 Arena, JSON FFI, cel-js & ReDoS Duel...", file=sys.stderr)
+        print(f"[6/6] Running Node.js {env_info['node_version']} Arena, JSON FFI, cel-js & ReDoS Duel...", file=sys.stderr)
         node_cfg = tmp_dir / "node_cfg.json"
         node_cfg.write_text(
             json.dumps(
@@ -1470,6 +1560,7 @@ def main() -> int:
         node_res = json.loads(run_cmd([node_bin, str(node_script), str(node_cfg)], tmp_dir, timeout=180))
 
         results: dict[str, Any] = {
+            "moon_cel_version": env_info["moon_cel_version"],
             "environment": env_info,
             "cel_go_version": cel_go_ver,
             "artifacts": artifacts,

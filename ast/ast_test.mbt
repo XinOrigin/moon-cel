@@ -130,7 +130,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
   let z = @ast.Span::zero()
   let xs = @ast.Expr::new(1, @ast.ExprKind::Ident("xs"), z)
   let m = @ast.Expr::new(2, @ast.ExprKind::Ident("m"), z)
-  let accu = @ast.Expr::new(3, @ast.ExprKind::Ident("__result__"), z)
+  let accu = @ast.Expr::new(3, @ast.ExprKind::Ident("@result"), z)
   let lit_true = @ast.Expr::new(
     4,
     @ast.ExprKind::Literal(@ast.Literal::Bool(true)),
@@ -170,7 +170,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
     @ast.ExprKind::Comprehension({
       iter_var: "x",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: empty_list,
       loop_condition: lit_true,
       loop_step: accu,
@@ -185,7 +185,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
     @ast.ExprKind::Comprehension({
       iter_var: "x",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: lit_zero,
       loop_condition: lit_true,
       loop_step: accu,
@@ -200,7 +200,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
     @ast.ExprKind::Comprehension({
       iter_var: "x",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: lit_zero,
       loop_condition: lit_true,
       loop_step: accu_plus_one,
@@ -215,7 +215,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
     @ast.ExprKind::Comprehension({
       iter_var: "x",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: lit_true,
       loop_condition: lit_true,
       loop_step: accu,
@@ -230,7 +230,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
     @ast.ExprKind::Comprehension({
       iter_var: "x",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: lit_false,
       loop_condition: lit_true,
       loop_step: lit_true,
@@ -247,7 +247,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
       iter_var: "i",
       iter_var2: "v",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: empty_list,
       loop_condition: lit_true,
       loop_step: accu,
@@ -263,7 +263,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
       iter_var: "k",
       iter_var2: "v",
       iter_range: m,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: empty_map,
       loop_condition: lit_true,
       loop_step: accu,
@@ -279,7 +279,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
       iter_var: "i",
       iter_var2: "v",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: lit_zero,
       loop_condition: lit_true,
       loop_step: accu,
@@ -295,7 +295,7 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
       iter_var: "i",
       iter_var2: "v",
       iter_range: xs,
-      accu_var: "__result__",
+      accu_var: "@result",
       accu_init: lit_zero,
       loop_condition: lit_true,
       loop_step: accu_plus_one,
@@ -312,4 +312,37 @@ test "ast pretty-prints constant-folded Comprehension and Comprehension2 without
     ] {
     assert_true(!expr.pretty().contains("__comprehension"))
   }
+
+  // Verify Expr::pretty() also handles custom/legacy accu_var names dynamically
+  let legacy_accu = @ast.Expr::new(40, @ast.ExprKind::Ident("__legacy__"), z)
+  let legacy_all = @ast.Expr::new(
+    41,
+    @ast.ExprKind::Comprehension({
+      iter_var: "x",
+      iter_range: xs,
+      accu_var: "__legacy__",
+      accu_init: lit_true,
+      loop_condition: lit_true,
+      loop_step: @ast.Expr::new(
+        42,
+        @ast.ExprKind::Binary(
+          @ast.BinaryOp::And,
+          legacy_accu,
+          @ast.Expr::new(
+            43,
+            @ast.ExprKind::Binary(
+              @ast.BinaryOp::Gt,
+              @ast.Expr::new(44, @ast.ExprKind::Ident("x"), z),
+              lit_zero,
+            ),
+            z,
+          ),
+        ),
+        z,
+      ),
+      result: legacy_accu,
+    }),
+    z,
+  )
+  assert_eq(legacy_all.pretty(), "xs.all(x, (x > 0))")
 }

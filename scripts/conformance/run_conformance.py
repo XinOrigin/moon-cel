@@ -35,12 +35,24 @@ TMP_PKG = "_conf_probe_tmp"
 
 CORE_STD_MIN_PASS = 1771
 OPTIONAL_SUITES = frozenset({"network_ext"})
+VALID_ERROR_STAGES = frozenset({"parse", "check", "eval"})
 
 # Upstream google/cel-spec (cel.dev/expr v0.25.1) tests/simple/testdata accounting:
 UPSTREAM_TEXTPROTO_FILES = 32
 PARSED_TEXTPROTO_FILES = 24
+EMPTY_STUB_TEXTPROTO_FILES = 1  # unknowns.textproto (0 sections/cases upstream)
 EXCLUDED_DESCRIPTOR_FILES = 8
 EXCLUDED_DESCRIPTOR_CASES = 808
+
+
+def is_proto_skip(reason: object) -> bool:
+    """Distinguish protobuf TestAllTypes skips from non-proto CEL container namespace skips."""
+    if not isinstance(reason, str):
+        return True
+    if reason.startswith(("proto_container:", "container:")):
+        container = reason.split(":", 1)[1]
+        return container.startswith("cel.expr.conformance.proto")
+    return True
 
 MOON_PKG = """import {
   "moonbitlang/core/double",
@@ -539,7 +551,11 @@ def resolve_node() -> str:
     return node_cmd
 
 
-def values_equal(got: dict, exp: dict) -> bool:
+def values_equal(
+    got: dict,
+    exp: dict,
+    normalized_type_displays: list[tuple[str, str]] | None = None,
+) -> bool:
     """Compare tagged CEL values returned by MoonBit and exported cel-spec expectations."""
     gk, ek = got.get("kind"), exp.get("kind")
     if gk != ek:
@@ -556,8 +572,12 @@ def values_equal(got: dict, exp: dict) -> bool:
         if gv == ev:
             return True
         if ev == "list" and gv.startswith("list<"):
+            if normalized_type_displays is not None:
+                normalized_type_displays.append((gv, ev))
             return True
         if ev == "map" and gv.startswith("map<"):
+            if normalized_type_displays is not None:
+                normalized_type_displays.append((gv, ev))
             return True
         return False
     if gk == "double":
@@ -577,7 +597,9 @@ def values_equal(got: dict, exp: dict) -> bool:
             return False
     if gk == "list":
         gl, el = got.get("list_val", []), exp.get("list_val", [])
-        return len(gl) == len(el) and all(values_equal(a, b) for a, b in zip(gl, el))
+        return len(gl) == len(el) and all(
+            values_equal(a, b, normalized_type_displays) for a, b in zip(gl, el)
+        )
     if gk == "map":
         gm, em = got.get("map_val", []), exp.get("map_val", [])
         if len(gm) != len(em):
@@ -586,7 +608,11 @@ def values_equal(got: dict, exp: dict) -> bool:
         for ee in em:
             matched = False
             for i, ge in enumerate(gm):
-                if not used[i] and values_equal(ge["key"], ee["key"]) and values_equal(ge["value"], ee["value"]):
+                if (
+                    not used[i]
+                    and values_equal(ge["key"], ee["key"], normalized_type_displays)
+                    and values_equal(ge["value"], ee["value"], normalized_type_displays)
+                ):
                     used[i] = True
                     matched = True
                     break
@@ -596,18 +622,28 @@ def values_equal(got: dict, exp: dict) -> bool:
     return False
 
 
-def evaluate_case(case: dict, got: dict) -> tuple[bool, str]:
+def evaluate_case(
+    case: dict,
+    got: dict,
+    normalized_type_displays: list[tuple[str, str]] | None = None,
+) -> tuple[bool, str]:
     """Evaluate a single conformance case outcome against its expectation."""
     ek = case["expect_kind"]
     if ek == "value":
-        if got.get("ok") and values_equal(got["val"], case["expect_val"]):
+        local_norms: list[tuple[str, str]] = []
+        if got.get("ok") and values_equal(got["val"], case["expect_val"], local_norms):
+            if normalized_type_displays is not None and local_norms:
+                normalized_type_displays.extend(local_norms)
             return True, ""
         if not got.get("ok"):
             return False, f"UNEXPECTED_ERR({got.get('stage')}): {got.get('error', '')}"
         return False, f"VALUE_MISMATCH: got={got.get('val')} exp={case['expect_val']}"
     if ek == "error":
         if not got.get("ok"):
-            return True, ""
+            stage = got.get("stage")
+            if stage in VALID_ERROR_STAGES:
+                return True, ""
+            return False, f"HARNESS_OR_PANIC_ERR({stage}): {got.get('error', '')}"
         return False, f"EXPECTED_ERR_GOT_VAL: got={got.get('val')}"
     if ek == "unknown":
         if got.get("ok") and got.get("val", {}).get("kind") == "unknown":
@@ -644,6 +680,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     args = parse_args(argv)
     try:
         moon_cmd, env = resolve_moon_env()
@@ -655,6 +695,9 @@ def main(argv: list[str] | None = None) -> int:
 
     total_parsed = len(cases)
     skipped_cases = [c for c in cases if c.get("skipped")]
+    proto_skipped = [c for c in skipped_cases if is_proto_skip(c.get("skipped", ""))]
+    container_skipped = [c for c in skipped_cases if not is_proto_skip(c.get("skipped", ""))]
+    container_skipped_by_suite: Counter[str] = Counter(c["suite"] for c in container_skipped)
     runnable = [c for c in cases if not c.get("skipped")]
 
     tmp_dir = REPO_ROOT / TMP_PKG
@@ -705,6 +748,7 @@ def main(argv: list[str] | None = None) -> int:
     core_pass_by_suite: Counter[str] = Counter()
     core_total_by_suite: Counter[str] = Counter()
     core_failures: list[dict] = []
+    normalized_type_cases: list[str] = []
 
     optional_total_by_suite: Counter[str] = Counter()
     optional_undeclared_by_suite: Counter[str] = Counter()
@@ -726,9 +770,12 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         core_total_by_suite[suite] += 1
-        passed, reason = evaluate_case(case, got)
+        case_norms: list[tuple[str, str]] = []
+        passed, reason = evaluate_case(case, got, case_norms)
         if passed:
             core_pass_by_suite[suite] += 1
+            if case_norms:
+                normalized_type_cases.append(f"{suite}/{case['section']}/{case['name']}")
         else:
             core_failures.append(
                 {
@@ -757,7 +804,11 @@ def main(argv: list[str] | None = None) -> int:
     print("\nCore + Standard Extension breakdown:")
     for s in core_suites:
         p, t = core_pass_by_suite[s], core_total_by_suite[s]
-        print(f"  {s:16s} {p:4d}/{t:<4d} ({p * 100.0 / t:5.1f}%)")
+        note = ""
+        if container_skipped_by_suite[s]:
+            n = container_skipped_by_suite[s]
+            note = f"  [{n}/{t + n} container-namespace cases skipped]"
+        print(f"  {s:16s} {p:4d}/{t:<4d} ({p * 100.0 / t:5.1f}%){note}")
 
     if optional_total_by_suite:
         print("\nOptional Extension Suites (Out of Scope / Not Implemented):")
@@ -778,23 +829,37 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {fail['id']}: {fail['expr']}")
             print(f"    {fail['reason']}")
 
+    non_empty_suites = len(core_suites) + len(optional_total_by_suite)
+    container_suite_summary = ", ".join(
+        f"{s}: {container_skipped_by_suite[s]}" for s in sorted(container_skipped_by_suite)
+    )
     print("\nCorpus accounting (google/cel-spec tests/simple/testdata):")
     print(
-        f"  Upstream .textproto files : {UPSTREAM_TEXTPROTO_FILES} total "
-        f"({PARSED_TEXTPROTO_FILES} parsed + {EXCLUDED_DESCRIPTOR_FILES} proto-descriptor excluded)"
+        f"  Upstream .textproto files  : {UPSTREAM_TEXTPROTO_FILES} total "
+        f"({PARSED_TEXTPROTO_FILES} parsed -> {non_empty_suites} non-empty suites + "
+        f"{EMPTY_STUB_TEXTPROTO_FILES} empty upstream stub [unknowns.textproto: 0 cases], "
+        f"{EXCLUDED_DESCRIPTOR_FILES} proto-descriptor excluded)"
     )
     print(
-        f"  Parsed cases ({PARSED_TEXTPROTO_FILES:2d} files)    : {total_parsed} total "
-        f"({len(runnable)} runnable + {len(skipped_cases)} proto-reflection skipped)"
+        f"  Parsed cases ({PARSED_TEXTPROTO_FILES:2d} files)     : {total_parsed} total "
+        f"({len(runnable)} runnable + {len(skipped_cases)} skipped: "
+        f"{len(proto_skipped)} proto2/proto3 TestAllTypes + "
+        f"{len(container_skipped)} non-proto CEL container namespace [{container_suite_summary}])"
     )
     print(
-        f"  Excluded ({EXCLUDED_DESCRIPTOR_FILES:2d} files)        : {EXCLUDED_DESCRIPTOR_CASES} cases "
+        f"  Excluded ({EXCLUDED_DESCRIPTOR_FILES:2d} files)         : {EXCLUDED_DESCRIPTOR_CASES} cases "
         "(excluded by export_cases.go: unregistered TestAllTypes Any descriptors)"
     )
     print(
-        f"  Runnable suite split      : {core_total} Core + Standard Extension ({len(core_suites)} suites) "
+        f"  Runnable suite split       : {core_total} Core + Standard Extension ({len(core_suites)} suites) "
         f"+ {optional_total} Optional K8s network_ext ({len(optional_total_by_suite)} suite)"
     )
+    print(
+        f"  Type-display normalizations: {len(normalized_type_cases)} passing cases "
+        f"(list<*>/map<*> -> list/map in values_equal)"
+    )
+    if normalized_type_cases:
+        print(f"    Cases: {', '.join(normalized_type_cases)}")
 
     if args.failures_out is not None:
         args.failures_out.write_text(

@@ -107,3 +107,166 @@ test "parser supports postfix member/index/call on Int64::MIN and preserves unar
   assert_eq(@parser.parse("(-x)[0]").unwrap().pretty(), "(-x)[0]")
   assert_eq(@parser.parse("-x[0]").unwrap().pretty(), "-x[0]")
 }
+
+///|
+test "parser enforces exact AST height against multi-level, paren-reset, and macro bombs (A01-001)" {
+  // 1. Zero-paren multi-level precedence stacking
+  let prec_stack = "x" +
+    ".a".repeat(20) +
+    " * 1".repeat(20) +
+    " + 1".repeat(20) +
+    " == 1".repeat(20)
+  let prec_stack_full = "x" +
+    ".a".repeat(120) +
+    " * 1".repeat(120) +
+    " + 1".repeat(120) +
+    " == 1".repeat(120) +
+    " && true".repeat(120) +
+    " || false".repeat(120)
+
+  // 2. Paren-reset binary chain bomb
+  let mut paren_add = "1"
+  for _ in 0..<10 {
+    paren_add = "(" + paren_add + ")" + "+1".repeat(60)
+  }
+
+  // 3. Paren-reset select-struct bomb
+  let mut paren_sel = "a"
+  for _ in 0..<60 {
+    paren_sel = "(" + paren_sel + ")" + ".b".repeat(60)
+  }
+  paren_sel = paren_sel + "{}"
+
+  // 4. Macro height bombs (both flat chained and nested transform amplification)
+  let chained_macro = "[1]" + ".map(x, x)".repeat(65)
+  let nested_macro = "[1].map(x, ".repeat(25) + "x" + ")".repeat(25)
+
+  // 5. Unary wrapping deep binary expression
+  let unary_wrap = "!" + "(1" + " + 1".repeat(63) + ")"
+
+  for
+    bomb in [
+      prec_stack, prec_stack_full, paren_add, paren_sel, chained_macro, nested_macro,
+      unary_wrap,
+    ] {
+    match @parser.parse(bomb, max_depth=64) {
+      Err(d) => assert_eq(d.code, "PARSE_DEPTH_EXCEEDED")
+      Ok(_) => fail("expected PARSE_DEPTH_EXCEEDED under max_depth=64")
+    }
+  }
+
+  // Legitimate chains and wide siblings must still pass under max_depth=64
+  let add_50 = "1" + " + 1".repeat(49)
+  let or_50 = "req.role == 'a'" + " || req.role == 'a'".repeat(49)
+  let wide_300 = "[" + "x.a, ".repeat(300) + "x.a]"
+  assert_true(@parser.parse(add_50, max_depth=64) is Ok(_))
+  assert_true(@parser.parse(or_50, max_depth=64) is Ok(_))
+  assert_true(@parser.parse(wide_300, max_depth=64) is Ok(_))
+}
+
+///|
+test "parser uses unwriteable @result accumulator and supports user __result__ identifiers (A01-002)" {
+  let comp1_sources = [
+    "[1, 2].all(x, x > 0)", "[1, 2].exists(x, x > 0)", "[1, 2].exists_one(x, x > 0)",
+    "[1, 2].existsOne(x, x > 0)", "[1, 2].map(x, x + 1)", "[1, 2].map(x, x > 0, x + 1)",
+    "[1, 2].filter(x, x > 0)",
+  ]
+  for src in comp1_sources {
+    let e = @parser.parse(src).unwrap()
+    match e.kind {
+      @ast.Comprehension(c) => assert_eq(c.accu_var, "@result")
+      _ => fail("expected Comprehension for \{src}")
+    }
+  }
+
+  let comp2_sources = [
+    "[1, 2].all(i, v, v > 0)", "[1, 2].exists(i, v, v > 0)", "[1, 2].exists_one(i, v, v > 0)",
+    "[1, 2].existsOne(i, v, v > 0)", "[1, 2].transformList(i, v, v + 1)", "{'a': 1}.transformMap(k, v, v + 1)",
+  ]
+  for src in comp2_sources {
+    let e = @parser.parse(src).unwrap()
+    match e.kind {
+      @ast.Comprehension2(c) => assert_eq(c.accu_var, "@result")
+      _ => fail("expected Comprehension2 for \{src}")
+    }
+  }
+
+  let user_result_cases = [
+    (
+      "[1, 2].all(__result__, __result__ > 0)", "[1, 2].all(__result__, (__result__ > 0))",
+    ),
+    (
+      "[1, 2].map(__result__, __result__ + 1)", "[1, 2].map(__result__, (__result__ + 1))",
+    ),
+    (
+      "cel.bind(__result__, 10, [1, 2].map(x, x + __result__))", "cel.bind(__result__, 10, [1, 2].map(x, (x + __result__)))",
+    ),
+  ]
+  for pair in user_result_cases {
+    let parsed = @parser.parse(pair.0).unwrap()
+    let pretty = parsed.pretty()
+    assert_true(!pretty.contains("__comprehension"))
+    assert_eq(pretty, pair.1)
+    let reparsed = @parser.parse(pretty).unwrap()
+    assert_eq(reparsed.pretty(), pair.1)
+  }
+}
+
+///|
+test "parser enforces strict CEP-348 struct type-name syntax (A01-003)" {
+  let invalid_structs = [
+    "pkg.`foo-bar`{a: 1}", "pkg.`foo`{a: 1}", "pkg.`foo`.Bar{a: 1}", "(pkg.Req){a: 1}",
+    "(pkg).Req{a: 1}", "((a).b).c{a: 1}", "pkg.Req{a: 1}{b: 2}",
+  ]
+  for src in invalid_structs {
+    match @parser.parse(src) {
+      Err(_) => ()
+      Ok(_) => fail("expected parse error for invalid struct literal \{src}")
+    }
+  }
+
+  let valid_structs = [
+    "pkg.Req{a: 1}", ".pkg.Req{a: 1}", "pkg.Req{`foo-bar`: 1}", "pkg.Req{a: 1}.a",
+  ]
+  for src in valid_structs {
+    let parsed = @parser.parse(src).unwrap()
+    let pretty = parsed.pretty()
+    assert_eq(pretty, src)
+    let reparsed = @parser.parse(pretty).unwrap()
+    assert_eq(reparsed.pretty(), src)
+  }
+}
+
+///|
+test "parser validates macro binders against duplicates and leading-dot identifiers (A01-005)" {
+  let duplicate_binders = [
+    "[1, 2].all(x, x, x > 0)", "[1, 2].exists(x, x, x > 0)", "[1, 2].existsOne(x, x, x > 0)",
+    "[1, 2].exists_one(x, x, x > 0)", "[1, 2].transformList(x, x, x + 1)", "{'a': 1}.transformMap(x, x, x + 1)",
+  ]
+  for src in duplicate_binders {
+    match @parser.parse(src) {
+      Err(d) => assert_eq(d.code, "MACRO_INVALID_ARGS")
+      Ok(_) =>
+        fail("expected MACRO_INVALID_ARGS for duplicate binder in \{src}")
+    }
+  }
+
+  let leading_dot_binders = [
+    "[1, 2].all(.x, .x > 0)", "[1, 2].all(i, .v, i >= 0)", "[1, 2].exists(.x, true)",
+    "[1, 2].exists(i, .v, true)", "[1, 2].exists_one(.x, true)", "[1, 2].existsOne(i, .v, true)",
+    "[1, 2].map(.x, 1)", "[1, 2].filter(.x, true)", "[1, 2].transformList(.i, v, v)",
+    "[1, 2].transformList(i, .v, v)", "{'a': 1}.transformMap(.k, v, k)", "{'a': 1}.transformMap(k, .v, k)",
+    "cel.bind(.x, 1, .x + 1)",
+  ]
+  for src in leading_dot_binders {
+    match @parser.parse(src) {
+      Err(d) => assert_eq(d.code, "MACRO_INVALID_ARGS")
+      Ok(_) =>
+        fail("expected MACRO_INVALID_ARGS for leading-dot binder in \{src}")
+    }
+  }
+
+  // Leading-dot identifiers remain valid inside macro predicates
+  let ok_pred = @parser.parse("['compre'].exists(y, .y == 'y')").unwrap()
+  assert_eq(ok_pred.pretty(), "[\"compre\"].exists(y, (.y == \"y\"))")
+}

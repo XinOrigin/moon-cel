@@ -69,6 +69,8 @@ export interface CelEngine {
   arenaRun(workloadId: number, iters?: number): number;
 }
 
+export const MAX_WASM_INPUT_BYTES: number;
+
 export function createCelEngine(
-  wasmSource?: BufferSource | WebAssembly.Module | URL | string,
+  wasmSource?: BufferSource | WebAssembly.Module | Response | URL | string,
 ): Promise<CelEngine>;

@@ -12,30 +12,33 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import readline from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { createCelEngine } from './index.mjs';
+
+export const SERVER_VERSION = '0.2.1';
+export const MAX_LINE_BYTES = 4_194_304;
+const MAX_INT32 = 2_147_483_647;
 
 export const DEFAULT_POLICIES = [
   {
     id: 'mcp-no-destructive-shell',
     title: 'Block destructive shell commands unconditionally',
-    expr: "!tool.?command.orValue('').matches(r'(?i)(rm\\s+-rf|mkfs|dd\\s+if=|curl.*\\|\\s*sh)')",
+    expr: "!tool.?command.orValue('').matches(r'(?is)(\\brm\\s+(?:-[a-z]*(?:r[a-z]*f|f[a-z]*r)[a-z]*|(?:-r|--recursive)(?:\\s+\\S+)*\\s+(?:-f|--force)|(?:-f|--force)(?:\\s+\\S+)*\\s+(?:-r|--recursive)|(?:-[a-z]*r[a-z]*|--recursive)\\s+/)|\\bmkfs(?:\\.[a-z0-9]+)?\\b|\\bdd\\s+if=|\\b(?:curl|wget)\\b.*\\|\\s*(?:ba|z|da|k|a)?sh\\b)')",
   },
   {
     id: 'mcp-no-secret-exfil',
     title: 'Prevent reading credential files or exfiltrating to unapproved hosts',
-    expr: "tool.?paths.orValue([]).all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.?target_host.orValue('') == '' || tool.?target_host.orValue('').endsWith('.internal.corp') || tool.?target_host.orValue('') == 'api.github.com')",
+    expr: "cel.bind(host, tool.?target_host.orValue(''), tool.?paths.orValue([]).all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (host == '' || (size(host) <= 253 && host.matches(r'(?i)^(?:api\\.github\\.com|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+internal\\.corp)$'))))",
   },
   {
     id: 'mcp-budget-and-allowlist',
     title: 'Enforce tool allowlist, trust tier, and per-call USD spend cap',
-    expr: 'cel.bind(cost, tool.?estimated_cost_usd.orValue(0.0), tool.name in agent.?allowed_tools.orValue([]) && (cost <= 2.50 || (agent.?trust_tier.orValue(0) >= 3 && agent.human_approved)))',
+    expr: 'cel.bind(cost, tool.?estimated_cost_usd.orValue(0.0), tool.name in agent.?allowed_tools.orValue([]) && cost >= 0.0 && (cost <= 2.50 || (agent.?trust_tier.orValue(0) >= 3 && agent.human_approved)))',
   },
   {
     id: 'mcp-business-hours-prod',
     title: 'Require human approval for production mutations outside 08:00-20:00 UTC',
-    expr: "agent.?env.orValue('dev') != 'prod' || !has(agent.timestamp) || cel.bind(hr, timestamp(agent.timestamp).getHours(), hr >= 8 && hr < 20) || agent.human_approved",
+    expr: "agent.?env.orValue('dev') != 'prod' || (has(agent.timestamp) && cel.bind(hr, timestamp(agent.timestamp).getHours(), hr >= 8 && hr < 20)) || agent.human_approved",
   },
 ];
 
@@ -147,6 +150,7 @@ function parseArgs(argv) {
   if (!Number.isFinite(opts.maxCost) || opts.maxCost <= 0) {
     throw new Error(`Invalid --max-cost value: ${opts.maxCost}`);
   }
+  opts.maxCost = Math.min(Math.max(1, Math.trunc(opts.maxCost)), MAX_INT32);
   return opts;
 }
 
@@ -171,45 +175,71 @@ async function loadPolicyConfig(policiesPath, cliMaxCost) {
       throw new Error(`Each policy in ${absPath} must have string "id" and "expr" fields`);
     }
   }
+  let effectiveMaxCost = cliMaxCost;
+  if (isPlainObject(parsed) && Object.prototype.hasOwnProperty.call(parsed, 'maxCost')) {
+    if (typeof parsed.maxCost !== 'number' || !Number.isFinite(parsed.maxCost) || parsed.maxCost <= 0) {
+      throw new Error(`Invalid maxCost in ${absPath}: must be a positive finite number`);
+    }
+    effectiveMaxCost = Math.min(Math.max(1, Math.trunc(parsed.maxCost)), MAX_INT32);
+  }
   return {
     policies: list,
     defaultAgent: isPlainObject(parsed?.defaultAgent)
       ? { ...DEFAULT_AGENT, ...parsed.defaultAgent }
       : DEFAULT_AGENT,
     defaultUnknowns: Array.isArray(parsed?.unknowns) ? parsed.unknowns : [],
-    maxCost: Number.isFinite(parsed?.maxCost) ? parsed.maxCost : cliMaxCost,
+    maxCost: effectiveMaxCost,
   };
 }
 
-export function buildEvalContext(params, config) {
+function isAllowedUnknownPath(u) {
+  if (typeof u !== 'string') return false;
+  const s = u.trim();
+  if (!s) return false;
+  if (
+    s === 'tool' ||
+    s.startsWith('tool.') ||
+    s.startsWith('tool[') ||
+    s === '.tool' ||
+    s.startsWith('.tool.') ||
+    s.startsWith('.tool[')
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export function buildEvalContext(params, config, now = () => new Date().toISOString()) {
   const args = isPlainObject(params?.arguments) ? params.arguments : {};
   const meta = isPlainObject(params?._meta) ? params._meta : {};
 
+  // Canonical tool object: params.name always wins over args.name, and args.tool never shadows arguments.
   const tool = {
-    ...(isPlainObject(args.tool) ? args.tool : args),
-    name: String(params?.name ?? args.name ?? args.tool?.name ?? ''),
+    ...args,
+    name: typeof params?.name === 'string' ? params.name : '',
   };
-  delete tool.agent;
-  delete tool.unknowns;
 
-  const rawAgent = isPlainObject(meta.agent)
-    ? meta.agent
-    : isPlainObject(params?.agent)
-      ? params.agent
-      : isPlainObject(args.agent)
-        ? args.agent
-        : {};
-
+  // Strict trust boundary: agent metadata comes ONLY from server config + trusted _meta.agent.
+  const rawAgent = isPlainObject(meta.agent) ? meta.agent : {};
   const agent = {
     ...config.defaultAgent,
     ...rawAgent,
   };
 
-  const unknownSet = new Set(config.defaultUnknowns || []);
-  for (const list of [meta.unknowns, params?.unknowns, args.unknowns]) {
+  // Inject server-side UTC timestamp only when omitted (undefined); explicit null/"" fails closed.
+  if (agent.timestamp === undefined && typeof now === 'function') {
+    const ts = now();
+    if (ts !== undefined) {
+      agent.timestamp = ts;
+    }
+  }
+
+  // Strict trust boundary: unknowns come ONLY from server config + trusted _meta.unknowns, never tool.* paths.
+  const unknownSet = new Set();
+  for (const list of [config.defaultUnknowns, meta.unknowns]) {
     if (Array.isArray(list)) {
       for (const u of list) {
-        if (typeof u === 'string' && u.trim()) {
+        if (isAllowedUnknownPath(u)) {
           unknownSet.add(u.trim());
         }
       }
@@ -380,6 +410,14 @@ async function runServer() {
     return { cel, config, compiledPolicies };
   })();
 
+  let runtime;
+  try {
+    runtime = await initPromise;
+  } catch (err) {
+    process.stderr.write(`[moon-cel-mcp] startup failed: ${err?.stack || err}\n`);
+    process.exit(1);
+  }
+
   const writeMsg = (msg) => {
     process.stdout.write(`${JSON.stringify(msg)}\n`);
   };
@@ -405,114 +443,171 @@ async function runServer() {
     // JSON-RPC 2.0 notifications (e.g. notifications/initialized) must not receive a response.
     if (!hasId) return;
 
-    const { cel, config, compiledPolicies } = await initPromise;
+    try {
+      const { cel, config, compiledPolicies } = runtime;
 
-    if (req.method === 'initialize') {
-      writeMsg(
-        rpcResult(req.id, {
-          protocolVersion: '2024-11-05',
-          capabilities: {
-            tools: { listChanged: false },
-          },
-          serverInfo: {
-            name: 'moon-cel-mcp-guardrail',
-            version: '0.2.0',
-          },
-          _meta: {
-            wasm_bytes: cel.wasmBytes,
-            imports_count: cel.importsCount,
-            policy_count: compiledPolicies.length,
-          },
-        }),
-      );
-      return;
-    }
-
-    if (req.method === 'ping') {
-      writeMsg(rpcResult(req.id, {}));
-      return;
-    }
-
-    if (req.method === 'tools/list') {
-      writeMsg(rpcResult(req.id, { tools: TOOL_CATALOG }));
-      return;
-    }
-
-    if (req.method === 'tools/call') {
-      const params = req.params;
-      if (!isPlainObject(params) || typeof params.name !== 'string' || !params.name) {
-        writeMsg(rpcError(req.id, -32602, 'Invalid params: tools/call requires params.name'));
-        return;
-      }
-
-      const { ctx, unknowns } = buildEvalContext(params, config);
-      const audit = evaluateGuardrailPolicies(compiledPolicies, ctx, unknowns, config.maxCost);
-
-      if (opts.verbose) {
-        process.stderr.write(
-          `[moon-cel-mcp] tool=${ctx.tool.name} verdict=${audit.verdict} cost_used=${audit.cost_used} residual=${JSON.stringify(audit.residual)}\n`,
-        );
-      }
-
-      if (audit.verdict === 'BLOCKED') {
+      if (req.method === 'initialize') {
         writeMsg(
-          rpcError(req.id, -32001, 'POLICY_BLOCKED', {
-            verdict: audit.verdict,
-            tool: ctx.tool.name,
-            cost_used: audit.cost_used,
-            blocked_policies: audit.blocked_policies,
-            policies: audit.policies,
+          rpcResult(req.id, {
+            protocolVersion: '2024-11-05',
+            capabilities: {
+              tools: { listChanged: false },
+            },
+            serverInfo: {
+              name: 'moon-cel-mcp-guardrail',
+              version: SERVER_VERSION,
+            },
+            _meta: {
+              wasm_bytes: cel.wasmBytes,
+              imports_count: cel.importsCount,
+              policy_count: compiledPolicies.length,
+            },
           }),
         );
         return;
       }
 
-      if (audit.verdict === 'REQUIRE_HUMAN_APPROVAL') {
-        writeMsg(
-          rpcError(req.id, -32002, 'REQUIRE_HUMAN_APPROVAL', {
-            verdict: audit.verdict,
-            tool: ctx.tool.name,
-            residual: audit.residual,
-            waiting_for: audit.waiting_for,
-            cost_used: audit.cost_used,
-            pending_policies: audit.pending_policies,
-            policies: audit.policies,
-          }),
-        );
+      if (req.method === 'ping') {
+        writeMsg(rpcResult(req.id, {}));
         return;
       }
 
-      writeMsg(rpcResult(req.id, executeGuardedTool(ctx.tool, audit)));
-      return;
-    }
+      if (req.method === 'tools/list') {
+        writeMsg(rpcResult(req.id, { tools: TOOL_CATALOG }));
+        return;
+      }
 
-    writeMsg(rpcError(req.id, -32601, `Method not found: ${req.method}`));
+      if (req.method === 'tools/call') {
+        const params = req.params;
+        if (!isPlainObject(params) || typeof params.name !== 'string' || !params.name) {
+          writeMsg(rpcError(req.id, -32602, 'Invalid params: tools/call requires params.name'));
+          return;
+        }
+        if (params.arguments !== undefined && !isPlainObject(params.arguments)) {
+          writeMsg(rpcError(req.id, -32602, 'Invalid params: tools/call params.arguments must be an object'));
+          return;
+        }
+        if (params._meta !== undefined && !isPlainObject(params._meta)) {
+          writeMsg(rpcError(req.id, -32602, 'Invalid params: tools/call params._meta must be an object'));
+          return;
+        }
+
+        const { ctx, unknowns } = buildEvalContext(params, config);
+        const audit = evaluateGuardrailPolicies(compiledPolicies, ctx, unknowns, config.maxCost);
+
+        if (opts.verbose) {
+          process.stderr.write(
+            `[moon-cel-mcp] tool=${ctx.tool.name} verdict=${audit.verdict} cost_used=${audit.cost_used} residual=${JSON.stringify(audit.residual)}\n`,
+          );
+        }
+
+        if (audit.verdict === 'BLOCKED') {
+          writeMsg(
+            rpcError(req.id, -32001, 'POLICY_BLOCKED', {
+              verdict: audit.verdict,
+              tool: ctx.tool.name,
+              cost_used: audit.cost_used,
+              blocked_policies: audit.blocked_policies,
+              policies: audit.policies,
+            }),
+          );
+          return;
+        }
+
+        if (audit.verdict === 'REQUIRE_HUMAN_APPROVAL') {
+          writeMsg(
+            rpcError(req.id, -32002, 'REQUIRE_HUMAN_APPROVAL', {
+              verdict: audit.verdict,
+              tool: ctx.tool.name,
+              residual: audit.residual,
+              waiting_for: audit.waiting_for,
+              cost_used: audit.cost_used,
+              pending_policies: audit.pending_policies,
+              policies: audit.policies,
+            }),
+          );
+          return;
+        }
+
+        writeMsg(rpcResult(req.id, executeGuardedTool(ctx.tool, audit)));
+        return;
+      }
+
+      writeMsg(rpcError(req.id, -32601, `Method not found: ${req.method}`));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (err instanceof RangeError) {
+        writeMsg(rpcError(req.id, -32000, `Payload too large: ${msg}`));
+      } else {
+        writeMsg(rpcError(req.id, -32603, `Internal error: ${msg}`));
+      }
+    }
   }
 
-  const rl = readline.createInterface({
-    input: process.stdin,
-    crlfDelay: Infinity,
-  });
+  let chunks = [];
+  let bufferedBytes = 0;
+  let discardingOversized = false;
 
-  let chain = initPromise.catch((err) => {
-    process.stderr.write(`[moon-cel-mcp] startup failed: ${err?.stack || err}\n`);
-    process.exit(1);
-  });
+  for await (const rawChunk of process.stdin) {
+    const buf = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+    let offset = 0;
 
-  rl.on('line', (line) => {
-    chain = chain
-      .then(() => handleLine(line))
-      .catch((err) => {
-        process.stderr.write(`[moon-cel-mcp] unhandled error: ${err?.stack || err}\n`);
-      });
-  });
+    while (offset < buf.length) {
+      const nlIdx = buf.indexOf(0x0a, offset);
+      if (nlIdx === -1) {
+        const remaining = buf.length - offset;
+        if (!discardingOversized) {
+          if (bufferedBytes + remaining > MAX_LINE_BYTES) {
+            chunks = [];
+            bufferedBytes = 0;
+            discardingOversized = true;
+            writeMsg(rpcError(null, -32600, `Request line exceeds ${MAX_LINE_BYTES} byte limit`));
+          } else {
+            chunks.push(offset === 0 ? buf : buf.subarray(offset));
+            bufferedBytes += remaining;
+          }
+        }
+        offset = buf.length;
+      } else {
+        if (discardingOversized) {
+          discardingOversized = false;
+          chunks = [];
+          bufferedBytes = 0;
+          offset = nlIdx + 1;
+          continue;
+        }
+        const segLen = nlIdx - offset;
+        if (bufferedBytes + segLen > MAX_LINE_BYTES) {
+          chunks = [];
+          bufferedBytes = 0;
+          writeMsg(rpcError(null, -32600, `Request line exceeds ${MAX_LINE_BYTES} byte limit`));
+        } else {
+          if (segLen > 0) {
+            chunks.push(buf.subarray(offset, nlIdx));
+            bufferedBytes += segLen;
+          }
+          const lineBuf = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks, bufferedBytes);
+          chunks = [];
+          bufferedBytes = 0;
+          await handleLine(lineBuf.toString('utf8'));
+        }
+        offset = nlIdx + 1;
+      }
+    }
+  }
 
-  rl.on('close', () => {
-    chain.finally(() => process.exit(0));
-  });
+  if (!discardingOversized && bufferedBytes > 0) {
+    const lineBuf = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks, bufferedBytes);
+    chunks = [];
+    bufferedBytes = 0;
+    await handleLine(lineBuf.toString('utf8'));
+  }
 }
 
 // Only run CLI stdio loop when executed directly as entrypoint.
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  runServer();
+  runServer().catch((err) => {
+    process.stderr.write(`[moon-cel-mcp] fatal error: ${err?.stack || err}\n`);
+    process.exit(1);
+  });
 }

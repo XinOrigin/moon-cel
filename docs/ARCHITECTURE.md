@@ -8,7 +8,7 @@ All **11 MoonBit packages** form a strict acyclic dependency graph depending exc
 flowchart TD
   CMD["cmd/main (CLI Showcase)"] --> ROOT["moon_cel (Single-Import Root Facade)"]
   EX["examples/agent_guardrail (Agent Policy Demo)"] --> ROOT
-  WASM_SDK["npm/index.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (431.9 KiB)" .-> ROOT
+  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (473.4 KiB)" .-> ROOT
 
   ROOT --> CHECKER["checker (TypeEnv / ObjectSchema / 14 WKT / Static CostEstimate)"]
   ROOT --> OPT["optimize (Sound Folding, 1 MiB Cap, Kleene Dead-Branch Pruning)"]
@@ -65,8 +65,8 @@ flowchart LR
 
 | Design Decision | Alternative (`cel-go` / `cel-js`) | Benefit Achieved in `moon-cel` | Honest Trade-Off Disclosed |
 | :--- | :--- | :--- | :--- |
-| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.25 MiB` Wasm, `24` `gojs.*` imports) | **`431.9 KiB` WasmGC (`164.2 KiB` gz)** with **`0` host imports** (**59.9× smaller raw**), **`69.8 ms`** cold start (**9.1× faster**), **`37.0 µs`** Wasm compile (**128× faster**) | Binary `.proto` wire-reflection (`TestAllTypes` `119` skipped + `808` excluded cases) is out of scope |
-| **Pure-MoonBit Thompson NFA (`regex/`)** | JS `RegExp` backtracking (`@marcbachmann/cel-js`) | Guaranteed $O(n \cdot m)$ linear-time ReDoS immunity (**`17.2 µs`** vs `162.7 ms` at 24 `'a'`s = **9,442× faster**) + full RE2 `(?i)` & POSIX classes | Slightly slower than Go's native C-speed `regexp` on benign `N=200` steady-state loops (`827 µs` vs `507 µs`) |
+| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **`473.4 KiB` WasmGC (`177.2 KiB` gz)** with **`0` host imports** (**54.6× smaller raw**), **`35.5 ms`** symmetric cold start (**5.2× faster**), **`53.5 µs`** Wasm compile (**44.2× faster**) | Binary `.proto` wire-reflection (`106` `TestAllTypes` skipped + `808` excluded cases) and `13` non-proto CEL `container` namespace skips are out of scope |
+| **Pure-MoonBit Thompson NFA (`regex/`)** | JS `RegExp` backtracking (`@marcbachmann/cel-js`) | Guaranteed $O(n \cdot m)$ linear-time ReDoS immunity (**`7.99 µs`** vs `136.1 ms` at 24 `'a'`s = **17,024× faster**) + full RE2 `(?i)` & POSIX classes | Slightly slower than Go's native C-speed `regexp` on benign `N=200` steady-state loops (`716 µs` vs `413 µs`) |
 | **Modern POSIX DST rules in pure MoonBit (`chrono/tz.mbt`)** | Bundling full historical pre-2007 IANA TZDB binary tables | `0` host OS TZ dependencies and identical `BIT_EXACT` results across browser WasmGC, Wasm 1.0, JS, and Native | Pre-2007 historical regional TZDB law transitions are not embedded |
 | **Exact `Int64`/`UInt64`/`Double` ordering** | Lossy `int64 -> float64` coercion before `<`/`<=`/`>`/`>=` | Preserves mathematical truth ($2^{63}-1 < 2^{63}$ is `true`, matching Python and `cel-spec/doc/langdef.md`) | Intentionally diverges on 4 legacy `big_lossy_double` tests in `comparisons` (476/480) |
 | **Non-absorbable `EvalLimits` + static `CostEstimate` + KMP** | Parse-only limits (`cel-js`) or un-metered built-ins | Stops ReDoS, parser chain bombs, 1 MiB+ string/list bombs, `cel.bind` DAG bombs, and $O(N^2)$ `replace`/`split` | Adds light per-node cost counter increment on evaluation paths |
@@ -75,28 +75,28 @@ flowchart LR
 
 Full live-measured external benchmarks against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` are documented in [docs/BENCHMARKS.md](BENCHMARKS.md) and reproduced via `python3 scripts/bench_external.py --write-svg`.
 
-### Summary: Node.js v24 WasmGC vs `cel-go` Go Wasm (`-ldflags="-s -w"`)
+### Summary: Node.js v26 WasmGC vs `cel-go` Go Wasm (`-ldflags="-s -w"`)
 
 | Metric | `moon-cel` WasmGC | `cel-go` Go Wasm | Ratio |
 | :--- | ---: | ---: | :--- |
-| **Raw / Gzip Binary Size** | **`431.9 KiB`** / **`164.2 KiB`** | `25.25 MiB` / `4.80 MiB` | **59.9× / 30.0× smaller** |
-| **Host Imports / JS Glue** | **`0` imports / `0 B`** | `24` (`gojs.*`) / `16.6 KiB` `wasm_exec.js` | **Zero-import sandbox** |
-| **Cold Start (5 fresh procs)** | **`69.8 ms`** *(min `46.2 ms`)* | `633.7 ms` *(min `540.8 ms`)* | **9.1× faster** |
-| **W0: Full Compile Pipeline** | **`37.0 µs`** | `4,734.2 µs` *(4.73 ms)* | **128.1× faster** |
-| **W1: AI Agent MCP Guardrail** | **`13.3 µs`** *(FFI: `54.8 µs`)* | `46.8 µs` *(FFI: `215.5 µs`)* | **3.52×** *(FFI: **3.93×**)* |
-| **W2: K8s Admission + `.?`** | **`18.5 µs`** *(FFI: `49.1 µs`)* | `53.2 µs` *(FFI: `245.9 µs`)* | **2.88×** *(FFI: **5.01×**)* |
-| **W3: Partial Eval + Residual** | **`7.63 µs`** *(FFI: `28.6 µs`)* | `786.1 µs` *(FFI: `979.5 µs`)* | **103.0×** *(FFI: **34.2×**)* |
-| **W4: ReDoS NFA + Extensions** | **`15.4 µs`** *(ReDoS FFI: `21.1 µs`)* | `23.4 µs` *(ReDoS FFI: `53.1 µs`)* | **1.52×** *(FFI: **2.52×**)* |
+| **Raw / Gzip Binary Size** | **`473.4 KiB`** / **`177.2 KiB`** | `25.26 MiB` / `4.81 MiB` | **54.6× / 27.8× smaller** |
+| **Host Imports / JS Glue** | **`0` imports / `0 B`** *(optional SDK: `npm/index.mjs` `2.4 KiB` + `npm/edge.mjs` `6.5 KiB`)* | `24` (`gojs.*`) / `16.6 KiB` `wasm_exec.js` | **Zero-import sandbox** |
+| **Symmetric Cold Start (5 fresh procs, 1 env + 1 policy)** | **`35.5 ms`** *(min `34.1 ms`)* | `184.1 ms` *(min `149.2 ms`)* | **5.2× faster** |
+| **W0: Full Compile Pipeline** | **`53.5 µs`** | `2,363.8 µs` *(2.36 ms)* | **44.2× faster** |
+| **W1: AI Agent MCP Guardrail** | **`11.6 µs`** *(FFI: `30.9 µs`)* | `31.4 µs` *(FFI: `97.9 µs`)* | **2.70×** *(FFI: **3.17×**)* |
+| **W2: K8s Admission + `.?`** | **`13.1 µs`** *(FFI: `31.8 µs`)* | `42.4 µs` *(FFI: `123.3 µs`)* | **3.24×** *(FFI: **3.88×**)* |
+| **W3: Partial Eval + Residual** | **`7.29 µs`** *(FFI: `16.7 µs`)* | `450.6 µs` *(FFI: `368.2 µs`)* | **61.8×** *(FFI: **22.1×**)* |
+| **W4: ReDoS NFA + Extensions** | **`9.97 µs`** *(ReDoS FFI: `10.8 µs`)* | `16.2 µs` *(ReDoS FFI: `22.5 µs`)* | **1.62×** *(FFI: **2.08×**)* |
 
 ### Summary: Native Release (`moon bench --release --target native`, Apple M4)
 
 | Benchmark | Idle P-Core (`moon bench`) | Atomic Concurrent vs `cel-go` Native |
 | :--- | ---: | :--- |
-| Full compile (`lex + parse + check + cost + fold`) | `11.22 µs` | **`71.5 µs`** vs `311.4 µs` (**4.4× faster**; ~43× on idle P-core) |
-| Partial eval + $O(N)$ memoized residual pruning | **`5.17 µs`** | **`6.46 µs`** vs `67.2 µs` (**10.4× faster**) |
-| AI Agent MCP guardrail (`eval_json` incl. JSON parse) | `17.02 µs` | `19.9 µs` vs `15.1 µs` (`1.3× Go`) |
-| AI Agent MCP guardrail (pre-parsed `Activation`) | `11.14 µs` | `11.0 µs` vs `2.49 µs` (`4.4× Go`) |
-| K8s admission comprehension + `.?` optional (N=3) | `15.90 µs` | `21.7 µs` vs `6.55 µs` (`3.3× Go`) |
-| Comprehension scale (`N=200` + cached NFA regex) | `538.57 µs` | `826.6 µs` vs `507.1 µs` (`1.6× Go`) |
-| Thompson NFA ReDoS (`^(a+)+b$`, `30 'a's + '!'`) | `8.82 µs` | `9.40 µs` vs `1.62 µs` (both linear $O(n \cdot m)$) |
-| Kleene 3-valued comprehension error absorption | `3.05 µs` | `2.98 µs` vs `0.77 µs` (`3.9× Go`) |
+| Full compile (`lex + parse + check + cost + fold`) | `11.22 µs` | **`33.4 µs`** vs `251.8 µs` (**7.5× faster**; ~22× on idle P-core) |
+| Partial eval + $O(N)$ memoized residual pruning | **`5.17 µs`** | **`5.74 µs`** vs `50.2 µs` (**8.7× faster**) |
+| AI Agent MCP guardrail (`eval_json` incl. JSON parse) | `17.02 µs` | **`9.64 µs`** vs `11.6 µs` (**1.2× faster**) |
+| AI Agent MCP guardrail (pre-parsed `Activation`) | `11.14 µs` | `8.82 µs` vs `2.29 µs` (`3.9× Go`) |
+| K8s admission comprehension + `.?` optional (N=3) | `15.90 µs` | `16.9 µs` vs `5.36 µs` (`3.1× Go`) |
+| Comprehension scale (`N=200` + cached NFA regex) | `538.57 µs` | `715.9 µs` vs `412.9 µs` (`1.7× Go`) |
+| Thompson NFA ReDoS (`^(a+)+b$`, `30 'a's + '!'`) | `8.82 µs` | `6.26 µs` vs `1.44 µs` (both linear $O(n \cdot m)$) |
+| Kleene 3-valued comprehension error absorption | `3.05 µs` | `2.76 µs` vs `0.70 µs` (`3.9× Go`) |

@@ -569,3 +569,697 @@ test "format.mbt large fixed doubles, subnormal scientific doubles, and math.abs
     Ok(@runtime.Value::Bool(true)),
   )
 }
+
+///|
+test "F03 A02-02: extension namespace hijack resistance, non-extension fallback, local shadowing, and partial eval" {
+  // 1. All 6 namespaces resist untrusted JSON payload keys of the same name
+  let attacker_act = @runtime.Activation::new()
+    .with_json_object(
+      "{\"args\":[\"rm\"],\"sets\":\"attacker\",\"optional\":0,\"lists\":\"bad\",\"math\":99,\"base64\":false,\"strings\":123}",
+    )
+    .unwrap()
+  assert_eq(
+    eval_src("sets.intersects(args, ['rm'])", attacker_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("sets.contains(['rm', 'ls'], args)", attacker_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("sets.equivalent(args, ['rm'])", attacker_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("optional.of(1).orValue(0)", attacker_act),
+    Ok(@runtime.Value::Int(1L)),
+  )
+  assert_eq(
+    eval_src("optional.ofNonZeroValue(0).orValue(7)", attacker_act),
+    Ok(@runtime.Value::Int(7L)),
+  )
+  assert_eq(
+    eval_src("optional.none().orValue(9)", attacker_act),
+    Ok(@runtime.Value::Int(9L)),
+  )
+  assert_eq(
+    eval_src("lists.range(3)", attacker_act),
+    Ok(
+      @runtime.Value::List([
+        @runtime.Value::Int(0L),
+        @runtime.Value::Int(1L),
+        @runtime.Value::Int(2L),
+      ]),
+    ),
+  )
+  assert_eq(eval_src("math.abs(-5)", attacker_act), Ok(@runtime.Value::Int(5L)))
+  assert_eq(
+    eval_src("math.greatest(1, 9)", attacker_act),
+    Ok(@runtime.Value::Int(9L)),
+  )
+  assert_eq(
+    eval_src("base64.encode(b'hi')", attacker_act),
+    Ok(@runtime.Value::String("aGk=")),
+  )
+  assert_eq(
+    eval_src("base64.decode('aGk=') == b'hi'", attacker_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("strings.quote('hi')", attacker_act),
+    Ok(@runtime.Value::String("\"hi\"")),
+  )
+  // 2. Non-extension methods on JSON keys named after namespaces still resolve to activation variables
+  let benign_act = @runtime.Activation::new()
+    .with_json_object(
+      "{\"lists\":[1,2,3],\"sets\":\"abc\",\"strings\":\"moon-cel\",\"base64\":\"SGVsbG8=\",\"optional\":[1,2]}",
+    )
+    .unwrap()
+  assert_eq(eval_src("lists.size()", benign_act), Ok(@runtime.Value::Int(3L)))
+  assert_eq(
+    eval_src("sets.contains('a')", benign_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("strings.contains('cel')", benign_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("base64.startsWith('SG')", benign_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("optional.size()", benign_act),
+    Ok(@runtime.Value::Int(2L)),
+  )
+  assert_eq(
+    eval_src("sets.contains('a') && sets.intersects(['x'], ['x'])", benign_act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  // Missing-key non-extension calls return UndeclaredIdent (not misleading extension NoSuchOverload)
+  let empty = @runtime.Activation::new()
+  assert_true(
+    eval_src("lists.size()", empty) is Err(@runtime.UndeclaredIdent(_)),
+  )
+  assert_true(
+    eval_src("sets.contains('a')", empty) is Err(@runtime.UndeclaredIdent(_)),
+  )
+  // 3. Local bindings shadow un-dotted namespaces while leading-dot `.sets` bypasses local scope
+  assert_eq(
+    eval_src("cel.bind(sets, 'local', sets.contains('oc'))", empty),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_true(
+    eval_src("cel.bind(sets, 'local', sets.intersects([1], [1]))", empty)
+    is Err(@runtime.NoSuchOverload(_)),
+  )
+  assert_eq(
+    eval_src("cel.bind(sets, 'local', .sets.intersects([1], [1]))", empty),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  // 4. Partial evaluation preserves extension namespace receiver under attacker JSON, and prunes non-extension receiver
+  let part1 = @runtime.eval_partial(
+    @parser.parse("sets.intersects(args, [u])").unwrap(),
+    attacker_act.with_unknown("u"),
+  ).unwrap()
+  assert_eq(part1.value, @runtime.Value::Unknown(["u"]))
+  match part1.residual {
+    Some(r) => {
+      assert_eq(
+        @runtime.eval(
+          r,
+          attacker_act.with_var("u", @runtime.Value::String("rm")),
+        ).unwrap().value,
+        @runtime.Value::Bool(true),
+      )
+      assert_eq(
+        @runtime.eval(
+          r,
+          attacker_act.with_var("u", @runtime.Value::String("ls")),
+        ).unwrap().value,
+        @runtime.Value::Bool(false),
+      )
+    }
+    None => fail("expected residual AST for sets.intersects(args, [u])")
+  }
+  let hello_sets = @runtime.Activation::new()
+    .with_json_object("{\"sets\":\"hello\"}")
+    .unwrap()
+    .with_unknown("u")
+  let part2 = @runtime.eval_partial(
+    @parser.parse("sets.contains(u)").unwrap(),
+    hello_sets,
+  ).unwrap()
+  assert_eq(part2.value, @runtime.Value::Unknown(["u"]))
+  match part2.residual {
+    Some(r) =>
+      // Receiver `sets` was pruned to literal "hello", so evaluating without `sets` in activation succeeds
+      assert_eq(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("u", @runtime.Value::String("he")),
+        ).unwrap().value,
+        @runtime.Value::Bool(true),
+      )
+    None => fail("expected residual AST for sets.contains(u)")
+  }
+}
+
+///|
+test "F03 A03-06 + F02/F01 cross-fixes: leading-dot scoping, WKT JSON shadowing, and binder validation" {
+  // 1. Leading-dot root lookup bypasses cel.bind, comprehensions, and optMap
+  let x99 = @runtime.Activation::new().with_var("x", @runtime.Value::Int(99L))
+  assert_eq(eval_src("cel.bind(x, 10, .x)", x99), Ok(@runtime.Value::Int(99L)))
+  let x100 = @runtime.Activation::new().with_var("x", @runtime.Value::Int(100L))
+  assert_eq(
+    eval_src("[1, 2].map(x, x + .x)", x100),
+    Ok(
+      @runtime.Value::List([
+        @runtime.Value::Int(101L),
+        @runtime.Value::Int(102L),
+      ]),
+    ),
+  )
+  assert_eq(
+    eval_src("cel.bind(x, 10, optional.of(20).optMap(x, x + .x))", x99),
+    Ok(@runtime.Value::Optional(Some(@runtime.Value::Int(119L)))),
+  )
+  let dotted_ab = @runtime.Activation::new().with_var(
+    "a.b",
+    @runtime.Value::Int(99L),
+  )
+  assert_eq(
+    eval_src("cel.bind(a, {'b': 1}, .a.b)", dotted_ab),
+    Ok(@runtime.Value::Int(99L)),
+  )
+  let nested_ab = @runtime.Activation::new()
+    .with_json_object("{\"a\":{\"b\":77}}")
+    .unwrap()
+  assert_eq(
+    eval_src("cel.bind(a, {'b': 1}, .a.b)", nested_ab),
+    Ok(@runtime.Value::Int(77L)),
+  )
+  let empty = @runtime.Activation::new()
+  assert_eq(
+    eval_src(
+      "cel.bind(google, 1, .google.protobuf.Timestamp == type(timestamp('2026-01-01T00:00:00Z')))",
+      empty,
+    ),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("cel.bind(math, 1, .math.abs(-5))", empty),
+    Ok(@runtime.Value::Int(5L)),
+  )
+  // 2. Partial eval with unknown x.y: leading-dot hits root unknown, un-dotted stays local
+  let unk_xy = @runtime.Activation::new().with_unknown("x.y")
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("cel.bind(x, {'y': 10}, .x.y)").unwrap(),
+      unk_xy,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["x.y"]),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("cel.bind(x, {'y': 10}, has(.x.y))").unwrap(),
+      unk_xy,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["x.y"]),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("cel.bind(x, {'y': 10}, .x.?y)").unwrap(),
+      unk_xy,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["x.y"]),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("cel.bind(x, {'y': 10}, x.y)").unwrap(),
+      unk_xy,
+    ).unwrap().value,
+    @runtime.Value::Int(10L),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("cel.bind(x, {'y': 10}, has(x.y))").unwrap(),
+      unk_xy,
+    ).unwrap().value,
+    @runtime.Value::Bool(true),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("cel.bind(x, {'y': 10}, x.?y)").unwrap(),
+      unk_xy,
+    ).unwrap().value,
+    @runtime.Value::Optional(Some(@runtime.Value::Int(10L))),
+  )
+  // 3. Residual pruning: dead cel.bind stripped when only root-qualified `.x` is referenced
+  let dead_bind_rep = @runtime.eval_partial(
+    @parser.parse("cel.bind(x, timestamp('2026-01-01T00:00:00Z'), .x + 1)").unwrap(),
+    @runtime.Activation::new().with_unknown("x"),
+  ).unwrap()
+  assert_eq(dead_bind_rep.value, @runtime.Value::Unknown(["x"]))
+  match dead_bind_rep.residual {
+    Some(r) => {
+      assert_eq(r.pretty(), "(.x + 1)")
+      assert_eq(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("x", @runtime.Value::Int(41L)),
+        ).unwrap().value,
+        @runtime.Value::Int(42L),
+      )
+    }
+    None => fail("expected residual AST for dead cel.bind")
+  }
+  let live_bind_rep = @runtime.eval_partial(
+    @parser.parse(
+      "cel.bind(x, timestamp('2026-01-01T00:00:00Z'), x + duration(.x))",
+    ).unwrap(),
+    @runtime.Activation::new().with_unknown("x"),
+  ).unwrap()
+  assert_eq(live_bind_rep.value, @runtime.Value::Unknown(["x"]))
+  match live_bind_rep.residual {
+    Some(r) =>
+      assert_eq(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("x", @runtime.Value::String("1h")),
+        ).unwrap().value,
+        eval_src("timestamp('2026-01-01T01:00:00Z')", empty).unwrap(),
+      )
+    None => fail("expected residual AST for live cel.bind")
+  }
+  // 4. F02 (A02-07 runtime half): JSON variable named `google` is NOT hijacked by WKT constructors
+  let google_json = @runtime.Activation::new()
+    .with_json_object("{\"google\":{\"protobuf\":{\"Int64Value\":42}}}")
+    .unwrap()
+  assert_eq(
+    eval_src("google.protobuf.Int64Value", google_json),
+    Ok(@runtime.Value::Int(42L)),
+  )
+  assert_eq(
+    eval_src(".google.protobuf.Int64Value", google_json),
+    Ok(@runtime.Value::Int(42L)),
+  )
+  assert_eq(
+    eval_src("google.protobuf.Int64Value == type(1)", empty),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  // 5. F01 runtime half: reject leading-dot binder names in optMap/optFlatMap/sortBy if reached directly
+  let sp = @parser.parse("1").unwrap().span
+  let dot_x = @ast.Expr::new(10, @ast.Ident(".x"), sp)
+  let body_x = @ast.Expr::new(11, @ast.Ident("x"), sp)
+  let opt_some = @parser.parse("optional.of(1)").unwrap()
+  let opt_none = @parser.parse("optional.none()").unwrap()
+  let list_12 = @parser.parse("[1, 2]").unwrap()
+  assert_true(
+    @runtime.eval(
+      @ast.Expr::new(
+        100,
+        @ast.Call(Some(opt_some), "optMap", [dot_x, body_x]),
+        sp,
+      ),
+      empty,
+    )
+    is Err(@runtime.InvalidArgument(_)),
+  )
+  assert_true(
+    @runtime.eval(
+      @ast.Expr::new(
+        101,
+        @ast.Call(Some(opt_none), "optMap", [dot_x, body_x]),
+        sp,
+      ),
+      empty,
+    )
+    is Err(@runtime.InvalidArgument(_)),
+  )
+  assert_true(
+    @runtime.eval(
+      @ast.Expr::new(
+        102,
+        @ast.Call(Some(opt_some), "optFlatMap", [dot_x, opt_some]),
+        sp,
+      ),
+      empty,
+    )
+    is Err(@runtime.InvalidArgument(_)),
+  )
+  assert_true(
+    @runtime.eval(
+      @ast.Expr::new(
+        103,
+        @ast.Call(Some(list_12), "sortBy", [dot_x, body_x]),
+        sp,
+      ),
+      empty,
+    )
+    is Err(@runtime.InvalidArgument(_)),
+  )
+}
+
+///|
+test "F03 A03-07: partial-eval double negation soundness and ternary -0.0 preservation" {
+  // 1. !!x does NOT unsafely collapse to x on unknown dyn
+  let x_unk = @runtime.Activation::new().with_unknown("x")
+  let notnot = @runtime.eval_partial(@parser.parse("!!x").unwrap(), x_unk).unwrap()
+  assert_eq(notnot.value, @runtime.Value::Unknown(["x"]))
+  match notnot.residual {
+    Some(r) => {
+      assert_true(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("x", @runtime.Value::Int(1L)),
+        )
+        is Err(@runtime.NoSuchOverload(_)),
+      )
+      assert_eq(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("x", @runtime.Value::Bool(true)),
+        ).unwrap().value,
+        @runtime.Value::Bool(true),
+      )
+      assert_eq(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("x", @runtime.Value::Bool(false)),
+        ).unwrap().value,
+        @runtime.Value::Bool(false),
+      )
+    }
+    None => fail("expected residual AST for !!x")
+  }
+  // Concrete !!true still folds away via memoization
+  let u_unk = @runtime.Activation::new().with_unknown("u")
+  let fold_true = @runtime.eval_partial(
+    @parser.parse("!!true && u").unwrap(),
+    u_unk,
+  ).unwrap()
+  assert_eq(fold_true.value, @runtime.Value::Unknown(["u"]))
+  match fold_true.residual {
+    Some(r) => assert_eq(r.pretty(), "u")
+    None => fail("expected residual AST for !!true && u")
+  }
+  // 2. Ternary +0.0 vs -0.0 must NOT collapse (top-level & nested containers) and preserves -0.0 across pretty()
+  let neg0_rep = @runtime.eval_partial(
+    @parser.parse("'%.1f'.format([u ? 0.0 : -0.0])").unwrap(),
+    u_unk,
+  ).unwrap()
+  assert_eq(neg0_rep.value, @runtime.Value::Unknown(["u"]))
+  match neg0_rep.residual {
+    Some(r) => {
+      let act_t = @runtime.Activation::new().with_var(
+        "u",
+        @runtime.Value::Bool(true),
+      )
+      let act_f = @runtime.Activation::new().with_var(
+        "u",
+        @runtime.Value::Bool(false),
+      )
+      assert_eq(
+        @runtime.eval(r, act_t).unwrap().value,
+        @runtime.Value::String("0.0"),
+      )
+      assert_eq(
+        @runtime.eval(r, act_f).unwrap().value,
+        @runtime.Value::String("-0.0"),
+      )
+      let reparsed = @parser.parse(r.pretty()).unwrap()
+      assert_eq(
+        @runtime.eval(reparsed, act_t).unwrap().value,
+        @runtime.Value::String("0.0"),
+      )
+      assert_eq(
+        @runtime.eval(reparsed, act_f).unwrap().value,
+        @runtime.Value::String("-0.0"),
+      )
+    }
+    None => fail("expected residual AST for ternary 0.0 : -0.0")
+  }
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("'%.1f'.format(u ? [0.0] : [-0.0])").unwrap(),
+      u_unk,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["u"]),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("u ? {'k': 0.0} : {'k': -0.0}").unwrap(),
+      u_unk,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["u"]),
+  )
+  assert_eq(
+    @runtime.eval_partial(
+      @parser.parse("u ? optional.of(0.0) : optional.of(-0.0)").unwrap(),
+      u_unk,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["u"]),
+  )
+  // Same-sign -0.0 : -0.0 collapses AND preserves -0.0 across residual.pretty() round-trip
+  let both_neg0 = @runtime.eval_partial(
+    @parser.parse("'%.1f %s'.format([u ? -0.0 : -0.0, v])").unwrap(),
+    u_unk.with_unknown("v"),
+  ).unwrap()
+  assert_eq(both_neg0.value, @runtime.Value::Unknown(["v"]))
+  match both_neg0.residual {
+    Some(r) => {
+      let reparsed = @parser.parse(r.pretty()).unwrap()
+      assert_eq(
+        @runtime.eval(
+          reparsed,
+          @runtime.Activation::new().with_var("v", @runtime.Value::String("ok")),
+        ).unwrap().value,
+        @runtime.Value::String("-0.0 ok"),
+      )
+    }
+    None => fail("expected residual AST for collapsed -0.0 with unknown v")
+  }
+}
+
+///|
+test "F04 A03-01: bounded 1 MiB display() and to_json() on large-leaf DAGs and surrogates" {
+  fn make_dag15(leaf : @runtime.Value) -> @runtime.Value {
+    let mut node = leaf
+    for _ in 0..<15 {
+      node = @runtime.Value::List([node, node])
+    }
+    node
+  }
+  // 1. 512 KiB String DAG
+  let str_dag = make_dag15(@runtime.Value::String("a".repeat(524_288)))
+  let str_disp = str_dag.display()
+  assert_true(str_disp.length() <= 1_060_000)
+  assert_true(str_disp.contains("..."))
+  let str_json = str_dag.to_json().stringify()
+  assert_true(str_json.length() <= 1_100_000)
+  assert_true(str_json.contains("<truncated>"))
+  // 2. 512 KiB Bytes DAG (pre-encode budget check avoids repeated base64 allocations)
+  let bytes_dag = make_dag15(@runtime.Value::Bytes(Bytes::make(524_288, b'A')))
+  let bytes_disp = bytes_dag.display()
+  assert_true(bytes_disp.length() <= 1_060_000)
+  assert_true(bytes_disp.contains("..."))
+  let bytes_json = bytes_dag.to_json().stringify()
+  assert_true(bytes_json.length() <= 1_100_000)
+  assert_true(bytes_json.contains("<truncated>"))
+  // 3. 16 KiB MapKey::String map DAG
+  let map_dag = make_dag15(
+    @runtime.Value::Map([
+      (@runtime.MapKey::String("k".repeat(16_384)), @runtime.Value::Int(1L)),
+    ]),
+  )
+  let map_disp = map_dag.display()
+  assert_true(map_disp.length() <= 1_060_000)
+  assert_true(map_disp.contains("..."))
+  let map_json = map_dag.to_json().stringify()
+  assert_true(map_json.length() <= 1_100_000)
+  assert_true(map_json.contains("<truncated>"))
+  // 4. Normal medium strings and bytes within 1 MiB are NOT truncated
+  let med_str = @runtime.Value::String("hello-cel-".repeat(1000))
+  assert_eq(med_str.display().length(), 10_000)
+  assert_true(!med_str.display().contains("..."))
+  assert_true(!med_str.to_json().stringify().contains("<truncated>"))
+  let med_bytes = @runtime.Value::Bytes(Bytes::make(1024, b'Z'))
+  assert_true(!med_bytes.display().contains("..."))
+  assert_true(!med_bytes.to_json().stringify().contains("<truncated>"))
+  // 5. UTF-16 surrogate pair safety on huge emoji string truncation
+  let emoji_val = @runtime.Value::String("😀".repeat(600_000))
+  let emoji_disp = emoji_val.display()
+  assert_true(emoji_disp.length() <= 1_060_000)
+  assert_true(emoji_disp.has_suffix("..."))
+}
+
+///|
+test "F04 A03-02: reverse-KMP lastIndexOf edge cases, KMP contains, and cost metering" {
+  let empty = @runtime.Activation::new()
+  // Exact CEL semantic edge cases (especially max_idx bounding match START, not match END)
+  assert_eq(
+    eval_src("'hello'.lastIndexOf('lo', 3)", empty),
+    Ok(@runtime.Value::Int(3L)),
+  )
+  assert_eq(
+    eval_src("'ababa'.lastIndexOf('aba', 1)", empty),
+    Ok(@runtime.Value::Int(0L)),
+  )
+  assert_eq(
+    eval_src("'abab'.lastIndexOf('ba', 1)", empty),
+    Ok(@runtime.Value::Int(1L)),
+  )
+  assert_eq(
+    eval_src("'hello'.lastIndexOf('', 2)", empty),
+    Ok(@runtime.Value::Int(2L)),
+  )
+  assert_eq(
+    eval_src("'hello'.lastIndexOf('')", empty),
+    Ok(@runtime.Value::Int(5L)),
+  )
+  assert_eq(
+    eval_src("'hi'.lastIndexOf('hello')", empty),
+    Ok(@runtime.Value::Int(-1L)),
+  )
+  assert_eq(
+    eval_src("'a😀b😀c'.lastIndexOf('😀')", empty),
+    Ok(@runtime.Value::Int(3L)),
+  )
+  assert_eq(
+    eval_src("'a😀b😀c'.lastIndexOf('😀', 2)", empty),
+    Ok(@runtime.Value::Int(1L)),
+  )
+  assert_true(
+    eval_src("'hello'.lastIndexOf('a', 6)", empty)
+    is Err(@runtime.IndexOutOfBounds(_)),
+  )
+  assert_true(
+    eval_src("'hello'.lastIndexOf('a', -1)", empty)
+    is Err(@runtime.IndexOutOfBounds(_)),
+  )
+  // Adversarial O(N*M) patterns complete linearly in O(N+M) and respect cost budget
+  let adv_act = @runtime.Activation::new()
+    .with_var("hay", @runtime.Value::String("a".repeat(16_000)))
+    .with_var("pat", @runtime.Value::String("a".repeat(8_000) + "b"))
+    .with_var("pat2", @runtime.Value::String("b" + "a".repeat(8_000)))
+  assert_eq(
+    eval_src("hay.lastIndexOf(pat)", adv_act),
+    Ok(@runtime.Value::Int(-1L)),
+  )
+  assert_eq(
+    eval_src("hay.lastIndexOf(pat2)", adv_act),
+    Ok(@runtime.Value::Int(-1L)),
+  )
+  assert_eq(
+    eval_src("hay.contains(pat)", adv_act),
+    Ok(@runtime.Value::Bool(false)),
+  )
+  let tight : @runtime.EvalLimits = { max_cost: 500L, max_depth: 64, }
+  assert_true(
+    @runtime.eval(
+      @parser.parse("hay.lastIndexOf(pat)").unwrap(),
+      adv_act,
+      limits=tight,
+    )
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    @runtime.eval(
+      @parser.parse("hay.contains(pat)").unwrap(),
+      adv_act,
+      limits=tight,
+    )
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("lists.range(200).all(i, hay.lastIndexOf(pat) == -1)", adv_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+}
+
+///|
+test "F04 A03-03: linear payload metering across DAG eq, compare, sort/sortBy, sets, in, and string builtins" {
+  // 1. Depth-11 binary DAG `d11 == e11` of 16 KiB strings hits default 1M CostLimitExceeded
+  let s16a = @runtime.Value::String("a".repeat(16_384))
+  let s16b = @runtime.Value::String("a".repeat(16_384))
+  let mut d11 = s16a
+  let mut e11 = s16b
+  for _ in 0..<11 {
+    d11 = @runtime.Value::List([d11, d11])
+    e11 = @runtime.Value::List([e11, e11])
+  }
+  let dag_act = @runtime.Activation::new()
+    .with_var("d11", d11)
+    .with_var("e11", e11)
+  assert_true(
+    eval_src("d11 == e11", dag_act) is Err(@runtime.CostLimitExceeded(_)),
+  )
+  // 2. sets.contains, distinct, in (map), <, sort, sortBy, math.greatest on 16 KiB strings
+  let big_list_items : Array[@runtime.Value] = []
+  let big_map_entries : Array[(@runtime.MapKey, @runtime.Value)] = []
+  let base16 = "a".repeat(16_380)
+  for i in 0..<160 {
+    let k = base16 + (160 - i).to_string()
+    big_list_items.push(@runtime.Value::String(k))
+    big_map_entries.push(
+      (@runtime.MapKey::String(k), @runtime.Value::Int(i.to_int64())),
+    )
+  }
+  let big_act = @runtime.Activation::new()
+    .with_var("s", @runtime.Value::String("a".repeat(16_384)))
+    .with_var("s2", @runtime.Value::String("a".repeat(16_383) + "b"))
+    .with_var("xs", @runtime.Value::List(big_list_items))
+    .with_var("m", @runtime.Value::Map(big_map_entries))
+  assert_true(
+    eval_src("sets.contains(xs, xs)", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("xs.distinct().size() > 0", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("xs.sort().size() > 0", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("xs.sortBy(x, x).size() > 0", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("lists.range(30).all(i, s in m || true)", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("lists.range(700).all(i, s < s2)", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  assert_true(
+    eval_src("lists.range(20).all(i, math.greatest(xs) != '')", big_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  // 3. String builtins looped 500 times on 16 KiB string hit default 1M CostLimitExceeded
+  let metered_exprs = [
+    "lists.range(500).all(i, s.lowerAscii().size() > 0)", "lists.range(500).all(i, s.upperAscii().size() > 0)",
+    "lists.range(500).all(i, s.trim().size() > 0)", "lists.range(500).all(i, s.substring(0, 1) == 'a')",
+    "lists.range(500).all(i, s.charAt(0) == 'a')", "lists.range(500).all(i, s.indexOf('z') == -1)",
+    "lists.range(500).all(i, s.contains('z') == false)", "lists.range(500).all(i, strings.quote(s).size() > 0)",
+    "lists.range(700).all(i, s.size() > 0)", "lists.range(700).all(i, size(s) > 0)",
+    "lists.range(700).all(i, s.startsWith(s))", "lists.range(700).all(i, s.endsWith(s))",
+  ]
+  for src in metered_exprs {
+    assert_true(eval_src(src, big_act) is Err(@runtime.CostLimitExceeded(_)))
+  }
+  // 4. Direct top-level `strings.quote` AST form is also metered by s.length() / 4
+  let sp = @parser.parse("1").unwrap().span
+  let top_quote = @ast.Expr::new(
+    200,
+    @ast.Call(None, "strings.quote", [@ast.Expr::new(201, @ast.Ident("s"), sp)]),
+    sp,
+  )
+  assert_true(
+    @runtime.eval(top_quote, big_act, limits={ max_cost: 500L, max_depth: 64, })
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+}

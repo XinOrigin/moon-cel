@@ -5,50 +5,35 @@ pub fn library_version() -> String {
 }
 
 ///|
-/// Re-exported CEL AST, type-checker, optimizer, and runtime types.
-pub type CelType = @ast.CelType
+/// Re-exported CEL AST, type-checker, optimizer, regex, chrono, and runtime types.
+pub using @ast {type CelType, type Diagnostic, type Expr}
 
 ///|
-pub type Diagnostic = @ast.Diagnostic
+pub using @checker {
+  type TypeEnv,
+  type CostEstimate,
+  type CheckedExpr,
+  type ObjectSchema,
+}
 
 ///|
-pub type Expr = @ast.Expr
+pub using @optimize {type OptimizeStats, type OptimizedExpr}
 
 ///|
-pub type TypeEnv = @checker.TypeEnv
-
-///|
-pub type CostEstimate = @checker.CostEstimate
-
-///|
-pub type CheckedExpr = @checker.CheckedExpr
-
-///|
-pub type OptimizeStats = @optimize.OptimizeStats
-
-///|
-pub type Value = @runtime.Value
-
-///|
-pub type MapKey = @runtime.MapKey
-
-///|
-pub type Activation = @runtime.Activation
-
-///|
-pub type EvalLimits = @runtime.EvalLimits
-
-///|
-pub type EvalReport = @runtime.EvalReport
-
-///|
-pub type RuntimeError = @runtime.RuntimeError
-
-///|
-pub using @checker {type ObjectSchema}
+pub using @runtime {
+  type Value,
+  type MapKey,
+  type Activation,
+  type EvalLimits,
+  type EvalReport,
+  type RuntimeError,
+}
 
 ///|
 pub using @chrono {type Timestamp, type Duration, type ChronoError}
+
+///|
+pub using @regex {type RegexError}
 
 ///|
 /// Compilation options controlling optimization, static cost budgeting, and parser depth.
@@ -465,6 +450,80 @@ pub fn val_as_unknown(v : @runtime.Value) -> Array[String]? {
 }
 
 ///|
+pub fn val_is_null(v : @runtime.Value) -> Bool {
+  v is @runtime.Value::Null
+}
+
+///|
+pub fn val_as_bytes(v : @runtime.Value) -> Bytes? {
+  match v {
+    @runtime.Value::Bytes(b) => Some(b)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_map(
+  v : @runtime.Value,
+) -> Array[(@runtime.MapKey, @runtime.Value)]? {
+  match v {
+    @runtime.Value::Map(entries) => Some(entries)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_optional(v : @runtime.Value) -> @runtime.Value?? {
+  match v {
+    @runtime.Value::Optional(opt) => Some(opt)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_timestamp(v : @runtime.Value) -> @chrono.Timestamp? {
+  match v {
+    @runtime.Value::Timestamp(ts) => Some(ts)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_duration(v : @runtime.Value) -> @chrono.Duration? {
+  match v {
+    @runtime.Value::Duration(dur) => Some(dur)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_type(v : @runtime.Value) -> @ast.CelType? {
+  match v {
+    @runtime.Value::Type(ty) => Some(ty)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_object(
+  v : @runtime.Value,
+) -> (String, Array[(String, @runtime.Value)])? {
+  match v {
+    @runtime.Value::Object(name, entries) => {
+      let fields : Array[(String, @runtime.Value)] = []
+      for pair in entries {
+        match pair.0 {
+          @runtime.MapKey::String(k) => fields.push((k, pair.1))
+          _ => ()
+        }
+      }
+      Some((name, fields))
+    }
+    _ => None
+  }
+}
+
+///|
 /// Lexes and parses a CEL source expression with standard macro expansion enabled.
 pub fn parse(
   source : String,
@@ -486,7 +545,7 @@ pub fn optimize_ast(expr : @ast.Expr) -> @optimize.OptimizedExpr {
 }
 
 ///|
-/// Compiles a CEL expression end-to-end: lex → parse + macros → static type-check & cost → optimize.
+/// Compiles a CEL expression end-to-end: lex → parse + macros → static type-check → optimize → static cost budget.
 pub fn compile(
   source : String,
   env~ : @checker.TypeEnv = @checker.TypeEnv::new(allow_undeclared_vars=true),
@@ -496,9 +555,27 @@ pub fn compile(
     Ok(e) => e
     Err(d) => return Err(ParseError(d))
   }
-  let checked = @checker.check(ast, env)
-  if !checked.is_ok() {
-    return Err(TypeErrors(checked.diagnostics))
+  let raw_checked = @checker.check(ast, env)
+  if !raw_checked.is_ok() {
+    return Err(TypeErrors(raw_checked.diagnostics))
+  }
+  let (optimized_ast, opt_stats) = if options.optimize {
+    let opt = @optimize.optimize(ast)
+    (opt.expr, opt.stats)
+  } else {
+    (ast, { folded_nodes: 0, eliminated_branches: 0, })
+  }
+  let final_cost = if options.optimize {
+    @checker.estimate_cost_with_types(optimized_ast, raw_checked.node_types)
+  } else {
+    raw_checked.cost
+  }
+  let checked : @checker.CheckedExpr = {
+    expr: raw_checked.expr,
+    result_type: raw_checked.result_type,
+    node_types: raw_checked.node_types,
+    diagnostics: raw_checked.diagnostics,
+    cost: final_cost,
   }
   match options.max_static_cost {
     Some(limit) =>
@@ -506,12 +583,6 @@ pub fn compile(
         return Err(CostBudgetExceeded(checked.cost, limit))
       }
     None => ()
-  }
-  let (optimized_ast, opt_stats) = if options.optimize {
-    let opt = @optimize.optimize(ast)
-    (opt.expr, opt.stats)
-  } else {
-    (ast, { folded_nodes: 0, eliminated_branches: 0, })
   }
   Ok({ source, checked, optimized_ast, opt_stats, })
 }

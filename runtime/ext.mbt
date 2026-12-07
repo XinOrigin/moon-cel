@@ -14,7 +14,22 @@ fn is_comparable_value(v : Value) -> Bool {
 }
 
 ///|
-fn validate_sortable_keys(keys : Array[Value]) -> Result[Unit, RuntimeError] {
+fn cel_compare_maybe_metered(
+  state : EvalState?,
+  a : Value,
+  b : Value,
+) -> Result[Int32?, RuntimeError] {
+  match state {
+    Some(st) => st.cel_compare_metered(a, b)
+    None => cel_compare(a, b)
+  }
+}
+
+///|
+fn validate_sortable_keys(
+  keys : Array[Value],
+  state : EvalState?,
+) -> Result[Unit, RuntimeError] {
   if keys.is_empty() {
     return Ok(())
   }
@@ -34,9 +49,10 @@ fn validate_sortable_keys(keys : Array[Value]) -> Result[Unit, RuntimeError] {
   }
   let first = keys[0]
   for i in 1..<keys.length() {
-    match cel_compare(first, keys[i]) {
+    match cel_compare_maybe_metered(state, first, keys[i]) {
       Ok(Some(_)) => ()
       Ok(None) => return Err(InvalidArgument("cannot sort unordered values"))
+      Err(e) if is_fatal_limit_error(e) => return Err(e)
       Err(_) =>
         return Err(
           InvalidArgument(
@@ -49,10 +65,13 @@ fn validate_sortable_keys(keys : Array[Value]) -> Result[Unit, RuntimeError] {
 }
 
 ///|
-fn merge_sort_pairs(pairs : Array[(Value, Value)]) -> Array[(Value, Value)] {
+fn merge_sort_pairs(
+  pairs : Array[(Value, Value)],
+  state : EvalState?,
+) -> Result[Array[(Value, Value)], RuntimeError] {
   let n = pairs.length()
   if n <= 1 {
-    return pairs
+    return Ok(pairs)
   }
   let mid = n / 2
   let left : Array[(Value, Value)] = Array(capacity=mid)
@@ -63,15 +82,22 @@ fn merge_sort_pairs(pairs : Array[(Value, Value)]) -> Array[(Value, Value)] {
   for i in mid..<n {
     right.push(pairs[i])
   }
-  let sl = merge_sort_pairs(left)
-  let sr = merge_sort_pairs(right)
+  let sl = match merge_sort_pairs(left, state) {
+    Ok(v) => v
+    Err(e) => return Err(e)
+  }
+  let sr = match merge_sort_pairs(right, state) {
+    Ok(v) => v
+    Err(e) => return Err(e)
+  }
   let out : Array[(Value, Value)] = Array(capacity=n)
   let mut li = 0
   let mut ri = 0
   while li < sl.length() && ri < sr.length() {
-    let cmp = match cel_compare(sl[li].0, sr[ri].0) {
+    let cmp = match cel_compare_maybe_metered(state, sl[li].0, sr[ri].0) {
       Ok(Some(c)) => c
-      _ => 0
+      Ok(None) => 0
+      Err(e) => return Err(e)
     }
     if cmp <= 0 {
       out.push(sl[li])
@@ -89,30 +115,53 @@ fn merge_sort_pairs(pairs : Array[(Value, Value)]) -> Array[(Value, Value)] {
     out.push(sr[ri])
     ri = ri + 1
   }
-  out
+  Ok(out)
 }
 
 ///|
-fn eval_list_sort(xs : Array[Value]) -> Result[Value, RuntimeError] {
-  match validate_sortable_keys(xs) {
+fn eval_list_sort_inner(
+  xs : Array[Value],
+  state : EvalState?,
+) -> Result[Value, RuntimeError] {
+  match validate_sortable_keys(xs, state) {
     Ok(_) => ()
     Err(e) => return Err(e)
   }
   let pairs = xs.map(fn(x) { (x, x) })
-  let sorted = merge_sort_pairs(pairs)
+  let sorted = match merge_sort_pairs(pairs, state) {
+    Ok(v) => v
+    Err(e) => return Err(e)
+  }
   Ok(List(sorted.map(fn(p) { p.1 })))
 }
 
 ///|
-fn eval_list_sort_pairs(
+fn eval_list_sort(xs : Array[Value]) -> Result[Value, RuntimeError] {
+  eval_list_sort_inner(xs, None)
+}
+
+///|
+fn EvalState::eval_list_sort_metered(
+  self : EvalState,
+  xs : Array[Value],
+) -> Result[Value, RuntimeError] {
+  eval_list_sort_inner(xs, Some(self))
+}
+
+///|
+fn EvalState::eval_list_sort_pairs_metered(
+  self : EvalState,
   pairs : Array[(Value, Value)],
 ) -> Result[Value, RuntimeError] {
   let keys = pairs.map(fn(p) { p.0 })
-  match validate_sortable_keys(keys) {
+  match validate_sortable_keys(keys, Some(self)) {
     Ok(_) => ()
     Err(e) => return Err(e)
   }
-  let sorted = merge_sort_pairs(pairs)
+  let sorted = match merge_sort_pairs(pairs, Some(self)) {
+    Ok(v) => v
+    Err(e) => return Err(e)
+  }
   Ok(List(sorted.map(fn(p) { p.1 })))
 }
 

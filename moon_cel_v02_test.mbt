@@ -750,3 +750,83 @@ test "v0.2.1: true single-import root API (val_map, key_*, chrono, object, t_nul
     Some(["u"]),
   )
 }
+
+///|
+test "v0.2.1: A06-05 pub using OptimizedExpr/RegexError and complete val_is_null/val_as_* extractors" {
+  // Single-import type annotations for newly exported OptimizedExpr and RegexError
+  let parsed = @moon_cel.parse("1 + 2").unwrap()
+  let opt : @moon_cel.OptimizedExpr = @moon_cel.optimize_ast(parsed)
+  assert_eq(opt.stats.folded_nodes, 1)
+  assert_eq(opt.expr.pretty(), "3")
+
+  let rx_err : Result[Bool, @moon_cel.RegexError] = @moon_cel.regex_is_match(
+    "[unclosed", "a",
+  )
+  assert_true(rx_err is Err(_))
+
+  // val_is_null
+  assert_true(@moon_cel.val_is_null(@moon_cel.val_null()))
+  assert_false(@moon_cel.val_is_null(@moon_cel.val_int(0L)))
+
+  // val_as_bytes
+  assert_eq(@moon_cel.val_as_bytes(@moon_cel.val_bytes(b"cel")), Some(b"cel"))
+  assert_eq(@moon_cel.val_as_bytes(@moon_cel.val_string("cel")), None)
+
+  // val_as_map
+  let bag = @moon_cel.val_map([
+    (@moon_cel.key_string("k"), @moon_cel.val_int(7L)),
+    (@moon_cel.key_bool(true), @moon_cel.val_string("yes")),
+  ])
+  match @moon_cel.val_as_map(bag) {
+    Some(entries) => {
+      assert_eq(entries.length(), 2)
+      assert_eq(entries[0].0, @moon_cel.key_string("k"))
+      assert_eq(@moon_cel.val_as_int(entries[0].1), Some(7L))
+    }
+    None => fail("expected map value")
+  }
+  assert_eq(@moon_cel.val_as_map(@moon_cel.val_list([])), None)
+
+  // val_as_optional: distinguishes Some(Some(v)), Some(None), and None
+  assert_eq(
+    @moon_cel.val_as_optional(
+      @moon_cel.val_optional(Some(@moon_cel.val_int(42L))),
+    ),
+    Some(Some(@moon_cel.val_int(42L))),
+  )
+  assert_eq(@moon_cel.val_as_optional(@moon_cel.val_optional(None)), Some(None))
+  assert_eq(@moon_cel.val_as_optional(@moon_cel.val_null()), None)
+
+  // val_as_timestamp & val_as_duration
+  let ts : @moon_cel.Timestamp = @moon_cel.parse_timestamp(
+    "2026-12-07T08:00:00Z",
+  ).unwrap()
+  let dur : @moon_cel.Duration = @moon_cel.parse_duration("1h30m").unwrap()
+  assert_eq(@moon_cel.val_as_timestamp(@moon_cel.val_timestamp(ts)), Some(ts))
+  assert_eq(@moon_cel.val_as_timestamp(@moon_cel.val_int(0L)), None)
+  assert_eq(@moon_cel.val_as_duration(@moon_cel.val_duration(dur)), Some(dur))
+  assert_eq(@moon_cel.val_as_duration(@moon_cel.val_int(0L)), None)
+
+  // val_as_type
+  let type_val = @moon_cel.eval_expr("type('hello')").unwrap()
+  assert_eq(@moon_cel.val_as_type(type_val), Some(@moon_cel.t_string()))
+  assert_eq(@moon_cel.val_as_type(@moon_cel.val_string("string")), None)
+
+  // val_as_object
+  let obj = @moon_cel.val_object("AuditEvent", [
+    ("tag", @moon_cel.val_string("deploy")),
+    ("ts", @moon_cel.val_timestamp(ts)),
+  ])
+  match @moon_cel.val_as_object(obj) {
+    Some((name, fields)) => {
+      assert_eq(name, "AuditEvent")
+      assert_eq(fields.length(), 2)
+      assert_eq(fields[0].0, "tag")
+      assert_eq(@moon_cel.val_as_string(fields[0].1), Some("deploy"))
+      assert_eq(fields[1].0, "ts")
+      assert_eq(@moon_cel.val_as_timestamp(fields[1].1), Some(ts))
+    }
+    None => fail("expected object value")
+  }
+  assert_eq(@moon_cel.val_as_object(bag), None)
+}

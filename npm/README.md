@@ -41,19 +41,24 @@ const allowed = policy.eval({
 policy.free();
 ```
 
-## Cloudflare Workers
+## Cloudflare Workers & Edge Runtimes
+
+`@xinorigin/moon-cel` exposes a pure-Web entrypoint (`./edge.mjs`, zero `node:*` imports — no `nodejs_compat` flag required) automatically selected via `package.json` conditional exports (`workerd`, `worker`, `browser`, `edge-light`) or explicitly via `@xinorigin/moon-cel/edge`.
 
 Import the bundled `.wasm` module directly (Cloudflare Workers resolves `.wasm` imports to a pre-compiled `WebAssembly.Module`):
 
 ```js
-import { createCelEngine } from '@xinorigin/moon-cel';
+import { createCelEngine } from '@xinorigin/moon-cel/edge';
 import celWasm from '@xinorigin/moon-cel/moon_cel_gc.wasm';
 
 let enginePromise;
 
 export default {
   async fetch(request) {
-    enginePromise ??= createCelEngine(celWasm);
+    enginePromise ??= createCelEngine(celWasm).catch((err) => {
+      enginePromise = null;
+      throw err;
+    });
     const cel = await enginePromise;
     const prog = cel.compile("request.method == 'GET' && user.role == 'admin'");
     try {
@@ -71,7 +76,7 @@ export default {
 
 ## API
 
-- `createCelEngine(wasmSource?)` — instantiates from bundled `moon_cel_gc.wasm`, `BufferSource`, `WebAssembly.Module`, `URL`, or path string.
+- `createCelEngine(wasmSource?)` — instantiates from bundled `moon_cel_gc.wasm`, `BufferSource`, `WebAssembly.Module`, `Response`, `URL`, or path string.
 - `cel.compile(expr)` — compiles once into a `CompiledProgram` handle (`staticType`, `minCost`, `maxCost`, `foldedNodes`, `optimizedExpr`).
   - `prog.eval(ctx?, maxCost?)` — evaluates against a JSON object or JSON string (`maxCost` clamped to `[1, 2_147_483_647]`).
   - `prog.evalPartial(ctx?, unknowns?, maxCost?)` — evaluates with unknown paths and returns `residual`.

@@ -174,7 +174,7 @@
         <h1>moon-cel</h1>
         <span class="pill" id="verPill">loading...</span>
         <span class="pill live" id="activeEnginePill">Initializing WasmGC...</span>
-        <a class="pill spec" id="conformanceBadge" href="CONFORMANCE_REPORT.md" target="_blank" rel="noopener noreferrer">99.8% official google/cel-spec v0.26.0 (21/22 suites 100%)</a>
+        <a class="pill spec" id="conformanceBadge" href="https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md" target="_blank" rel="noopener noreferrer">99.8% official google/cel-spec v0.26.0 (21/22 suites 100%)</a>
         <a class="pill link" id="githubLink" href="https://github.com/XinOrigin/moon-cel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
       <div class="header-controls">
@@ -214,7 +214,7 @@
             </div>
             <div class="pg-cost-col">
               <label for="pgMaxCost" id="lblPgMaxCost">Max Cost Budget</label>
-              <input id="pgMaxCost" type="number" value="100000" min="1" />
+              <input id="pgMaxCost" type="number" value="100000" min="1" max="10000000" step="1" />
             </div>
           </div>
           <div class="row" style="margin-top:12px;">
@@ -432,7 +432,7 @@
         parityOk: 'BIT_EXACT',
         parityMismatch: 'MISMATCH',
         duelCelResult: (ms, val, backend) => `${ms} ms (${val} in ${backend})`,
-        duelJsResult: (ms, hit, ratio) => `${ms} ms (${hit}, ~${ratio}x slower!)`,
+        duelJsResult: (ms, hit, ratioStr) => `${ms} ms (${hit}, ${ratioStr} slower!)`,
       },
       zh: {
         pageTitle: 'moon-cel — 纯 MoonBit WasmGC Google CEL 演练场与三端性能竞技场',
@@ -511,7 +511,7 @@
         parityOk: 'BIT_EXACT 一致',
         parityMismatch: '结果不一致',
         duelCelResult: (ms, val, backend) => `${ms} ms（${backend} 返回 ${val}）`,
-        duelJsResult: (ms, hit, ratio) => `${ms} ms（${hit}，慢约 ${ratio}x！）`,
+        duelJsResult: (ms, hit, ratioStr) => `${ms} ms（${hit}，慢 ${ratioStr}！）`,
       },
     };
 
@@ -566,14 +566,25 @@
       return t('backendJs');
     }
 
+    const MAX_COST_BUDGET = 10000000;
+
+    function clampMaxCost(raw, fallback = 100000) {
+      const parsed = Number.parseInt(String(raw ?? '').trim(), 10);
+      if (Number.isNaN(parsed)) return fallback;
+      if (parsed < 1) return 1;
+      if (parsed > MAX_COST_BUDGET) return MAX_COST_BUDGET;
+      return parsed;
+    }
+
     function callPlayground(expr, ctx, unknowns, maxCost) {
+      const safeMaxCost = clampMaxCost(maxCost, 100000);
       const b = currentBackend();
       if (b.kind === 'wasm') {
         pushWasmStr(b.exp, JSON.stringify({ expr, ctx, unknowns }));
-        b.exp.cel_eval_playground(maxCost | 0);
+        b.exp.cel_eval_playground(safeMaxCost | 0);
         return { backendId: b.id, data: JSON.parse(readWasmStr(b.exp)) };
       }
-      return { backendId: b.id, data: JSON.parse(jsApi.evalPlayground(expr, ctx, unknowns, maxCost | 0)) };
+      return { backendId: b.id, data: JSON.parse(jsApi.evalPlayground(expr, ctx, unknowns, safeMaxCost | 0)) };
     }
 
     function callGuardrail(ctx, unknowns) {
@@ -709,9 +720,23 @@
       const expr = document.getElementById('pgExpr').value;
       const ctx = document.getElementById('pgCtx').value;
       const unknowns = document.getElementById('pgUnknowns').value;
-      const maxCost = parseInt(document.getElementById('pgMaxCost').value, 10) || 100000;
+      const costEl = document.getElementById('pgMaxCost');
+      const maxCost = clampMaxCost(costEl.value, 100000);
+      costEl.value = String(maxCost);
       const t0 = performance.now();
-      const { backendId, data: res } = callPlayground(expr, ctx, unknowns, maxCost);
+      let backendId = currentBackend().id;
+      let res;
+      try {
+        const out = callPlayground(expr, ctx, unknowns, maxCost);
+        backendId = out.backendId;
+        res = out.data;
+      } catch (err) {
+        res = {
+          ok: false,
+          error_code: 'INPUT_ERROR',
+          error: err && err.message ? err.message : String(err),
+        };
+      }
       const dt = (performance.now() - t0).toFixed(2);
       lastPgTiming = { backendId, dt };
       lastPgRes = res;
@@ -733,7 +758,7 @@
           lastDuelState.cel.val,
           backendLabelById(lastDuelState.cel.backendId),
         );
-        celEl.style.color = 'var(--ok)';
+        celEl.style.color = lastDuelState.cel.ms === 'ERR' ? 'var(--err)' : 'var(--ok)';
       }
       if (lastDuelState.jsRunning) {
         jsEl.textContent = t('duelRunningJs');
@@ -748,28 +773,61 @@
     }
 
     // Live ReDoS Duel (JS Backtracking RegExp vs moon-cel Thompson NFA)
-    document.getElementById('redosBtn').addEventListener('click', () => {
+    const redosBtnEl = document.getElementById('redosBtn');
+    redosBtnEl.addEventListener('click', () => {
+      if (redosBtnEl.disabled) return;
+      redosBtnEl.disabled = true;
       const evil = 'a'.repeat(24) + '!';
-      const tCel0 = performance.now();
-      const { backendId, data } = callPlayground(`'${evil}'.matches('^(a+)+b$')`, '{}', '', 100000);
-      const celMs = performance.now() - tCel0;
+      const expr = `'${evil}'.matches('^(a+)+b$')`;
+      const CEL_RUNS = 50;
+      let backendId = currentBackend().id;
+      let valDisplay = '-';
+      let perRunMs = 0;
+      try {
+        const tCel0 = performance.now();
+        let lastCall = null;
+        for (let i = 0; i < CEL_RUNS; i += 1) {
+          lastCall = callPlayground(expr, '{}', '', 100000);
+        }
+        const batchMs = performance.now() - tCel0;
+        backendId = lastCall.backendId;
+        valDisplay = lastCall.data.ok ? lastCall.data.value_display : (lastCall.data.error || 'error');
+        perRunMs = batchMs > 0 ? batchMs / CEL_RUNS : 0;
+      } catch (err) {
+        lastDuelState = {
+          status: 'ran',
+          cel: { ms: 'ERR', val: err && err.message ? err.message : String(err), backendId },
+          jsRunning: false,
+          js: null,
+        };
+        renderDuelState();
+        redosBtnEl.disabled = false;
+        return;
+      }
+      const celMsStr = perRunMs > 0 ? (perRunMs < 0.01 ? '<0.01' : perRunMs.toFixed(2)) : '<0.02';
       lastDuelState = {
         status: 'ran',
-        cel: { ms: celMs.toFixed(2), val: data.value_display, backendId },
+        cel: { ms: celMsStr, val: valDisplay, backendId },
         jsRunning: true,
         js: null,
       };
       renderDuelState();
 
       setTimeout(() => {
-        const re = /^(a+)+b$/;
-        const tJs0 = performance.now();
-        const hit = re.test(evil);
-        const jsMs = performance.now() - tJs0;
-        const ratio = celMs > 0 ? Math.round(jsMs / celMs) : 0;
-        lastDuelState.jsRunning = false;
-        lastDuelState.js = { ms: jsMs.toFixed(1), hit, ratio };
-        renderDuelState();
+        try {
+          const re = /^(a+)+b$/;
+          const tJs0 = performance.now();
+          const hit = re.test(evil);
+          const jsMs = performance.now() - tJs0;
+          const ratioStr = perRunMs > 0
+            ? '~' + Math.max(1, Math.round(jsMs / perRunMs)).toLocaleString() + 'x'
+            : '>' + Math.max(1, Math.round(jsMs / (1 / CEL_RUNS))).toLocaleString() + 'x';
+          lastDuelState.jsRunning = false;
+          lastDuelState.js = { ms: jsMs.toFixed(1), hit, ratio: ratioStr };
+          renderDuelState();
+        } finally {
+          redosBtnEl.disabled = false;
+        }
       }, 20);
     });
 
@@ -841,7 +899,7 @@
         backendLabelById(lastGrTiming.backendId),
       );
       if (!res.ok) {
-        badge.textContent = 'INVALID_JSON';
+        badge.textContent = res.error_code || 'INVALID_JSON';
         badge.className = 'badge err';
         banner.className = 'shield-banner BLOCKED';
         document.getElementById('grBannerTitle').textContent = t('grBlocked');
@@ -893,7 +951,19 @@
       const ctx = document.getElementById('grCtx').value;
       const unk = document.getElementById('grUnknowns').value;
       const t0 = performance.now();
-      const { backendId, data: res } = callGuardrail(ctx, unk);
+      let backendId = currentBackend().id;
+      let res;
+      try {
+        const out = callGuardrail(ctx, unk);
+        backendId = out.backendId;
+        res = out.data;
+      } catch (err) {
+        res = {
+          ok: false,
+          error_code: 'INPUT_ERROR',
+          error: err && err.message ? err.message : String(err),
+        };
+      }
       const dt = (performance.now() - t0).toFixed(2);
       lastGrTiming = { backendId, dt };
       lastGrRes = res;
@@ -1087,6 +1157,15 @@
           fetch('moon_cel_arena_wasm.wasm'),
           fetch('moon_cel_web.js'),
         ]);
+        for (const [name, res] of [
+          ['moon_cel_arena_gc.wasm', gcRes],
+          ['moon_cel_arena_wasm.wasm', w1Res],
+          ['moon_cel_web.js', jsRes],
+        ]) {
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status + ' fetching ' + name);
+          }
+        }
         const [gcBuf, w1Buf, jsBuf] = await Promise.all([
           gcRes.arrayBuffer(),
           w1Res.arrayBuffer(),

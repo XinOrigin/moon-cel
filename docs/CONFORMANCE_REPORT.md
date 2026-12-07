@@ -20,18 +20,18 @@ Optional flags:
 - **Zero False Positives on Core Spec**: Every single one of the **4 remaining divergences** out of 1,775 Core + Standard Extension cases is an intentional, mathematically exact comparison on legacy `comparisons` `big_lossy_double` tests (see §4.1).
 - **Optional Kubernetes `network_ext` (1 suite, 69 cases)**: **`0 / 69` — Out of Scope / Not Implemented** (`net.IP` / `net.CIDR`). Undeclared-function errors (`ip`, `cidr`, `isIP`) are **never** counted as passes.
 - **Full Upstream `tests/simple/testdata` Corpus Accounting (`32` `.textproto` files)**:
-  - **24 parsed files → 1,963 parsed cases**:
+  - **24 parsed files → 23 non-empty suites + 1 empty upstream stub (`unknowns.textproto`, 0 cases) → 1,963 parsed cases**:
     - **1,844 runnable cases** = **1,775** Core + Standard Extension (22 suites) + **69** Optional K8s `network_ext` (1 suite).
-    - **119 skipped cases** inside parsed files (`proto_container`, `proto_type_env`, or `proto_object` requiring binary `.proto` message reflection beyond `Timestamp`/`Duration`).
+    - **119 skipped cases** inside parsed files = **`106` protobuf `cel.expr.conformance.proto2/proto3` `TestAllTypes` container cases** (`comparisons`: 44, `wrappers`: 36, `sets_ext`: 15, `optionals`: 11) + **`13` non-proto CEL `container` namespace-resolution cases** (`namespace`: 11/14 [9 `com.example`, 2 `x`]; `bindings_ext`: 2/8 [2 `com.example`]).
   - **8 excluded proto-descriptor files → 808 cases excluded by `export_cases.go`**: `block_ext`, `dynamic`, `enums`, `parse`, `proto2`, `proto2_ext`, `proto3`, and `type_deduction` require unregistered `cel.expr.conformance.proto2/proto3.TestAllTypes` `google.protobuf.Any` descriptors in `prototext.Unmarshal`.
-- **Cross-Target Engine Verification (`v0.2.1`)**: **131 / 131 tests passing across all 4 MoonBit targets** (`wasm`, `wasm-gc`, `js`, `native` = **524 runs** with `--deny-warn`), **80 / 80 Python differential oracle vectors** (4/4 residual re-evaluation equivalences), standalone `npm/test.mjs` + `npm/test_mcp_stdio.mjs` (`MCP_STDIO_GUARDRAIL_E2E_OK`), and **0-import WasmGC (`431.9 KiB`)** with `BIT_EXACT` 3-backend parity.
+- **Cross-Target Engine Verification (`v0.2.1`)**: **153 MoonBit tests** (incl. 4 `README.mbt.md` doc-tests) checked with `--warn-list '@a'`, **80 / 80 Python differential oracle vectors** (4/4 residual re-evaluation equivalences), standalone `npm/test.mjs` + `npm/test_mcp_stdio.mjs` (`MCP_STDIO_GUARDRAIL_E2E_OK`), and **0-import WasmGC (`473.4 KiB`)** with `BIT_EXACT` 3-backend parity (`v0.2.0` 3-OS CI green; `v0.2.1` verified locally across all 4 backends and ready for PR 3-OS CI).
 
 ## 3. Per-Suite Official `google/cel-spec v0.26.0` Breakdown
 
 | Official Suite (`v0.26.0`) | Passed | Total | Pass Rate | Category / Notes |
 | :--- | ---: | ---: | ---: | :--- |
 | `basic` | 42 | 42 | **100.0%** | Core literals, identifiers, comments, self-eval |
-| `bindings_ext` | 6 | 6 | **100.0%** | `cel.bind` local variable bindings |
+| `bindings_ext` | 6 | 6 | **100.0%** | `cel.bind` local variable bindings (`6/8` runnable; `2` `com.example` container-namespace cases skipped — see §4.3) |
 | `comparisons` | 476 | 480 | **99.2%** | Only 4 legacy `big_lossy_double` cases differ (see §4.1) |
 | `conversions` | 109 | 109 | **100.0%** | `int`, `uint`, `double`, `string`, `bytes`, `bool`, `type`, `dyn` |
 | `encoders_ext` | 4 | 4 | **100.0%** | `base64.encode` / `base64.decode` (padded & unpadded) |
@@ -44,7 +44,7 @@ Optional flags:
 | `macros` | 44 | 44 | **100.0%** | `has`, `all`, `exists`, `exists_one`, `map`, `filter` |
 | `macros2` | 46 | 46 | **100.0%** | 2-var `all`, `exists`, `existsOne`, `transformList`, `transformMap` |
 | `math_ext` | 199 | 199 | **100.0%** | `greatest`, `least`, `abs`, `sign`, `ceil`, `floor`, `round`, `trunc`, bitwise |
-| `namespace` | 3 | 3 | **100.0%** | Qualified variable lookup |
+| `namespace` | 3 | 3 | **100.0%** | Qualified variable lookup (`3/14` non-container runnable; `11` container-prefixed lookup/shadowing cases skipped — see §4.3) |
 | `optionals` | 89 | 89 | **100.0%** | `.?`, `[?]`, `optMap`, `optFlatMap`, chaining, `{?k: v}`, `[?e]`, `optional_type` |
 | `plumbing` | 5 | 5 | **100.0%** | Evaluator plumbing & error propagation |
 | `sets_ext` | 97 | 97 | **100.0%** | `sets.contains`, `sets.equivalent`, `sets.intersects` |
@@ -54,7 +54,7 @@ Optional flags:
 | `wrappers` | 15 | 15 | **100.0%** | Strict `google.protobuf.Timestamp` & `Duration` bounds + wrapper types |
 | **Subtotal (22 Core + Std Ext Suites)** | **1,771** | **1,775** | **99.8%** | **21/22 suites at 100.0%** |
 | `network_ext` *(optional K8s ext)* | **0** | **69** | **Out of Scope** | K8s `net.IP` / `net.CIDR` Not Implemented (69 undeclared-function errors excluded from passes; see §4.2) |
-| **Skipped / Excluded Proto Reflection** | — | **927** | **Out of Scope** | `119` skipped inside 24 parsed files + `808` in 8 excluded `.proto` descriptor files (see §4.3) |
+| **Skipped / Excluded Cases** | — | **927** | **Out of Scope** | `119` skipped inside 24 parsed files (`106` proto2/proto3 `TestAllTypes` + `13` non-proto CEL `container` namespace) + `808` in 8 excluded `.proto` descriptor files (see §4.3) |
 
 ## 4. Explicit Disclosure of Intentional Deviations & Scope Boundaries
 
@@ -70,11 +70,17 @@ The only 4 non-passing tests across all 1,775 Core + Standard Extension cases ar
 ### 4.2 Optional Kubernetes `network_ext` (`net.IP` / `net.CIDR`) — `0 / 69` Out of Scope
 `network_ext` tests Kubernetes-specific `ip(...)`, `cidr(...)`, and `isIP(...)` extensions outside standard CEL core/extensions. It is explicitly marked **Out of Scope / Not Implemented** (`0 / 69` in `run_conformance.py`). Users needing custom IP/CIDR rules can register host functions cleanly via `TypeEnv::with_function` and `Activation::with_function`.
 
-### 4.3 Protobuf Wire-Reflection Descriptors (`119` skipped + `808` excluded = `927` cases)
-Tests requiring binary `.proto` descriptor reflection (`cel.expr.conformance.proto2/proto3.TestAllTypes`) are outside scope—both the `119` proto-reflection cases skipped inside the 24 parsed files and the `808` cases across the 8 descriptor-gated files (`block_ext`, `dynamic`, `enums`, `parse`, `proto2`, `proto2_ext`, `proto3`, `type_deduction`). Instead, `moon-cel` natively supports all 14 standard `google.protobuf.*` well-known types (`BoolValue`..`BytesValue`, `Value`, `ListValue`, `Struct`, `Empty`, `Timestamp`, `Duration`) alongside zero-dependency JSON & typed `ObjectSchema` activations, keeping the WasmGC binary at **`431.9 KiB`** (59.9× smaller than `cel-go` Wasm).
+### 4.3 Protobuf Wire-Reflection & CEL `container` Namespace Skips (`106` proto + `13` container + `808` excluded = `927` cases)
+- **Protobuf wire-reflection descriptors (`106` skipped + `808` excluded = `914` cases)**: Tests requiring binary `.proto` descriptor reflection (`cel.expr.conformance.proto2/proto3.TestAllTypes`) are outside scope—both the `106` `TestAllTypes` cases skipped inside the 24 parsed files (`comparisons`: 44, `wrappers`: 36, `sets_ext`: 15, `optionals`: 11) and the `808` cases across the 8 descriptor-gated files (`block_ext`, `dynamic`, `enums`, `parse`, `proto2`, `proto2_ext`, `proto3`, `type_deduction`). Instead, `moon-cel` natively supports all 14 standard `google.protobuf.*` well-known types (`BoolValue`..`BytesValue`, `Value`, `ListValue`, `Struct`, `Empty`, `Timestamp`, `Duration`) alongside zero-dependency JSON & typed `ObjectSchema` activations, keeping the WasmGC binary at **`473.4 KiB`** (`54.6×` smaller than `cel-go` Wasm).
+- **Non-proto CEL `container` namespace resolution (`13` skipped cases)**: `11/14` cases in `namespace` (`9` `com.example`, `2` `x`) and `2/8` cases in `bindings_ext` (`2` `com.example`) exercise CEL `container` prefix scoping/shadowing rather than `TestAllTypes` protobuf messages and are explicitly accounted for separately in `run_conformance.py` (`is_proto_skip()`).
+- **Upstream empty stub (`unknowns.textproto`)**: The 24th parsed upstream file (`unknowns.textproto`) contains `0` test sections/cases upstream, yielding `23` non-empty suites (`22` Core + Standard Extension + `1` optional `network_ext`).
 
 ### 4.4 Pure-MoonBit IANA Timezone Engine (`chrono/tz.mbt`)
-`chrono/tz.mbt` embeds ~100+ standard IANA zones and modern POSIX nth-weekday DST rules (including 2024–2026 updates for `Asia/Almaty`, `Africa/Cairo`, and `Asia/Jerusalem`) in pure MoonBit with zero external dependencies and identical results across `wasm`, `wasm-gc`, `js`, and `native`. Pre-2007 historical regional TZDB law changes are not shipped in order to keep the zero-import WasmGC binary compact (`431.9 KiB`).
+`chrono/tz.mbt` embeds ~100+ standard IANA zones and modern POSIX nth-weekday DST rules (including 2024–2026 updates for `Asia/Almaty`, `Africa/Cairo`, and `Asia/Jerusalem`) in pure MoonBit with zero external dependencies and identical results across `wasm`, `wasm-gc`, `js`, and `native`. Pre-2007 historical regional TZDB law changes are not shipped in order to keep the zero-import WasmGC binary compact (`473.4 KiB`).
+
+### 4.5 Runtime Type Display-String Normalization & Strict Error Stage Gating (`5` `conversions` cases)
+- **Parameterized `list`/`map` type-display normalization (`5` cases)**: `CelType::display()` preserves parameterized type names (`list<dyn>`, `map<dyn, dyn>`), whereas `cel-spec` expects erased runtime type strings `"list"` and `"map"` for `type(...)`. In `scripts/conformance/run_conformance.py:values_equal()`, `list<*>` and `map<*>` match `"list"` and `"map"` and are counted explicitly on every run (**5 passing cases**: `conversions/dyn/dyn_heterogeneous_list`, `conversions/type/list`, `conversions/type/list_denotation`, `conversions/type/map`, and `conversions/type/map_denotation`). No other value or type normalization is performed.
+- **Strict error-stage verification**: `run_conformance.py:evaluate_case()` restricts `expect_kind == "error"` passes strictly to `stage in {"parse", "check", "eval"}`, explicitly rejecting `"panic"`, `"binding"`, or `"req"` harness failures so crashes can never false-pass an error vector.
 
 ## 5. `v0.1.0 -> v0.2.0` Defects Found & Remediated via Black-Box Conformance (12 Bugs)
 
@@ -97,7 +103,7 @@ Running official `google/cel-spec` black-box tests caught and resolved **12 genu
 
 ## 6. `v0.2.0 -> v0.2.1` Red-Team Adversarial Defect Remediation (16 P0 Bugs)
 
-Following `v0.2.0`, an adversarial red-team audit across parser, lexer, type checker, optimizer, regex NFA, chrono, and runtime partial evaluation uncovered **16 P0 security, soundness, and spec-edge defects**—all fixed and locked with regression tests (`131 / 131` 4-target tests `--deny-warn`):
+Following `v0.2.0`, an adversarial red-team audit across parser, lexer, type checker, optimizer, regex NFA, chrono, and runtime partial evaluation uncovered **16 P0 security, soundness, and spec-edge defects**—all fixed and locked with regression tests (**153 MoonBit tests** under `--warn-list '@a'`):
 
 | # | Package | Red-Team Defect (Trigger / Root Cause) | Remediation & Regression Test |
 | :-: | :--- | :--- | :--- |

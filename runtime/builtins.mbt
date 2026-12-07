@@ -408,19 +408,40 @@ fn rfind_subchars(
   if nlen == 0 {
     return max_idx
   }
-  let mut i = if max_idx > hlen - nlen { hlen - nlen } else { max_idx }
-  while i >= 0 {
-    let mut ok = true
-    for j in 0..<nlen {
-      if hay[i + j] != needle[j] {
-        ok = false
-        break
+  let max_start = if max_idx > hlen - nlen { hlen - nlen } else { max_idx }
+  if max_start < 0 {
+    return -1
+  }
+  if nlen == 1 {
+    let target = needle[0]
+    let mut i = max_start
+    while i >= 0 {
+      if hay[i] == target {
+        return i
       }
+      i = i - 1
     }
-    if ok {
-      return i
+    return -1
+  }
+  let rev : Array[Char] = Array(capacity=nlen)
+  for k in 0..<nlen {
+    rev.push(needle[nlen - 1 - k])
+  }
+  let lps = kmp_build_lps(rev)
+  let mut i = max_start + nlen - 1
+  let mut j = 0
+  while i >= 0 {
+    if hay[i] == rev[j] {
+      i = i - 1
+      j = j + 1
+      if j == nlen {
+        return i + 1
+      }
+    } else if j > 0 {
+      j = lps[j - 1]
+    } else {
+      i = i - 1
     }
-    i = i - 1
   }
   -1
 }
@@ -755,7 +776,16 @@ fn eval_method_builtin(
     (_, "size") if args.is_empty() => eval_size(recv)
     (String(s), "contains") if args.length() == 1 =>
       match args[0] {
-        String(sub) => Ok(Bool(s.contains(sub)))
+        String(sub) =>
+          if s.length() > 64 && sub.length() > 1 {
+            Ok(
+              Bool(
+                find_subchars(string_to_chars(s), string_to_chars(sub), 0) >= 0,
+              ),
+            )
+          } else {
+            Ok(Bool(s.contains(sub)))
+          }
         _ => Err(NoSuchOverload("contains() expects string"))
       }
     (String(s), "startsWith") if args.length() == 1 =>

@@ -22,9 +22,9 @@ All notable changes to `XinOrigin/moon_cel` are documented in this file.
   - Fixed `runtime/format.mbt` exact decimal formatting for large fixed doubles `>= 2^63` (`1e20`, `9223372036854775808.0`), subnormal scientific doubles (`5e-324`), and `math.abs(-0.0)` positive-zero normalization.
 
 ### MCP Guardrail Server, Edge Worker, Conformance & External Benchmark Tooling
-- Added real MCP JSON-RPC 2.0 stdio guardrail server (`npm/mcp_stdio_guardrail.mjs` + E2E test `npm/test_mcp_stdio.mjs`) and zero-cold-start Cloudflare Worker gateway (`examples/cf_worker_guardrail/`).
-- Added portable 1-command `google/cel-spec` conformance runner (`scripts/conformance/run_conformance.py`) and reproducible external benchmark harness (`scripts/bench_external.py`, `docs/BENCHMARKS.md`, `docs/assets/bench_external.svg`) comparing against `cel.dev/cel-go v0.33.4`, `@marcbachmann/cel-js v8.0.0`, `aloyscc/moon_cel@0.1.0`, and `jaredzhou/mooncedar@0.1.5`.
-- Added Chinese judging dossier (`docs/JUDGING_DOSSIER.md`) and upstream license/reference disclosure (`NOTICE`); cross-target suite expanded to **131 / 131** tests across all 4 targets (**524 runs** `--deny-warn`).
+- Added real MCP JSON-RPC 2.0 stdio guardrail server (`npm/mcp_stdio_guardrail.mjs` + E2E test `npm/test_mcp_stdio.mjs`) and zero-cold-start Cloudflare Worker gateway (`examples/cf_worker_guardrail/`), backed by split zero-dep SDK modules (`npm/index.mjs` `2.4 KiB` + `npm/edge.mjs` `6.5 KiB` + `npm/moon_cel_gc.wasm` `473.4 KiB`, `0` imports).
+- Hardened portable 1-command `google/cel-spec` conformance runner (`scripts/conformance/run_conformance.py`: strict `VALID_ERROR_STAGES`, `106` proto + `13` non-proto container skip split, `unknowns.textproto` empty-stub accounting, `5` type-display normalizations), reproducible external benchmark harness (`scripts/bench_external.py` with dynamic `moon.mod` versioning & symmetric 1-env / 1-policy lazy `cel-go` Wasm cold start, `docs/BENCHMARKS.md`, `docs/assets/bench_external.svg`), Playground (`docs/index.html`, `docs/.nojekyll`), and 3-OS CI (`--warn-list '@a'` with `--deny-warn` fallback, Windows Python/UTF-8/path normalization).
+- Added Chinese judging dossier (`docs/JUDGING_DOSSIER.md`) and upstream license/reference disclosure (`NOTICE`); MoonBit test suite expanded to **153 tests** under `--warn-list '@a'` (`v0.2.0` 3-OS CI green; `v0.2.1` verified locally across all 4 backends and ready for PR 3-OS CI).
 
 ## [0.2.0] - 2026-12-07
 
@@ -35,7 +35,7 @@ All notable changes to `XinOrigin/moon_cel` are documented in this file.
   - `sets_ext` (`sets.contains`, `sets.equivalent`, `sets.intersects`: **97/97 = 100.0%**).
   - `lists_ext` (`lists.range`, `slice`, `flatten`, `distinct`, `list.reverse`, `sort`, `sortBy`: **52/52 = 100.0%**).
   - `macros2` two-variable comprehensions (`all(i, v, p)`, `exists(i, v, p)`, `existsOne(i, v, p)`, `transformList`, `transformMap`: **46/46 = 100.0%**).
-  - All 14 `google.protobuf.*` well-known wrapper/value/strict `Timestamp` & `Duration` constructors (`wrappers`: **15/15 = 100.0%**), CEP-348 backtick-escaped field selectors (`` .`/api/v1` ``), and longest-prefix qualified identifier resolution (`fields`: **60/60 = 100.0%**, `namespace`: **3/3 = 100.0%**).
+  - All 14 `google.protobuf.*` well-known wrapper/value/strict `Timestamp` & `Duration` constructors (`wrappers`: **15/15 = 100.0%**), CEP-348 backtick-escaped field selectors (`` .`/api/v1` ``), and longest-prefix qualified identifier resolution (`fields`: **60/60 = 100.0%**, `namespace`: **3/3 non-container = 100.0%**, `11/14` container cases skipped).
   - Zero-dependency pure-MoonBit IANA timezone + POSIX DST rule engine (`chrono/tz.mbt`, ~100+ zones + unsigned `HH:MM` offsets: `timestamps`: **94/94 = 100.0%**).
 - **Fixed Spec & Reliability Bugs Caught by Black-Box Conformance**:
   - Fixed `duration.getMilliseconds()` (sub-second ms component per `cel-spec`), `math.round(-1.5)` (round half away from zero), `int(-9223372036854775808.0)` strict lower bound, unpadded RFC 4648 `base64.decode`, Unicode `White_Space` `string.trim()`, Kleene non-bool absorption (`'horses' && false == false`), whole-number `double` list/map indexing and `-0.0` map membership, and declared variable shadowing over extension namespaces.
