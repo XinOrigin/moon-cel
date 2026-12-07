@@ -66,6 +66,7 @@ def run_cmd(cmd: list[str], env: dict[str, str], cwd: Path = REPO_ROOT) -> str:
         env=env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     if proc.returncode != 0:
@@ -323,6 +324,7 @@ console.log(JSON.stringify({ elapsedMs, results }));
         input=json.dumps(vectors),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     wall_ms = (time.monotonic() - t0) * 1000.0
