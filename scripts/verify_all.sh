@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v moon >/dev/null 2>&1; then
+  REAL_HOME="$(python3 -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)' 2>/dev/null || echo "${HOME}")"
+  for cand in "${MOON_HOME:-}/bin" "${HOME}/.moon/bin" "${REAL_HOME}/.moon/bin" "/Users/xinorigin/.moon/bin"; do
+    if [ -x "${cand}/moon" ]; then
+      export PATH="${cand}:$PATH"
+      break
+    fi
+  done
+fi
+
+echo "=== Toolchain ==="
+moon version --all
+
+echo "=== Format Check ==="
+moon fmt --check
+
+echo "=== Interface Freshness (moon info) ==="
+moon info
+git diff --exit-code -- '*.mbti'
+if [ -n "$(git ls-files --others --exclude-standard -- '*.mbti')" ]; then
+  echo "ERROR: untracked .mbti files found; commit regenerated interfaces first."
+  exit 1
+fi
+
+echo "=== Strict Check (--deny-warn --target all) ==="
+moon check --deny-warn --target all
+
+echo "=== Strict Tests (--deny-warn --target all: wasm, wasm-gc, js, native) ==="
+moon test --deny-warn --target all
+
+echo "=== CLI Demo (native & js) ==="
+moon run cmd/main --target native
+moon run cmd/main --target js
+
+echo "=== Example: agent_guardrail (native & js) ==="
+moon run examples/agent_guardrail --target native
+moon run examples/agent_guardrail --target js
+
+echo "=== Independent Python Differential Oracle ==="
+python3 scripts/verify_oracle.py
+
+echo "=== Package Archive Hygiene (moon package --list) ==="
+trap 'rm -f pkg-list.txt' EXIT
+moon package --list >pkg-list.txt 2>&1
+cat pkg-list.txt
+if grep -E '^(scripts/|_build/|target/|\.github/|docs/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|SUBMISSION_CHECKLIST\.md|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
+  echo "ERROR: non-package files leaked into moon package"
+  exit 1
+fi
+rm -f pkg-list.txt
+trap - EXIT
+
+echo "=== ALL VERIFICATION GATES PASSED ==="

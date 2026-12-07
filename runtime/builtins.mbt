@@ -184,7 +184,7 @@ pub fn base64_decode(raw : StringView) -> Result[Bytes, RuntimeError] {
     end = end - 1
     pad = pad + 1
   }
-  if pad > 2 || (pad > 0 && s.length() % 4 != 0) || end % 4 == 1 {
+  if s.length() % 4 != 0 || pad > 2 || end % 4 == 1 {
     return Err(InvalidArgument("invalid base64 length or padding"))
   }
   let out = @buffer.Buffer(capacity=end * 3 / 4 + 1)

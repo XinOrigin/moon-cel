@@ -366,7 +366,9 @@ fn CheckerState::check_expr(
           elem
         }
         @ast.Map(k, v) => {
-          if !is_assignable(it, k) && !is_assignable(k, it) {
+          let cross_int_key = (it == @ast.Int && k == @ast.Uint) ||
+            (it == @ast.Uint && k == @ast.Int)
+          if !is_assignable(it, k) && !is_assignable(k, it) && !cross_int_key {
             self.error(
               "TYPE_MISMATCH",
               "map key type mismatch: expected \{k.display()}, got \{it.display()}",
