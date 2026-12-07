@@ -948,8 +948,8 @@ fn EvalState::eval_binary_concrete(
             }
           }
           let buf = @buffer.Buffer(capacity=a.length() + b.length())
-          buf.write_bytes(a)
-          buf.write_bytes(b)
+          buf.write_bytesview(a[:])
+          buf.write_bytesview(b[:])
           Ok(Value::Bytes(buf.to_bytes()))
         }
         (Value::List(a), Value::List(b)) => {
