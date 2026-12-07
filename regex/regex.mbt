@@ -171,8 +171,64 @@ fn Parser::parse_escape_char_or_class(
           InvalidSyntax("RE2 does not support backreferences (\\1..\\9)"),
         )
       }
+      if (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) {
+        let ch = c.to_char().unwrap().to_string()
+        return Err(
+          InvalidSyntax("unsupported or invalid escape sequence '\\\{ch}'"),
+        )
+      }
       Ok((Some(c), None, false))
     }
+  }
+}
+
+///|
+fn Parser::parse_posix_class(
+  self : Parser,
+) -> Result[Array[(Int32, Int32)], RegexError] {
+  // '[:' at self.pos, self.pos + 1
+  self.pos = self.pos + 2
+  let sb = StringBuilder()
+  let mut closed = false
+  while self.pos < self.chars.length() {
+    let ch = self.chars[self.pos]
+    if ch.to_int() == 58 &&
+      self.pos + 1 < self.chars.length() &&
+      self.chars[self.pos + 1].to_int() == 93 {
+      self.pos = self.pos + 2
+      closed = true
+      break
+    }
+    sb.write_char(ch)
+    self.pos = self.pos + 1
+  }
+  if !closed {
+    return Err(InvalidSyntax("unterminated POSIX character class '[:'"))
+  }
+  let name = sb.to_string()
+  let (neg_posix, base_name) = if name.has_prefix("^") {
+    (true, name[1:name.length()].to_owned())
+  } else {
+    (false, name)
+  }
+  let base_ranges = match base_name {
+    "digit" => digit_ranges()
+    "alpha" => [(65, 90), (97, 122)]
+    "alnum" => [(48, 57), (65, 90), (97, 122)]
+    "space" => space_ranges()
+    "lower" => [(97, 122)]
+    "upper" => [(65, 90)]
+    "xdigit" => [(48, 57), (65, 70), (97, 102)]
+    "ascii" => [(0, 127)]
+    _ =>
+      return Err(
+        InvalidSyntax("unsupported POSIX character class '[:\{name}:]'"),
+      )
+  }
+  if neg_posix {
+    Ok(invert_ranges(base_ranges))
+  } else {
+    Ok(base_ranges)
   }
 }
 
@@ -196,7 +252,17 @@ fn Parser::parse_char_class(self : Parser) -> Result[AstNode, RegexError] {
       _ => ()
     }
     first = false
-    let start_opt : Int32? = if self.peek() == Some(92) {
+    let start_opt : Int32? = if self.peek() == Some(91) &&
+      self.pos + 1 < self.chars.length() &&
+      self.chars[self.pos + 1].to_int() == 58 {
+      match self.parse_posix_class() {
+        Err(e) => return Err(e)
+        Ok(posix_ranges) => {
+          append_ranges(ranges, posix_ranges)
+          None
+        }
+      }
+    } else if self.peek() == Some(92) {
       self.pos = self.pos + 1
       match self.parse_escape_char_or_class(in_class=true) {
         Err(e) => return Err(e)
@@ -274,10 +340,9 @@ fn Parser::parse_int_opt(self : Parser) -> Int32? {
   while true {
     match self.peek() {
       Some(c) if c >= 48 && c <= 57 => {
-        if acc > 100000 {
-          return None
+        if acc <= 100000 {
+          acc = acc * 10 + (c - 48)
         }
-        acc = acc * 10 + (c - 48)
         self.pos = self.pos + 1
       }
       _ => break

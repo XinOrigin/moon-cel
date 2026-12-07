@@ -73,3 +73,74 @@ test "regex: exact (?i) character class ranges without inversion or expansion" {
   assert_eq(@regex.is_match("(?i)^[@-Z]$", "z"), Ok(true))
   assert_eq(@regex.is_match("(?i)^[@-Z]$", "@"), Ok(true))
 }
+
+///|
+test "regex: reject unknown RE2 letter/digit escapes and keep standard escapes" {
+  // Unknown ASCII letter and digit escapes must return InvalidSyntax
+  let bad_escapes = [
+    "\\p", "\\P", "\\u0041", "\\Qabc\\E", "\\E", "\\a", "\\0", "[\\b]", "[\\0]",
+    "\\1",
+  ]
+  for pat in bad_escapes {
+    assert_true(@regex.Regex::compile(pat) is Err(@regex.InvalidSyntax(_)))
+  }
+  // Standard RE2 escapes and punctuation escapes continue to work
+  assert_eq(@regex.is_match("^\\d+\\s+\\w+$", "42  abc_1"), Ok(true))
+  assert_eq(@regex.is_match("^\\D\\W\\S$", "a-x"), Ok(true))
+  assert_eq(
+    @regex.is_match("^\\n\\r\\t\\f\\v$", "\n\r\t\u000c\u000b"),
+    Ok(true),
+  )
+  assert_eq(@regex.is_match("^\\x41\\x5a$", "AZ"), Ok(true))
+  assert_eq(@regex.is_match("^\\.\\\\\\[\\]\\-\\{\\}$", ".\\[]-{}"), Ok(true))
+  assert_eq(@regex.is_match("^\\Afoo\\Bbar\\z$", "foobar"), Ok(true))
+}
+
+///|
+test "regex: POSIX character classes inside brackets" {
+  assert_eq(@regex.is_match("^[[:digit:]]+$", "01239"), Ok(true))
+  assert_eq(@regex.is_match("^[[:digit:]]+$", "012a9"), Ok(false))
+  assert_eq(@regex.is_match("^[[:alpha:]]+$", "AbCdZ"), Ok(true))
+  assert_eq(@regex.is_match("^[[:alpha:]]+$", "Ab1Z"), Ok(false))
+  assert_eq(@regex.is_match("^[[:alnum:]]+$", "Ab9Z"), Ok(true))
+  assert_eq(@regex.is_match("^[[:space:]]+$", " \t\n\r"), Ok(true))
+  assert_eq(@regex.is_match("^[[:lower:]]+$", "abc"), Ok(true))
+  assert_eq(@regex.is_match("^[[:lower:]]+$", "abC"), Ok(false))
+  assert_eq(@regex.is_match("^[[:upper:]]+$", "ABC"), Ok(true))
+  assert_eq(@regex.is_match("^[[:xdigit:]]+$", "09afAF"), Ok(true))
+  assert_eq(@regex.is_match("^[[:xdigit:]]+$", "09ag"), Ok(false))
+  assert_eq(@regex.is_match("^[[:ascii:]]+$", "a0~\n"), Ok(true))
+  assert_eq(@regex.is_match("^[^[:digit:]]+$", "abc"), Ok(true))
+  assert_eq(@regex.is_match("^[^[:digit:]]+$", "a1c"), Ok(false))
+  assert_eq(@regex.is_match("^[[:^digit:]]+$", "abc"), Ok(true))
+  assert_eq(@regex.is_match("^[[:^digit:]]+$", "1"), Ok(false))
+  // Outside outer [...], [:digit:] is a regular bracket class containing :, d, i, g, t
+  assert_eq(@regex.is_match("^[:digit:]+$", ":dgt:"), Ok(true))
+  assert_eq(@regex.is_match("^[:digit:]+$", "5"), Ok(false))
+  // Invalid or unterminated POSIX classes return InvalidSyntax
+  assert_true(
+    @regex.Regex::compile("[[:unknown:]]") is Err(@regex.InvalidSyntax(_)),
+  )
+  assert_true(
+    @regex.Regex::compile("[[:digit:") is Err(@regex.InvalidSyntax(_)),
+  )
+}
+
+///|
+test "regex: quantifier integer overflow returns LimitExceeded instead of literal backtrack" {
+  assert_true(
+    @regex.Regex::compile("a{1000001}") is Err(@regex.LimitExceeded(_)),
+  )
+  assert_true(
+    @regex.Regex::compile("a{1,1000001}") is Err(@regex.LimitExceeded(_)),
+  )
+  assert_true(
+    @regex.Regex::compile("a{1000001,}") is Err(@regex.LimitExceeded(_)),
+  )
+  assert_true(
+    @regex.Regex::compile("a{99999999999999999999}")
+    is Err(@regex.LimitExceeded(_)),
+  )
+  // Non-quantifier brace expression still parses literally
+  assert_eq(@regex.is_match("^a{1000001x}$", "a{1000001x}"), Ok(true))
+}

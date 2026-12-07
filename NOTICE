@@ -1,0 +1,38 @@
+`moon-cel` (`XinOrigin/moon_cel`)
+Copyright 2026 XinOrigin
+
+This product is licensed under the Apache License, Version 2.0 (see `LICENSE`).
+It is an independent, zero-dependency, pure-MoonBit implementation of the Google
+Common Expression Language (CEL). The following upstream specifications,
+conformance test artifacts, and algorithmic references are acknowledged:
+
+1. Google Common Expression Language Specification & Conformance Corpus (`google/cel-spec`, `cel.dev/expr`)
+   - License: Apache License, Version 2.0
+   - Upstream: https://github.com/google/cel-spec
+   - Usage: Language semantics, grammar, type checking rules, standard extensions,
+     and the compressed conformance test suite (`scripts/conformance/cases.json.gz`)
+     exported from `tests/simple/testdata/*.textproto` via `scripts/conformance/export_cases.go`.
+
+2. Kubernetes CEL Cost Estimation & Admission Semantics (`k8s.io/apiserver/pkg/cel`, `cel.dev/cel-go`)
+   - License: Apache License, Version 2.0
+   - Upstream: https://github.com/google/cel-go & https://github.com/kubernetes/kubernetes
+   - Usage: Design reference for static worst-case `CostEstimate` / comprehension depth
+     budgeting (`checker/`) and `ValidatingAdmissionPolicy`-style runtime `EvalLimits`.
+
+3. Thompson NFA & Russ Cox RE2 Regular Expression Semantics
+   - Reference: Ken Thompson (1968), "Regular Expression Search Algorithm";
+     Russ Cox, "Regular Expression Matching Can Be Simple And Fast" & Google RE2
+     (https://github.com/google/re2, BSD-3-Clause)
+   - Usage: Clean-room pure-MoonBit linear-time O(n * m) Thompson NFA engine
+     and RE2-compatible inline `(?i)` / POSIX class / anchor semantics (`regex/`).
+
+4. Howard Hinnant Civil-From-Days & Days-From-Civil Calendar Algorithms
+   - License: Public Domain
+   - Reference: https://howardhinnant.github.io/date_algorithms.html
+   - Usage: O(1) proleptic Gregorian calendar arithmetic in `chrono/chrono.mbt`.
+
+5. IANA Time Zone Database (TZDB)
+   - License: Public Domain
+   - Reference: https://www.iana.org/time-zones
+   - Usage: Modern POSIX DST transition rules and fixed-offset timezone mappings
+     embedded in pure MoonBit in `chrono/tz.mbt`.

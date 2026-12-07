@@ -1,7 +1,7 @@
 ///|
 /// Returns the current `moon-cel` library version string.
 pub fn library_version() -> String {
-  "0.2.0"
+  "0.2.1"
 }
 
 ///|
@@ -43,6 +43,12 @@ pub type EvalReport = @runtime.EvalReport
 
 ///|
 pub type RuntimeError = @runtime.RuntimeError
+
+///|
+pub using @checker {type ObjectSchema}
+
+///|
+pub using @chrono {type Timestamp, type Duration, type ChronoError}
 
 ///|
 /// Compilation options controlling optimization, static cost budgeting, and parser depth.
@@ -296,6 +302,37 @@ pub fn t_object(name : String) -> @ast.CelType {
 }
 
 ///|
+pub fn t_null() -> @ast.CelType {
+  @ast.CelType::Null
+}
+
+///|
+pub fn t_type() -> @ast.CelType {
+  @ast.CelType::Type
+}
+
+///|
+/// Single-import `MapKey` constructors for building `Value::Map` entries.
+pub fn key_string(s : String) -> @runtime.MapKey {
+  @runtime.MapKey::String(s)
+}
+
+///|
+pub fn key_int(i : Int64) -> @runtime.MapKey {
+  @runtime.MapKey::Int(i)
+}
+
+///|
+pub fn key_uint(u : UInt64) -> @runtime.MapKey {
+  @runtime.MapKey::Uint(u)
+}
+
+///|
+pub fn key_bool(b : Bool) -> @runtime.MapKey {
+  @runtime.MapKey::Bool(b)
+}
+
+///|
 /// Single-import `Value` constructors for building typed activations without sub-package imports.
 pub fn val_null() -> @runtime.Value {
   @runtime.Value::Null
@@ -339,6 +376,92 @@ pub fn val_list(xs : Array[@runtime.Value]) -> @runtime.Value {
 ///|
 pub fn val_optional(v : @runtime.Value?) -> @runtime.Value {
   @runtime.Value::Optional(v)
+}
+
+///|
+pub fn val_map(
+  entries : Array[(@runtime.MapKey, @runtime.Value)],
+) -> @runtime.Value {
+  @runtime.Value::Map(entries)
+}
+
+///|
+pub fn val_timestamp(ts : @chrono.Timestamp) -> @runtime.Value {
+  @runtime.Value::Timestamp(ts)
+}
+
+///|
+pub fn val_duration(dur : @chrono.Duration) -> @runtime.Value {
+  @runtime.Value::Duration(dur)
+}
+
+///|
+pub fn val_object(
+  type_name : String,
+  fields : Array[(String, @runtime.Value)],
+) -> @runtime.Value {
+  let out : Array[(@runtime.MapKey, @runtime.Value)] = []
+  for pair in fields {
+    @runtime.map_set(out, @runtime.MapKey::String(pair.0), pair.1)
+  }
+  @runtime.Value::Object(type_name, out)
+}
+
+///|
+/// Single-import `Value` extractors for inspecting evaluation results without sub-package imports.
+pub fn val_as_bool(v : @runtime.Value) -> Bool? {
+  match v {
+    @runtime.Value::Bool(b) => Some(b)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_int(v : @runtime.Value) -> Int64? {
+  match v {
+    @runtime.Value::Int(i) => Some(i)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_uint(v : @runtime.Value) -> UInt64? {
+  match v {
+    @runtime.Value::Uint(u) => Some(u)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_double(v : @runtime.Value) -> Double? {
+  match v {
+    @runtime.Value::Double(d) => Some(d)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_string(v : @runtime.Value) -> String? {
+  match v {
+    @runtime.Value::String(s) => Some(s)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_list(v : @runtime.Value) -> Array[@runtime.Value]? {
+  match v {
+    @runtime.Value::List(xs) => Some(xs)
+    _ => None
+  }
+}
+
+///|
+pub fn val_as_unknown(v : @runtime.Value) -> Array[String]? {
+  match v {
+    @runtime.Value::Unknown(paths) => Some(paths)
+    _ => None
+  }
 }
 
 ///|
@@ -430,6 +553,14 @@ pub fn parse_timestamp(
   raw : StringView,
 ) -> Result[@chrono.Timestamp, @chrono.ChronoError] {
   @chrono.Timestamp::parse(raw)
+}
+
+///|
+/// Parses a CEL/Protobuf duration string (e.g. `"1h30m"`, `"-250ms"`) via `@chrono`.
+pub fn parse_duration(
+  raw : StringView,
+) -> Result[@chrono.Duration, @chrono.ChronoError] {
+  @chrono.Duration::parse(raw)
 }
 
 ///|

@@ -99,6 +99,58 @@ fn is_neg_double(d : Double) -> Bool {
 }
 
 ///|
+/// Formats a finite non-negative `Double >= 2^63` as an exact decimal integer string
+/// without scientific notation or `Int64` saturation.
+fn format_large_int_double(abs_d : Double) -> String {
+  let mut m = abs_d
+  let mut shift = 0
+  while m >= 9007199254740992.0 {
+    m = m / 2.0
+    shift = shift + 1
+  }
+  let sig = m.to_int64()
+  let base = 1_000_000_000L
+  let limbs : Array[Int64] = []
+  if sig == 0L {
+    limbs.push(0L)
+  } else {
+    let mut tmp = sig
+    while tmp > 0L {
+      limbs.push(tmp % base)
+      tmp = tmp / base
+    }
+  }
+  while shift > 0 {
+    let step = if shift > 30 { 30 } else { shift }
+    let mul = 1L << step
+    let mut carry = 0L
+    for i in 0..<limbs.length() {
+      let cur = limbs[i] * mul + carry
+      limbs[i] = cur % base
+      carry = cur / base
+    }
+    while carry > 0L {
+      limbs.push(carry % base)
+      carry = carry / base
+    }
+    shift = shift - step
+  }
+  let sb = StringBuilder()
+  let top = limbs.length() - 1
+  sb.write_string(limbs[top].to_string())
+  let mut i = top - 1
+  while i >= 0 {
+    let s = limbs[i].to_string()
+    if s.length() < 9 {
+      sb.write_string("0".repeat(9 - s.length()))
+    }
+    sb.write_string(s)
+    i = i - 1
+  }
+  sb.to_string()
+}
+
+///|
 fn format_fixed_double(d : Double, prec : Int32) -> String {
   match format_special_double(d) {
     Some(s) => return s
@@ -110,6 +162,14 @@ fn format_fixed_double(d : Double, prec : Int32) -> String {
   let p = if prec < 0 { 0 } else if prec > 100 { 100 } else { prec }
   if abs_d == 0.0 {
     return if p == 0 { sign + "0" } else { sign + "0." + "0".repeat(p) }
+  }
+  if abs_d >= 9223372036854775808.0 {
+    let int_str = format_large_int_double(abs_d)
+    return if p == 0 {
+      sign + int_str
+    } else {
+      sign + int_str + "." + "0".repeat(p)
+    }
   }
   let scale = pow10_double(p)
   let scaled = abs_d * scale
@@ -131,17 +191,13 @@ fn format_fixed_double(d : Double, prec : Int32) -> String {
       "." +
       padded[split_at:padded.length()].to_owned()
   }
-  // Fallback for very large magnitudes or high precisions
-  let int_part = @double.floor(abs_d)
-  let frac_part = abs_d - int_part
-  let int_str = if int_part < 9223372036854775808.0 {
-    int_part.to_int64().to_string()
-  } else {
-    int_part.to_string()
-  }
+  // Fallback for large magnitudes (< 2^63) or high precisions
   if p == 0 {
     return sign + round_half_to_even(abs_d).to_int64().to_string()
   }
+  let int_part = @double.floor(abs_d)
+  let frac_part = abs_d - int_part
+  let int_str = int_part.to_int64().to_string()
   let sb = StringBuilder()
   sb.write_string(sign)
   sb.write_string(int_str)
@@ -182,15 +238,20 @@ fn format_scientific_double(d : Double, prec : Int32) -> String {
     probe = probe * 10.0
     exp = exp - 1
   }
-  let mut mant = if exp >= 0 {
+  let mut mant = if exp > 300 {
+    abs_d / pow10_double(150) / pow10_double(exp - 150)
+  } else if exp >= 0 {
     abs_d / pow10_double(exp)
+  } else if exp < -300 {
+    abs_d * pow10_double(150) * pow10_double(-exp - 150)
   } else {
     abs_d * pow10_double(-exp)
   }
-  if mant >= 10.0 {
+  while mant >= 10.0 {
     mant = mant / 10.0
     exp = exp + 1
-  } else if mant < 1.0 {
+  }
+  while mant > 0.0 && mant < 1.0 {
     mant = mant * 10.0
     exp = exp - 1
   }

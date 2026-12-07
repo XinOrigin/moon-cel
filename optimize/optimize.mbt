@@ -268,7 +268,7 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
           @ast.Add,
           @ast.Literal(@ast.Literal::String(a)),
           @ast.Literal(@ast.Literal::String(b)),
-        ) => {
+        ) if a.length() <= 1_048_576 && b.length() <= 1_048_576 - a.length() => {
           self.folded = self.folded + 1
           return @ast.Expr::new(
             expr.id,

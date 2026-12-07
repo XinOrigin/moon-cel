@@ -6,6 +6,7 @@ priv struct DstRule {
   start_month : Int64 // 1..12 (0 = no DST)
   start_week : Int64 // 1..4 = nth weekday, 5 = last weekday
   start_dow : Int64 // 0 = Sun .. 6 = Sat
+  start_day_offset : Int64 // day offset relative to start weekday (e.g. -2 for Fri before last Sun)
   start_secs : Int64 // transition time in seconds (local std time unless utc_trans = true)
   end_month : Int64
   end_week : Int64
@@ -22,6 +23,7 @@ fn fixed_tz(offset_secs : Int64) -> DstRule {
     start_month: 0L,
     start_week: 0L,
     start_dow: 0L,
+    start_day_offset: 0L,
     start_secs: 0L,
     end_month: 0L,
     end_week: 0L,
@@ -40,6 +42,7 @@ fn us_dst(std_secs : Int64) -> DstRule {
     start_month: 3L,
     start_week: 2L,
     start_dow: 0L,
+    start_day_offset: 0L,
     start_secs: 7200L,
     end_month: 11L,
     end_week: 1L,
@@ -58,6 +61,7 @@ fn eu_dst(std_secs : Int64) -> DstRule {
     start_month: 3L,
     start_week: 5L,
     start_dow: 0L,
+    start_day_offset: 0L,
     start_secs: 3600L,
     end_month: 10L,
     end_week: 5L,
@@ -76,6 +80,7 @@ fn au_dst(std_secs : Int64) -> DstRule {
     start_month: 10L,
     start_week: 1L,
     start_dow: 0L,
+    start_day_offset: 0L,
     start_secs: 7200L,
     end_month: 4L,
     end_week: 1L,
@@ -94,11 +99,50 @@ fn nz_dst(std_secs : Int64) -> DstRule {
     start_month: 9L,
     start_week: 5L,
     start_dow: 0L,
+    start_day_offset: 0L,
     start_secs: 7200L,
     end_month: 4L,
     end_week: 1L,
     end_dow: 0L,
     end_secs: 10800L,
+    utc_trans: false,
+  }
+}
+
+///|
+fn egypt_dst(std_secs : Int64) -> DstRule {
+  // Last Fri Apr 00:00 local std -> Last Thu Oct 24:00 local dst
+  {
+    std_offset: std_secs,
+    dst_offset: std_secs + 3600L,
+    start_month: 4L,
+    start_week: 5L,
+    start_dow: 5L,
+    start_day_offset: 0L,
+    start_secs: 0L,
+    end_month: 10L,
+    end_week: 5L,
+    end_dow: 4L,
+    end_secs: 86400L,
+    utc_trans: false,
+  }
+}
+
+///|
+fn israel_dst(std_secs : Int64) -> DstRule {
+  // Friday before last Sun Mar 02:00 local std -> Last Sun Oct 02:00 local dst
+  {
+    std_offset: std_secs,
+    dst_offset: std_secs + 3600L,
+    start_month: 3L,
+    start_week: 5L,
+    start_dow: 0L,
+    start_day_offset: -2L,
+    start_secs: 7200L,
+    end_month: 10L,
+    end_week: 5L,
+    end_dow: 0L,
+    end_secs: 7200L,
     utc_trans: false,
   }
 }
@@ -143,7 +187,10 @@ fn eval_dst_rule(rule : DstRule, utc_secs : Int64) -> Int64 {
     rule.end_week,
     rule.end_dow,
   )
-  let start_base = days_from_civil(year, rule.start_month, start_day) * 86400L +
+  let start_base = (
+      days_from_civil(year, rule.start_month, start_day) + rule.start_day_offset
+    ) *
+    86400L +
     rule.start_secs
   let end_base = days_from_civil(year, rule.end_month, end_day) * 86400L +
     rule.end_secs
@@ -304,11 +351,11 @@ fn lookup_iana_rule(name : String) -> DstRule? {
       Some(fixed_tz(14400L))
     "Asia/Tehran" | "Iran" => Some(fixed_tz(12600L))
     "Asia/Kabul" => Some(fixed_tz(16200L))
-    "Asia/Karachi" | "Asia/Tashkent" | "Asia/Yekaterinburg" =>
+    "Asia/Karachi" | "Asia/Tashkent" | "Asia/Yekaterinburg" | "Asia/Almaty" =>
       Some(fixed_tz(18000L))
     "Asia/Kolkata" | "Asia/Calcutta" | "Asia/Colombo" => Some(fixed_tz(19800L))
     "Asia/Kathmandu" | "Asia/Katmandu" => Some(fixed_tz(20700L))
-    "Asia/Dhaka" | "Asia/Almaty" | "Asia/Omsk" => Some(fixed_tz(21600L))
+    "Asia/Dhaka" | "Asia/Omsk" => Some(fixed_tz(21600L))
     "Asia/Yangon" | "Asia/Rangoon" => Some(fixed_tz(23400L))
     "Asia/Bangkok"
     | "Asia/Jakarta"
@@ -330,7 +377,7 @@ fn lookup_iana_rule(name : String) -> DstRule? {
     "Asia/Tokyo" | "Asia/Seoul" | "Japan" | "ROK" => Some(fixed_tz(32400L))
     "Asia/Riyadh" | "Asia/Baghdad" | "Asia/Qatar" | "Asia/Kuwait" =>
       Some(fixed_tz(10800L))
-    "Asia/Jerusalem" | "Asia/Tel_Aviv" | "Israel" => Some(eu_dst(7200L))
+    "Asia/Jerusalem" | "Asia/Tel_Aviv" | "Israel" => Some(israel_dst(7200L))
     // Australia & Pacific
     "Australia/Sydney"
     | "Australia/Melbourne"
@@ -350,8 +397,8 @@ fn lookup_iana_rule(name : String) -> DstRule? {
     "Pacific/Pago_Pago" => Some(fixed_tz(-39600L))
     // Africa
     "Africa/Lagos" | "Africa/Algiers" | "Africa/Tunis" => Some(fixed_tz(3600L))
-    "Africa/Johannesburg" | "Africa/Cairo" | "Africa/Harare" =>
-      Some(fixed_tz(7200L))
+    "Africa/Johannesburg" | "Africa/Harare" => Some(fixed_tz(7200L))
+    "Africa/Cairo" => Some(egypt_dst(7200L))
     "Africa/Nairobi" | "Africa/Addis_Ababa" => Some(fixed_tz(10800L))
     _ => None
   }

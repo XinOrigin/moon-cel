@@ -3,7 +3,7 @@ set -euo pipefail
 
 if ! command -v moon >/dev/null 2>&1; then
   REAL_HOME="$(python3 -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)' 2>/dev/null || echo "${HOME}")"
-  for cand in "${MOON_HOME:-}/bin" "${HOME}/.moon/bin" "${REAL_HOME}/.moon/bin" "/Users/xinorigin/.moon/bin"; do
+  for cand in "${MOON_HOME:-}/bin" "${HOME}/.moon/bin" "${REAL_HOME}/.moon/bin"; do
     if [ -x "${cand}/moon" ]; then
       export PATH="${cand}:$PATH"
       break
@@ -47,11 +47,21 @@ if [ -f npm/test.mjs ] && [ -f npm/moon_cel_gc.wasm ]; then
   node npm/test.mjs
 fi
 
+if [ -f npm/test_mcp_stdio.mjs ] && [ -f npm/moon_cel_gc.wasm ]; then
+  echo "=== Real MCP JSON-RPC 2.0 Stdio Guardrail E2E Test ==="
+  node npm/test_mcp_stdio.mjs
+fi
+
+if [ -f scripts/conformance/run_conformance.py ]; then
+  echo "=== Official google/cel-spec v0.26.0 Conformance Gate (1,771/1,775) ==="
+  python3 scripts/conformance/run_conformance.py
+fi
+
 echo "=== Package Archive Hygiene (moon package --list) ==="
 trap 'rm -f pkg-list.txt' EXIT
 moon package --list >pkg-list.txt 2>&1
 cat pkg-list.txt
-if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|SUBMISSION_CHECKLIST\.md|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
+if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_guardrail/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|README\.md$|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
   echo "ERROR: non-package files leaked into moon package"
   exit 1
 fi

@@ -41,3 +41,35 @@ test "lexer handles triple-quoted strings, Int64::MIN magnitude, floats, and res
   assert_true(@lexer.tokenize("\"unterminated") is Err(_))
   assert_true(@lexer.tokenize("a = b") is Err(_))
 }
+
+///|
+test "lexer rejects out-of-range \\U80000000..FFFFFFFF and surrogate escapes without panicking" {
+  let bad_escapes = [
+    "\"\\U80000000\"", "\"\\UFFFFFFFF\"", "\"\\U00110000\"", "\"\\U0000D800\"", "\"\\uDFFF\"",
+  ]
+  for src in bad_escapes {
+    match @lexer.tokenize(src) {
+      Err(d) => assert_eq(d.code, "LEX_INVALID_ESCAPE")
+      Ok(_) => fail("expected LEX_INVALID_ESCAPE for \{src}")
+    }
+  }
+  let emoji_cp : Int32 = 0x1f600
+  let ok_emoji = @lexer.tokenize("\"\\U0001F600\"").unwrap()
+  assert_eq(
+    ok_emoji[0].kind,
+    @lexer.String(emoji_cp.to_char().unwrap().to_string()),
+  )
+  let max_cp : Int32 = 0x10ffff
+  let ok_max = @lexer.tokenize("\"\\U0010FFFF\"").unwrap()
+  assert_eq(
+    ok_max[0].kind,
+    @lexer.String(max_cp.to_char().unwrap().to_string()),
+  )
+  let hex_cp : Int32 = 0x7f
+  let ok_hex = @lexer.tokenize("\"\\x7f\" b\"\\xff\"").unwrap()
+  assert_eq(
+    ok_hex[0].kind,
+    @lexer.String(hex_cp.to_char().unwrap().to_string()),
+  )
+  assert_eq(ok_hex[1].kind, @lexer.Bytes(b"\xff"))
+}

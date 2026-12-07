@@ -28,11 +28,21 @@ pub fn eval_json(String, String, limits? : @runtime.EvalLimits) -> Result[@runti
 
 pub fn eval_limits(Int64, Int32) -> @runtime.EvalLimits
 
+pub fn key_bool(Bool) -> @runtime.MapKey
+
+pub fn key_int(Int64) -> @runtime.MapKey
+
+pub fn key_string(String) -> @runtime.MapKey
+
+pub fn key_uint(UInt64) -> @runtime.MapKey
+
 pub fn library_version() -> String
 
 pub fn optimize_ast(@ast.Expr) -> @optimize.OptimizedExpr
 
 pub fn parse(String, max_depth? : Int32) -> Result[@ast.Expr, @ast.Diagnostic]
+
+pub fn parse_duration(StringView) -> Result[@chrono.Duration, @chrono.ChronoError]
 
 pub fn parse_timestamp(StringView) -> Result[@chrono.Timestamp, @chrono.ChronoError]
 
@@ -54,6 +64,8 @@ pub fn t_list(@ast.CelType) -> @ast.CelType
 
 pub fn t_map(@ast.CelType, @ast.CelType) -> @ast.CelType
 
+pub fn t_null() -> @ast.CelType
+
 pub fn t_object(String) -> @ast.CelType
 
 pub fn t_optional(@ast.CelType) -> @ast.CelType
@@ -62,9 +74,25 @@ pub fn t_string() -> @ast.CelType
 
 pub fn t_timestamp() -> @ast.CelType
 
+pub fn t_type() -> @ast.CelType
+
 pub fn t_uint() -> @ast.CelType
 
 pub fn type_env(allow_undeclared_vars? : Bool) -> @checker.TypeEnv
+
+pub fn val_as_bool(@runtime.Value) -> Bool?
+
+pub fn val_as_double(@runtime.Value) -> Double?
+
+pub fn val_as_int(@runtime.Value) -> Int64?
+
+pub fn val_as_list(@runtime.Value) -> Array[@runtime.Value]?
+
+pub fn val_as_string(@runtime.Value) -> String?
+
+pub fn val_as_uint(@runtime.Value) -> UInt64?
+
+pub fn val_as_unknown(@runtime.Value) -> Array[String]?
 
 pub fn val_bool(Bool) -> @runtime.Value
 
@@ -72,15 +100,23 @@ pub fn val_bytes(Bytes) -> @runtime.Value
 
 pub fn val_double(Double) -> @runtime.Value
 
+pub fn val_duration(@chrono.Duration) -> @runtime.Value
+
 pub fn val_int(Int64) -> @runtime.Value
 
 pub fn val_list(Array[@runtime.Value]) -> @runtime.Value
 
+pub fn val_map(Array[(@runtime.MapKey, @runtime.Value)]) -> @runtime.Value
+
 pub fn val_null() -> @runtime.Value
+
+pub fn val_object(String, Array[(String, @runtime.Value)]) -> @runtime.Value
 
 pub fn val_optional(@runtime.Value?) -> @runtime.Value
 
 pub fn val_string(String) -> @runtime.Value
+
+pub fn val_timestamp(@chrono.Timestamp) -> @runtime.Value
 
 pub fn val_uint(UInt64) -> @runtime.Value
 
@@ -130,9 +166,13 @@ pub using @ast {type CelType}
 
 pub using @checker {type CheckedExpr}
 
+pub using @chrono {type ChronoError}
+
 pub using @checker {type CostEstimate}
 
 pub using @ast {type Diagnostic}
+
+pub using @chrono {type Duration}
 
 pub using @runtime {type EvalLimits}
 
@@ -142,9 +182,13 @@ pub using @ast {type Expr}
 
 pub using @runtime {type MapKey}
 
+pub using @checker {type ObjectSchema}
+
 pub using @optimize {type OptimizeStats}
 
 pub using @runtime {type RuntimeError}
+
+pub using @chrono {type Timestamp}
 
 pub using @checker {type TypeEnv}
 

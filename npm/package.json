@@ -1,7 +1,7 @@
 {
   "name": "@xinorigin/moon-cel",
-  "version": "0.2.0",
-  "description": "Zero-dependency Google CEL (Common Expression Language) engine (99.8% google/cel-spec v0.26.0 conformance across 22 core & extension suites) compiled from pure MoonBit to 0-import WasmGC (~397 KiB) with pre-compiled handles, cel.bind, full optionals, sets, lists, macros2, string.format, IANA DST, partial evaluation, and ReDoS-proof Thompson NFA regex.",
+  "version": "0.2.1",
+  "description": "Zero-dependency Google CEL (Common Expression Language) engine (99.8% google/cel-spec v0.26.0 conformance across 22 core & extension suites) compiled from pure MoonBit to 0-import WasmGC with pre-compiled handles, cel.bind, full optionals, sets, lists, macros2, string.format, IANA DST, partial evaluation, and ReDoS-proof Thompson NFA regex.",
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",
@@ -9,16 +9,30 @@
     ".": {
       "import": "./index.mjs",
       "types": "./index.d.ts"
-    }
+    },
+    "./moon_cel_gc.wasm": "./moon_cel_gc.wasm"
   },
   "files": [
     "index.mjs",
     "index.d.ts",
     "moon_cel_gc.wasm",
-    "mcp_guardrail_example.mjs"
+    "mcp_guardrail_example.mjs",
+    "mcp_stdio_guardrail.mjs",
+    "README.md",
+    "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XinOrigin/moon-cel.git",
+    "directory": "npm"
+  },
+  "homepage": "https://xinorigin.github.io/moon-cel/",
+  "bugs": {
+    "url": "https://github.com/XinOrigin/moon-cel/issues"
+  },
   "scripts": {
     "test": "node ./test.mjs",
+    "test:mcp": "node ./test_mcp_stdio.mjs",
     "example": "node ./mcp_guardrail_example.mjs"
   },
   "keywords": [

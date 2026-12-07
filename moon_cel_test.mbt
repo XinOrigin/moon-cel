@@ -23,7 +23,7 @@ fn demo_env() -> @moon_cel.TypeEnv {
 
 ///|
 test "root facade compile, type-check, cost-budget, optimize, and single-import DX" {
-  assert_eq(@moon_cel.library_version(), "0.2.0")
+  assert_eq(@moon_cel.library_version(), "0.2.1")
   let env = demo_env()
   let opts : @moon_cel.CompileOptions = {
     optimize: true,

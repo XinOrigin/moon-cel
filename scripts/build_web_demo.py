@@ -485,6 +485,7 @@ options(
         "out_u32",
         "cel_compile_handle",
         "cel_eval_handle",
+        "cel_free_handle",
         "cel_eval_playground",
         "cel_eval_guardrail",
         "arena_run",
@@ -500,6 +501,7 @@ options(
         "out_u32",
         "cel_compile_handle",
         "cel_eval_handle",
+        "cel_free_handle",
         "cel_eval_playground",
         "cel_eval_guardrail",
         "arena_run",
@@ -516,7 +518,8 @@ priv struct WasmState {
   mut in_cap : Int32
   mut in_pos : Int32
   mut out_buf : Bytes
-  handles : Array[@cel.Program]
+  handles : Array[@cel.Program?]
+  free_handles : Array[Int32]
 }
 
 ///|
@@ -526,6 +529,7 @@ let ws : WasmState = {
   in_pos: 0,
   out_buf: b"",
   handles: [],
+  free_handles: [],
 }
 
 ///|
@@ -622,8 +626,17 @@ pub fn cel_compile_handle() -> Int32 {
   }
   match @cel.compile(src) {
     Ok(prog) => {
-      let id = ws.handles.length()
-      ws.handles.push(prog)
+      let id = match ws.free_handles.pop() {
+        Some(slot) => {
+          ws.handles[slot] = Some(prog)
+          slot
+        }
+        None => {
+          let next_id = ws.handles.length()
+          ws.handles.push(Some(prog))
+          next_id
+        }
+      }
       let est = prog.cost_estimate()
       let stats = prog.optimize_stats()
       ignore(
@@ -660,6 +673,23 @@ pub fn cel_compile_handle() -> Int32 {
 }
 
 ///|
+/// Frees a previously compiled `Program` handle so its slot can be reused.
+/// Returns `1` on free, or `0` if the handle is invalid or already freed.
+pub fn cel_free_handle(handle : Int32) -> Int32 {
+  if handle < 0 || handle >= ws.handles.length() {
+    return 0
+  }
+  match ws.handles[handle] {
+    Some(_) => {
+      ws.handles[handle] = None
+      ws.free_handles.push(handle)
+      1
+    }
+    None => 0
+  }
+}
+
+///|
 /// Evaluates a pre-compiled `Program` handle against JSON `{"ctx": {...}, "unknowns": [...]}`
 /// from the input buffer without recompiling the CEL expression.
 pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
@@ -672,6 +702,18 @@ pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
         ]),
       ).stringify(),
     )
+  }
+  let prog = match ws.handles[handle_id] {
+    Some(p) => p
+    None =>
+      return set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("program handle has been freed")),
+          ]),
+        ).stringify(),
+      )
   }
   let raw = match get_in_str() {
     Ok(s) => s
@@ -696,6 +738,7 @@ pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
   let (ctx_json, unknowns) = match parsed {
     Object(obj) => {
       let ctx_str = match obj.get("ctx") {
+        Some(String(s)) => if s.trim().is_empty() { "{}" } else { s }
         Some(c) => c.stringify()
         None => "{}"
       }
@@ -723,7 +766,6 @@ pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
     }
     _ => ("{}", [])
   }
-  let prog = ws.handles[handle_id]
   let lim = @cel.eval_limits(
     if max_cost > 0 { max_cost.to_int64() } else { 1_000_000L },
     128,
@@ -1016,6 +1058,27 @@ function readOutStr(exp) {
     const hRes = JSON.parse(readOutStr(exp));
     if (!hRes.ok || hRes.residual !== 'user.mfa_verified') {
       throw new Error(label + ' handle partial eval failed: ' + JSON.stringify(hRes));
+    }
+    // 1b) Free handle + idempotency + freed handle error + slot reuse
+    if (exp.cel_free_handle(-1) !== 0 || exp.cel_free_handle(9999) !== 0) {
+      throw new Error(label + ' cel_free_handle bounds check failed');
+    }
+    if (exp.cel_free_handle(h) !== 1 || exp.cel_free_handle(h) !== 0) {
+      throw new Error(label + ' cel_free_handle idempotency failed');
+    }
+    pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
+    exp.cel_eval_handle(h, 100000);
+    const freedRes = JSON.parse(readOutStr(exp));
+    if (freedRes.ok !== false || !freedRes.error) {
+      throw new Error(label + ' eval on freed handle should return JSON error: ' + JSON.stringify(freedRes));
+    }
+    pushStr(exp, "1 + 2 == 3");
+    const hReused = exp.cel_compile_handle();
+    if (hReused !== h) {
+      throw new Error(label + ' expected free slot reuse ' + h + ', got ' + hReused);
+    }
+    if (exp.cel_free_handle(hReused) !== 1) {
+      throw new Error(label + ' failed to free reused handle');
     }
     // 2) Dynamic playground call
     pushStr(exp, JSON.stringify({

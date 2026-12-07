@@ -43,12 +43,17 @@ export interface CompiledProgram {
   readonly maxCost: number;
   readonly foldedNodes: number;
   readonly optimizedExpr: string;
-  eval(ctx?: Record<string, unknown>, maxCost?: number): EvalResult;
-  evalPartial(ctx?: Record<string, unknown>, unknowns?: string[], maxCost?: number): EvalResult;
+  eval(ctx?: Record<string, unknown> | string, maxCost?: number): EvalResult;
+  evalPartial(
+    ctx?: Record<string, unknown> | string,
+    unknowns?: string[] | string,
+    maxCost?: number,
+  ): EvalResult;
+  free(): boolean;
 }
 
 export interface CelEngine {
-  readonly wasmBytes: number;
+  readonly wasmBytes: number | null;
   readonly importsCount: number;
   compile(expr: string): CompiledProgram;
   evalPlayground(
@@ -64,4 +69,6 @@ export interface CelEngine {
   arenaRun(workloadId: number, iters?: number): number;
 }
 
-export function createCelEngine(wasmSource?: BufferSource | URL | string): Promise<CelEngine>;
+export function createCelEngine(
+  wasmSource?: BufferSource | WebAssembly.Module | URL | string,
+): Promise<CelEngine>;

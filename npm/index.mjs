@@ -40,31 +40,66 @@ function readUtf8(exp) {
   return dec.decode(out);
 }
 
-/**
- * Instantiates a zero-import MoonBit WasmGC `moon-cel` engine.
- * @param {BufferSource | URL | string} [wasmSource] Optional Wasm bytes or URL (defaults to bundled `moon_cel_gc.wasm`).
- */
-export async function createCelEngine(wasmSource) {
-  let bytes;
-  if (wasmSource instanceof ArrayBuffer || ArrayBuffer.isView(wasmSource)) {
-    bytes = wasmSource;
-  } else {
-    const url = wasmSource ? new URL(wasmSource, import.meta.url) : new URL('./moon_cel_gc.wasm', import.meta.url);
-    if (url.protocol === 'file:' && typeof process !== 'undefined' && process.versions?.node) {
-      const { readFile } = await import('node:fs/promises');
-      bytes = await readFile(url);
-    } else {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Failed to fetch moon-cel Wasm binary: ${res.status}`);
-      bytes = await res.arrayBuffer();
+const MAX_INT32 = 2_147_483_647;
+
+function clampMaxCost(maxCost) {
+  if (maxCost === undefined || maxCost === null) return 1_000_000;
+  const n = Number(maxCost);
+  if (Number.isNaN(n)) return 1_000_000;
+  if (n >= MAX_INT32) return MAX_INT32;
+  if (n <= 1) return 1;
+  return Math.trunc(n);
+}
+
+function prepareCtx(ctx) {
+  if (ctx === undefined || ctx === null) return { ok: true, value: {} };
+  if (typeof ctx === 'string') {
+    const trimmed = ctx.trim();
+    if (!trimmed) return { ok: true, value: {} };
+    try {
+      return { ok: true, value: JSON.parse(trimmed) };
+    } catch (err) {
+      return {
+        ok: false,
+        error: `invalid JSON context: ${err instanceof Error ? err.message : String(err)}`,
+      };
     }
   }
-  const mod = await WebAssembly.compile(bytes);
+  return { ok: true, value: ctx };
+}
+
+/**
+ * Instantiates a zero-import MoonBit WasmGC `moon-cel` engine.
+ * @param {BufferSource | WebAssembly.Module | URL | string} [wasmSource] Optional Wasm bytes, pre-compiled WebAssembly.Module (e.g. Cloudflare Workers), or URL (defaults to bundled `moon_cel_gc.wasm`).
+ */
+export async function createCelEngine(wasmSource) {
+  let mod;
+  let wasmBytes = null;
+  if (typeof WebAssembly !== 'undefined' && wasmSource instanceof WebAssembly.Module) {
+    mod = wasmSource;
+  } else {
+    let bytes;
+    if (wasmSource instanceof ArrayBuffer || ArrayBuffer.isView(wasmSource)) {
+      bytes = wasmSource;
+    } else {
+      const url = wasmSource ? new URL(wasmSource, import.meta.url) : new URL('./moon_cel_gc.wasm', import.meta.url);
+      if (url.protocol === 'file:' && typeof process !== 'undefined' && process.versions?.node) {
+        const { readFile } = await import('node:fs/promises');
+        bytes = await readFile(url);
+      } else {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Failed to fetch moon-cel Wasm binary: ${res.status}`);
+        bytes = await res.arrayBuffer();
+      }
+    }
+    wasmBytes = bytes.byteLength;
+    mod = await WebAssembly.compile(bytes);
+  }
   const inst = await WebAssembly.instantiate(mod, {});
   const exp = inst.exports;
 
   return {
-    wasmBytes: bytes.byteLength,
+    wasmBytes,
     importsCount: WebAssembly.Module.imports(mod).length,
 
     /**
@@ -77,6 +112,7 @@ export async function createCelEngine(wasmSource) {
       if (handle < 0 || !meta.ok) {
         throw new Error(meta.error || 'CEL compilation failed');
       }
+      let freed = false;
       return {
         handle,
         staticType: meta.static_type,
@@ -86,15 +122,40 @@ export async function createCelEngine(wasmSource) {
         optimizedExpr: meta.optimized_expr,
 
         eval(ctx = {}, maxCost = 1_000_000) {
-          pushUtf8(exp, JSON.stringify({ ctx, unknowns: [] }));
-          exp.cel_eval_handle(handle, maxCost | 0);
+          if (freed) {
+            return { ok: false, error: 'program handle has been freed' };
+          }
+          const norm = prepareCtx(ctx);
+          if (!norm.ok) {
+            return { ok: false, error: norm.error };
+          }
+          pushUtf8(exp, JSON.stringify({ ctx: norm.value, unknowns: [] }));
+          exp.cel_eval_handle(handle, clampMaxCost(maxCost));
           return JSON.parse(readUtf8(exp));
         },
 
         evalPartial(ctx = {}, unknowns = [], maxCost = 1_000_000) {
-          pushUtf8(exp, JSON.stringify({ ctx, unknowns }));
-          exp.cel_eval_handle(handle, maxCost | 0);
+          if (freed) {
+            return { ok: false, error: 'program handle has been freed' };
+          }
+          const norm = prepareCtx(ctx);
+          if (!norm.ok) {
+            return { ok: false, error: norm.error };
+          }
+          const unks = Array.isArray(unknowns) ? unknowns : typeof unknowns === 'string' ? unknowns : [];
+          pushUtf8(exp, JSON.stringify({ ctx: norm.value, unknowns: unks }));
+          exp.cel_eval_handle(handle, clampMaxCost(maxCost));
           return JSON.parse(readUtf8(exp));
+        },
+
+        /**
+         * Frees the in-Wasm compiled program handle so its slot can be reused (idempotent).
+         * @returns {boolean} `true` if freed on this call, `false` if already freed.
+         */
+        free() {
+          if (freed) return false;
+          freed = true;
+          return exp.cel_free_handle(handle) === 1;
         },
       };
     },
@@ -105,11 +166,11 @@ export async function createCelEngine(wasmSource) {
         exp,
         JSON.stringify({
           expr: String(expr),
-          ctx: typeof ctx === 'string' ? ctx : JSON.stringify(ctx),
+          ctx: typeof ctx === 'string' ? ctx : JSON.stringify(ctx ?? {}),
           unknowns: Array.isArray(unknownsCsv) ? unknownsCsv.join(',') : String(unknownsCsv || ''),
         }),
       );
-      exp.cel_eval_playground(maxCost | 0);
+      exp.cel_eval_playground(clampMaxCost(maxCost));
       return JSON.parse(readUtf8(exp));
     },
 
@@ -118,7 +179,7 @@ export async function createCelEngine(wasmSource) {
       pushUtf8(
         exp,
         JSON.stringify({
-          ctx: typeof ctx === 'string' ? ctx : JSON.stringify(ctx),
+          ctx: typeof ctx === 'string' ? ctx : JSON.stringify(ctx ?? {}),
           unknowns: Array.isArray(unknowns) ? unknowns.join(',') : String(unknowns || ''),
         }),
       );

@@ -1,0 +1,8 @@
+name = "moon-cel-cf-guardrail"
+main = "worker.mjs"
+compatibility_date = "2025-02-01"
+
+[[rules]]
+type = "CompiledWasm"
+globs = ["**/*.wasm"]
+fallthrough = true

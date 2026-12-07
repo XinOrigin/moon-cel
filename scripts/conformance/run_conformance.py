@@ -1,0 +1,818 @@
+#!/usr/bin/env python3
+"""Run official google/cel-spec conformance tests against XinOrigin/moon_cel.
+
+Reads the compressed conformance corpus (`cases.json.gz`), compiles a temporary
+MoonBit JS foreign-library probe against the workspace `XinOrigin/moon_cel`,
+executes all runnable test vectors through Node.js, and reports:
+  1. Core + Standard Extension suites (22 suites, 1,775 cases; regression gate >= 1,771)
+  2. Optional K8s `network_ext` suite (69 cases, Out of Scope / Not Implemented)
+  3. Transparent corpus accounting (parsed, skipped, and excluded descriptor files)
+"""
+
+from __future__ import annotations
+
+import argparse
+import atexit
+from collections import Counter
+import gzip
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+try:
+    import pwd
+except ImportError:
+    pwd = None
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SCRIPT_DIR = Path(__file__).resolve().parent
+CASES_GZ_PATH = SCRIPT_DIR / "cases.json.gz"
+TMP_PKG = "_conf_probe_tmp"
+
+CORE_STD_MIN_PASS = 1771
+OPTIONAL_SUITES = frozenset({"network_ext"})
+
+# Upstream google/cel-spec (cel.dev/expr v0.25.1) tests/simple/testdata accounting:
+UPSTREAM_TEXTPROTO_FILES = 32
+PARSED_TEXTPROTO_FILES = 24
+EXCLUDED_DESCRIPTOR_FILES = 8
+EXCLUDED_DESCRIPTOR_CASES = 808
+
+MOON_PKG = """import {
+  "moonbitlang/core/double",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "XinOrigin/moon_cel" @cel,
+  "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/chrono",
+  "XinOrigin/moon_cel/runtime",
+}
+
+pkgtype(kind: "foreign_library")
+"""
+
+PROBE_MBT = r'''///|
+fn decode_tagged(j : Json) -> Result[@runtime.Value, String] {
+  match j {
+    Object(obj) => {
+      let kind = match obj.get("kind") {
+        Some(String(s)) => s
+        _ => return Err("missing kind")
+      }
+      match kind {
+        "null" => Ok(@runtime.Value::Null)
+        "bool" =>
+          match obj.get("bool_val") {
+            Some(True) => Ok(@runtime.Value::Bool(true))
+            _ => Ok(@runtime.Value::Bool(false))
+          }
+        "int" =>
+          match obj.get("val") {
+            Some(String(s)) => {
+              let n = @string.parse_int64(s) catch {
+                _ => return Err("bad int64: " + s)
+              }
+              Ok(@runtime.Value::Int(n))
+            }
+            _ => Err("bad int val")
+          }
+        "uint" =>
+          match obj.get("val") {
+            Some(String(s)) => {
+              let u = @string.parse_uint64(s) catch {
+                _ => return Err("bad uint64: " + s)
+              }
+              Ok(@runtime.Value::Uint(u))
+            }
+            _ => Err("bad uint val")
+          }
+        "double" =>
+          match obj.get("val") {
+            Some(String("NaN")) => Ok(@runtime.Value::Double(@double.not_a_number))
+            Some(String("+Inf")) => Ok(@runtime.Value::Double(@double.infinity))
+            Some(String("-Inf")) => Ok(@runtime.Value::Double(@double.neg_infinity))
+            Some(String(s)) => {
+              let d = @string.parse_double(s) catch {
+                _ => return Err("bad double: " + s)
+              }
+              Ok(@runtime.Value::Double(d))
+            }
+            _ => Err("bad double val")
+          }
+        "string" =>
+          match obj.get("val") {
+            Some(String(s)) => Ok(@runtime.Value::String(s))
+            _ => Ok(@runtime.Value::String(""))
+          }
+        "bytes" =>
+          match obj.get("val") {
+            Some(String(s)) =>
+              match @runtime.base64_decode(s) {
+                Ok(b) => Ok(@runtime.Value::Bytes(b))
+                Err(e) => Err(e.display())
+              }
+            _ => Ok(@runtime.Value::Bytes(b""))
+          }
+        "timestamp" =>
+          match obj.get("val") {
+            Some(String(s)) => {
+              let parts : Array[String] = []
+              for p in s.split(":") {
+                parts.push(p.to_owned())
+              }
+              if parts.length() != 2 {
+                return Err("bad ts: " + s)
+              }
+              let sec = @string.parse_int64(parts[0]) catch {
+                _ => return Err("bad ts sec")
+              }
+              let ns = @string.parse_int64(parts[1]) catch {
+                _ => return Err("bad ts ns")
+              }
+              match @chrono.Timestamp::new(sec, ns.to_int()) {
+                Ok(ts) => Ok(@runtime.Value::Timestamp(ts))
+                Err(e) => Err(Debug::to_repr(e).to_string())
+              }
+            }
+            _ => Err("bad ts val")
+          }
+        "duration" =>
+          match obj.get("val") {
+            Some(String(s)) => {
+              let parts : Array[String] = []
+              for p in s.split(":") {
+                parts.push(p.to_owned())
+              }
+              if parts.length() != 2 {
+                return Err("bad dur: " + s)
+              }
+              let sec = @string.parse_int64(parts[0]) catch {
+                _ => return Err("bad dur sec")
+              }
+              let ns = @string.parse_int64(parts[1]) catch {
+                _ => return Err("bad dur ns")
+              }
+              match @chrono.Duration::new(sec, ns.to_int()) {
+                Ok(d) => Ok(@runtime.Value::Duration(d))
+                Err(e) => Err(Debug::to_repr(e).to_string())
+              }
+            }
+            _ => Err("bad dur val")
+          }
+        "type" =>
+          match obj.get("val") {
+            Some(String("int")) => Ok(@runtime.Value::Type(@ast.CelType::Int))
+            Some(String("uint")) => Ok(@runtime.Value::Type(@ast.CelType::Uint))
+            Some(String("double")) => Ok(@runtime.Value::Type(@ast.CelType::Double))
+            Some(String("bool")) => Ok(@runtime.Value::Type(@ast.CelType::Bool))
+            Some(String("string")) => Ok(@runtime.Value::Type(@ast.CelType::String))
+            Some(String("bytes")) => Ok(@runtime.Value::Type(@ast.CelType::Bytes))
+            Some(String("list")) =>
+              Ok(@runtime.Value::Type(@ast.CelType::List(@ast.CelType::Dyn)))
+            Some(String("map")) =>
+              Ok(
+                @runtime.Value::Type(
+                  @ast.CelType::Map(@ast.CelType::Dyn, @ast.CelType::Dyn),
+                ),
+              )
+            Some(String("null_type")) => Ok(@runtime.Value::Type(@ast.CelType::Null))
+            Some(String("type")) => Ok(@runtime.Value::Type(@ast.CelType::Type))
+            Some(String("google.protobuf.Timestamp")) =>
+              Ok(@runtime.Value::Type(@ast.CelType::Timestamp))
+            Some(String("google.protobuf.Duration")) =>
+              Ok(@runtime.Value::Type(@ast.CelType::Duration))
+            Some(String(other)) => Ok(@runtime.Value::Type(@ast.CelType::Object(other)))
+            _ => Err("bad type val")
+          }
+        "list" => {
+          let out : Array[@runtime.Value] = []
+          match obj.get("list_val") {
+            Some(Array(arr)) =>
+              for item in arr {
+                match decode_tagged(item) {
+                  Ok(v) => out.push(v)
+                  Err(e) => return Err(e)
+                }
+              }
+            _ => ()
+          }
+          Ok(@runtime.Value::List(out))
+        }
+        "map" => {
+          let out : Array[(@runtime.MapKey, @runtime.Value)] = []
+          match obj.get("map_val") {
+            Some(Array(arr)) =>
+              for entry in arr {
+                match entry {
+                  Object(eobj) => {
+                    let kv = match eobj.get("key") {
+                      Some(kj) =>
+                        match decode_tagged(kj) {
+                          Ok(v) => v
+                          Err(e) => return Err(e)
+                        }
+                      None => return Err("missing map key")
+                    }
+                    let vv = match eobj.get("value") {
+                      Some(vj) =>
+                        match decode_tagged(vj) {
+                          Ok(v) => v
+                          Err(e) => return Err(e)
+                        }
+                      None => return Err("missing map val")
+                    }
+                    match kv.as_map_key() {
+                      Ok(mk) => out.push((mk, vv))
+                      Err(e) => return Err(e.display())
+                    }
+                  }
+                  _ => return Err("bad map entry")
+                }
+              }
+            _ => ()
+          }
+          Ok(@runtime.Value::Map(out))
+        }
+        other => Err("unsupported tagged kind: " + other)
+      }
+    }
+    _ => Err("tagged value must be object")
+  }
+}
+
+///|
+fn encode_tagged(v : @runtime.Value) -> Json {
+  match v {
+    @runtime.Value::Null => Json::object(Map([("kind", Json::string("null"))]))
+    @runtime.Value::Bool(b) =>
+      Json::object(
+        Map([("kind", Json::string("bool")), ("bool_val", Json::boolean(b))]),
+      )
+    @runtime.Value::Int(i) =>
+      Json::object(
+        Map([("kind", Json::string("int")), ("val", Json::string(i.to_string()))]),
+      )
+    @runtime.Value::Uint(u) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("uint")),
+          ("val", Json::string(u.to_string())),
+        ]),
+      )
+    @runtime.Value::Double(d) => {
+      let s = if d != d {
+        "NaN"
+      } else if d == @double.infinity {
+        "+Inf"
+      } else if d == @double.neg_infinity {
+        "-Inf"
+      } else {
+        d.to_string()
+      }
+      Json::object(
+        Map([("kind", Json::string("double")), ("val", Json::string(s))]),
+      )
+    }
+    @runtime.Value::String(s) =>
+      Json::object(
+        Map([("kind", Json::string("string")), ("val", Json::string(s))]),
+      )
+    @runtime.Value::Bytes(b) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("bytes")),
+          ("val", Json::string(@runtime.base64_encode(b[:]))),
+        ]),
+      )
+    @runtime.Value::Timestamp(ts) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("timestamp")),
+          ("val", Json::string("\{ts.seconds}:\{ts.nanos}")),
+        ]),
+      )
+    @runtime.Value::Duration(d) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("duration")),
+          ("val", Json::string("\{d.seconds}:\{d.nanos}")),
+        ]),
+      )
+    @runtime.Value::Type(t) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("type")),
+          ("val", Json::string(t.display())),
+        ]),
+      )
+    @runtime.Value::List(xs) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("list")),
+          ("list_val", Json::array(xs.map(encode_tagged))),
+        ]),
+      )
+    @runtime.Value::Map(entries) => {
+      let arr : Array[Json] = []
+      for p in entries {
+        arr.push(
+          Json::object(
+            Map([
+              ("key", encode_tagged(p.0.to_value())),
+              ("value", encode_tagged(p.1)),
+            ]),
+          ),
+        )
+      }
+      Json::object(
+        Map([("kind", Json::string("map")), ("map_val", Json::array(arr))]),
+      )
+    }
+    @runtime.Value::Optional(Some(inner)) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("optional_some")),
+          ("inner", encode_tagged(inner)),
+        ]),
+      )
+    @runtime.Value::Optional(None) =>
+      Json::object(Map([("kind", Json::string("optional_none"))]))
+    @runtime.Value::Object(name, entries) => {
+      let arr : Array[Json] = []
+      for p in entries {
+        arr.push(
+          Json::object(
+            Map([
+              ("key", encode_tagged(p.0.to_value())),
+              ("value", encode_tagged(p.1)),
+            ]),
+          ),
+        )
+      }
+      Json::object(
+        Map([
+          ("kind", Json::string("object")),
+          ("type_name", Json::string(name)),
+          ("fields", Json::array(arr)),
+        ]),
+      )
+    }
+    @runtime.Value::Unknown(ps) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("unknown")),
+          ("val", Json::string(ps.join(","))),
+        ]),
+      )
+  }
+}
+
+///|
+#export_name("runConformanceCase")
+pub fn run_conformance_case(req_json : String) -> String {
+  let parsed = @json.parse(req_json) catch {
+    _ =>
+      return Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("stage", Json::string("req")),
+          ("error", Json::string("bad req json")),
+        ]),
+      ).stringify()
+  }
+  let (expr_src, disable_check, bindings) = match parsed {
+    Object(obj) => {
+      let e = match obj.get("expr") {
+        Some(String(s)) => s
+        _ => ""
+      }
+      let dc = match obj.get("disable_check") {
+        Some(True) => true
+        _ => false
+      }
+      let bs : Array[(String, @runtime.Value)] = []
+      match obj.get("bindings") {
+        Some(Array(arr)) =>
+          for item in arr {
+            match item {
+              Object(bobj) => {
+                let name = match bobj.get("name") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                match bobj.get("value") {
+                  Some(vj) =>
+                    match decode_tagged(vj) {
+                      Ok(v) => bs.push((name, v))
+                      Err(err) =>
+                        return Json::object(
+                          Map([
+                            ("ok", Json::boolean(false)),
+                            ("stage", Json::string("binding")),
+                            ("error", Json::string(err)),
+                          ]),
+                        ).stringify()
+                    }
+                  None => ()
+                }
+              }
+              _ => ()
+            }
+          }
+        _ => ()
+      }
+      (e, dc, bs)
+    }
+    _ => ("", false, [])
+  }
+  let mut act = @cel.activation()
+  let mut env = @cel.type_env(allow_undeclared_vars=true)
+  for pair in bindings {
+    act = act.with_var(pair.0, pair.1)
+    env = env.with_var(pair.0, pair.1.cel_type())
+  }
+  let ast = match @cel.parse(expr_src) {
+    Ok(a) => a
+    Err(d) =>
+      return Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("stage", Json::string("parse")),
+          ("error", Json::string(d.format())),
+        ]),
+      ).stringify()
+  }
+  if !disable_check {
+    let chk = @cel.check(ast, env)
+    if !chk.is_ok() {
+      let msg = chk.diagnostics.map(fn(d) { d.format() }).join("; ")
+      return Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("stage", Json::string("check")),
+          ("error", Json::string(msg)),
+        ]),
+      ).stringify()
+    }
+  }
+  let opt = @cel.optimize_ast(ast)
+  match @runtime.eval(opt.expr, act) {
+    Ok(rep) =>
+      Json::object(
+        Map([
+          ("ok", Json::boolean(true)),
+          ("val", encode_tagged(rep.value)),
+        ]),
+      ).stringify()
+    Err(e) =>
+      Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("stage", Json::string("eval")),
+          ("error", Json::string(e.display())),
+        ]),
+      ).stringify()
+  }
+}
+'''
+
+NODE_RUNNER = r"""
+const fs = require('fs');
+const mod = require(process.argv[1]);
+const cases = JSON.parse(fs.readFileSync(0, 'utf8'));
+const out = [];
+for (const c of cases) {
+  try {
+    const raw = mod.runConformanceCase(JSON.stringify({
+      expr: c.expr,
+      disable_check: !!c.disable_check,
+      bindings: c.bindings || []
+    }));
+    out.push(JSON.parse(raw));
+  } catch (e) {
+    out.push({ ok: false, stage: 'panic', error: String(e) });
+  }
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def resolve_moon_env() -> tuple[str, dict[str, str]]:
+    """Locate the `moon` CLI from PATH, MOON_HOME, or ~/.moon/bin."""
+    env = os.environ.copy()
+    exe_name = "moon.exe" if os.name == "nt" else "moon"
+    which_moon = shutil.which(exe_name) or shutil.which("moon")
+    if which_moon:
+        return which_moon, env
+
+    candidates: list[Path] = []
+    if env.get("MOON_HOME"):
+        candidates.append(Path(env["MOON_HOME"]))
+    candidates.append(Path.home() / ".moon")
+    if pwd is not None and hasattr(os, "getuid"):
+        try:
+            candidates.append(Path(pwd.getpwuid(os.getuid()).pw_dir) / ".moon")
+        except (KeyError, OSError):
+            pass
+
+    for home in candidates:
+        cand = home / "bin" / exe_name
+        if cand.is_file() and os.access(cand, os.X_OK):
+            env["PATH"] = str(cand.parent) + os.pathsep + env.get("PATH", "")
+            env.setdefault("MOON_HOME", str(home))
+            return str(cand), env
+
+    raise FileNotFoundError(
+        "Could not locate 'moon' executable on PATH, MOON_HOME/bin, or ~/.moon/bin."
+    )
+
+
+def resolve_node() -> str:
+    """Locate the `node` CLI from PATH."""
+    node_cmd = shutil.which("node.exe" if os.name == "nt" else "node") or shutil.which("node")
+    if not node_cmd:
+        raise FileNotFoundError("Could not locate 'node' executable on PATH.")
+    return node_cmd
+
+
+def values_equal(got: dict, exp: dict) -> bool:
+    """Compare tagged CEL values returned by MoonBit and exported cel-spec expectations."""
+    gk, ek = got.get("kind"), exp.get("kind")
+    if gk != ek:
+        return False
+    if gk == "null":
+        return True
+    if gk == "bool":
+        return bool(got.get("bool_val")) == bool(exp.get("bool_val"))
+    if gk in ("int", "uint", "string", "bytes", "timestamp", "duration"):
+        return got.get("val", "") == exp.get("val", "")
+    if gk == "type":
+        gv = got.get("val", "")
+        ev = exp.get("val", "")
+        if gv == ev:
+            return True
+        if ev == "list" and gv.startswith("list<"):
+            return True
+        if ev == "map" and gv.startswith("map<"):
+            return True
+        return False
+    if gk == "double":
+        gv, ev = got.get("val", ""), exp.get("val", "")
+        if gv == ev:
+            return True
+        if gv == "NaN" and ev == "NaN":
+            return True
+        try:
+            gd, ed = float(gv), float(ev)
+            if math.isnan(gd) and math.isnan(ed):
+                return True
+            if math.isinf(gd) and math.isinf(ed):
+                return (gd > 0) == (ed > 0)
+            return math.isclose(gd, ed, rel_tol=1e-12, abs_tol=1e-15)
+        except ValueError:
+            return False
+    if gk == "list":
+        gl, el = got.get("list_val", []), exp.get("list_val", [])
+        return len(gl) == len(el) and all(values_equal(a, b) for a, b in zip(gl, el))
+    if gk == "map":
+        gm, em = got.get("map_val", []), exp.get("map_val", [])
+        if len(gm) != len(em):
+            return False
+        used = [False] * len(gm)
+        for ee in em:
+            matched = False
+            for i, ge in enumerate(gm):
+                if not used[i] and values_equal(ge["key"], ee["key"]) and values_equal(ge["value"], ee["value"]):
+                    used[i] = True
+                    matched = True
+                    break
+            if not matched:
+                return False
+        return True
+    return False
+
+
+def evaluate_case(case: dict, got: dict) -> tuple[bool, str]:
+    """Evaluate a single conformance case outcome against its expectation."""
+    ek = case["expect_kind"]
+    if ek == "value":
+        if got.get("ok") and values_equal(got["val"], case["expect_val"]):
+            return True, ""
+        if not got.get("ok"):
+            return False, f"UNEXPECTED_ERR({got.get('stage')}): {got.get('error', '')}"
+        return False, f"VALUE_MISMATCH: got={got.get('val')} exp={case['expect_val']}"
+    if ek == "error":
+        if not got.get("ok"):
+            return True, ""
+        return False, f"EXPECTED_ERR_GOT_VAL: got={got.get('val')}"
+    if ek == "unknown":
+        if got.get("ok") and got.get("val", {}).get("kind") == "unknown":
+            return True, ""
+        return False, f"EXPECTED_UNKNOWN: got={got}"
+    return False, f"UNSUPPORTED_EXPECT_KIND: {ek}"
+
+
+def load_cases(path: Path) -> list[dict]:
+    """Load conformance cases from gzip-compressed JSON."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing conformance corpus: {path}")
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run official google/cel-spec conformance tests against XinOrigin/moon_cel."
+    )
+    parser.add_argument(
+        "--min-pass",
+        type=int,
+        default=CORE_STD_MIN_PASS,
+        help=f"Minimum required passes on Core + Standard Extension suites (default: {CORE_STD_MIN_PASS}).",
+    )
+    parser.add_argument(
+        "--failures-out",
+        type=Path,
+        default=None,
+        help="Optional path to write detailed failure JSON (not written by default).",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    try:
+        moon_cmd, env = resolve_moon_env()
+        node_cmd = resolve_node()
+        cases = load_cases(CASES_GZ_PATH)
+    except Exception as exc:
+        print(f"SETUP ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    total_parsed = len(cases)
+    skipped_cases = [c for c in cases if c.get("skipped")]
+    runnable = [c for c in cases if not c.get("skipped")]
+
+    tmp_dir = REPO_ROOT / TMP_PKG
+    atexit.register(lambda: shutil.rmtree(tmp_dir, ignore_errors=True))
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    try:
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        (tmp_dir / "moon.pkg").write_text(MOON_PKG, encoding="utf-8")
+        (tmp_dir / "probe.mbt").write_text(PROBE_MBT, encoding="utf-8")
+
+        build_proc = subprocess.run(
+            [moon_cmd, "build", TMP_PKG, "--target", "js", "--release"],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if build_proc.returncode != 0:
+            print("BUILD FAILED:", file=sys.stderr)
+            if build_proc.stdout:
+                print(build_proc.stdout, file=sys.stderr)
+            if build_proc.stderr:
+                print(build_proc.stderr, file=sys.stderr)
+            return 1
+
+        js_path = REPO_ROOT / "_build" / "js" / "release" / "build" / TMP_PKG / f"{TMP_PKG}.js"
+        node_proc = subprocess.run(
+            [node_cmd, "-e", NODE_RUNNER, str(js_path)],
+            input=json.dumps(runnable),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if node_proc.returncode != 0:
+            print("NODE RUNNER FAILED:", file=sys.stderr)
+            if node_proc.stderr:
+                print(node_proc.stderr, file=sys.stderr)
+            return 1
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    results = json.loads(node_proc.stdout)
+
+    core_pass_by_suite: Counter[str] = Counter()
+    core_total_by_suite: Counter[str] = Counter()
+    core_failures: list[dict] = []
+
+    optional_total_by_suite: Counter[str] = Counter()
+    optional_undeclared_by_suite: Counter[str] = Counter()
+    optional_other_by_suite: Counter[str] = Counter()
+
+    for case, got in zip(runnable, results):
+        suite = case["suite"]
+        if suite in OPTIONAL_SUITES:
+            optional_total_by_suite[suite] += 1
+            err_msg = got.get("error", "")
+            if not got.get("ok") and (
+                "TYPE_UNKNOWN_FUNCTION" in err_msg
+                or "undeclared function" in err_msg
+                or "unknown method" in err_msg
+            ):
+                optional_undeclared_by_suite[suite] += 1
+            else:
+                optional_other_by_suite[suite] += 1
+            continue
+
+        core_total_by_suite[suite] += 1
+        passed, reason = evaluate_case(case, got)
+        if passed:
+            core_pass_by_suite[suite] += 1
+        else:
+            core_failures.append(
+                {
+                    "id": f"{suite}/{case['section']}/{case['name']}",
+                    "expr": case["expr"],
+                    "disable_check": case["disable_check"],
+                    "reason": reason,
+                }
+            )
+
+    core_suites = sorted(core_total_by_suite)
+    core_total = sum(core_total_by_suite.values())
+    core_pass = sum(core_pass_by_suite.values())
+    full_suites = sum(1 for s in core_suites if core_pass_by_suite[s] == core_total_by_suite[s])
+    core_pct = (core_pass * 100.0 / core_total) if core_total else 0.0
+
+    optional_total = sum(optional_total_by_suite.values())
+
+    print("=== OFFICIAL google/cel-spec CONFORMANCE AUDIT (XinOrigin/moon_cel) ===")
+    print(
+        f"Core + Standard Extension Suites ({len(core_suites)} suites): "
+        f"{core_pass}/{core_total} ({core_pct:.1f}%) passed | "
+        f"{full_suites}/{len(core_suites)} suites 100.0% | "
+        f"{len(core_failures)} failed"
+    )
+    print("\nCore + Standard Extension breakdown:")
+    for s in core_suites:
+        p, t = core_pass_by_suite[s], core_total_by_suite[s]
+        print(f"  {s:16s} {p:4d}/{t:<4d} ({p * 100.0 / t:5.1f}%)")
+
+    if optional_total_by_suite:
+        print("\nOptional Extension Suites (Out of Scope / Not Implemented):")
+        for s in sorted(optional_total_by_suite):
+            t = optional_total_by_suite[s]
+            undecl = optional_undeclared_by_suite[s]
+            other = optional_other_by_suite[s]
+            print(
+                f"  {s:16s}  0/{t:<4d} — Out of Scope / Not Implemented "
+                f"(K8s net.IP/net.CIDR; {undecl} undeclared-function errors not counted as passes"
+                + (f", {other} other" if other else "")
+                + ")"
+            )
+
+    if core_failures:
+        print(f"\nCore + Standard Extension divergences ({len(core_failures)}):")
+        for fail in core_failures:
+            print(f"  - {fail['id']}: {fail['expr']}")
+            print(f"    {fail['reason']}")
+
+    print("\nCorpus accounting (google/cel-spec tests/simple/testdata):")
+    print(
+        f"  Upstream .textproto files : {UPSTREAM_TEXTPROTO_FILES} total "
+        f"({PARSED_TEXTPROTO_FILES} parsed + {EXCLUDED_DESCRIPTOR_FILES} proto-descriptor excluded)"
+    )
+    print(
+        f"  Parsed cases ({PARSED_TEXTPROTO_FILES:2d} files)    : {total_parsed} total "
+        f"({len(runnable)} runnable + {len(skipped_cases)} proto-reflection skipped)"
+    )
+    print(
+        f"  Excluded ({EXCLUDED_DESCRIPTOR_FILES:2d} files)        : {EXCLUDED_DESCRIPTOR_CASES} cases "
+        "(excluded by export_cases.go: unregistered TestAllTypes Any descriptors)"
+    )
+    print(
+        f"  Runnable suite split      : {core_total} Core + Standard Extension ({len(core_suites)} suites) "
+        f"+ {optional_total} Optional K8s network_ext ({len(optional_total_by_suite)} suite)"
+    )
+
+    if args.failures_out is not None:
+        args.failures_out.write_text(
+            json.dumps(core_failures, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"\nWrote {len(core_failures)} Core + Std failure details to {args.failures_out}")
+
+    if core_pass < args.min_pass:
+        print(
+            f"\nREGRESSION GATE FAILED: Core + Standard Extension passes {core_pass} < minimum {args.min_pass}",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(f"\nREGRESSION GATE PASSED: {core_pass}/{core_total} >= {args.min_pass}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -4,6 +4,7 @@ priv struct Parser {
   mut pos : Int32
   mut next_id : Int32
   mut depth : Int32
+  mut chain_depth : Int32
   max_depth : Int32
   expand_macros : Bool
 }
@@ -49,6 +50,7 @@ fn Parser::enter(
 ) -> Result[Unit, @ast.Diagnostic] {
   self.depth = self.depth + 1
   if self.depth > self.max_depth {
+    self.depth = self.depth - 1
     return Err(
       @ast.Diagnostic::new(
         "PARSE_DEPTH_EXCEEDED",
@@ -63,6 +65,30 @@ fn Parser::enter(
 ///|
 fn Parser::leave(self : Parser) -> Unit {
   self.depth = self.depth - 1
+}
+
+///|
+fn Parser::enter_chain(
+  self : Parser,
+  span : @ast.Span,
+) -> Result[Unit, @ast.Diagnostic] {
+  let limit : Int64 = if self.max_depth <= 0 {
+    0L
+  } else {
+    self.max_depth.to_int64() * 2L
+  }
+  self.chain_depth = self.chain_depth + 1
+  if self.depth.to_int64() + self.chain_depth.to_int64() > limit {
+    self.chain_depth = self.chain_depth - 1
+    return Err(
+      @ast.Diagnostic::new(
+        "PARSE_DEPTH_EXCEEDED",
+        "expression chain depth exceeds maximum limit (\{limit.to_string()})",
+        span,
+      ),
+    )
+  }
+  Ok(())
 }
 
 ///|
@@ -737,15 +763,27 @@ fn Parser::parse_or(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
+  let saved_chain = self.chain_depth
   while self.peek().kind == @lexer.OrOr {
-    ignore(self.advance())
+    let op_tok = self.advance()
+    match self.enter_chain(op_tok.span) {
+      Ok(_) => ()
+      Err(e) => {
+        self.chain_depth = saved_chain
+        return Err(e)
+      }
+    }
     let rhs = match self.parse_and() {
       Ok(e) => e
-      Err(e) => return Err(e)
+      Err(e) => {
+        self.chain_depth = saved_chain
+        return Err(e)
+      }
     }
     let span = lhs.span.merge(rhs.span)
     lhs = self.mk(@ast.Binary(@ast.Or, lhs, rhs), span)
   }
+  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -755,15 +793,27 @@ fn Parser::parse_and(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
+  let saved_chain = self.chain_depth
   while self.peek().kind == @lexer.AndAnd {
-    ignore(self.advance())
+    let op_tok = self.advance()
+    match self.enter_chain(op_tok.span) {
+      Ok(_) => ()
+      Err(e) => {
+        self.chain_depth = saved_chain
+        return Err(e)
+      }
+    }
     let rhs = match self.parse_relation() {
       Ok(e) => e
-      Err(e) => return Err(e)
+      Err(e) => {
+        self.chain_depth = saved_chain
+        return Err(e)
+      }
     }
     let span = lhs.span.merge(rhs.span)
     lhs = self.mk(@ast.Binary(@ast.And, lhs, rhs), span)
   }
+  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -773,6 +823,7 @@ fn Parser::parse_relation(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
+  let saved_chain = self.chain_depth
   while true {
     let op_opt : @ast.BinaryOp? = match self.peek().kind {
       @lexer.EqEq => Some(@ast.Eq)
@@ -787,16 +838,27 @@ fn Parser::parse_relation(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     match op_opt {
       None => break
       Some(op) => {
-        ignore(self.advance())
+        let op_tok = self.advance()
+        match self.enter_chain(op_tok.span) {
+          Ok(_) => ()
+          Err(e) => {
+            self.chain_depth = saved_chain
+            return Err(e)
+          }
+        }
         let rhs = match self.parse_addition() {
           Ok(e) => e
-          Err(e) => return Err(e)
+          Err(e) => {
+            self.chain_depth = saved_chain
+            return Err(e)
+          }
         }
         let span = lhs.span.merge(rhs.span)
         lhs = self.mk(@ast.Binary(op, lhs, rhs), span)
       }
     }
   }
+  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -806,6 +868,7 @@ fn Parser::parse_addition(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     Ok(e) => e
     Err(e) => return Err(e)
   }
+  let saved_chain = self.chain_depth
   while true {
     let op_opt : @ast.BinaryOp? = match self.peek().kind {
       @lexer.Plus => Some(@ast.Add)
@@ -815,16 +878,27 @@ fn Parser::parse_addition(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     match op_opt {
       None => break
       Some(op) => {
-        ignore(self.advance())
+        let op_tok = self.advance()
+        match self.enter_chain(op_tok.span) {
+          Ok(_) => ()
+          Err(e) => {
+            self.chain_depth = saved_chain
+            return Err(e)
+          }
+        }
         let rhs = match self.parse_multiplication() {
           Ok(e) => e
-          Err(e) => return Err(e)
+          Err(e) => {
+            self.chain_depth = saved_chain
+            return Err(e)
+          }
         }
         let span = lhs.span.merge(rhs.span)
         lhs = self.mk(@ast.Binary(op, lhs, rhs), span)
       }
     }
   }
+  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -836,6 +910,7 @@ fn Parser::parse_multiplication(
     Ok(e) => e
     Err(e) => return Err(e)
   }
+  let saved_chain = self.chain_depth
   while true {
     let op_opt : @ast.BinaryOp? = match self.peek().kind {
       @lexer.Star => Some(@ast.Mul)
@@ -846,16 +921,27 @@ fn Parser::parse_multiplication(
     match op_opt {
       None => break
       Some(op) => {
-        ignore(self.advance())
+        let op_tok = self.advance()
+        match self.enter_chain(op_tok.span) {
+          Ok(_) => ()
+          Err(e) => {
+            self.chain_depth = saved_chain
+            return Err(e)
+          }
+        }
         let rhs = match self.parse_unary() {
           Ok(e) => e
-          Err(e) => return Err(e)
+          Err(e) => {
+            self.chain_depth = saved_chain
+            return Err(e)
+          }
         }
         let span = lhs.span.merge(rhs.span)
         lhs = self.mk(@ast.Binary(op, lhs, rhs), span)
       }
     }
   }
+  self.chain_depth = saved_chain
   Ok(lhs)
 }
 
@@ -864,29 +950,45 @@ fn Parser::parse_unary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
   let tok = self.peek()
   match tok.kind {
     @lexer.Bang => {
+      match self.enter(tok.span) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
+      }
       ignore(self.advance())
       let inner = match self.parse_unary() {
         Ok(e) => e
-        Err(e) => return Err(e)
+        Err(e) => {
+          self.leave()
+          return Err(e)
+        }
       }
+      self.leave()
       Ok(self.mk(@ast.Unary(@ast.Not, inner), tok.span.merge(inner.span)))
     }
     @lexer.Minus => {
       ignore(self.advance())
-      // Fold `-9223372036854775808` directly into Int64::MIN per cel-spec
+      // Fold `-9223372036854775808` directly into Int64::MIN per cel-spec,
+      // then run the postfix member/index loop on the resulting literal.
       if self.peek().kind == @lexer.IntMinMagnitude {
         let num_tok = self.advance()
-        return Ok(
-          self.mk(
-            @ast.Literal(@ast.Int(-9223372036854775808L)),
-            tok.span.merge(num_tok.span),
-          ),
+        let lit = self.mk(
+          @ast.Literal(@ast.Int(-9223372036854775808L)),
+          tok.span.merge(num_tok.span),
         )
+        return self.parse_member_postfix(lit)
+      }
+      match self.enter(tok.span) {
+        Ok(_) => ()
+        Err(e) => return Err(e)
       }
       let inner = match self.parse_unary() {
         Ok(e) => e
-        Err(e) => return Err(e)
+        Err(e) => {
+          self.leave()
+          return Err(e)
+        }
       }
+      self.leave()
       Ok(self.mk(@ast.Unary(@ast.Neg, inner), tok.span.merge(inner.span)))
     }
     _ => self.parse_member()
@@ -921,14 +1023,38 @@ fn Parser::parse_expr_list(
 
 ///|
 fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
-  let mut expr = match self.parse_primary() {
+  let expr = match self.parse_primary() {
     Ok(e) => e
     Err(e) => return Err(e)
   }
+  self.parse_member_postfix(expr)
+}
+
+///|
+fn Parser::parse_member_postfix(
+  self : Parser,
+  initial : @ast.Expr,
+) -> Result[@ast.Expr, @ast.Diagnostic] {
+  let saved_chain = self.chain_depth
+  let res = self.parse_member_postfix_loop(initial)
+  self.chain_depth = saved_chain
+  res
+}
+
+///|
+fn Parser::parse_member_postfix_loop(
+  self : Parser,
+  initial : @ast.Expr,
+) -> Result[@ast.Expr, @ast.Diagnostic] {
+  let mut expr = initial
   while true {
     match self.peek().kind {
       @lexer.Dot => {
-        ignore(self.advance())
+        let dot_tok = self.advance()
+        match self.enter_chain(dot_tok.span) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
         let is_opt = if self.peek().kind == @lexer.Question {
           ignore(self.advance())
           true
@@ -979,7 +1105,11 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         }
       }
       @lexer.LBracket => {
-        ignore(self.advance())
+        let lb_tok = self.advance()
+        match self.enter_chain(lb_tok.span) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
         let is_opt = if self.peek().kind == @lexer.Question {
           ignore(self.advance())
           true
@@ -1003,7 +1133,11 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
       @lexer.LBrace =>
         match extract_qualified_name(expr) {
           Some(type_name) => {
-            ignore(self.advance())
+            let lb_tok = self.advance()
+            match self.enter_chain(lb_tok.span) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
             let fields : Array[(Bool, String, @ast.Expr)] = []
             let mut has_opt = false
             if self.peek().kind != @lexer.RBrace {
@@ -1306,6 +1440,7 @@ pub fn parse(
     pos: 0,
     next_id: 1,
     depth: 0,
+    chain_depth: 0,
     max_depth,
     expand_macros,
   }

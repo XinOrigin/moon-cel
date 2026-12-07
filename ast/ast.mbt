@@ -386,11 +386,19 @@ fn pretty_comprehension(c : ComprehensionExpr) -> String {
     (Literal(Bool(true)), Binary(And, l, pred), Ident(r)) if r == c.accu_var &&
       l.kind == Ident(c.accu_var) =>
       return range_str + ".all(" + c.iter_var + ", " + pred.pretty() + ")"
+    (Literal(Bool(true)), Ident(step), Ident(r)) if step == c.accu_var &&
+      r == c.accu_var => return range_str + ".all(" + c.iter_var + ", true)"
+    (Literal(Bool(true)), Literal(Bool(false)), Ident(r)) if r == c.accu_var =>
+      return range_str + ".all(" + c.iter_var + ", false)"
     // 3. range.exists(x, pred)
     (Literal(Bool(false)), Binary(Or, l, pred), Ident(r)) if r == c.accu_var &&
       l.kind == Ident(c.accu_var) =>
       return range_str + ".exists(" + c.iter_var + ", " + pred.pretty() + ")"
-    // 4. range.exists_one(x, pred)
+    (Literal(Bool(false)), Ident(step), Ident(r)) if step == c.accu_var &&
+      r == c.accu_var => return range_str + ".exists(" + c.iter_var + ", false)"
+    (Literal(Bool(false)), Literal(Bool(true)), Ident(r)) if r == c.accu_var =>
+      return range_str + ".exists(" + c.iter_var + ", true)"
+    // 4. range.exists_one(x, pred) (including constant-folded true/false predicates)
     (Literal(Int(0L)), Ternary(pred, _, else_e), Binary(Eq, l, r)) if else_e.kind ==
       Ident(c.accu_var) &&
       l.kind == Ident(c.accu_var) &&
@@ -401,6 +409,16 @@ fn pretty_comprehension(c : ComprehensionExpr) -> String {
         ", " +
         pred.pretty() +
         ")"
+    (Literal(Int(0L)), Binary(Add, step_l, step_r), Binary(Eq, l, r)) if step_l.kind ==
+      Ident(c.accu_var) &&
+      step_r.kind == Literal(Int(1L)) &&
+      l.kind == Ident(c.accu_var) &&
+      r.kind == Literal(Int(1L)) =>
+      return range_str + ".exists_one(" + c.iter_var + ", true)"
+    (Literal(Int(0L)), Ident(step), Binary(Eq, l, r)) if step == c.accu_var &&
+      l.kind == Ident(c.accu_var) &&
+      r.kind == Literal(Int(1L)) =>
+      return range_str + ".exists_one(" + c.iter_var + ", false)"
     // 5. range.map(x, tr)
     (List(init_xs), Binary(Add, l, r), Ident(res)) if init_xs.is_empty() &&
       res == c.accu_var &&
@@ -410,7 +428,7 @@ fn pretty_comprehension(c : ComprehensionExpr) -> String {
           return range_str + ".map(" + c.iter_var + ", " + one[0].pretty() + ")"
         _ => ()
       }
-    // 6. range.filter(x, pred) or range.map(x, flt, tr)
+    // 6. range.filter(x, pred) or range.map(x, flt, tr) (including constant-folded false filter)
     (List(init_xs), Ternary(flt, then_e, else_e), Ident(res)) if init_xs.is_empty() &&
       res == c.accu_var &&
       else_e.kind == Ident(c.accu_var) =>
@@ -439,6 +457,10 @@ fn pretty_comprehension(c : ComprehensionExpr) -> String {
           }
         _ => ()
       }
+    (List(init_xs), Ident(step), Ident(res)) if init_xs.is_empty() &&
+      step == c.accu_var &&
+      res == c.accu_var =>
+      return range_str + ".filter(" + c.iter_var + ", false)"
     _ => ()
   }
   "__comprehension__(" +
@@ -472,6 +494,11 @@ fn pretty_comprehension2(c : Comprehension2Expr) -> String {
         ", " +
         pred.pretty() +
         ")"
+    (Literal(Bool(true)), Ident(step), Ident(r)) if step == c.accu_var &&
+      r == c.accu_var =>
+      return range_str + ".all(" + c.iter_var + ", " + c.iter_var2 + ", true)"
+    (Literal(Bool(true)), Literal(Bool(false)), Ident(r)) if r == c.accu_var =>
+      return range_str + ".all(" + c.iter_var + ", " + c.iter_var2 + ", false)"
     (Literal(Bool(false)), Binary(Or, l, pred), Ident(r)) if r == c.accu_var &&
       l.kind == Ident(c.accu_var) =>
       return range_str +
@@ -482,6 +509,21 @@ fn pretty_comprehension2(c : Comprehension2Expr) -> String {
         ", " +
         pred.pretty() +
         ")"
+    (Literal(Bool(false)), Ident(step), Ident(r)) if step == c.accu_var &&
+      r == c.accu_var =>
+      return range_str +
+        ".exists(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", false)"
+    (Literal(Bool(false)), Literal(Bool(true)), Ident(r)) if r == c.accu_var =>
+      return range_str +
+        ".exists(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", true)"
     (Literal(Int(0L)), Ternary(pred, _, else_e), Binary(Eq, l, r)) if else_e.kind ==
       Ident(c.accu_var) &&
       l.kind == Ident(c.accu_var) &&
@@ -494,6 +536,26 @@ fn pretty_comprehension2(c : Comprehension2Expr) -> String {
         ", " +
         pred.pretty() +
         ")"
+    (Literal(Int(0L)), Binary(Add, step_l, step_r), Binary(Eq, l, r)) if step_l.kind ==
+      Ident(c.accu_var) &&
+      step_r.kind == Literal(Int(1L)) &&
+      l.kind == Ident(c.accu_var) &&
+      r.kind == Literal(Int(1L)) =>
+      return range_str +
+        ".existsOne(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", true)"
+    (Literal(Int(0L)), Ident(step), Binary(Eq, l, r)) if step == c.accu_var &&
+      l.kind == Ident(c.accu_var) &&
+      r.kind == Literal(Int(1L)) =>
+      return range_str +
+        ".existsOne(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", false)"
     (List(init_xs), Binary(Add, l, r), Ident(res)) if init_xs.is_empty() &&
       res == c.accu_var &&
       l.kind == Ident(c.accu_var) =>
@@ -530,6 +592,17 @@ fn pretty_comprehension2(c : Comprehension2Expr) -> String {
           }
         _ => ()
       }
+    (List(init_xs), Ident(step), Ident(res)) if init_xs.is_empty() &&
+      step == c.accu_var &&
+      res == c.accu_var =>
+      return range_str +
+        ".transformList(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", false, " +
+        c.iter_var2 +
+        ")"
     (Map(init_es), Call(None, "__map_insert__", args), Ident(res)) if init_es.is_empty() &&
       res == c.accu_var &&
       args.length() == 3 =>
@@ -558,6 +631,17 @@ fn pretty_comprehension2(c : Comprehension2Expr) -> String {
             ")"
         _ => ()
       }
+    (Map(init_es), Ident(step), Ident(res)) if init_es.is_empty() &&
+      step == c.accu_var &&
+      res == c.accu_var =>
+      return range_str +
+        ".transformMap(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", false, " +
+        c.iter_var2 +
+        ")"
     _ => ()
   }
   "__comprehension2__(" +
@@ -653,7 +737,16 @@ pub fn Expr::pretty(self : Expr) -> String {
 ///|
 fn wrap_if_compound(e : Expr) -> String {
   match e.kind {
-    Binary(_, _, _) | Ternary(_, _, _) => "(" + e.pretty() + ")"
+    Binary(_, _, _) | Ternary(_, _, _) | Unary(_, _) => "(" + e.pretty() + ")"
+    Literal(Int(n)) if n < 0L => "(" + e.pretty() + ")"
+    Literal(Double(d)) => {
+      let s = format_cel_double(d)
+      if s.has_prefix("-") {
+        "(" + s + ")"
+      } else {
+        s
+      }
+    }
     _ => e.pretty()
   }
 }

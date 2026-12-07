@@ -168,12 +168,15 @@ fn strings_quote(s : String) -> String {
 }
 
 ///|
-fn expr_dotted_path(expr : @ast.Expr) -> String? {
+fn expr_opt_root_and_dotted_path(expr : @ast.Expr) -> (String, String)? {
   match expr.kind {
-    @ast.Ident(name) => Some(strip_leading_dot(name))
+    @ast.Ident(name) => {
+      let clean = strip_leading_dot(name)
+      Some((clean, clean))
+    }
     @ast.Select(target, field, false) | @ast.SelectOpt(target, field) =>
-      match expr_dotted_path(target) {
-        Some(prefix) => Some(prefix + "." + field)
+      match expr_opt_root_and_dotted_path(target) {
+        Some((root, prefix)) => Some((root, prefix + "." + field))
         None => None
       }
     _ => None
@@ -404,8 +407,9 @@ fn EvalState::cel_eq_metered(
         if xs.length() != ys.length() {
           return Ok(false)
         }
+        let step_cost = (ys.length() / 4 + 1).to_int64()
         for pair in xs {
-          match st.charge(1L) {
+          match st.charge(step_cost) {
             Ok(_) => ()
             Err(e) => return Err(e)
           }
@@ -425,8 +429,9 @@ fn EvalState::cel_eq_metered(
         if nx != ny || xs.length() != ys.length() {
           return Ok(false)
         }
+        let step_cost = (ys.length() / 4 + 1).to_int64()
         for pair in xs {
-          match st.charge(1L) {
+          match st.charge(step_cost) {
             Ok(_) => ()
             Err(e) => return Err(e)
           }
@@ -443,6 +448,84 @@ fn EvalState::cel_eq_metered(
         Ok(true)
       }
       _ => Ok(cel_eq(x, y))
+    }
+  }
+  go(self, a, b, 0)
+}
+
+///|
+fn EvalState::same_value_types_metered(
+  self : EvalState,
+  a : Value,
+  b : Value,
+) -> Result[Bool, RuntimeError] {
+  fn go(
+    st : EvalState,
+    x : Value,
+    y : Value,
+    depth : Int32,
+  ) -> Result[Bool, RuntimeError] {
+    if depth > st.limits.max_depth {
+      return Err(
+        DepthLimitExceeded(
+          "type comparison exceeded depth limit \{st.limits.max_depth}",
+        ),
+      )
+    }
+    if x.cel_type() != y.cel_type() {
+      return Ok(false)
+    }
+    match (x, y) {
+      (Value::Optional(Some(ix)), Value::Optional(Some(iy))) =>
+        go(st, ix, iy, depth + 1)
+      (Value::List(xs), Value::List(ys)) => {
+        if xs.length() != ys.length() {
+          return Ok(false)
+        }
+        for i in 0..<xs.length() {
+          match st.charge(1L) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          match go(st, xs[i], ys[i], depth + 1) {
+            Ok(true) => ()
+            Ok(false) => return Ok(false)
+            Err(e) => return Err(e)
+          }
+        }
+        Ok(true)
+      }
+      (Value::Map(xs), Value::Map(ys))
+      | (Value::Object(_, xs), Value::Object(_, ys)) => {
+        if xs.length() != ys.length() {
+          return Ok(false)
+        }
+        let step_cost = (ys.length() / 4 + 1).to_int64()
+        for pair in xs {
+          match st.charge(step_cost) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+          let mut matched = false
+          for yp in ys {
+            if pair.0 == yp.0 {
+              match go(st, pair.1, yp.1, depth + 1) {
+                Ok(true) => {
+                  matched = true
+                  break
+                }
+                Ok(false) => return Ok(false)
+                Err(e) => return Err(e)
+              }
+            }
+          }
+          if !matched {
+            return Ok(false)
+          }
+        }
+        Ok(true)
+      }
+      _ => Ok(true)
     }
   }
   go(self, a, b, 0)
@@ -616,20 +699,69 @@ fn EvalState::eval_expr_inner(
         Value::Bool(true) => self.eval_expr(then_e)
         Value::Bool(false) => self.eval_expr(else_e)
         Value::Unknown(cpaths) => {
-          // If both branches evaluate to identical concrete values, collapse; otherwise merge unknowns.
+          // If both branches evaluate to identical concrete values of identical types, collapse;
+          // otherwise merge all top-level and nested unknowns.
           let tv = self.eval_expr(then_e)
+          match tv {
+            Err(e) if is_fatal_limit_error(e) => return Err(e)
+            _ => ()
+          }
           let fv = self.eval_expr(else_e)
+          match fv {
+            Err(e) if is_fatal_limit_error(e) => return Err(e)
+            _ => ()
+          }
           match (tv, fv) {
-            (Err(e), _) if is_fatal_limit_error(e) => Err(e)
-            (_, Err(e)) if is_fatal_limit_error(e) => Err(e)
-            (Ok(Value::Unknown(tp)), Ok(Value::Unknown(fp))) =>
-              Ok(Value::Unknown(merge_unknowns(cpaths, merge_unknowns(tp, fp))))
-            (Ok(Value::Unknown(tp)), _) =>
-              Ok(Value::Unknown(merge_unknowns(cpaths, tp)))
-            (_, Ok(Value::Unknown(fp))) =>
-              Ok(Value::Unknown(merge_unknowns(cpaths, fp)))
-            (Ok(a), Ok(b)) if cel_eq(a, b) => Ok(a)
-            _ => Ok(Value::Unknown(cpaths))
+            (Ok(a), Ok(b)) => {
+              let au = match self.collect_unknowns_checked(a) {
+                Ok(u) => u
+                Err(e) => return Err(e)
+              }
+              let bu = match self.collect_unknowns_checked(b) {
+                Ok(u) => u
+                Err(e) => return Err(e)
+              }
+              match (au, bu) {
+                (Some(tp), Some(fp)) =>
+                  Ok(
+                    Value::Unknown(
+                      merge_unknowns(cpaths, merge_unknowns(tp, fp)),
+                    ),
+                  )
+                (Some(tp), None) =>
+                  Ok(Value::Unknown(merge_unknowns(cpaths, tp)))
+                (None, Some(fp)) =>
+                  Ok(Value::Unknown(merge_unknowns(cpaths, fp)))
+                (None, None) =>
+                  if a.cel_type() == b.cel_type() {
+                    match self.cel_eq_metered(a, b) {
+                      Ok(true) =>
+                        match self.same_value_types_metered(a, b) {
+                          Ok(true) => Ok(a)
+                          Ok(false) => Ok(Value::Unknown(cpaths))
+                          Err(e) => Err(e)
+                        }
+                      Ok(false) => Ok(Value::Unknown(cpaths))
+                      Err(e) => Err(e)
+                    }
+                  } else {
+                    Ok(Value::Unknown(cpaths))
+                  }
+              }
+            }
+            (Ok(a), Err(_)) =>
+              match self.collect_unknowns_checked(a) {
+                Ok(Some(tp)) => Ok(Value::Unknown(merge_unknowns(cpaths, tp)))
+                Ok(None) => Ok(Value::Unknown(cpaths))
+                Err(e) => Err(e)
+              }
+            (Err(_), Ok(b)) =>
+              match self.collect_unknowns_checked(b) {
+                Ok(Some(fp)) => Ok(Value::Unknown(merge_unknowns(cpaths, fp)))
+                Ok(None) => Ok(Value::Unknown(cpaths))
+                Err(e) => Err(e)
+              }
+            (Err(_), Err(_)) => Ok(Value::Unknown(cpaths))
           }
         }
         _ =>
@@ -661,14 +793,14 @@ fn EvalState::eval_expr_inner(
         }
       }
       if self.partial && !self.activation.unknowns.is_empty() {
-        match expr_dotted_path(target) {
-          Some(prefix) => {
+        match expr_opt_root_and_dotted_path(target) {
+          Some((root, prefix)) if self.lookup_local(root) is None => {
             let full_path = prefix + "." + field
             if self.is_unknown_path(full_path) {
               return Ok(Value::Unknown([full_path]))
             }
           }
-          None => ()
+          _ => ()
         }
       }
       let tv = match self.eval_expr(target) {
@@ -728,14 +860,14 @@ fn EvalState::eval_expr_inner(
     }
     @ast.SelectOpt(target, field) => {
       if self.partial && !self.activation.unknowns.is_empty() {
-        match expr_dotted_path(target) {
-          Some(prefix) => {
+        match expr_opt_root_and_dotted_path(target) {
+          Some((root, prefix)) if self.lookup_local(root) is None => {
             let full_path = prefix + "." + field
             if self.is_unknown_path(full_path) {
               return Ok(Value::Unknown([full_path]))
             }
           }
-          None => ()
+          _ => ()
         }
       }
       let tv = match self.eval_expr(target) {
@@ -1423,6 +1555,11 @@ fn EvalState::eval_binary_concrete(
     @ast.In =>
       match rv {
         Value::List(xs) => {
+          match self.collect_unknowns_checked(lv) {
+            Ok(Some(ps)) => return Ok(Value::Unknown(ps))
+            Ok(None) => ()
+            Err(e) => return Err(e)
+          }
           let mut saw_unk : Array[String]? = None
           for item in xs {
             match self.charge(1L) {
@@ -1694,6 +1831,11 @@ fn EvalState::eval_call(
     }
     match vals[0] {
       Value::Map(entries) => {
+        let extra = (entries.length() / 4 + 1).to_int64()
+        match self.charge(extra) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
         let mk = match vals[1].as_map_key() {
           Ok(k) => k
           Err(e) => return Err(e)
@@ -2205,6 +2347,231 @@ fn EvalState::eval_call(
           }
           return eval_list_sort(xs)
         }
+        (Value::List(xs), "join") if vals.length() <= 1 => {
+          let sep = if vals.length() == 1 {
+            match vals[0] {
+              Value::String(s) => s
+              _ => return Err(NoSuchOverload("join() separator must be string"))
+            }
+          } else {
+            ""
+          }
+          let sep_len = sep.length().to_int64()
+          let sb = StringBuilder()
+          let mut out_len = 0L
+          for i in 0..<xs.length() {
+            match xs[i] {
+              Value::String(s) => {
+                let add_len = s.length().to_int64() +
+                  (if i > 0 { sep_len } else { 0L })
+                out_len = out_len + add_len
+                if out_len > 1_048_576L {
+                  return Err(
+                    CostLimitExceeded(
+                      "list join() output exceeds 1 MiB safety cap",
+                    ),
+                  )
+                }
+                let step_cost = add_len / 10L + 1L
+                match self.charge(step_cost) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+                if i > 0 {
+                  sb.write_string(sep)
+                }
+                sb.write_string(s)
+              }
+              _ => return Err(TypeMismatch("join() requires list of strings"))
+            }
+          }
+          return Ok(Value::String(sb.to_string()))
+        }
+        (Value::String(s), "split") if vals.length() == 1 || vals.length() == 2 =>
+          return match vals[0] {
+            Value::String(sep) => {
+              let limit = if vals.length() == 2 {
+                match vals[1] {
+                  Value::Int(n) => n
+                  _ => return Err(NoSuchOverload("split limit must be int"))
+                }
+              } else {
+                -1L
+              }
+              if limit == 0L {
+                return Ok(Value::List([]))
+              }
+              if limit == 1L {
+                return Ok(Value::List([Value::String(s)]))
+              }
+              let base_cost = ((s.length() + sep.length()) / 4 + 1).to_int64()
+              match self.charge(base_cost) {
+                Ok(_) => ()
+                Err(e) => return Err(e)
+              }
+              let out : Array[Value] = []
+              let cs = string_to_chars(s)
+              let ss = string_to_chars(sep)
+              if ss.is_empty() {
+                for i in 0..<cs.length() {
+                  match self.charge(1L) {
+                    Ok(_) => ()
+                    Err(e) => return Err(e)
+                  }
+                  if limit > 0L && out.length().to_int64() == limit - 1L {
+                    out.push(Value::String(chars_to_string(cs, i, cs.length())))
+                    return Ok(Value::List(out))
+                  }
+                  out.push(Value::String(cs[i].to_string()))
+                }
+                return Ok(Value::List(out))
+              }
+              let lps = kmp_build_lps(ss)
+              let mut pos = 0
+              while true {
+                match self.charge(1L) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+                if limit > 0L && out.length().to_int64() == limit - 1L {
+                  out.push(Value::String(chars_to_string(cs, pos, cs.length())))
+                  break
+                }
+                let hit = find_subchars_kmp(cs, ss, lps, pos)
+                if hit < 0 {
+                  out.push(Value::String(chars_to_string(cs, pos, cs.length())))
+                  break
+                }
+                out.push(Value::String(chars_to_string(cs, pos, hit)))
+                pos = hit + ss.length()
+              }
+              Ok(Value::List(out))
+            }
+            _ => Err(NoSuchOverload("split() expects string separator"))
+          }
+        (Value::String(s), "replace") if vals.length() == 2 ||
+          vals.length() == 3 =>
+          return match (vals[0], vals[1]) {
+            (Value::String(old), Value::String(rep)) => {
+              let limit = if vals.length() == 3 {
+                match vals[2] {
+                  Value::Int(n) => n
+                  _ => return Err(NoSuchOverload("replace limit must be int"))
+                }
+              } else {
+                -1L
+              }
+              if limit == 0L {
+                return Ok(Value::String(s))
+              }
+              let base_cost = ((s.length() + old.length()) / 4 + 1).to_int64()
+              match self.charge(base_cost) {
+                Ok(_) => ()
+                Err(e) => return Err(e)
+              }
+              let cs = string_to_chars(s)
+              let os = string_to_chars(old)
+              let rep_len = rep.length().to_int64()
+              let sb = StringBuilder()
+              if os.is_empty() {
+                let max_ins = if limit < 0L {
+                  cs.length().to_int64() + 1L
+                } else if limit < cs.length().to_int64() + 1L {
+                  limit
+                } else {
+                  cs.length().to_int64() + 1L
+                }
+                let total_len = cs.length().to_int64() + max_ins * rep_len
+                if total_len > 1_048_576L {
+                  return Err(
+                    CostLimitExceeded(
+                      "string replace() output exceeds 1 MiB safety cap",
+                    ),
+                  )
+                }
+                let out_cost = total_len / 10L + max_ins
+                if out_cost > 0L {
+                  match self.charge(out_cost) {
+                    Ok(_) => ()
+                    Err(e) => return Err(e)
+                  }
+                }
+                let mut pos = 0
+                let mut count = 0L
+                while pos <= cs.length() {
+                  if limit < 0L || count < limit {
+                    sb.write_string(rep)
+                    count = count + 1L
+                  }
+                  if pos < cs.length() {
+                    sb.write_char(cs[pos])
+                  }
+                  pos = pos + 1
+                }
+                return Ok(Value::String(sb.to_string()))
+              }
+              let lps = kmp_build_lps(os)
+              let mut pos = 0
+              let mut count = 0L
+              let mut out_len = 0L
+              while pos < cs.length() {
+                if limit >= 0L && count >= limit {
+                  let tail_len = (cs.length() - pos).to_int64()
+                  out_len = out_len + tail_len
+                  if out_len > 1_048_576L {
+                    return Err(
+                      CostLimitExceeded(
+                        "string replace() output exceeds 1 MiB safety cap",
+                      ),
+                    )
+                  }
+                  for i in pos..<cs.length() {
+                    sb.write_char(cs[i])
+                  }
+                  break
+                }
+                let hit = find_subchars_kmp(cs, os, lps, pos)
+                if hit < 0 {
+                  let tail_len = (cs.length() - pos).to_int64()
+                  out_len = out_len + tail_len
+                  if out_len > 1_048_576L {
+                    return Err(
+                      CostLimitExceeded(
+                        "string replace() output exceeds 1 MiB safety cap",
+                      ),
+                    )
+                  }
+                  for i in pos..<cs.length() {
+                    sb.write_char(cs[i])
+                  }
+                  break
+                }
+                let chunk_len = (hit - pos).to_int64()
+                out_len = out_len + chunk_len + rep_len
+                if out_len > 1_048_576L {
+                  return Err(
+                    CostLimitExceeded(
+                      "string replace() output exceeds 1 MiB safety cap",
+                    ),
+                  )
+                }
+                let step_cost = (chunk_len + rep_len) / 10L + 1L
+                match self.charge(step_cost) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+                for i in pos..<hit {
+                  sb.write_char(cs[i])
+                }
+                sb.write_string(rep)
+                pos = hit + os.length()
+                count = count + 1L
+              }
+              Ok(Value::String(sb.to_string()))
+            }
+            _ =>
+              Err(NoSuchOverload("replace() expects (string, string[, int])"))
+          }
         _ => ()
       }
       eval_method_builtin(rv, name, vals)
@@ -2443,7 +2810,55 @@ fn EvalState::eval_comprehension2(
 }
 
 ///|
-fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? {
+fn value_unknown_status_bounded(
+  v : Value,
+  budget : Ref[Int32],
+  depth : Int32,
+) -> Bool? {
+  if budget.val <= 0 || depth > 64 {
+    return None
+  }
+  budget.val = budget.val - 1
+  match v {
+    Value::Unknown(_) => Some(true)
+    Value::List(xs) => {
+      for item in xs {
+        match value_unknown_status_bounded(item, budget, depth + 1) {
+          Some(true) => return Some(true)
+          Some(false) => ()
+          None => return None
+        }
+      }
+      Some(false)
+    }
+    Value::Map(entries) | Value::Object(_, entries) => {
+      for pair in entries {
+        match value_unknown_status_bounded(pair.1, budget, depth + 1) {
+          Some(true) => return Some(true)
+          Some(false) => ()
+          None => return None
+        }
+      }
+      Some(false)
+    }
+    Value::Optional(Some(inner)) =>
+      value_unknown_status_bounded(inner, budget, depth + 1)
+    _ => Some(false)
+  }
+}
+
+///|
+fn value_to_literal_expr(
+  v : Value,
+  id : Int32,
+  span : @ast.Span,
+  budget : Ref[Int32],
+  depth : Int32,
+) -> @ast.Expr? {
+  if budget.val <= 0 || depth > 64 {
+    return None
+  }
+  budget.val = budget.val - 1
   match v {
     Value::Null =>
       Some(@ast.Expr::new(id, @ast.Literal(@ast.Literal::Null), span))
@@ -2466,7 +2881,7 @@ fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? 
     Value::List(xs) => {
       let elems : Array[@ast.Expr] = []
       for item in xs {
-        match value_to_literal_expr(item, id, span) {
+        match value_to_literal_expr(item, id, span, budget, depth + 1) {
           Some(e) => elems.push(e)
           None => return None
         }
@@ -2476,11 +2891,13 @@ fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? 
     Value::Map(entries) => {
       let out : Array[(@ast.Expr, @ast.Expr)] = []
       for pair in entries {
-        let ke = match value_to_literal_expr(pair.0.to_value(), id, span) {
+        let ke = match
+          value_to_literal_expr(pair.0.to_value(), id, span, budget, depth + 1) {
           Some(e) => e
           None => return None
         }
-        let ve = match value_to_literal_expr(pair.1, id, span) {
+        let ve = match
+          value_to_literal_expr(pair.1, id, span, budget, depth + 1) {
           Some(e) => e
           None => return None
         }
@@ -2489,6 +2906,116 @@ fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? 
       Some(@ast.Expr::new(id, @ast.ExprKind::Map(out), span))
     }
     _ => None
+  }
+}
+
+///|
+fn expr_references_ident(expr : @ast.Expr, name : String) -> Bool {
+  match expr.kind {
+    @ast.Literal(_) => false
+    @ast.Ident(raw) => strip_leading_dot(raw) == name
+    @ast.Unary(_, inner)
+    | @ast.Select(inner, _, _)
+    | @ast.SelectOpt(inner, _) => expr_references_ident(inner, name)
+    @ast.Binary(_, l, r) | @ast.Index(l, r) | @ast.IndexOpt(l, r) =>
+      expr_references_ident(l, name) || expr_references_ident(r, name)
+    @ast.Ternary(c, t, f) =>
+      expr_references_ident(c, name) ||
+      expr_references_ident(t, name) ||
+      expr_references_ident(f, name)
+    @ast.Call(recv_opt, call_name, args) => {
+      match recv_opt {
+        Some(r) => if expr_references_ident(r, name) { return true }
+        None => ()
+      }
+      if (
+          call_name == "optMap" ||
+          call_name == "optFlatMap" ||
+          call_name == "sortBy"
+        ) &&
+        args.length() == 2 {
+        match args[0].kind {
+          @ast.Ident(bound) if strip_leading_dot(bound) == name => return false
+          @ast.Ident(_) => return expr_references_ident(args[1], name)
+          _ => ()
+        }
+      }
+      for a in args {
+        if expr_references_ident(a, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.List(xs) => {
+      for x in xs {
+        if expr_references_ident(x, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.OptList(xs) => {
+      for p in xs {
+        if expr_references_ident(p.1, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.Map(es) => {
+      for p in es {
+        if expr_references_ident(p.0, name) || expr_references_ident(p.1, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.OptMap(es) => {
+      for p in es {
+        if expr_references_ident(p.1, name) || expr_references_ident(p.2, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.Struct(_, fs) => {
+      for p in fs {
+        if expr_references_ident(p.1, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.OptStruct(_, fs) => {
+      for p in fs {
+        if expr_references_ident(p.2, name) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.Comprehension(c) =>
+      expr_references_ident(c.iter_range, name) ||
+      expr_references_ident(c.accu_init, name) ||
+      (c.accu_var != name && expr_references_ident(c.loop_condition, name)) ||
+      (
+        c.accu_var != name &&
+        c.iter_var != name &&
+        expr_references_ident(c.loop_step, name)
+      ) ||
+      (c.accu_var != name && expr_references_ident(c.result, name))
+    @ast.Comprehension2(c) =>
+      expr_references_ident(c.iter_range, name) ||
+      expr_references_ident(c.accu_init, name) ||
+      (c.accu_var != name && expr_references_ident(c.loop_condition, name)) ||
+      (
+        c.accu_var != name &&
+        c.iter_var != name &&
+        c.iter_var2 != name &&
+        expr_references_ident(c.loop_step, name)
+      ) ||
+      (c.accu_var != name && expr_references_ident(c.result, name))
   }
 }
 
@@ -2579,13 +3106,14 @@ fn expr_contains_loop(expr : @ast.Expr) -> Bool {
 fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
   match self.node_vals.get(expr.id) {
     Some(Ok(v)) =>
-      match collect_value_unknowns(v) {
-        Some(_) => ()
-        None =>
-          match value_to_literal_expr(v, expr.id, expr.span) {
+      match value_unknown_status_bounded(v, Ref(4096), 0) {
+        Some(true) => ()
+        Some(false) =>
+          match value_to_literal_expr(v, expr.id, expr.span, Ref(4096), 0) {
             Some(lit_expr) => return lit_expr
             None => return expr
           }
+        None => return expr
       }
     Some(Err(_)) | None => return expr
   }
@@ -2765,9 +3293,32 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
       match comp.iter_range.kind {
         @ast.List(elems) if elems.is_empty() && comp.iter_var == "#unused" =>
           match self.node_vals.get(comp.accu_init.id) {
-            Some(Ok(init_val)) if collect_value_unknowns(init_val) is None &&
-              !expr_contains_loop(comp.result) =>
-              self.prune_from_memo(comp.result)
+            Some(Ok(init_val)) if value_unknown_status_bounded(
+                init_val,
+                Ref(4096),
+                0,
+              ) ==
+              Some(false) &&
+              !expr_contains_loop(comp.result) => {
+              let pruned_result = self.prune_from_memo(comp.result)
+              if !expr_references_ident(pruned_result, comp.accu_var) {
+                pruned_result
+              } else {
+                @ast.Expr::new(
+                  expr.id,
+                  @ast.Comprehension({
+                    iter_var: comp.iter_var,
+                    iter_range: comp.iter_range,
+                    accu_var: comp.accu_var,
+                    accu_init: self.prune_from_memo(comp.accu_init),
+                    loop_condition: comp.loop_condition,
+                    loop_step: comp.loop_step,
+                    result: pruned_result,
+                  }),
+                  expr.span,
+                )
+              }
+            }
             _ =>
               @ast.Expr::new(
                 expr.id,

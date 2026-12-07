@@ -586,7 +586,7 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
       pos = pos + 1
     }
     let has_int = pos > int_start
-    // Parse optional fractional part (up to 9 significant digits)
+    // Parse optional fractional part (up to 15 digits so sub-ns of hours is preserved without Int64 overflow)
     let mut frac_val = 0L
     let mut frac_scale = 1L
     let mut has_frac = false
@@ -598,7 +598,7 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
         if c < 48 || c > 57 {
           break
         }
-        if frac_scale < 1000000000L {
+        if frac_scale < 1000000000000000L {
           frac_val = frac_val * 10L + (c - 48).to_int64()
           frac_scale = frac_scale * 10L
         }
@@ -636,7 +636,11 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
         return Err(Overflow("duration overflow: \{s}"))
       }
       let add_s = int_val * unit_secs
-      let frac_total_ns = frac_val * (unit_secs * 1000000000L / frac_scale)
+      let frac_total_ns = if frac_scale <= 1000000000L {
+        frac_val * (unit_secs * (1000000000L / frac_scale))
+      } else {
+        frac_val * unit_secs / (frac_scale / 1000000000L)
+      }
       total_secs = total_secs + add_s + frac_total_ns / 1000000000L
       total_nanos = total_nanos + frac_total_ns % 1000000000L
     } else {
@@ -644,7 +648,13 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
       let sub_per_sec = 1000000000L / unit_nanos
       let add_s = int_val / sub_per_sec
       let rem_units = int_val % sub_per_sec
-      let add_ns = rem_units * unit_nanos + frac_val * unit_nanos / frac_scale
+      let (sub_frac_val, sub_frac_scale) = if frac_scale > 1000000000L {
+        (frac_val / (frac_scale / 1000000000L), 1000000000L)
+      } else {
+        (frac_val, frac_scale)
+      }
+      let add_ns = rem_units * unit_nanos +
+        sub_frac_val * unit_nanos / sub_frac_scale
       total_secs = total_secs + add_s + add_ns / 1000000000L
       total_nanos = total_nanos + add_ns % 1000000000L
     }

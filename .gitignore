@@ -6,3 +6,4 @@ _wasm_arena_tmp/
 pkg-list.txt
 .DS_Store
 *.tmp
+__pycache__/

@@ -2,6 +2,30 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [0.2.1] - 2026-12-07
+
+### Red-Team Security & Spec Hardening (16 P0 Defects Remediated & Regression-Tested)
+- **Parser & AST (`parser/`, `ast/`)**:
+  - Added `enter_chain` depth guard across unary (`!`/`-`), binary (`+`/`||`/`&&`/`==`/`*`), and postfix (`.`/`[]`/`()`) chains (`PARSE_DEPTH_EXCEEDED`), while allowing wide non-nested sibling expressions.
+  - Added `parse_member_postfix_loop` on folded `Int64::MIN` literals so `-9223372036854775808.foo`, `-9223372036854775808[0]`, and `-9223372036854775808.toString()` parse cleanly.
+  - Parenthesized unary and negative literal receivers in `Expr::pretty()` (`(-x)[0]`, `(-5)[0]`, `(-9223372036854775808).a`, `(-1.5).f()`), and extended `pretty_comprehension` / `pretty_comprehension2` for constant-folded `true`/`false` predicates and filters without `__comprehension__` fallback.
+- **Lexer & Regex NFA (`lexer/`, `regex/`)**:
+  - Enforced strict Unicode scalar bounds on `\u` / `\U` escapes, rejecting `\U80000000..FFFFFFFF`, `\U00110000`, and UTF-16 surrogates (`\U0000D800`, `\uDFFF`) with `LEX_INVALID_ESCAPE`.
+  - Rejected unknown RE2 ASCII letter/digit escapes (`\p`, `\u0041`, `\Q..\E`, `\a`, `\0`, `[\b]`, `\1`) with `InvalidSyntax`; added RE2 POSIX character classes (`[[:digit:]]`, `[[:^digit:]]`, `[[:alpha:]]`, etc.); returned `LimitExceeded` on quantifier integer overflow (`a{1000001}`).
+- **Optimizer, Checker & Chrono (`optimize/`, `checker/`, `chrono/`)**:
+  - Capped compile-time constant-folded string concatenation at `1 MiB` (`1_048_576` bytes).
+  - Hardened `checker`: `OptStruct` (`User{?age: ...}`) field/inner-type validation, `optional.or`/`orValue` type compatibility, non-orderable `sort()` rejection, `math.greatest`/`least` numeric list validation, nullable wrapper vs primitive `== null` checks, default-mode (`allow_undeclared_vars`) extension namespace shadowing, and static `estimate_cost` modeling for `lists.range`, `sets.*`, `distinct`, `sort`, `sortBy`, `flatten`, and `Comprehension2`.
+  - Expanded `Duration::parse` fractional precision to 15 digits for `h`/`m`/`s` (`0.0000000005h == 1800ns`) and updated `chrono/tz.mbt` for 2024–2026 IANA rules (`Asia/Almaty`, `Africa/Cairo`, `Asia/Jerusalem`).
+- **Runtime Partial Eval, DoS Metering & Formatting (`runtime/`)**:
+  - Partial eval soundness: preserved `cel.bind` wrappers when non-literal bindings (`Timestamp`/`Optional`) remain referenced, isolated local loop & `cel.bind` variables from `activation.unknowns` hijacking, checked nested `in` unknowns, preserved distinct ternary branch types & nested unknowns, and enforced a `4096`-node budget in `value_to_literal_expr`.
+  - DAG & $O(N^2)$ hardening: metered `u ? dag : dag` (`CostLimitExceeded`) and `same_value_types_metered`, added depth/node-bounded `Value::display()` and `Value::to_json()`, metered `transformMap` (`__map_insert__`), `list.join` (1 MiB cap), `string.split`, and `string.replace`, and upgraded substring matching to linear-time KMP (`find_subchars_kmp`).
+  - Fixed `runtime/format.mbt` exact decimal formatting for large fixed doubles `>= 2^63` (`1e20`, `9223372036854775808.0`), subnormal scientific doubles (`5e-324`), and `math.abs(-0.0)` positive-zero normalization.
+
+### MCP Guardrail Server, Edge Worker, Conformance & External Benchmark Tooling
+- Added real MCP JSON-RPC 2.0 stdio guardrail server (`npm/mcp_stdio_guardrail.mjs` + E2E test `npm/test_mcp_stdio.mjs`) and zero-cold-start Cloudflare Worker gateway (`examples/cf_worker_guardrail/`).
+- Added portable 1-command `google/cel-spec` conformance runner (`scripts/conformance/run_conformance.py`) and reproducible external benchmark harness (`scripts/bench_external.py`, `docs/BENCHMARKS.md`, `docs/assets/bench_external.svg`) comparing against `cel.dev/cel-go v0.33.4`, `@marcbachmann/cel-js v8.0.0`, `aloyscc/moon_cel@0.1.0`, and `jaredzhou/mooncedar@0.1.5`.
+- Added Chinese judging dossier (`docs/JUDGING_DOSSIER.md`) and upstream license/reference disclosure (`NOTICE`); cross-target suite expanded to **131 / 131** tests across all 4 targets (**524 runs** `--deny-warn`).
+
 ## [0.2.0] - 2026-12-07
 
 ### Official `google/cel-spec` v0.26.0 Conformance Sprint (**1,771 / 1,775 = 99.8%** across all 22 core & standard extension suites; **21/22 suites at 100.0%**)
@@ -15,7 +39,7 @@ All notable changes to `XinOrigin/moon_cel` are documented in this file.
   - Zero-dependency pure-MoonBit IANA timezone + POSIX DST rule engine (`chrono/tz.mbt`, ~100+ zones + unsigned `HH:MM` offsets: `timestamps`: **94/94 = 100.0%**).
 - **Fixed Spec & Reliability Bugs Caught by Black-Box Conformance**:
   - Fixed `duration.getMilliseconds()` (sub-second ms component per `cel-spec`), `math.round(-1.5)` (round half away from zero), `int(-9223372036854775808.0)` strict lower bound, unpadded RFC 4648 `base64.decode`, Unicode `White_Space` `string.trim()`, Kleene non-bool absorption (`'horses' && false == false`), whole-number `double` list/map indexing and `-0.0` map membership, and declared variable shadowing over extension namespaces.
-  - **Partial Evaluation Reliability**: `Expr::pretty()` now decompiles all v1/v2 comprehensions into 100% valid, re-parseable CEL source (never emitting `__comprehension__(...)`), and lists/maps preserve concrete sibling elements alongside `Unknown` elements during `eval_partial`.
+  - **Partial Evaluation Reliability**: `Expr::pretty()` now decompiles all v1/v2 comprehensions into 100% valid, re-parseable CEL source (never emitting unparseable `__comprehension__(...)`), and lists/maps preserve concrete sibling elements alongside `Unknown` elements during `eval_partial`.
   - **Runtime Cost-Metering & DAG-Bomb Hardening**: Metered `sets.*`, `list.distinct`, `list.sort`/`sortBy`, `list.flatten` (1M element cap + depth guard), `list.slice`/`reverse`, recursive container `==`, `collect_unknowns_checked` (fast-path skipped when non-partial), and $O(1)$ incremental 1 MiB output tracking in `string.format` to stop quadratic and `cel.bind` DAG-amplification DoS inputs immediately with `CostLimitExceeded`.
 - **Verification**: 111/111 cross-target tests (444 runs `--deny-warn`), 80/80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), fresh external single-import consumer verified across all 4 targets, and 0-import WasmGC (`405.1 KiB`, 1.73×–3.88× faster and 4.64× smaller than JS on Node v24 V8). See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
 
