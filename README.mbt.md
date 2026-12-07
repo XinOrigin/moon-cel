@@ -113,6 +113,29 @@ test "readme: redos-proof regex, chrono, strings, math, base64" {
 | `runtime/` | Kleene 3-valued evaluator, metered budgets, partial eval (`UnknownSet` + residual pruner), `strings`/`math`/`base64` |
 | `moon_cel` (root) | Ergonomic `Program` facade, AI Agent guardrail schemas/policies, JSON playground bridge & arena runner |
 
+## Measured Benchmarks & 3-Backend Footprint
+
+Measured on Apple M4 (`moon bench --release --target native`):
+
+| Benchmark | Mean Latency | Throughput |
+| :--- | ---: | ---: |
+| Full compile (`lex + parse + check + cost + fold`) | `31.21 µs` | ~32,000 ops/s |
+| AI Agent MCP tool-call guardrail eval | `12.00 µs` | ~83,300 ops/s |
+| K8s ValidatingAdmissionPolicy comprehension | `22.03 µs` | ~45,400 ops/s |
+| Partial eval + residual AST pruning | `21.64 µs` | ~46,200 ops/s |
+| Thompson NFA ReDoS match (`^(a+)+b$` on 30 `'a'`s + `'!'`) | `9.12 µs` | ~109,600 ops/s |
+| Kleene 3-valued comprehension error absorption | `2.43 µs` | ~411,500 ops/s |
+
+Browser 3-Backend Release Artifacts (`python3 scripts/build_web_demo.py`, verified `BIT_EXACT` across 5 workloads):
+
+| Backend | Artifact | Size | Host Imports |
+| :--- | :--- | ---: | ---: |
+| `wasm-gc` | `docs/moon_cel_arena_gc.wasm` | **274.7 KiB** | **0** |
+| `wasm` | `docs/moon_cel_arena_wasm.wasm` | **351.8 KiB** | **0** |
+| `js` | `docs/moon_cel_web.js` | **1,305.3 KiB** | — |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the live browser playground & 3-backend arena in [docs/index.html](docs/index.html).
+
 ## Run CLI, Examples, Benchmarks & Full Verification
 
 ```bash
