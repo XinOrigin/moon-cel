@@ -50,3 +50,13 @@ test "Duration parsing, formatting, arithmetic, and CEL accessors" {
   assert_true(@chrono.Duration::parse("") is Err(_))
   assert_true(@chrono.Duration::parse("10days") is Err(_))
 }
+
+///|
+test "chrono: large nanosecond duration and strict RFC 3339 suffix validation" {
+  let d = @chrono.Duration::parse("999999999999999ns").unwrap()
+  assert_eq(d.seconds, 999999L)
+  assert_eq(d.nanos, 999999999)
+  assert_true(@chrono.Timestamp::parse("2026-12-07T00:00:00 Z") is Err(_))
+  assert_true(@chrono.Timestamp::parse("2026-12-07T00:00:00UTC") is Err(_))
+  assert_true(@chrono.Timestamp::parse("2026-12-07T00:00:00+08:00") is Ok(_))
+}

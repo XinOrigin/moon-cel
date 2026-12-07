@@ -40,3 +40,59 @@ test "checker validates schemas, comprehensions, extensions, regex literals, and
   assert_eq(r4.cost.max_comprehension_depth, 2)
   assert_true(r4.cost.max_cost > 2500L)
 }
+
+///|
+test "checker: static equality mismatch and invalid conversion rejection" {
+  let env = @checker.TypeEnv::new()
+    .with_var("s", @ast.CelType::String)
+    .with_var("n", @ast.CelType::Int)
+  assert_true(!@checker.check(@parser.parse("s == n").unwrap(), env).is_ok())
+  assert_true(
+    !@checker.check(@parser.parse("int([1, 2])").unwrap(), env).is_ok(),
+  )
+  assert_true(!@checker.check(@parser.parse("bool(n)").unwrap(), env).is_ok())
+  assert_true(@checker.check(@parser.parse("n == 1u").unwrap(), env).is_ok())
+  assert_true(@checker.check(@parser.parse("n == 1.5").unwrap(), env).is_ok())
+}
+
+///|
+test "checker: filter preserves concrete list element type and optional typing" {
+  let env = @checker.TypeEnv::new()
+    .with_schema("Cfg", [("port", @ast.CelType::Int)])
+    .with_var("cfg", @ast.CelType::Object("Cfg"))
+  let c1 = @checker.check(
+    @parser.parse("[1, 2, 3].filter(x, x > 1)").unwrap(),
+    env,
+  )
+  assert_true(c1.is_ok())
+  assert_eq(c1.result_type, @ast.CelType::List(@ast.CelType::Int))
+  let c2 = @checker.check(
+    @parser.parse("cfg.?port.orValue(8080)").unwrap(),
+    env,
+  )
+  assert_true(c2.is_ok())
+  assert_eq(c2.result_type, @ast.CelType::Int)
+  let c3 = @checker.check(@parser.parse("cfg.?bad").unwrap(), env)
+  assert_true(!c3.is_ok())
+}
+
+///|
+test "checker: cel.bind infers body type with zero loop depth" {
+  let env = @checker.TypeEnv::new()
+  let c = @checker.check(
+    @parser.parse("cel.bind(x, 'hello', x.size() + 1)").unwrap(),
+    env,
+  )
+  assert_true(c.is_ok())
+  assert_eq(c.result_type, @ast.CelType::Int)
+  assert_eq(c.cost.max_comprehension_depth, 0)
+}
+
+///|
+test "checker: rejects unregistered object schema and non-string map select" {
+  let env = @checker.TypeEnv::new()
+    .with_var("u", @ast.CelType::Object("UnknownSchema"))
+    .with_var("m", @ast.CelType::Map(@ast.CelType::Int, @ast.CelType::String))
+  assert_true(!@checker.check(@parser.parse("u.x").unwrap(), env).is_ok())
+  assert_true(!@checker.check(@parser.parse("m.x").unwrap(), env).is_ok())
+}

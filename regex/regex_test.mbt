@@ -54,3 +54,22 @@ test "regex Thompson NFA resists catastrophic ReDoS and rejects unsafe patterns"
   assert_true(@regex.Regex::compile("(a)\\1") is Err(@regex.InvalidSyntax(_)))
   assert_true(@regex.Regex::compile("a{5000}") is Err(@regex.LimitExceeded(_)))
 }
+
+///|
+test "regex: empty-group repetition DoS bomb and nesting depth cap" {
+  assert_true(@regex.Regex::compile("(((?:){1000}){1000}){1000}") is Err(_))
+  let mut deep = "x"
+  for _ in 0..<140 {
+    deep = "(" + deep + ")"
+  }
+  assert_true(@regex.Regex::compile(deep) is Err(_))
+}
+
+///|
+test "regex: exact (?i) character class ranges without inversion or expansion" {
+  assert_eq(@regex.is_match("(?i)^[A-_]$", "b"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[A-_]$", "["), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[@-Z]$", "["), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[@-Z]$", "z"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[@-Z]$", "@"), Ok(true))
+}

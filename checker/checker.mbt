@@ -1638,11 +1638,20 @@ pub fn estimate_cost(
         max_cost: total_max,
         max_comprehension_depth: if bound == 0L {
           max_i32(
-            range_c.max_comprehension_depth,
+            max_i32(
+              range_c.max_comprehension_depth,
+              init_c.max_comprehension_depth,
+            ),
             res_c.max_comprehension_depth,
           )
         } else {
-          max_i32(range_c.max_comprehension_depth, inner_dep + 1)
+          max_i32(
+            max_i32(
+              range_c.max_comprehension_depth,
+              init_c.max_comprehension_depth,
+            ),
+            max_i32(res_c.max_comprehension_depth, inner_dep + 1),
+          )
         },
       }
     }
