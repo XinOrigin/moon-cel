@@ -242,7 +242,7 @@ fn CheckerState::check_expr(
         None =>
           if is_builtin_type_name(clean) {
             @ast.Type
-          } else if clean == "math" || clean == "base64" {
+          } else if clean == "math" || clean == "base64" || clean == "strings" {
             @ast.Object("__namespace__." + clean)
           } else if self.env.allow_undeclared_vars {
             @ast.Dyn
@@ -678,6 +678,14 @@ fn CheckerState::check_call(
         @ast.Ident("math") => return self.check_math_call(name, arg_types, span)
         @ast.Ident("base64") =>
           return self.check_base64_call(name, arg_types, span)
+        @ast.Ident("strings") if name == "quote" && arg_types.length() == 1 => {
+          if !is_assignable(arg_types[0], @ast.String) {
+            self.error(
+              "TYPE_NO_OVERLOAD", "strings.quote() expects string", span,
+            )
+          }
+          return @ast.String
+        }
         _ => ()
       }
       let rt = self.check_expr(recv)

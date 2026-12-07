@@ -1,0 +1,14 @@
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/double",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/chrono",
+  "XinOrigin/moon_cel/regex",
+}
+
+import {
+  "XinOrigin/moon_cel/parser",
+} for "test"

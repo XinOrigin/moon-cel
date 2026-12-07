@@ -1,0 +1,113 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel/runtime"
+
+import {
+  "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/chrono",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn base64_decode(StringView) -> Result[Bytes, RuntimeError]
+
+pub fn base64_encode(BytesView) -> String
+
+pub fn cel_compare(Value, Value) -> Result[Int32?, RuntimeError]
+
+pub fn cel_eq(Value, Value) -> Bool
+
+pub fn compare_i64_double(Int64, Double) -> Int32?
+
+pub fn compare_u64_double(UInt64, Double) -> Int32?
+
+pub fn eval(@ast.Expr, Activation, limits? : EvalLimits) -> Result[EvalReport, RuntimeError]
+
+pub fn eval_partial(@ast.Expr, Activation, limits? : EvalLimits) -> Result[EvalReport, RuntimeError]
+
+pub fn map_get(Array[(MapKey, Value)], MapKey) -> Value?
+
+pub fn map_set(Array[(MapKey, Value)], MapKey, Value) -> Unit
+
+pub fn merge_unknowns(Array[String], Array[String]) -> Array[String]
+
+// Errors
+
+// Types and methods
+pub struct Activation {
+  // private fields
+}
+pub fn Activation::new() -> Self
+pub fn Activation::with_function(Self, String, (Array[Value]) -> Result[Value, RuntimeError]) -> Self
+pub fn Activation::with_json_object(Self, String) -> Result[Self, RuntimeError]
+pub fn Activation::with_unknown(Self, String) -> Self
+pub fn Activation::with_var(Self, String, Value) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EvalLimits {
+  max_cost : Int64
+  max_depth : Int32
+}
+pub fn EvalLimits::default() -> Self
+
+#derive(@debug.Debug)
+pub(all) struct EvalReport {
+  value : Value
+  cost_used : Int64
+  steps : Int64
+  residual : @ast.Expr?
+}
+
+pub(all) struct HostFn((Array[Value]) -> Result[Value, RuntimeError])
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MapKey {
+  Bool(Bool)
+  Int(Int64)
+  Uint(UInt64)
+  String(String)
+}
+pub fn MapKey::cel_eq(Self, Self) -> Bool
+pub fn MapKey::to_value(Self) -> Value
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RuntimeError {
+  DivisionByZero(String)
+  IntOverflow(String)
+  NoSuchKey(String)
+  NoSuchField(String)
+  IndexOutOfBounds(String)
+  TypeMismatch(String)
+  NoSuchOverload(String)
+  UndeclaredIdent(String)
+  InvalidArgument(String)
+  CostLimitExceeded(String)
+  DepthLimitExceeded(String)
+}
+
+#derive(@debug.Debug)
+pub(all) enum Value {
+  Null
+  Bool(Bool)
+  Int(Int64)
+  Uint(UInt64)
+  Double(Double)
+  String(String)
+  Bytes(Bytes)
+  List(Array[Value])
+  Map(Array[(MapKey, Value)])
+  Timestamp(@chrono.Timestamp)
+  Duration(@chrono.Duration)
+  Type(@ast.CelType)
+  Unknown(Array[String])
+}
+pub fn Value::as_map_key(Self) -> Result[MapKey, RuntimeError]
+pub fn Value::cel_type(Self) -> @ast.CelType
+pub fn Value::display(Self) -> String
+pub fn Value::from_json(@json.Json) -> Self
+pub fn Value::to_json(Self) -> @json.Json
+pub impl Eq for Value
+
+// Type aliases
+
+// Traits
