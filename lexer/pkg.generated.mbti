@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel/lexer"
+
+import {
+  "XinOrigin/moon_cel/ast",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn tokenize(StringView) -> Result[Array[Token], @ast.Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Token {
+  kind : TokenKind
+  span : @ast.Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TokenKind {
+  Eof
+  Ident(String)
+  Int(Int64)
+  IntMinMagnitude
+  Uint(UInt64)
+  Double(Double)
+  String(String)
+  Bytes(Bytes)
+  True
+  False
+  Null
+  In
+  Plus
+  Minus
+  Star
+  Slash
+  Percent
+  Bang
+  Question
+  Colon
+  Dot
+  Comma
+  LParen
+  RParen
+  LBracket
+  RBracket
+  LBrace
+  RBrace
+  EqEq
+  BangEq
+  Lt
+  LtEq
+  Gt
+  GtEq
+  AndAnd
+  OrOr
+}
+
+// Type aliases
+
+// Traits
