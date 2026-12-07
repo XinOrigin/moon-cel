@@ -84,6 +84,7 @@ pub(all) enum Value {
   Timestamp(@chrono.Timestamp)
   Duration(@chrono.Duration)
   Type(@ast.CelType)
+  Optional(Value?)
   Unknown(Array[String])
 }
 
@@ -103,6 +104,8 @@ pub fn Value::cel_type(self : Value) -> @ast.CelType {
     Timestamp(_) => @ast.CelType::Timestamp
     Duration(_) => @ast.CelType::Duration
     Type(_) => @ast.CelType::Type
+    Optional(Some(v)) => @ast.CelType::Optional(v.cel_type())
+    Optional(None) => @ast.CelType::Optional(@ast.Dyn)
     Unknown(_) => @ast.CelType::Dyn
   }
 }
@@ -265,6 +268,8 @@ pub fn cel_eq(a : Value, b : Value) -> Bool {
     (Timestamp(x), Timestamp(y)) => x == y
     (Duration(x), Duration(y)) => x == y
     (Type(x), Type(y)) => x == y
+    (Optional(None), Optional(None)) => true
+    (Optional(Some(x)), Optional(Some(y))) => cel_eq(x, y)
     (List(xs), List(ys)) => {
       if xs.length() != ys.length() {
         return false
@@ -377,6 +382,8 @@ pub fn Value::display(self : Value) -> String {
     Timestamp(t) => t.format()
     Duration(d) => d.format()
     Type(t) => t.display()
+    Optional(Some(v)) => "optional.of(" + v.display() + ")"
+    Optional(None) => "optional.none()"
     Unknown(paths) => "Unknown(" + paths.join(", ") + ")"
   }
 }
@@ -437,6 +444,8 @@ pub fn Value::to_json(self : Value) -> Json {
     Timestamp(t) => Json::string(t.format())
     Duration(d) => Json::string(d.format())
     Type(t) => Json::string(t.display())
+    Optional(Some(v)) => v.to_json()
+    Optional(None) => Json::null()
     Unknown(paths) =>
       Json::object(Map([("$unknown", Json::array(paths.map(Json::string)))]))
   }

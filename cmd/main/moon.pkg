@@ -1,8 +1,5 @@
 import {
   "XinOrigin/moon_cel",
-  "XinOrigin/moon_cel/ast",
-  "XinOrigin/moon_cel/checker",
-  "XinOrigin/moon_cel/runtime",
 }
 
 pkgtype(kind: "executable")

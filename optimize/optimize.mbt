@@ -401,10 +401,22 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
         @ast.Select(self.opt(target), field, test_only),
         expr.span,
       )
+    @ast.SelectOpt(target, field) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.SelectOpt(self.opt(target), field),
+        expr.span,
+      )
     @ast.Index(target, idx) =>
       @ast.Expr::new(
         expr.id,
         @ast.Index(self.opt(target), self.opt(idx)),
+        expr.span,
+      )
+    @ast.IndexOpt(target, idx) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.IndexOpt(self.opt(target), self.opt(idx)),
         expr.span,
       )
     @ast.List(elems) =>

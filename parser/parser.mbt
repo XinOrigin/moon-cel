@@ -397,6 +397,44 @@ fn Parser::expand_macro(
         ),
       )
     }
+    (Some(recv), "bind") if recv.kind == @ast.Ident("cel") => {
+      if args.length() != 3 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "cel.bind() expects (ident, init_expr, body_expr)",
+            span,
+          ),
+        )
+      }
+      let var_name = match args[0].kind {
+        @ast.Ident(v) => v
+        _ =>
+          return Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "cel.bind() first argument must be an identifier",
+              args[0].span,
+            ),
+          )
+      }
+      // Official cel-spec expansion: 0-iteration comprehension binding `var_name = args[1]` over `args[2]`.
+      Ok(
+        Some(
+          self.mk(
+            @ast.Comprehension({
+              iter_var: "#unused",
+              iter_range: self.mk(@ast.List([]), span),
+              accu_var: var_name,
+              accu_init: args[1],
+              loop_condition: self.mk(@ast.Literal(@ast.Bool(false)), span),
+              loop_step: self.mk(@ast.Ident(var_name), span),
+              result: args[2],
+            }),
+            span,
+          ),
+        ),
+      )
+    }
     _ => Ok(None)
   }
 }
@@ -644,6 +682,12 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     match self.peek().kind {
       @lexer.Dot => {
         ignore(self.advance())
+        let is_opt = if self.peek().kind == @lexer.Question {
+          ignore(self.advance())
+          true
+        } else {
+          false
+        }
         let field_tok = self.peek()
         let field = match field_tok.kind {
           @lexer.Ident(name) => {
@@ -659,7 +703,10 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
               ),
             )
         }
-        if self.peek().kind == @lexer.LParen {
+        if is_opt {
+          let span = expr.span.merge(field_tok.span)
+          expr = self.mk(@ast.SelectOpt(expr, field), span)
+        } else if self.peek().kind == @lexer.LParen {
           ignore(self.advance())
           let args = match self.parse_expr_list(@lexer.RParen) {
             Ok(a) => a
@@ -682,6 +729,12 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
       }
       @lexer.LBracket => {
         ignore(self.advance())
+        let is_opt = if self.peek().kind == @lexer.Question {
+          ignore(self.advance())
+          true
+        } else {
+          false
+        }
         let idx = match self.parse_expr() {
           Ok(e) => e
           Err(e) => return Err(e)
@@ -690,7 +743,11 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
           Ok(t) => t
           Err(e) => return Err(e)
         }
-        expr = self.mk(@ast.Index(expr, idx), expr.span.merge(close.span))
+        if is_opt {
+          expr = self.mk(@ast.IndexOpt(expr, idx), expr.span.merge(close.span))
+        } else {
+          expr = self.mk(@ast.Index(expr, idx), expr.span.merge(close.span))
+        }
       }
       @lexer.LBrace =>
         match extract_qualified_name(expr) {

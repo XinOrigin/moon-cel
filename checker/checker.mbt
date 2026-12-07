@@ -130,6 +130,7 @@ fn is_assignable(actual : @ast.CelType, expected : @ast.CelType) -> Bool {
     (@ast.List(a), @ast.List(b)) => is_assignable(a, b)
     (@ast.Map(ak, av), @ast.Map(bk, bv)) =>
       is_assignable(ak, bk) && is_assignable(av, bv)
+    (@ast.Optional(a), @ast.Optional(b)) => is_assignable(a, b)
     _ => false
   }
 }
@@ -147,6 +148,9 @@ fn unify_types(a : @ast.CelType, b : @ast.CelType) -> @ast.CelType {
     (@ast.Map(ka, va), @ast.Map(@ast.Dyn, @ast.Dyn)) => @ast.Map(ka, va)
     (@ast.Map(ka, va), @ast.Map(kb, vb)) =>
       @ast.Map(unify_types(ka, kb), unify_types(va, vb))
+    (@ast.Optional(@ast.Dyn), @ast.Optional(b)) => @ast.Optional(b)
+    (@ast.Optional(a), @ast.Optional(@ast.Dyn)) => @ast.Optional(a)
+    (@ast.Optional(a), @ast.Optional(b)) => @ast.Optional(unify_types(a, b))
     _ => @ast.Dyn
   }
 }
@@ -243,7 +247,10 @@ fn CheckerState::check_expr(
         None =>
           if is_builtin_type_name(clean) {
             @ast.Type
-          } else if clean == "math" || clean == "base64" || clean == "strings" {
+          } else if clean == "math" ||
+            clean == "base64" ||
+            clean == "strings" ||
+            clean == "optional" {
             @ast.Object("__namespace__." + clean)
           } else if self.env.allow_undeclared_vars {
             @ast.Dyn
@@ -379,6 +386,50 @@ fn CheckerState::check_expr(
         }
       }
     }
+    @ast.SelectOpt(target, field) => {
+      let raw_tt = self.check_expr(target)
+      let tt = match raw_tt {
+        @ast.Optional(inner) => inner
+        other => other
+      }
+      match tt {
+        @ast.Object(schema_name) =>
+          match self.env.schemas.get(schema_name) {
+            Some(schema) =>
+              match schema.fields.get(field) {
+                Some(ft) => @ast.Optional(ft)
+                None => {
+                  self.error(
+                    "TYPE_UNKNOWN_FIELD",
+                    "type '\{schema_name}' has no field '\{field}'",
+                    expr.span,
+                  )
+                  @ast.Optional(@ast.Dyn)
+                }
+              }
+            None => @ast.Optional(@ast.Dyn)
+          }
+        @ast.Map(k_ty, val_ty) => {
+          if k_ty != @ast.String && k_ty != @ast.Dyn {
+            self.error(
+              "TYPE_MISMATCH",
+              "optional field selection requires string map keys, got map<\{k_ty.display()}, ...>",
+              expr.span,
+            )
+          }
+          @ast.Optional(val_ty)
+        }
+        @ast.Dyn => @ast.Optional(@ast.Dyn)
+        _ => {
+          self.error(
+            "TYPE_INVALID_SELECT",
+            "cannot optional-select field '\{field}' on type \{raw_tt.display()}",
+            expr.span,
+          )
+          @ast.Optional(@ast.Dyn)
+        }
+      }
+    }
     @ast.Index(target, idx) => {
       let tt = self.check_expr(target)
       let it = self.check_expr(idx)
@@ -413,6 +464,47 @@ fn CheckerState::check_expr(
             expr.span,
           )
           @ast.Dyn
+        }
+      }
+    }
+    @ast.IndexOpt(target, idx) => {
+      let raw_tt = self.check_expr(target)
+      let tt = match raw_tt {
+        @ast.Optional(inner) => inner
+        other => other
+      }
+      let it = self.check_expr(idx)
+      match tt {
+        @ast.List(elem) => {
+          if it != @ast.Int && it != @ast.Uint && it != @ast.Dyn {
+            self.error(
+              "TYPE_MISMATCH",
+              "optional list index must be int or uint, got \{it.display()}",
+              idx.span,
+            )
+          }
+          @ast.Optional(elem)
+        }
+        @ast.Map(k, v) => {
+          let cross_int_key = (it == @ast.Int && k == @ast.Uint) ||
+            (it == @ast.Uint && k == @ast.Int)
+          if !is_assignable(it, k) && !is_assignable(k, it) && !cross_int_key {
+            self.error(
+              "TYPE_MISMATCH",
+              "optional map key type mismatch: expected \{k.display()}, got \{it.display()}",
+              idx.span,
+            )
+          }
+          @ast.Optional(v)
+        }
+        @ast.Dyn => @ast.Optional(@ast.Dyn)
+        _ => {
+          self.error(
+            "TYPE_INVALID_INDEX",
+            "cannot optional-index into type \{raw_tt.display()}",
+            expr.span,
+          )
+          @ast.Optional(@ast.Dyn)
         }
       }
     }
@@ -582,7 +674,8 @@ fn CheckerState::check_binary(
         (lt == @ast.Null && rt is @ast.Object(_)) ||
         (rt == @ast.Null && lt is @ast.Object(_)) ||
         (lt is @ast.List(_) && rt is @ast.List(_)) ||
-        (lt is @ast.Map(_, _) && rt is @ast.Map(_, _))
+        (lt is @ast.Map(_, _) && rt is @ast.Map(_, _)) ||
+        (lt is @ast.Optional(_) && rt is @ast.Optional(_))
       if !ok_eq {
         self.error(
           "TYPE_MISMATCH",
@@ -743,6 +836,20 @@ fn CheckerState::check_call(
           }
           return @ast.String
         }
+        @ast.Ident("optional") =>
+          match name {
+            "of" | "ofNonZeroValue" if arg_types.length() == 1 =>
+              return @ast.Optional(arg_types[0])
+            "none" if arg_types.is_empty() => return @ast.Optional(@ast.Dyn)
+            _ => {
+              self.error(
+                "TYPE_UNKNOWN_FUNCTION",
+                "unknown optional function 'optional.\{name}'",
+                span,
+              )
+              return @ast.Optional(@ast.Dyn)
+            }
+          }
         _ => ()
       }
       let rt = self.check_expr(recv)
@@ -897,6 +1004,60 @@ fn CheckerState::check_call(
           }
           @ast.String
         }
+        // CEL optional extension methods
+        "hasValue" if arg_types.is_empty() => {
+          match rt {
+            @ast.Optional(_) | @ast.Dyn => ()
+            _ =>
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "hasValue() requires optional receiver, got \{rt.display()}",
+                span,
+              )
+          }
+          @ast.Bool
+        }
+        "value" if arg_types.is_empty() =>
+          match rt {
+            @ast.Optional(inner) => inner
+            @ast.Dyn => @ast.Dyn
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "value() requires optional receiver, got \{rt.display()}",
+                span,
+              )
+              @ast.Dyn
+            }
+          }
+        "or" if arg_types.length() == 1 =>
+          match (rt, arg_types[0]) {
+            (@ast.Optional(a), @ast.Optional(b)) =>
+              @ast.Optional(unify_types(a, b))
+            (@ast.Optional(a), @ast.Dyn) | (@ast.Dyn, @ast.Optional(a)) =>
+              @ast.Optional(a)
+            (@ast.Dyn, @ast.Dyn) => @ast.Optional(@ast.Dyn)
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD", "or() requires (optional<T>, optional<T>)", span,
+              )
+              @ast.Optional(@ast.Dyn)
+            }
+          }
+        "orValue" if arg_types.length() == 1 =>
+          match rt {
+            @ast.Optional(@ast.Dyn) => arg_types[0]
+            @ast.Optional(inner) => unify_types(inner, arg_types[0])
+            @ast.Dyn => arg_types[0]
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "orValue() requires optional receiver, got \{rt.display()}",
+                span,
+              )
+              arg_types[0]
+            }
+          }
         _ => {
           self.error(
             "TYPE_UNKNOWN_FUNCTION",
@@ -1347,7 +1508,7 @@ pub fn estimate_cost(
         ),
       }
     }
-    @ast.Select(target, _, _) => {
+    @ast.Select(target, _, _) | @ast.SelectOpt(target, _) => {
       let tc = estimate_cost(target, max_list_size~, max_string_size~)
       {
         min_cost: sat_add(tc.min_cost, 1L),
@@ -1355,7 +1516,7 @@ pub fn estimate_cost(
         max_comprehension_depth: tc.max_comprehension_depth,
       }
     }
-    @ast.Index(target, idx) => {
+    @ast.Index(target, idx) | @ast.IndexOpt(target, idx) => {
       let tc = estimate_cost(target, max_list_size~, max_string_size~)
       let ic = estimate_cost(idx, max_list_size~, max_string_size~)
       {
@@ -1475,10 +1636,14 @@ pub fn estimate_cost(
           res_c.min_cost,
         ),
         max_cost: total_max,
-        max_comprehension_depth: max_i32(
-          range_c.max_comprehension_depth,
-          inner_dep + 1,
-        ),
+        max_comprehension_depth: if bound == 0L {
+          max_i32(
+            range_c.max_comprehension_depth,
+            res_c.max_comprehension_depth,
+          )
+        } else {
+          max_i32(range_c.max_comprehension_depth, inner_dep + 1)
+        },
       }
     }
   }

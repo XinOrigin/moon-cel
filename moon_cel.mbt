@@ -5,7 +5,7 @@ pub fn library_version() -> String {
 }
 
 ///|
-/// Re-exported CEL AST & type system definitions.
+/// Re-exported CEL AST, type-checker, optimizer, and runtime types.
 pub type CelType = @ast.CelType
 
 ///|
@@ -80,13 +80,35 @@ pub fn CompileError::display(self : CompileError) -> String {
 }
 
 ///|
+/// Unified error returned by one-shot `eval_expr` and `eval_json` helpers.
+#derive(Eq, Debug)
+pub(all) enum CelError {
+  Compile(CompileError)
+  Runtime(@runtime.RuntimeError)
+}
+
+///|
+/// Formats a `CelError` into a human-readable message.
+pub fn CelError::display(self : CelError) -> String {
+  match self {
+    Compile(e) => e.display()
+    Runtime(e) => e.display()
+  }
+}
+
+///|
 /// A compiled, type-checked, cost-estimated, and optionally constant-folded CEL program.
 pub struct Program {
-  source : String
-  ast : @ast.Expr
-  checked : @checker.CheckedExpr
-  optimized_ast : @ast.Expr
-  opt_stats : @optimize.OptimizeStats
+  priv source : String
+  priv checked : @checker.CheckedExpr
+  priv optimized_ast : @ast.Expr
+  priv opt_stats : @optimize.OptimizeStats
+}
+
+///|
+/// Returns the original CEL source string used to compile this `Program`.
+pub fn Program::source(self : Program) -> String {
+  self.source
 }
 
 ///|
@@ -99,6 +121,12 @@ pub fn Program::result_type(self : Program) -> @ast.CelType {
 /// Returns the static Kubernetes-style min/max cost estimate of the compiled program.
 pub fn Program::cost_estimate(self : Program) -> @checker.CostEstimate {
   self.checked.cost
+}
+
+///|
+/// Returns the AST optimization statistics produced during compilation.
+pub fn Program::optimize_stats(self : Program) -> @optimize.OptimizeStats {
+  self.opt_stats
 }
 
 ///|
@@ -140,6 +168,177 @@ pub fn Program::eval_json(
     Err(e) => return Err(e)
   }
   self.eval(act, limits~)
+}
+
+///|
+/// Partially evaluates the compiled program against a JSON object context plus unknown attribute paths.
+pub fn Program::eval_json_partial(
+  self : Program,
+  json_context : String,
+  unknowns : Array[String],
+  limits~ : @runtime.EvalLimits = @runtime.EvalLimits::default(),
+) -> Result[@runtime.EvalReport, @runtime.RuntimeError] {
+  let mut act = if json_context.trim().is_empty() {
+    @runtime.Activation::new()
+  } else {
+    match @runtime.Activation::new().with_json_object(json_context) {
+      Ok(a) => a
+      Err(e) => return Err(e)
+    }
+  }
+  for u in unknowns {
+    let trimmed = u.trim().to_owned()
+    if !trimmed.is_empty() {
+      act = act.with_unknown(trimmed)
+    }
+  }
+  self.eval_partial(act, limits~)
+}
+
+// --- Self-contained root constructors (single-import ergonomics) ---
+
+///|
+/// Creates a strict `TypeEnv` (pass `allow_undeclared_vars=true` for dynamic JSON contexts).
+pub fn type_env(allow_undeclared_vars~ : Bool = false) -> @checker.TypeEnv {
+  @checker.TypeEnv::new(allow_undeclared_vars~)
+}
+
+///|
+/// Creates an empty runtime `Activation`.
+pub fn activation() -> @runtime.Activation {
+  @runtime.Activation::new()
+}
+
+///|
+/// Creates a runtime `Activation` populated from a top-level JSON object string.
+pub fn activation_from_json(
+  raw_json : String,
+) -> Result[@runtime.Activation, @runtime.RuntimeError] {
+  @runtime.Activation::new().with_json_object(raw_json)
+}
+
+///|
+/// Default runtime safety limits (`max_cost = 1_000_000`, `max_depth = 128`).
+pub fn default_limits() -> @runtime.EvalLimits {
+  @runtime.EvalLimits::default()
+}
+
+///|
+/// Creates custom runtime safety limits.
+pub fn eval_limits(max_cost : Int64, max_depth : Int32) -> @runtime.EvalLimits {
+  { max_cost, max_depth, }
+}
+
+///|
+/// Single-import `CelType` constructors for schema declarations.
+pub fn t_dyn() -> @ast.CelType {
+  @ast.CelType::Dyn
+}
+
+///|
+pub fn t_bool() -> @ast.CelType {
+  @ast.CelType::Bool
+}
+
+///|
+pub fn t_int() -> @ast.CelType {
+  @ast.CelType::Int
+}
+
+///|
+pub fn t_uint() -> @ast.CelType {
+  @ast.CelType::Uint
+}
+
+///|
+pub fn t_double() -> @ast.CelType {
+  @ast.CelType::Double
+}
+
+///|
+pub fn t_string() -> @ast.CelType {
+  @ast.CelType::String
+}
+
+///|
+pub fn t_bytes() -> @ast.CelType {
+  @ast.CelType::Bytes
+}
+
+///|
+pub fn t_timestamp() -> @ast.CelType {
+  @ast.CelType::Timestamp
+}
+
+///|
+pub fn t_duration() -> @ast.CelType {
+  @ast.CelType::Duration
+}
+
+///|
+pub fn t_list(elem : @ast.CelType) -> @ast.CelType {
+  @ast.CelType::List(elem)
+}
+
+///|
+pub fn t_map(k : @ast.CelType, v : @ast.CelType) -> @ast.CelType {
+  @ast.CelType::Map(k, v)
+}
+
+///|
+pub fn t_optional(inner : @ast.CelType) -> @ast.CelType {
+  @ast.CelType::Optional(inner)
+}
+
+///|
+pub fn t_object(name : String) -> @ast.CelType {
+  @ast.CelType::Object(name)
+}
+
+///|
+/// Single-import `Value` constructors for building typed activations without sub-package imports.
+pub fn val_null() -> @runtime.Value {
+  @runtime.Value::Null
+}
+
+///|
+pub fn val_bool(b : Bool) -> @runtime.Value {
+  @runtime.Value::Bool(b)
+}
+
+///|
+pub fn val_int(i : Int64) -> @runtime.Value {
+  @runtime.Value::Int(i)
+}
+
+///|
+pub fn val_uint(u : UInt64) -> @runtime.Value {
+  @runtime.Value::Uint(u)
+}
+
+///|
+pub fn val_double(d : Double) -> @runtime.Value {
+  @runtime.Value::Double(d)
+}
+
+///|
+pub fn val_string(s : String) -> @runtime.Value {
+  @runtime.Value::String(s)
+}
+
+///|
+pub fn val_bytes(b : Bytes) -> @runtime.Value {
+  @runtime.Value::Bytes(b)
+}
+
+///|
+pub fn val_list(xs : Array[@runtime.Value]) -> @runtime.Value {
+  @runtime.Value::List(xs)
+}
+
+///|
+pub fn val_optional(v : @runtime.Value?) -> @runtime.Value {
+  @runtime.Value::Optional(v)
 }
 
 ///|
@@ -191,7 +390,7 @@ pub fn compile(
   } else {
     (ast, { folded_nodes: 0, eliminated_branches: 0, })
   }
-  Ok({ source, ast, checked, optimized_ast, opt_stats, })
+  Ok({ source, checked, optimized_ast, opt_stats, })
 }
 
 ///|
@@ -200,14 +399,14 @@ pub fn eval_expr(
   source : String,
   activation~ : @runtime.Activation = @runtime.Activation::new(),
   limits~ : @runtime.EvalLimits = @runtime.EvalLimits::default(),
-) -> Result[@runtime.Value, String] {
+) -> Result[@runtime.Value, CelError] {
   let prog = match compile(source) {
     Ok(p) => p
-    Err(e) => return Err(e.display())
+    Err(e) => return Err(Compile(e))
   }
   match prog.eval(activation, limits~) {
     Ok(rep) => Ok(rep.value)
-    Err(e) => Err(Debug::to_repr(e).to_string())
+    Err(e) => Err(Runtime(e))
   }
 }
 
@@ -217,276 +416,16 @@ pub fn eval_json(
   source : String,
   json_context : String,
   limits~ : @runtime.EvalLimits = @runtime.EvalLimits::default(),
-) -> Result[@runtime.Value, String] {
+) -> Result[@runtime.Value, CelError] {
   let act = match @runtime.Activation::new().with_json_object(json_context) {
     Ok(a) => a
-    Err(e) => return Err(Debug::to_repr(e).to_string())
+    Err(e) => return Err(Runtime(e))
   }
   eval_expr(source, activation=act, limits~)
 }
 
 ///|
-/// Built-in typed schema & environment for AI Agent MCP Tool-Call Guardrail Policies.
-pub fn agent_guardrail_env() -> @checker.TypeEnv {
-  @checker.TypeEnv::new()
-  .with_schema("ToolCall", [
-    ("name", @ast.CelType::String),
-    ("category", @ast.CelType::String),
-    ("command", @ast.CelType::String),
-    ("target_host", @ast.CelType::String),
-    ("estimated_cost_usd", @ast.CelType::Double),
-    ("paths", @ast.CelType::List(@ast.CelType::String)),
-  ])
-  .with_schema("AgentContext", [
-    ("agent_id", @ast.CelType::String),
-    ("env", @ast.CelType::String),
-    ("trust_tier", @ast.CelType::Int),
-    ("human_approved", @ast.CelType::Bool),
-    ("allowed_tools", @ast.CelType::List(@ast.CelType::String)),
-    ("timestamp", @ast.CelType::String),
-  ])
-  .with_var("tool", @ast.CelType::Object("ToolCall"))
-  .with_var("agent", @ast.CelType::Object("AgentContext"))
-}
-
-///|
-/// Curated AI Agent MCP & Kubernetes guardrail policy bundle (`(id, title, cel_expression)`).
-pub fn sample_guardrail_policies() -> Array[(String, String, String)] {
-  [
-    (
-      "mcp-no-destructive-shell", "Block destructive shell commands unless human-approved",
-      "tool.category != 'shell' || (!tool.command.matches(r'(?i)(rm\\s+-rf|mkfs|dd\\s+if=|curl.*\\|\\s*sh)') && (agent.env != 'prod' || agent.human_approved))",
-    ),
-    (
-      "mcp-no-secret-exfil", "Prevent reading credential files or exfiltrating to unapproved hosts",
-      "tool.paths.all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.target_host == '' || tool.target_host.endsWith('.internal.corp') || tool.target_host == 'api.github.com')",
-    ),
-    (
-      "mcp-budget-and-allowlist", "Enforce tool allowlist, trust tier, and per-call USD spend cap",
-      "tool.name in agent.allowed_tools && (tool.estimated_cost_usd <= 2.50 || (agent.trust_tier >= 3 && agent.human_approved))",
-    ),
-    (
-      "mcp-business-hours-prod", "Require human approval for production mutations outside 08:00-20:00 UTC",
-      "agent.env != 'prod' || (timestamp(agent.timestamp).getHours() >= 8 && timestamp(agent.timestamp).getHours() < 20) || agent.human_approved",
-    ),
-  ]
-}
-
-///|
-/// JSON-in / JSON-out entry point for interactive playgrounds, CLI tools, and JS/Wasm bridges.
-/// Compiles (with static check + cost + optimization) and evaluates (partial if `unknowns_csv` non-empty).
-pub fn evaluate_playground_json(
-  expr_src : String,
-  context_json : String,
-  unknowns_csv : String,
-  max_cost : Int64,
-) -> String {
-  let env = @checker.TypeEnv::new(allow_undeclared_vars=true)
-  let prog = match compile(expr_src, env~) {
-    Ok(p) => p
-    Err(e) =>
-      return Json::object(
-        Map([("ok", Json::boolean(false)), ("error", Json::string(e.display()))]),
-      ).stringify()
-  }
-  let base_act = if context_json.trim().is_empty() {
-    @runtime.Activation::new()
-  } else {
-    match @runtime.Activation::new().with_json_object(context_json) {
-      Ok(a) => a
-      Err(e) =>
-        return Json::object(
-          Map([
-            ("ok", Json::boolean(false)),
-            ("static_type", Json::string(prog.result_type().display())),
-            ("min_cost", Json::number(prog.checked.cost.min_cost.to_double())),
-            ("max_cost", Json::number(prog.checked.cost.max_cost.to_double())),
-            ("optimized_expr", Json::string(prog.pretty_optimized())),
-            ("error", Json::string(Debug::to_repr(e).to_string())),
-          ]),
-        ).stringify()
-    }
-  }
-  let mut act = base_act
-  let mut has_unknowns = false
-  if !unknowns_csv.trim().is_empty() {
-    for raw_part in unknowns_csv.split(",") {
-      let trimmed = raw_part.trim().to_owned()
-      if !trimmed.is_empty() {
-        act = act.with_unknown(trimmed)
-        has_unknowns = true
-      }
-    }
-  }
-  let budget : @runtime.EvalLimits = {
-    max_cost: if max_cost > 0L {
-      max_cost
-    } else {
-      1_000_000L
-    },
-    max_depth: 128,
-  }
-  let eval_res = if has_unknowns {
-    prog.eval_partial(act, limits=budget)
-  } else {
-    prog.eval(act, limits=budget)
-  }
-  match eval_res {
-    Ok(rep) => {
-      let residual_str = match rep.residual {
-        Some(r) => r.pretty()
-        None => ""
-      }
-      Json::object(
-        Map([
-          ("ok", Json::boolean(true)),
-          ("static_type", Json::string(prog.result_type().display())),
-          ("min_cost", Json::number(prog.checked.cost.min_cost.to_double())),
-          ("max_cost", Json::number(prog.checked.cost.max_cost.to_double())),
-          (
-            "folded_nodes",
-            Json::number(prog.opt_stats.folded_nodes.to_double()),
-          ),
-          (
-            "eliminated_branches",
-            Json::number(prog.opt_stats.eliminated_branches.to_double()),
-          ),
-          ("optimized_expr", Json::string(prog.pretty_optimized())),
-          ("value_display", Json::string(rep.value.display())),
-          ("value_json", rep.value.to_json()),
-          ("cost_used", Json::number(rep.cost_used.to_double())),
-          ("steps", Json::number(rep.steps.to_double())),
-          ("residual", Json::string(residual_str)),
-          ("error", Json::string("")),
-        ]),
-      ).stringify()
-    }
-    Err(e) =>
-      Json::object(
-        Map([
-          ("ok", Json::boolean(false)),
-          ("static_type", Json::string(prog.result_type().display())),
-          ("min_cost", Json::number(prog.checked.cost.min_cost.to_double())),
-          ("max_cost", Json::number(prog.checked.cost.max_cost.to_double())),
-          (
-            "folded_nodes",
-            Json::number(prog.opt_stats.folded_nodes.to_double()),
-          ),
-          (
-            "eliminated_branches",
-            Json::number(prog.opt_stats.eliminated_branches.to_double()),
-          ),
-          ("optimized_expr", Json::string(prog.pretty_optimized())),
-          ("error", Json::string(Debug::to_repr(e).to_string())),
-        ]),
-      ).stringify()
-  }
-}
-
-///|
-fn mix64(acc : Int64, x : Int64) -> Int64 {
-  (acc ^ x) * 6364136223846793005L + 1442695040888963407L
-}
-
-///|
-/// Deterministic, zero-I/O CEL benchmark workload runner shared across `WasmGC`, `Wasm 1.0`,
-/// `JS`, and `Native` backends for bit-exact cross-backend performance verification.
-///
-/// Workload IDs:
-/// - `0`: Full compile pipeline (lex + parse + macros + static type-check + cost + constant fold)
-/// - `1`: AI Agent MCP tool-call guardrail evaluation (regex + allowlist + timestamp window)
-/// - `2`: Kubernetes ValidatingAdmissionPolicy comprehension (`all` + `exists` + `filter`/`map`)
-/// - `3`: Partial evaluation (`UnknownSet`) + Kleene absorption + residual AST pruning
-/// - `4`: Thompson NFA ReDoS-proof regex + `strings`/`math`/`base64` extensions
-pub fn arena_run_workload(workload_id : Int32, iters : Int32) -> Int64 {
-  let n = if iters <= 0 { 1 } else { iters }
-  let mut acc = 0x517cc1b727220a95L
-  match workload_id {
-    0 => {
-      let src = "agent.env == 'prod' && (1 + 2 * 3 == 7) && tool.paths.all(p, !p.matches(r'(?i)(\\.env|secret|id_rsa)')) && (tool.estimated_cost_usd <= 2.50 || agent.human_approved)"
-      let env = agent_guardrail_env()
-      for i in 0..<n {
-        match compile(src, env~) {
-          Ok(p) => {
-            acc = mix64(acc, p.checked.cost.max_cost)
-            acc = mix64(acc, p.opt_stats.folded_nodes.to_int64() + i.to_int64())
-          }
-          Err(_) => acc = mix64(acc, -1L)
-        }
-      }
-    }
-    1 => {
-      let src = "tool.name in agent.allowed_tools && !tool.command.matches(r'(?i)(rm\\s+-rf|curl.*\\|\\s*sh)') && timestamp(agent.timestamp).getHours() >= 8 && (tool.estimated_cost_usd <= 2.5 || agent.human_approved)"
-      let prog = compile(src, env=agent_guardrail_env()).unwrap()
-      let act = @runtime.Activation::new()
-        .with_json_object(
-          "{\"tool\":{\"name\":\"git_diff\",\"category\":\"vcs\",\"command\":\"git diff HEAD~1\",\"target_host\":\"api.github.com\",\"estimated_cost_usd\":0.15,\"paths\":[\"src/main.mbt\"]},\"agent\":{\"agent_id\":\"agt-7\",\"env\":\"prod\",\"trust_tier\":3,\"human_approved\":false,\"allowed_tools\":[\"read_file\",\"git_diff\",\"run_tests\"],\"timestamp\":\"2026-12-07T14:30:00Z\"}}",
-        )
-        .unwrap()
-      for i in 0..<n {
-        let rep = prog.eval(act).unwrap()
-        let bit = if rep.value == @runtime.Value::Bool(true) { 1L } else { 0L }
-        acc = mix64(acc, rep.cost_used + bit + i.to_int64())
-      }
-    }
-    2 => {
-      let src = "pod.containers.all(c, !c.privileged && c.image.startsWith('gcr.io/corp/') && c.cpu_millis <= 2000) && pod.containers.map(c, c.cpu_millis).filter(m, m >= 500).size() >= 2 && !pod.volumes.exists(v, v.type == 'hostPath')"
-      let prog = compile(src).unwrap()
-      let act = @runtime.Activation::new()
-        .with_json_object(
-          "{\"pod\":{\"containers\":[{\"name\":\"api\",\"privileged\":false,\"image\":\"gcr.io/corp/api:v2\",\"cpu_millis\":1000},{\"name\":\"worker\",\"privileged\":false,\"image\":\"gcr.io/corp/worker:v2\",\"cpu_millis\":1500},{\"name\":\"sidecar\",\"privileged\":false,\"image\":\"gcr.io/corp/envoy:v1\",\"cpu_millis\":250}],\"volumes\":[{\"name\":\"cfg\",\"type\":\"configMap\"},{\"name\":\"tmp\",\"type\":\"emptyDir\"}]}}",
-        )
-        .unwrap()
-      for i in 0..<n {
-        let rep = prog.eval(act).unwrap()
-        let bit = if rep.value == @runtime.Value::Bool(true) { 1L } else { 0L }
-        acc = mix64(acc, rep.steps + bit + i.to_int64())
-      }
-    }
-    3 => {
-      let src = "request.env == 'prod' && (user.role == 'admin' || (user.clearance >= 3 && device.trusted && user.mfa_verified))"
-      let prog = compile(src).unwrap()
-      let act = @runtime.Activation::new()
-        .with_json_object(
-          "{\"request\":{\"env\":\"prod\"},\"user\":{\"role\":\"sre\",\"clearance\":4},\"device\":{}}",
-        )
-        .unwrap()
-        .with_unknown("device.trusted")
-        .with_unknown("user.mfa_verified")
-      for i in 0..<n {
-        let rep = prog.eval_partial(act).unwrap()
-        let rlen = match rep.residual {
-          Some(r) => r.pretty().length().to_int64()
-          None => 0L
-        }
-        acc = mix64(acc, rlen + rep.cost_used + i.to_int64())
-      }
-    }
-    _ => {
-      let src = "!'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$') && string(base64.decode(base64.encode(b'moon-cel-wasm'))).upperAscii().split('-').join('_') == 'MOON_CEL_WASM' && math.greatest(10, 42, 7) == 42"
-      let prog = compile(src).unwrap()
-      let act = @runtime.Activation::new()
-      for i in 0..<n {
-        let rep = prog.eval(act).unwrap()
-        let bit = if rep.value == @runtime.Value::Bool(true) { 1L } else { 0L }
-        acc = mix64(acc, rep.cost_used + bit + i.to_int64())
-      }
-    }
-  }
-  acc
-}
-
-///|
-/// Ensure leaf dependencies are surfaced cleanly for diagnostic/inspection utilities.
-pub fn lexer_token_count(source : String) -> Result[Int32, @ast.Diagnostic] {
-  match @lexer.tokenize(source) {
-    Ok(toks) => Ok(toks.length())
-    Err(d) => Err(d)
-  }
-}
-
-///|
-/// Validates an RFC 3339 timestamp string via the pure-MoonBit `@chrono` engine.
+/// Parses an RFC 3339 timestamp string via the pure-MoonBit `@chrono` engine.
 pub fn parse_timestamp(
   raw : StringView,
 ) -> Result[@chrono.Timestamp, @chrono.ChronoError] {

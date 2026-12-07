@@ -70,6 +70,7 @@ pub(all) enum CelType {
   Type
   List(CelType)
   Map(CelType, CelType)
+  Optional(CelType)
   Object(String)
 }
 
@@ -90,6 +91,7 @@ pub fn CelType::display(self : CelType) -> String {
     Type => "type"
     List(elem) => "list<" + elem.display() + ">"
     Map(k, v) => "map<" + k.display() + ", " + v.display() + ">"
+    Optional(inner) => "optional<" + inner.display() + ">"
     Object(name) => name
   }
 }
@@ -207,7 +209,9 @@ pub(all) enum ExprKind {
   Binary(BinaryOp, Expr, Expr)
   Ternary(Expr, Expr, Expr)
   Select(Expr, String, Bool)
+  SelectOpt(Expr, String)
   Index(Expr, Expr)
+  IndexOpt(Expr, Expr)
   Call(Expr?, String, Array[Expr])
   List(Array[Expr])
   Map(Array[(Expr, Expr)])
@@ -298,7 +302,9 @@ pub fn Expr::pretty(self : Expr) -> String {
       } else {
         target.pretty() + "." + field
       }
+    SelectOpt(target, field) => target.pretty() + ".?" + field
     Index(target, idx) => target.pretty() + "[" + idx.pretty() + "]"
+    IndexOpt(target, idx) => target.pretty() + "[?" + idx.pretty() + "]"
     Call(recv_opt, name, args) => {
       let rendered_args = args.map(fn(a) { a.pretty() }).join(", ")
       match recv_opt {

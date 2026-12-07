@@ -170,7 +170,7 @@ fn strings_quote(s : String) -> String {
 fn expr_dotted_path(expr : @ast.Expr) -> String? {
   match expr.kind {
     @ast.Ident(name) => Some(strip_leading_dot(name))
-    @ast.Select(target, field, false) =>
+    @ast.Select(target, field, false) | @ast.SelectOpt(target, field) =>
       match expr_dotted_path(target) {
         Some(prefix) => Some(prefix + "." + field)
         None => None
@@ -490,6 +490,42 @@ fn EvalState::eval_expr_inner(
           )
       }
     }
+    @ast.SelectOpt(target, field) => {
+      if self.partial && !self.activation.unknowns.is_empty() {
+        match expr_dotted_path(target) {
+          Some(prefix) => {
+            let full_path = prefix + "." + field
+            if self.is_unknown_path(full_path) {
+              return Ok(Value::Unknown([full_path]))
+            }
+          }
+          None => ()
+        }
+      }
+      let tv = match self.eval_expr(target) {
+        Ok(v) => v
+        Err(e) => return Err(e)
+      }
+      let inner = match tv {
+        Value::Unknown(paths) => return Ok(Value::Unknown(paths))
+        Value::Optional(None) => return Ok(Value::Optional(None))
+        Value::Optional(Some(v)) => v
+        other => other
+      }
+      match inner {
+        Value::Map(entries) =>
+          match map_get(entries, MapKey::String(field)) {
+            Some(v) => Ok(Value::Optional(Some(v)))
+            None => Ok(Value::Optional(None))
+          }
+        _ =>
+          Err(
+            NoSuchField(
+              "cannot optional-select field '\{field}' on \{inner.cel_type().display()}",
+            ),
+          )
+      }
+    }
     @ast.Index(target, idx) => {
       let tv = match self.eval_expr(target) {
         Ok(v) => v
@@ -530,6 +566,58 @@ fn EvalState::eval_expr_inner(
           Err(
             NoSuchOverload(
               "cannot index \{tv.cel_type().display()} with \{iv.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    @ast.IndexOpt(target, idx) => {
+      let tv = match self.eval_expr(target) {
+        Ok(v) => v
+        Err(e) => return Err(e)
+      }
+      let iv = match self.eval_expr(idx) {
+        Ok(v) => v
+        Err(e) => return Err(e)
+      }
+      match (tv, iv) {
+        (Value::Unknown(a), Value::Unknown(b)) =>
+          return Ok(Value::Unknown(merge_unknowns(a, b)))
+        (Value::Unknown(a), _) => return Ok(Value::Unknown(a))
+        (_, Value::Unknown(b)) => return Ok(Value::Unknown(b))
+        (Value::Optional(None), _) => return Ok(Value::Optional(None))
+        _ => ()
+      }
+      let inner = match tv {
+        Value::Optional(Some(v)) => v
+        other => other
+      }
+      match (inner, iv) {
+        (Value::List(xs), Value::Int(i)) =>
+          if i < 0L || i >= xs.length().to_int64() {
+            Ok(Value::Optional(None))
+          } else {
+            Ok(Value::Optional(Some(xs[i.to_int()])))
+          }
+        (Value::List(xs), Value::Uint(u)) =>
+          if u >= xs.length().to_uint64() {
+            Ok(Value::Optional(None))
+          } else {
+            Ok(Value::Optional(Some(xs[u.to_int()])))
+          }
+        (Value::Map(entries), key_val) => {
+          let mk = match key_val.as_map_key() {
+            Ok(k) => k
+            Err(e) => return Err(e)
+          }
+          match map_get(entries, mk) {
+            Some(v) => Ok(Value::Optional(Some(v)))
+            None => Ok(Value::Optional(None))
+          }
+        }
+        _ =>
+          Err(
+            NoSuchOverload(
+              "cannot optional-index \{inner.cel_type().display()} with \{iv.cel_type().display()}",
             ),
           )
       }
@@ -1117,9 +1205,58 @@ fn EvalState::eval_call(
             Some(ps) => return Ok(Value::Unknown(ps))
             None =>
               return match vals[0] {
-                Value::String(s) => Ok(Value::String(strings_quote(s)))
+                Value::String(s) => {
+                  let extra = (s.length() / 10).to_int64()
+                  if extra > 0L {
+                    match self.charge(extra) {
+                      Ok(_) => ()
+                      Err(e) => return Err(e)
+                    }
+                  }
+                  Ok(Value::String(strings_quote(s)))
+                }
                 _ =>
                   Err(NoSuchOverload("strings.quote() expects string argument"))
+              }
+          }
+        }
+        @ast.Ident("optional") => {
+          let (vals, unk) = match self.eval_args(args) {
+            Ok(x) => x
+            Err(e) => return Err(e)
+          }
+          match unk {
+            Some(ps) => return Ok(Value::Unknown(ps))
+            None =>
+              return match name {
+                "of" if vals.length() == 1 => Ok(Value::Optional(Some(vals[0])))
+                "ofNonZeroValue" if vals.length() == 1 => {
+                  let is_zero = match vals[0] {
+                    Value::Null => true
+                    Value::Bool(false) => true
+                    Value::Int(0L) => true
+                    Value::Uint(0UL) => true
+                    Value::Double(d) => d == 0.0
+                    Value::String(s) => s.is_empty()
+                    Value::Bytes(b) => b.length() == 0
+                    Value::List(xs) => xs.is_empty()
+                    Value::Map(entries) => entries.is_empty()
+                    Value::Duration(d) => d.seconds == 0L && d.nanos == 0
+                    _ => false
+                  }
+                  if is_zero {
+                    Ok(Value::Optional(None))
+                  } else {
+                    Ok(Value::Optional(Some(vals[0])))
+                  }
+                }
+                "none" if vals.is_empty() => Ok(Value::Optional(None))
+                _ =>
+                  Err(
+                    NoSuchOverload(
+                      "unknown optional function 'optional.\{name}'",
+                    ),
+                  )
               }
           }
         }
@@ -1132,6 +1269,33 @@ fn EvalState::eval_call(
       let rv = match self.eval_expr(recv) {
         Ok(x) => x
         Err(e) => return Err(e)
+      }
+      // Lazy optional short-circuiting methods per Google CEL optional spec
+      match (rv, name) {
+        (Value::Optional(opt), "hasValue") if args.is_empty() =>
+          return Ok(Value::Bool(opt is Some(_)))
+        (Value::Optional(Some(v)), "value") if args.is_empty() => return Ok(v)
+        (Value::Optional(None), "value") if args.is_empty() =>
+          return Err(NoSuchKey("optional.none() has no value"))
+        (Value::Optional(Some(v)), "or") if args.length() == 1 =>
+          return Ok(Value::Optional(Some(v)))
+        (Value::Optional(None), "or") if args.length() == 1 =>
+          return match self.eval_expr(args[0]) {
+            Ok(Value::Optional(other)) => Ok(Value::Optional(other))
+            Ok(Value::Unknown(ps)) => Ok(Value::Unknown(ps))
+            Ok(other) =>
+              Err(
+                TypeMismatch(
+                  "optional.or() expects optional argument, got \{other.cel_type().display()}",
+                ),
+              )
+            Err(e) => Err(e)
+          }
+        (Value::Optional(Some(v)), "orValue") if args.length() == 1 =>
+          return Ok(v)
+        (Value::Optional(None), "orValue") if args.length() == 1 =>
+          return self.eval_expr(args[0])
+        _ => ()
       }
       let (vals, arg_unk) = match self.eval_args(args) {
         Ok(x) => x
@@ -1436,18 +1600,32 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
         @ast.Select(self.prune_from_memo(t), field, test_only),
         expr.span,
       )
+    @ast.SelectOpt(t, field) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.SelectOpt(self.prune_from_memo(t), field),
+        expr.span,
+      )
     @ast.Index(t, idx) =>
       @ast.Expr::new(
         expr.id,
         @ast.Index(self.prune_from_memo(t), self.prune_from_memo(idx)),
         expr.span,
       )
+    @ast.IndexOpt(t, idx) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.IndexOpt(self.prune_from_memo(t), self.prune_from_memo(idx)),
+        expr.span,
+      )
     @ast.Call(recv_opt, name, args) => {
       let pruned_recv = match recv_opt {
         Some(r) =>
           match r.kind {
-            @ast.Ident("math") | @ast.Ident("base64") | @ast.Ident("strings") =>
-              Some(r)
+            @ast.Ident("math")
+            | @ast.Ident("base64")
+            | @ast.Ident("strings")
+            | @ast.Ident("optional") => Some(r)
             _ => Some(self.prune_from_memo(r))
           }
         None => None
