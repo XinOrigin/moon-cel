@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "XinOrigin/moon_cel/optimize"
+
+import {
+  "XinOrigin/moon_cel/ast",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn optimize(@ast.Expr) -> OptimizedExpr
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct OptimizeStats {
+  folded_nodes : Int32
+  eliminated_branches : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OptimizedExpr {
+  expr : @ast.Expr
+  stats : OptimizeStats
+}
+
+// Type aliases
+
+// Traits
