@@ -6,17 +6,15 @@ All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
 ### Added
 - **Core AST & Frontend (`ast/`, `lexer/`, `parser/`)**:
-  - Complete `cel-spec` tokenizer supporting single/triple/raw/bytes strings, hex/octal/Unicode escapes, `Int64::MIN` magnitude handling, `#` comments, and CEL reserved-word rejection.
-  - Recursive-descent parser with `max_depth` protection and canonical expansion of all 6 standard CEL macros (`has`, `all`, `exists`, `exists_one`, 2/3-arg `map`, `filter`).
-- **Static Type Checker, Cost Estimator & AST Optimizer (`checker/`, `optimize/`)**:
-  - `TypeEnv` with typed `ObjectSchema` field checks, custom function overload resolution, compile-time regex syntax validation, cross-type `int`/`uint` map key compatibility, and Kubernetes-style static `CostEstimate` (`min_cost`, `max_cost`, `max_comprehension_depth`).
-  - Semantically sound constant folding (strictly preserving division-by-zero and integer overflow errors) + Kleene dead-branch elimination.
-- **Runtime Evaluator, Partial Evaluation & Extensions (`runtime/`, `regex/`, `chrono/`)**:
-  - Kleene 3-valued `&&` / `||` evaluator and `__not_strictly_false__` comprehension error absorption.
-  - Exact cross-type `Int64`/`UInt64`/`Double` comparison without 53-bit precision loss, checked 64-bit arithmetic, and non-absorbable runtime `EvalLimits` (`max_cost`, `max_depth`).
-  - Partial evaluation with `UnknownSet` attribute paths and `prune_residual` AST simplification.
-  - Pure-MoonBit ReDoS-proof linear-time Thompson NFA regex engine (`max_states = 4096`).
-  - Pure-MoonBit RFC 3339 `Timestamp` & Google Protobuf `Duration` engine (Hinnant Gregorian calendar, timezone offsets, full CEL date/time accessors).
-  - Standard `strings`, `math`, and strict RFC 4648 `base64` extensions.
-- **Root Facade, CLI, AI Agent Guardrail Example, Differential Oracle & 3-Backend Web Arena**:
-  - `Program` compilation pipeline, built-in `agent_guardrail_env()` & `sample_guardrail_policies()`, CLI showcase (`cmd/main`), AI Agent MCP + K8s guardrail example (`examples/agent_guardrail`), 6 `@bench.T` benchmarks, 4 executable `README.mbt.md` doc-tests, 49-vector Python differential oracle, 3-OS GitHub Actions CI, and 3-backend (`WasmGC` 274.7 KiB / `Wasm 1.0` 351.8 KiB / `JS` 1,305.3 KiB) interactive playground & performance arena.
+  - `cel-spec` tokenizer supporting single/triple/raw/bytes strings, hex/octal/Unicode escapes, `Int64::MIN` magnitude handling, `#` comments, and CEL reserved-word rejection.
+  - Depth-guarded recursive-descent parser expanding all 6 standard macros (`has`, `all`, `exists`, `exists_one`, 2/3-arg `map`, `filter`), **`cel.bind`** local bindings, and **`optional`** syntax (`.?`, `[?]`).
+- **Static Type Checker, Cost Estimator & Sound Optimizer (`checker/`, `optimize/`)**:
+  - `TypeEnv` with `ObjectSchema` field checks, custom host function overloads, strict equality/conversion argument typing, `Optional<T>`, compile-time regex validation, and Kubernetes-style static `CostEstimate`.
+  - Error-preserving constant folding and type-safe Kleene dead-branch elimination.
+- **Runtime Evaluator, $O(N)$ Partial Evaluation & Extensions (`runtime/`, `regex/`, `chrono/`)**:
+  - Kleene 3-valued `&&`/`||` and `__not_strictly_false__` comprehension error absorption with strict operand type checks and non-absorbable `EvalLimits` (`max_cost`, `max_depth`).
+  - Exact 64-bit `Int64`/`UInt64`/`Double` comparisons, checked 64-bit arithmetic, compiled NFA regex cache, and single-pass $O(N)$ memoized `prune_from_memo` residual AST pruner (supporting `cel.bind` & `Map` literals).
+  - ReDoS-proof Thompson NFA regex engine (with nesting depth cap, compile-step cap, and exact `(?i)` class-range semantics), strict RFC 3339 `Timestamp`/`Duration` engine, `strings`, `math`, strict RFC 4648 `base64`, and `optional` (`optional.of`, `optional.ofNonZeroValue`, `optional.none`, `.hasValue()`, `.value()`, lazy `.or()`, lazy `.orValue()`).
+- **Clean Single-Import Root API, Zero-Import WasmGC SDK & Verification**:
+  - Clean single-import `XinOrigin/moon_cel` API (unified `CelError`, `RuntimeError::display()`, ergonomic constructors, zero demo glue in `pkg.generated.mbti`).
+  - 104 cross-target tests (`wasm`, `wasm-gc`, `js`, `native` = 416 test runs, `--deny-warn`), 68-vector Python differential oracle (incl. residual re-evaluation equivalence & multi-byte UTF-8/Emoji), 3-OS CI, standalone zero-dependency `npm/` WasmGC SDK (`315.9 KiB`, `0 host imports`, pre-compiled handle cache), and interactive browser Playground with Live JS RegExp vs Thompson NFA ReDoS Duel & 3-Backend Arena.

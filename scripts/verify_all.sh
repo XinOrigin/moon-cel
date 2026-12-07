@@ -42,11 +42,16 @@ moon run examples/agent_guardrail --target js
 echo "=== Independent Python Differential Oracle ==="
 python3 scripts/verify_oracle.py
 
+if [ -f npm/test.mjs ] && [ -f npm/moon_cel_gc.wasm ]; then
+  echo "=== Standalone Zero-Dep npm WasmGC SDK Test ==="
+  node npm/test.mjs
+fi
+
 echo "=== Package Archive Hygiene (moon package --list) ==="
 trap 'rm -f pkg-list.txt' EXIT
 moon package --list >pkg-list.txt 2>&1
 cat pkg-list.txt
-if grep -E '^(scripts/|_build/|target/|\.github/|docs/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|SUBMISSION_CHECKLIST\.md|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
+if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|SUBMISSION_CHECKLIST\.md|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
   echo "ERROR: non-package files leaked into moon package"
   exit 1
 fi
