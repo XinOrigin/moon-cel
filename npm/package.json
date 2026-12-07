@@ -1,7 +1,7 @@
 {
   "name": "@xinorigin/moon-cel",
-  "version": "0.1.0",
-  "description": "Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to 0-import WasmGC (~316 KiB) with pre-compiled handles, cel.bind, optional (?.), Kleene 3-valued logic, partial evaluation, and ReDoS-proof Thompson NFA regex.",
+  "version": "0.2.0",
+  "description": "Zero-dependency Google CEL (Common Expression Language) engine (99.8% google/cel-spec v0.26.0 conformance across 22 core & extension suites) compiled from pure MoonBit to 0-import WasmGC (~397 KiB) with pre-compiled handles, cel.bind, full optionals, sets, lists, macros2, string.format, IANA DST, partial evaluation, and ReDoS-proof Thompson NFA regex.",
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",

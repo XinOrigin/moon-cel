@@ -1,0 +1,470 @@
+///|
+fn is_comparable_value(v : Value) -> Bool {
+  match v {
+    Bool(_)
+    | Int(_)
+    | Uint(_)
+    | Double(_)
+    | String(_)
+    | Bytes(_)
+    | Timestamp(_)
+    | Duration(_) => true
+    _ => false
+  }
+}
+
+///|
+fn validate_sortable_keys(keys : Array[Value]) -> Result[Unit, RuntimeError] {
+  if keys.is_empty() {
+    return Ok(())
+  }
+  for k in keys {
+    if !is_comparable_value(k) {
+      return Err(
+        InvalidArgument(
+          "cannot sort incomparable element of type \{k.cel_type().display()}",
+        ),
+      )
+    }
+    match k {
+      Double(d) if d != d =>
+        return Err(InvalidArgument("cannot sort NaN values"))
+      _ => ()
+    }
+  }
+  let first = keys[0]
+  for i in 1..<keys.length() {
+    match cel_compare(first, keys[i]) {
+      Ok(Some(_)) => ()
+      Ok(None) => return Err(InvalidArgument("cannot sort unordered values"))
+      Err(_) =>
+        return Err(
+          InvalidArgument(
+            "cannot sort list with mixed element types: \{first.cel_type().display()} and \{keys[i].cel_type().display()}",
+          ),
+        )
+    }
+  }
+  Ok(())
+}
+
+///|
+fn merge_sort_pairs(pairs : Array[(Value, Value)]) -> Array[(Value, Value)] {
+  let n = pairs.length()
+  if n <= 1 {
+    return pairs
+  }
+  let mid = n / 2
+  let left : Array[(Value, Value)] = Array(capacity=mid)
+  let right : Array[(Value, Value)] = Array(capacity=n - mid)
+  for i in 0..<mid {
+    left.push(pairs[i])
+  }
+  for i in mid..<n {
+    right.push(pairs[i])
+  }
+  let sl = merge_sort_pairs(left)
+  let sr = merge_sort_pairs(right)
+  let out : Array[(Value, Value)] = Array(capacity=n)
+  let mut li = 0
+  let mut ri = 0
+  while li < sl.length() && ri < sr.length() {
+    let cmp = match cel_compare(sl[li].0, sr[ri].0) {
+      Ok(Some(c)) => c
+      _ => 0
+    }
+    if cmp <= 0 {
+      out.push(sl[li])
+      li = li + 1
+    } else {
+      out.push(sr[ri])
+      ri = ri + 1
+    }
+  }
+  while li < sl.length() {
+    out.push(sl[li])
+    li = li + 1
+  }
+  while ri < sr.length() {
+    out.push(sr[ri])
+    ri = ri + 1
+  }
+  out
+}
+
+///|
+fn eval_list_sort(xs : Array[Value]) -> Result[Value, RuntimeError] {
+  match validate_sortable_keys(xs) {
+    Ok(_) => ()
+    Err(e) => return Err(e)
+  }
+  let pairs = xs.map(fn(x) { (x, x) })
+  let sorted = merge_sort_pairs(pairs)
+  Ok(List(sorted.map(fn(p) { p.1 })))
+}
+
+///|
+fn eval_list_sort_pairs(
+  pairs : Array[(Value, Value)],
+) -> Result[Value, RuntimeError] {
+  let keys = pairs.map(fn(p) { p.0 })
+  match validate_sortable_keys(keys) {
+    Ok(_) => ()
+    Err(e) => return Err(e)
+  }
+  let sorted = merge_sort_pairs(pairs)
+  Ok(List(sorted.map(fn(p) { p.1 })))
+}
+
+///|
+fn list_contains_cel(hay : Array[Value], needle : Value) -> Bool {
+  for x in hay {
+    if cel_eq(x, needle) {
+      return true
+    }
+  }
+  false
+}
+
+///|
+fn eval_sets_ext(
+  name : String,
+  args : Array[Value],
+) -> Result[Value, RuntimeError] {
+  if args.length() != 2 {
+    return Err(NoSuchOverload("sets.\{name}() expects 2 list arguments"))
+  }
+  match (args[0], args[1]) {
+    (List(a), List(b)) =>
+      match name {
+        "contains" => {
+          for x in b {
+            if !list_contains_cel(a, x) {
+              return Ok(Bool(false))
+            }
+          }
+          Ok(Bool(true))
+        }
+        "equivalent" => {
+          for x in b {
+            if !list_contains_cel(a, x) {
+              return Ok(Bool(false))
+            }
+          }
+          for x in a {
+            if !list_contains_cel(b, x) {
+              return Ok(Bool(false))
+            }
+          }
+          Ok(Bool(true))
+        }
+        "intersects" => {
+          for x in a {
+            if list_contains_cel(b, x) {
+              return Ok(Bool(true))
+            }
+          }
+          Ok(Bool(false))
+        }
+        _ => Err(NoSuchOverload("unknown sets function 'sets.\{name}'"))
+      }
+    _ => Err(NoSuchOverload("sets.\{name}() expects (list, list)"))
+  }
+}
+
+///|
+fn well_known_type_ident(full_name : String) -> @ast.CelType? {
+  match strip_leading_dot(full_name) {
+    "google.protobuf.Timestamp" => Some(@ast.CelType::Timestamp)
+    "google.protobuf.Duration" => Some(@ast.CelType::Duration)
+    "google.protobuf.BoolValue" => Some(@ast.CelType::Bool)
+    "google.protobuf.Int32Value" | "google.protobuf.Int64Value" =>
+      Some(@ast.CelType::Int)
+    "google.protobuf.UInt32Value" | "google.protobuf.UInt64Value" =>
+      Some(@ast.CelType::Uint)
+    "google.protobuf.FloatValue" | "google.protobuf.DoubleValue" =>
+      Some(@ast.CelType::Double)
+    "google.protobuf.StringValue" => Some(@ast.CelType::String)
+    "google.protobuf.BytesValue" => Some(@ast.CelType::Bytes)
+    "google.protobuf.Value" => Some(@ast.CelType::Dyn)
+    "google.protobuf.ListValue" => Some(@ast.CelType::List(@ast.Dyn))
+    "google.protobuf.Struct" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
+    "google.protobuf.NullValue" => Some(@ast.CelType::Null)
+    _ => None
+  }
+}
+
+///|
+fn find_struct_field(fields : Array[(String, Value)], name : String) -> Value? {
+  let mut found : Value? = None
+  for pair in fields {
+    if pair.0 == name {
+      found = Some(pair.1)
+    }
+  }
+  found
+}
+
+///|
+fn eval_well_known_struct(
+  raw_type_name : String,
+  fields : Array[(String, Value)],
+) -> Result[Value?, RuntimeError] {
+  let type_name = strip_leading_dot(raw_type_name)
+  match type_name {
+    "google.protobuf.BoolValue" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Bool(false)))
+        Some(Value::Bool(b)) => Ok(Some(Value::Bool(b)))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "BoolValue.value expects bool, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.Int32Value" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Int(0L)))
+        Some(Value::Int(i)) =>
+          if i < -2147483648L || i > 2147483647L {
+            Err(IntOverflow("Int32Value out of 32-bit signed range"))
+          } else {
+            Ok(Some(Value::Int(i)))
+          }
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "Int32Value.value expects int, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.Int64Value" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Int(0L)))
+        Some(Value::Int(i)) => Ok(Some(Value::Int(i)))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "Int64Value.value expects int, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.UInt32Value" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Uint(0UL)))
+        Some(Value::Uint(u)) =>
+          if u > 4294967295UL {
+            Err(IntOverflow("UInt32Value out of 32-bit unsigned range"))
+          } else {
+            Ok(Some(Value::Uint(u)))
+          }
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "UInt32Value.value expects uint, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.UInt64Value" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Uint(0UL)))
+        Some(Value::Uint(u)) => Ok(Some(Value::Uint(u)))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "UInt64Value.value expects uint, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.FloatValue" | "google.protobuf.DoubleValue" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Double(0.0)))
+        Some(Value::Double(d)) => Ok(Some(Value::Double(d)))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "\{type_name}.value expects double, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.StringValue" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::String("")))
+        Some(Value::String(s)) => Ok(Some(Value::String(s)))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "StringValue.value expects string, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.BytesValue" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Bytes(b"")))
+        Some(Value::Bytes(b)) => Ok(Some(Value::Bytes(b)))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "BytesValue.value expects bytes, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.Value" => {
+      if fields.is_empty() {
+        return Ok(Some(Value::Null))
+      }
+      let p = fields[fields.length() - 1]
+      match p.0 {
+        "null_value" => Ok(Some(Value::Null))
+        "number_value" =>
+          match p.1 {
+            Value::Double(d) => Ok(Some(Value::Double(d)))
+            Value::Int(i) => Ok(Some(Value::Double(i.to_double())))
+            _ => Err(TypeMismatch("Value.number_value expects double"))
+          }
+        "string_value" =>
+          match p.1 {
+            Value::String(s) => Ok(Some(Value::String(s)))
+            _ => Err(TypeMismatch("Value.string_value expects string"))
+          }
+        "bool_value" =>
+          match p.1 {
+            Value::Bool(b) => Ok(Some(Value::Bool(b)))
+            _ => Err(TypeMismatch("Value.bool_value expects bool"))
+          }
+        "struct_value" =>
+          match p.1 {
+            Value::Map(m) => Ok(Some(Value::Map(m)))
+            _ => Err(TypeMismatch("Value.struct_value expects map"))
+          }
+        "list_value" =>
+          match p.1 {
+            Value::List(xs) => Ok(Some(Value::List(xs)))
+            _ => Err(TypeMismatch("Value.list_value expects list"))
+          }
+        other => Err(NoSuchField("unknown field '\{other}' on \{type_name}"))
+      }
+    }
+    "google.protobuf.ListValue" =>
+      match find_struct_field(fields, "values") {
+        None => Ok(Some(Value::List([])))
+        Some(Value::List(xs)) => Ok(Some(Value::List(xs)))
+        Some(_) => Err(TypeMismatch("ListValue.values expects list"))
+      }
+    "google.protobuf.Struct" =>
+      match find_struct_field(fields, "fields") {
+        None => Ok(Some(Value::Map([])))
+        Some(Value::Map(m)) => Ok(Some(Value::Map(m)))
+        Some(_) => Err(TypeMismatch("Struct.fields expects map"))
+      }
+    "google.protobuf.Empty" => Ok(Some(Value::Map([])))
+    "google.protobuf.Timestamp" => {
+      let mut secs = 0L
+      let mut nanos = 0
+      for p in fields {
+        match p.0 {
+          "seconds" =>
+            match p.1 {
+              Value::Int(i) => secs = i
+              _ => return Err(TypeMismatch("Timestamp.seconds expects int"))
+            }
+          "nanos" =>
+            match p.1 {
+              Value::Int(i) =>
+                if i < -2147483648L || i > 2147483647L {
+                  return Err(IntOverflow("Timestamp.nanos out of int32 range"))
+                } else {
+                  nanos = i.to_int()
+                }
+              _ => return Err(TypeMismatch("Timestamp.nanos expects int"))
+            }
+          other =>
+            return Err(NoSuchField("unknown field '\{other}' on \{type_name}"))
+        }
+      }
+      match @chrono.Timestamp::new_strict(secs, nanos) {
+        Ok(ts) => Ok(Some(Value::Timestamp(ts)))
+        Err(e) => Err(IntOverflow(Debug::to_repr(e).to_string()))
+      }
+    }
+    "google.protobuf.Duration" => {
+      let mut secs = 0L
+      let mut nanos = 0
+      for p in fields {
+        match p.0 {
+          "seconds" =>
+            match p.1 {
+              Value::Int(i) => secs = i
+              _ => return Err(TypeMismatch("Duration.seconds expects int"))
+            }
+          "nanos" =>
+            match p.1 {
+              Value::Int(i) =>
+                if i < -2147483648L || i > 2147483647L {
+                  return Err(IntOverflow("Duration.nanos out of int32 range"))
+                } else {
+                  nanos = i.to_int()
+                }
+              _ => return Err(TypeMismatch("Duration.nanos expects int"))
+            }
+          other =>
+            return Err(NoSuchField("unknown field '\{other}' on \{type_name}"))
+        }
+      }
+      match @chrono.Duration::new_strict(secs, nanos) {
+        Ok(d) => Ok(Some(Value::Duration(d)))
+        Err(e) => Err(IntOverflow(Debug::to_repr(e).to_string()))
+      }
+    }
+    _ => Ok(None)
+  }
+}

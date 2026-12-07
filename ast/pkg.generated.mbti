@@ -52,6 +52,18 @@ pub fn CelType::is_map_key(Self) -> Bool
 pub fn CelType::is_numeric(Self) -> Bool
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Comprehension2Expr {
+  iter_var : String
+  iter_var2 : String
+  iter_range : Expr
+  accu_var : String
+  accu_init : Expr
+  loop_condition : Expr
+  loop_step : Expr
+  result : Expr
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct ComprehensionExpr {
   iter_var : String
   iter_range : Expr
@@ -93,9 +105,13 @@ pub(all) enum ExprKind {
   IndexOpt(Expr, Expr)
   Call(Expr?, String, Array[Expr])
   List(Array[Expr])
+  OptList(Array[(Bool, Expr)])
   Map(Array[(Expr, Expr)])
+  OptMap(Array[(Bool, Expr, Expr)])
   Struct(String, Array[(String, Expr)])
+  OptStruct(String, Array[(Bool, String, Expr)])
   Comprehension(ComprehensionExpr)
+  Comprehension2(Comprehension2Expr)
 }
 
 #derive(Eq, @debug.Debug)

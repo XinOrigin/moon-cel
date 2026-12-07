@@ -4,6 +4,7 @@
 pub(all) enum TokenKind {
   Eof
   Ident(String)
+  EscapedIdent(String)
   Int(Int64)
   IntMinMagnitude // 9223372036854775808 (valid only immediately after unary '-')
   Uint(UInt64)
@@ -613,6 +614,57 @@ pub fn tokenize(src : StringView) -> Result[Array[Token], @ast.Diagnostic] {
           span: @ast.Span::new(start_pos, start_pos, start_line, start_col),
         })
         return Ok(tokens)
+      }
+      Some(96) => {
+        // Backtick-escaped identifier per CEL CEP-348: `[a-zA-Z0-9_.\-/]+`
+        ignore(lex.advance())
+        let sb = StringBuilder()
+        let mut closed = false
+        while true {
+          match lex.peek() {
+            None => break
+            Some(96) => {
+              ignore(lex.advance())
+              closed = true
+              break
+            }
+            Some(ch_c) => {
+              let valid = (ch_c >= 65 && ch_c <= 90) ||
+                (ch_c >= 97 && ch_c <= 122) ||
+                (ch_c >= 48 && ch_c <= 57) ||
+                ch_c == 95 ||
+                ch_c == 46 ||
+                ch_c == 45 ||
+                ch_c == 47
+              if !valid {
+                return Err(
+                  @ast.Diagnostic::new(
+                    "LEX_INVALID_ESCAPED_IDENT",
+                    "illegal character inside backtick-escaped identifier",
+                    @ast.Span::new(
+                      start_pos,
+                      lex.pos + 1,
+                      start_line,
+                      start_col,
+                    ),
+                  ),
+                )
+              }
+              sb.write_char(lex.advance().unwrap())
+            }
+          }
+        }
+        let span = @ast.Span::new(start_pos, lex.pos, start_line, start_col)
+        let name = sb.to_string()
+        if !closed || name.is_empty() {
+          return Err(
+            @ast.Diagnostic::new(
+              "LEX_INVALID_ESCAPED_IDENT", "unterminated or empty backtick-escaped identifier",
+              span,
+            ),
+          )
+        }
+        tokens.push({ kind: EscapedIdent(name), span, })
       }
       Some(34) | Some(39) =>
         match

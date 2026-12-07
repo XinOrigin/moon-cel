@@ -14,6 +14,8 @@ pub let min_timestamp_seconds : Int64
 
 pub fn parse_timezone_offset(StringView) -> Result[Int64, ChronoError]
 
+pub fn resolve_timezone_offset(StringView, Int64) -> Result[Int64, ChronoError]
+
 // Errors
 
 // Types and methods
@@ -39,6 +41,7 @@ pub fn Duration::get_minutes(Self) -> Int64
 pub fn Duration::get_seconds(Self) -> Int64
 pub fn Duration::neg(Self) -> Result[Self, ChronoError]
 pub fn Duration::new(Int64, Int32) -> Result[Self, ChronoError]
+pub fn Duration::new_strict(Int64, Int32) -> Result[Self, ChronoError]
 pub fn Duration::parse(StringView) -> Result[Self, ChronoError]
 pub fn Duration::sub(Self, Self) -> Result[Self, ChronoError]
 
@@ -61,6 +64,7 @@ pub fn Timestamp::get_minutes(Self, tz? : StringView) -> Result[Int64, ChronoErr
 pub fn Timestamp::get_month(Self, tz? : StringView) -> Result[Int64, ChronoError]
 pub fn Timestamp::get_seconds(Self, tz? : StringView) -> Result[Int64, ChronoError]
 pub fn Timestamp::new(Int64, Int32) -> Result[Self, ChronoError]
+pub fn Timestamp::new_strict(Int64, Int32) -> Result[Self, ChronoError]
 pub fn Timestamp::parse(StringView) -> Result[Self, ChronoError]
 pub fn Timestamp::sub_duration(Self, Duration) -> Result[Self, ChronoError]
 pub fn Timestamp::sub_timestamp(Self, Self) -> Result[Duration, ChronoError]

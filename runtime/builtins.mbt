@@ -184,7 +184,7 @@ pub fn base64_decode(raw : StringView) -> Result[Bytes, RuntimeError] {
     end = end - 1
     pad = pad + 1
   }
-  if s.length() % 4 != 0 || pad > 2 || end % 4 == 1 {
+  if (pad > 0 && s.length() % 4 != 0) || pad > 2 || end % 4 == 1 {
     return Err(InvalidArgument("invalid base64 length or padding"))
   }
   let out = @buffer.Buffer(capacity=end * 3 / 4 + 1)
@@ -250,6 +250,36 @@ fn unicode_codepoint_len(s : String) -> Int64 {
     n = n + 1L
   }
   n
+}
+
+///|
+fn is_cel_whitespace(ch : Char) -> Bool {
+  let c = ch.to_int()
+  c == 0x20 ||
+  (c >= 0x09 && c <= 0x0D) ||
+  c == 0x85 ||
+  c == 0xA0 ||
+  c == 0x1680 ||
+  (c >= 0x2000 && c <= 0x200A) ||
+  c == 0x2028 ||
+  c == 0x2029 ||
+  c == 0x202F ||
+  c == 0x205F ||
+  c == 0x3000
+}
+
+///|
+fn cel_trim_str(s : String) -> String {
+  let cs = string_to_chars(s)
+  let mut start = 0
+  let mut end = cs.length()
+  while start < end && is_cel_whitespace(cs[start]) {
+    start = start + 1
+  }
+  while end > start && is_cel_whitespace(cs[end - 1]) {
+    end = end - 1
+  }
+  chars_to_string(cs, start, end)
 }
 
 ///|
@@ -362,7 +392,7 @@ fn eval_convert_int(v : Value) -> Result[Value, RuntimeError] {
         Ok(Int(u.reinterpret_as_int64()))
       }
     Double(d) =>
-      if d != d || d < -9223372036854775808.0 || d >= 9223372036854775808.0 {
+      if d != d || d <= -9223372036854775808.0 || d >= 9223372036854775808.0 {
         Err(IntOverflow("double out of int64 range"))
       } else {
         Ok(Int(@double.trunc(d).to_int64()))
@@ -547,7 +577,24 @@ fn eval_math_ext(
       }
     "round" if args.length() == 1 =>
       match args[0] {
-        Double(d) => Ok(Double(@double.round(d)))
+        Double(d) =>
+          if d != d ||
+            d == 0.0 ||
+            d == @double.infinity ||
+            d == @double.neg_infinity {
+            Ok(Double(d))
+          } else {
+            // Round half away from zero per cel-spec (`math.round(-1.5) == -2.0`)
+            let t = @double.trunc(d)
+            let f = d - t
+            if f >= 0.5 {
+              Ok(Double(t + 1.0))
+            } else if f <= -0.5 {
+              Ok(Double(t - 1.0))
+            } else {
+              Ok(Double(t))
+            }
+          }
         _ => Err(NoSuchOverload("math.round() requires double"))
       }
     "trunc" if args.length() == 1 =>
@@ -685,12 +732,85 @@ fn eval_method_builtin(
       Ok(String(ascii_lower_str(s)))
     (String(s), "upperAscii") if args.is_empty() =>
       Ok(String(ascii_upper_str(s)))
-    (String(s), "trim") if args.is_empty() => Ok(String(s.trim().to_owned()))
+    (String(s), "trim") if args.is_empty() => Ok(String(cel_trim_str(s)))
+    (String(s), "format") if args.length() == 1 =>
+      match args[0] {
+        List(fmt_args) => eval_string_format(s, fmt_args)
+        _ => Err(NoSuchOverload("format() expects list argument"))
+      }
     (String(s), "reverse") if args.is_empty() => {
       let cs = string_to_chars(s)
       cs.rev_in_place()
       Ok(String(chars_to_string(cs, 0, cs.length())))
     }
+    (List(xs), "reverse") if args.is_empty() => {
+      let out : Array[Value] = Array(capacity=xs.length())
+      let mut i = xs.length() - 1
+      while i >= 0 {
+        out.push(xs[i])
+        i = i - 1
+      }
+      Ok(List(out))
+    }
+    (List(xs), "slice") if args.length() == 2 =>
+      match (args[0], args[1]) {
+        (Int(s), Int(e)) => {
+          let len = xs.length().to_int64()
+          if s < 0L || e < 0L || s > e || e > len {
+            Err(InvalidArgument("slice indices out of range: [\{s}, \{e})"))
+          } else {
+            let out : Array[Value] = []
+            for i in s.to_int()..<e.to_int() {
+              out.push(xs[i])
+            }
+            Ok(List(out))
+          }
+        }
+        _ => Err(NoSuchOverload("slice() expects (int, int)"))
+      }
+    (List(xs), "flatten") if args.length() <= 1 => {
+      let depth = if args.length() == 1 {
+        match args[0] {
+          Int(d) =>
+            if d < 0L {
+              return Err(InvalidArgument("flatten depth cannot be negative"))
+            } else {
+              d
+            }
+          _ => return Err(NoSuchOverload("flatten() depth must be int"))
+        }
+      } else {
+        1L
+      }
+      fn go(items : Array[Value], rem : Int64, acc : Array[Value]) -> Unit {
+        for item in items {
+          match item {
+            List(sub) if rem > 0L => go(sub, rem - 1L, acc)
+            _ => acc.push(item)
+          }
+        }
+      }
+      let out : Array[Value] = []
+      go(xs, depth, out)
+      Ok(List(out))
+    }
+    (List(xs), "distinct") if args.is_empty() => {
+      let out : Array[Value] = []
+      for item in xs {
+        let mut seen = false
+        for prev in out {
+          if cel_eq(item, prev) {
+            seen = true
+            break
+          }
+        }
+        if !seen {
+          out.push(item)
+        }
+      }
+      Ok(List(out))
+    }
+    (List(xs), "sort") if args.is_empty() => eval_list_sort(xs)
     (String(s), "charAt") if args.length() == 1 =>
       match args[0] {
         Int(idx) => {

@@ -150,8 +150,8 @@ test "hardening: malformed UTF-8, Base64, RFC 3339 timestamps, duplicate map key
     @moon_cel.compile("string(b'\\xff\\xfe')").unwrap().eval(act)
     is Err(@runtime.InvalidArgument(_)),
   )
-  // Invalid Base64 inputs (bad char, bad padding, non-zero trailing pad bits)
-  for bad_b64 in ["!!!", "abc", "AA=A", "AB=="] {
+  // Invalid Base64 inputs (bad char, mod-4==1 length, bad padding, non-zero trailing pad bits)
+  for bad_b64 in ["!!!", "a", "ab=", "AA=A", "AB=="] {
     let prog = @moon_cel.compile("base64.decode('\{bad_b64}')").unwrap()
     assert_true(prog.eval(act) is Err(@runtime.InvalidArgument(_)))
   }
@@ -264,14 +264,29 @@ test "hardening: red-team audit regressions (regex DoS/ci-class, chrono, base64,
   // 8. filter() preserves concrete List element type (list<int>, not list<dyn>)
   let fprog = @moon_cel.compile("[1, 2, 3].filter(x, x > 1)").unwrap()
   assert_eq(fprog.result_type(), @ast.CelType::List(@ast.CelType::Int))
-  // 9. Runtime Kleene rejects non-bool left operand (1 && false -> TypeMismatch)
-  let raw_bad_and = @moon_cel.parse("1 && false").unwrap()
+  // 9. Official cel-spec Kleene absorption vs non-absorbed type errors:
+  //    'horses' && false == false, 'horses' || true == true; 1 && true -> TypeMismatch
+  assert_eq(
+    @runtime.eval(
+      @moon_cel.parse("'horses' && false").unwrap(),
+      @runtime.Activation::new(),
+    ).unwrap().value,
+    @runtime.Value::Bool(false),
+  )
+  assert_eq(
+    @runtime.eval(
+      @moon_cel.parse("'horses' || true").unwrap(),
+      @runtime.Activation::new(),
+    ).unwrap().value,
+    @runtime.Value::Bool(true),
+  )
+  let raw_bad_and = @moon_cel.parse("1 && true").unwrap()
   assert_true(
     @runtime.eval(raw_bad_and, @runtime.Activation::new())
     is Err(@runtime.TypeMismatch(_)),
   )
-  // 10. Optimizer does NOT silently swallow `123 && false`
-  let opt_bad = @moon_cel.optimize_ast(@moon_cel.parse("123 && false").unwrap())
+  // 10. Optimizer does NOT silently swallow `123 && true`
+  let opt_bad = @moon_cel.optimize_ast(@moon_cel.parse("123 && true").unwrap())
   assert_true(
     @runtime.eval(opt_bad.expr, @runtime.Activation::new())
     is Err(@runtime.TypeMismatch(_)),

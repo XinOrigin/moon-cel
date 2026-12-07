@@ -131,6 +131,7 @@ fn builtin_type_ident(name : String) -> @ast.CelType? {
     "map" => Some(@ast.CelType::Map(@ast.Dyn, @ast.Dyn))
     "null_type" => Some(@ast.CelType::Null)
     "type" => Some(@ast.CelType::Type)
+    "optional_type" => Some(@ast.CelType::Optional(@ast.Dyn))
     _ => None
   }
 }
@@ -173,6 +174,22 @@ fn expr_dotted_path(expr : @ast.Expr) -> String? {
     @ast.Select(target, field, false) | @ast.SelectOpt(target, field) =>
       match expr_dotted_path(target) {
         Some(prefix) => Some(prefix + "." + field)
+        None => None
+      }
+    _ => None
+  }
+}
+
+///|
+fn expr_root_and_dotted_path(expr : @ast.Expr) -> (String, String)? {
+  match expr.kind {
+    @ast.Ident(name) => {
+      let clean = strip_leading_dot(name)
+      Some((clean, clean))
+    }
+    @ast.Select(target, field, false) =>
+      match expr_root_and_dotted_path(target) {
+        Some((root, prefix)) => Some((root, prefix + "." + field))
         None => None
       }
     _ => None
@@ -309,6 +326,17 @@ fn EvalState::lookup_local(
     }
   }
   None
+}
+
+///|
+fn EvalState::is_extension_namespace(self : EvalState, name : String) -> Bool {
+  match name {
+    "math" | "base64" | "strings" | "optional" | "sets" | "lists" =>
+      self.lookup_local(name) is None &&
+      !self.activation.vars.contains(name) &&
+      !self.is_unknown_path(name)
+    _ => false
+  }
 }
 
 ///|
@@ -457,6 +485,25 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.Select(target, field, test_only) => {
+      // Longest-prefix qualified identifier & well-known type resolution
+      if !test_only {
+        match expr_root_and_dotted_path(expr) {
+          Some((root, full_path)) if self.lookup_local(root) is None => {
+            if self.is_unknown_path(full_path) {
+              return Ok(Value::Unknown([full_path]))
+            }
+            match self.activation.vars.get(full_path) {
+              Some(v) => return Ok(v)
+              None => ()
+            }
+            match well_known_type_ident(full_path) {
+              Some(ty) => return Ok(Value::Type(ty))
+              None => ()
+            }
+          }
+          _ => ()
+        }
+      }
       if self.partial && !self.activation.unknowns.is_empty() {
         match expr_dotted_path(target) {
           Some(prefix) => {
@@ -474,7 +521,38 @@ fn EvalState::eval_expr_inner(
       }
       match tv {
         Value::Unknown(paths) => Ok(Value::Unknown(paths))
-        Value::Map(entries) =>
+        Value::Optional(None) =>
+          if test_only {
+            Ok(Value::Bool(false))
+          } else {
+            Ok(Value::Optional(None))
+          }
+        Value::Optional(Some(inner)) =>
+          match inner {
+            Value::Unknown(paths) => Ok(Value::Unknown(paths))
+            Value::Map(entries) | Value::Object(_, entries) =>
+              match map_get(entries, MapKey::String(field)) {
+                Some(v) =>
+                  if test_only {
+                    Ok(Value::Bool(true))
+                  } else {
+                    Ok(Value::Optional(Some(v)))
+                  }
+                None =>
+                  if test_only {
+                    Ok(Value::Bool(false))
+                  } else {
+                    Ok(Value::Optional(None))
+                  }
+              }
+            _ =>
+              Err(
+                NoSuchKey(
+                  "no such key '\{field}' on \{inner.cel_type().display()}",
+                ),
+              )
+          }
+        Value::Map(entries) | Value::Object(_, entries) =>
           match map_get(entries, MapKey::String(field)) {
             Some(v) => if test_only { Ok(Value::Bool(true)) } else { Ok(v) }
             None =>
@@ -515,7 +593,8 @@ fn EvalState::eval_expr_inner(
         other => other
       }
       match inner {
-        Value::Map(entries) =>
+        Value::Unknown(paths) => Ok(Value::Unknown(paths))
+        Value::Map(entries) | Value::Object(_, entries) =>
           match map_get(entries, MapKey::String(field)) {
             Some(v) => Ok(Value::Optional(Some(v)))
             None => Ok(Value::Optional(None))
@@ -539,31 +618,78 @@ fn EvalState::eval_expr_inner(
       }
       match (tv, iv) {
         (Value::Unknown(a), Value::Unknown(b)) =>
-          Ok(Value::Unknown(merge_unknowns(a, b)))
-        (Value::Unknown(a), _) => Ok(Value::Unknown(a))
-        (_, Value::Unknown(b)) => Ok(Value::Unknown(b))
-        (Value::List(xs), Value::Int(i)) =>
-          if i < 0L || i >= xs.length().to_int64() {
-            Err(IndexOutOfBounds("list index \{i} out of bounds"))
-          } else {
-            Ok(xs[i.to_int()])
+          return Ok(Value::Unknown(merge_unknowns(a, b)))
+        (Value::Unknown(a), _) => return Ok(Value::Unknown(a))
+        (_, Value::Unknown(b)) => return Ok(Value::Unknown(b))
+        (Value::Optional(None), _) => return Ok(Value::Optional(None))
+        (Value::Optional(Some(inner)), key_val) =>
+          return match inner {
+            Value::Unknown(a) => Ok(Value::Unknown(a))
+            Value::List(xs) =>
+              match key_val.as_list_index() {
+                Ok(i) =>
+                  if i < 0L || i >= xs.length().to_int64() {
+                    Ok(Value::Optional(None))
+                  } else {
+                    Ok(Value::Optional(Some(xs[i.to_int()])))
+                  }
+                Err(IndexOutOfBounds(_)) => Ok(Value::Optional(None))
+                Err(e) => Err(e)
+              }
+            Value::Map(entries) =>
+              match key_val.as_lookup_map_key() {
+                Some(mk) =>
+                  match map_get(entries, mk) {
+                    Some(v) => Ok(Value::Optional(Some(v)))
+                    None => Ok(Value::Optional(None))
+                  }
+                None =>
+                  match key_val {
+                    Value::Double(_) => Ok(Value::Optional(None))
+                    _ =>
+                      Err(
+                        TypeMismatch(
+                          "unsupported CEL map key type: \{key_val.cel_type().display()}",
+                        ),
+                      )
+                  }
+              }
+            _ =>
+              Err(
+                NoSuchOverload(
+                  "cannot index \{inner.cel_type().display()} with \{key_val.cel_type().display()}",
+                ),
+              )
           }
-        (Value::List(xs), Value::Uint(u)) =>
-          if u >= xs.length().to_uint64() {
-            Err(IndexOutOfBounds("list index \{u} out of bounds"))
-          } else {
-            Ok(xs[u.to_int()])
+        (Value::List(xs), key_val) =>
+          match key_val.as_list_index() {
+            Ok(i) =>
+              if i < 0L || i >= xs.length().to_int64() {
+                Err(IndexOutOfBounds("list index \{i} out of bounds"))
+              } else {
+                Ok(xs[i.to_int()])
+              }
+            Err(e) => Err(e)
           }
-        (Value::Map(entries), key_val) => {
-          let mk = match key_val.as_map_key() {
-            Ok(k) => k
-            Err(e) => return Err(e)
+        (Value::Map(entries), key_val) =>
+          match key_val.as_lookup_map_key() {
+            Some(mk) =>
+              match map_get(entries, mk) {
+                Some(v) => Ok(v)
+                None => Err(NoSuchKey("no such key '\{key_val.display()}'"))
+              }
+            None =>
+              match key_val {
+                Value::Double(_) =>
+                  Err(NoSuchKey("no such key '\{key_val.display()}'"))
+                _ =>
+                  Err(
+                    TypeMismatch(
+                      "unsupported CEL map key type: \{key_val.cel_type().display()}",
+                    ),
+                  )
+              }
           }
-          match map_get(entries, mk) {
-            Some(v) => Ok(v)
-            None => Err(NoSuchKey("no such key '\{key_val.display()}'"))
-          }
-        }
         _ =>
           Err(
             NoSuchOverload(
@@ -593,29 +719,37 @@ fn EvalState::eval_expr_inner(
         Value::Optional(Some(v)) => v
         other => other
       }
-      match (inner, iv) {
-        (Value::List(xs), Value::Int(i)) =>
-          if i < 0L || i >= xs.length().to_int64() {
-            Ok(Value::Optional(None))
-          } else {
-            Ok(Value::Optional(Some(xs[i.to_int()])))
+      match inner {
+        Value::Unknown(a) => Ok(Value::Unknown(a))
+        Value::List(xs) =>
+          match iv.as_list_index() {
+            Ok(i) =>
+              if i < 0L || i >= xs.length().to_int64() {
+                Ok(Value::Optional(None))
+              } else {
+                Ok(Value::Optional(Some(xs[i.to_int()])))
+              }
+            Err(IndexOutOfBounds(_)) => Ok(Value::Optional(None))
+            Err(e) => Err(e)
           }
-        (Value::List(xs), Value::Uint(u)) =>
-          if u >= xs.length().to_uint64() {
-            Ok(Value::Optional(None))
-          } else {
-            Ok(Value::Optional(Some(xs[u.to_int()])))
+        Value::Map(entries) =>
+          match iv.as_lookup_map_key() {
+            Some(mk) =>
+              match map_get(entries, mk) {
+                Some(v) => Ok(Value::Optional(Some(v)))
+                None => Ok(Value::Optional(None))
+              }
+            None =>
+              match iv {
+                Value::Double(_) => Ok(Value::Optional(None))
+                _ =>
+                  Err(
+                    TypeMismatch(
+                      "unsupported CEL map key type: \{iv.cel_type().display()}",
+                    ),
+                  )
+              }
           }
-        (Value::Map(entries), key_val) => {
-          let mk = match key_val.as_map_key() {
-            Ok(k) => k
-            Err(e) => return Err(e)
-          }
-          match map_get(entries, mk) {
-            Some(v) => Ok(Value::Optional(Some(v)))
-            None => Ok(Value::Optional(None))
-          }
-        }
         _ =>
           Err(
             NoSuchOverload(
@@ -632,13 +766,59 @@ fn EvalState::eval_expr_inner(
           Ok(x) => x
           Err(err) => return Err(err)
         }
-        match v {
-          Value::Unknown(ps) =>
-            unknowns = match unknowns {
-              Some(acc) => Some(merge_unknowns(acc, ps))
-              None => Some(ps)
-            }
-          _ => out.push(v)
+        if self.partial {
+          out.push(v)
+        } else {
+          match v {
+            Value::Unknown(ps) =>
+              unknowns = match unknowns {
+                Some(acc) => Some(merge_unknowns(acc, ps))
+                None => Some(ps)
+              }
+            _ => out.push(v)
+          }
+        }
+      }
+      match unknowns {
+        Some(ps) => Ok(Value::Unknown(ps))
+        None => Ok(Value::List(out))
+      }
+    }
+    @ast.OptList(elems) => {
+      let out : Array[Value] = []
+      let mut unknowns : Array[String]? = None
+      for item in elems {
+        let v = match self.eval_expr(item.1) {
+          Ok(x) => x
+          Err(err) => return Err(err)
+        }
+        if item.0 {
+          match v {
+            Value::Unknown(ps) =>
+              unknowns = match unknowns {
+                Some(acc) => Some(merge_unknowns(acc, ps))
+                None => Some(ps)
+              }
+            Value::Optional(Some(inner)) => out.push(inner)
+            Value::Optional(None) => ()
+            other =>
+              return Err(
+                TypeMismatch(
+                  "optional list entry '?' expects optional, got \{other.cel_type().display()}",
+                ),
+              )
+          }
+        } else if self.partial {
+          out.push(v)
+        } else {
+          match v {
+            Value::Unknown(ps) =>
+              unknowns = match unknowns {
+                Some(acc) => Some(merge_unknowns(acc, ps))
+                None => Some(ps)
+              }
+            _ => out.push(v)
+          }
         }
       }
       match unknowns {
@@ -658,24 +838,17 @@ fn EvalState::eval_expr_inner(
           Ok(x) => x
           Err(err) => return Err(err)
         }
-        match (kv, vv) {
-          (Value::Unknown(a), Value::Unknown(b)) => {
-            let m = merge_unknowns(a, b)
+        match kv {
+          Value::Unknown(a) => {
+            let m = match vv {
+              Value::Unknown(b) => merge_unknowns(a, b)
+              _ => a
+            }
             unknowns = match unknowns {
               Some(acc) => Some(merge_unknowns(acc, m))
               None => Some(m)
             }
           }
-          (Value::Unknown(a), _) =>
-            unknowns = match unknowns {
-              Some(acc) => Some(merge_unknowns(acc, a))
-              None => Some(a)
-            }
-          (_, Value::Unknown(b)) =>
-            unknowns = match unknowns {
-              Some(acc) => Some(merge_unknowns(acc, b))
-              None => Some(b)
-            }
           _ => {
             let mk = match kv.as_map_key() {
               Ok(k) => k
@@ -688,7 +861,18 @@ fn EvalState::eval_expr_inner(
                 )
               }
             }
-            out.push((mk, vv))
+            if !self.partial {
+              match vv {
+                Value::Unknown(b) =>
+                  unknowns = match unknowns {
+                    Some(acc) => Some(merge_unknowns(acc, b))
+                    None => Some(b)
+                  }
+                _ => out.push((mk, vv))
+              }
+            } else {
+              out.push((mk, vv))
+            }
           }
         }
       }
@@ -697,21 +881,85 @@ fn EvalState::eval_expr_inner(
         None => Ok(Value::Map(out))
       }
     }
-    @ast.Struct(_type_name, fields) => {
+    @ast.OptMap(entries) => {
       let out : Array[(MapKey, Value)] = []
       let mut unknowns : Array[String]? = None
-      for pair in fields {
-        let vv = match self.eval_expr(pair.1) {
+      for entry in entries {
+        let kv = match self.eval_expr(entry.1) {
           Ok(x) => x
           Err(err) => return Err(err)
         }
-        match vv {
-          Value::Unknown(ps) =>
-            unknowns = match unknowns {
-              Some(acc) => Some(merge_unknowns(acc, ps))
-              None => Some(ps)
+        let vv = match self.eval_expr(entry.2) {
+          Ok(x) => x
+          Err(err) => return Err(err)
+        }
+        match kv {
+          Value::Unknown(a) => {
+            let m = match vv {
+              Value::Unknown(b) => merge_unknowns(a, b)
+              _ => a
             }
-          _ => map_set(out, MapKey::String(pair.0), vv)
+            unknowns = match unknowns {
+              Some(acc) => Some(merge_unknowns(acc, m))
+              None => Some(m)
+            }
+          }
+          _ => {
+            let mk = match kv.as_map_key() {
+              Ok(k) => k
+              Err(err) => return Err(err)
+            }
+            if entry.0 {
+              match vv {
+                Value::Unknown(b) =>
+                  unknowns = match unknowns {
+                    Some(acc) => Some(merge_unknowns(acc, b))
+                    None => Some(b)
+                  }
+                Value::Optional(None) => ()
+                Value::Optional(Some(inner)) => {
+                  for existing in out {
+                    if existing.0.cel_eq(mk) {
+                      return Err(
+                        InvalidArgument(
+                          "duplicate map literal key '\{kv.display()}'",
+                        ),
+                      )
+                    }
+                  }
+                  out.push((mk, inner))
+                }
+                other =>
+                  return Err(
+                    TypeMismatch(
+                      "optional map entry '?' expects optional value, got \{other.cel_type().display()}",
+                    ),
+                  )
+              }
+            } else {
+              for existing in out {
+                if existing.0.cel_eq(mk) {
+                  return Err(
+                    InvalidArgument(
+                      "duplicate map literal key '\{kv.display()}'",
+                    ),
+                  )
+                }
+              }
+              if !self.partial {
+                match vv {
+                  Value::Unknown(b) =>
+                    unknowns = match unknowns {
+                      Some(acc) => Some(merge_unknowns(acc, b))
+                      None => Some(b)
+                    }
+                  _ => out.push((mk, vv))
+                }
+              } else {
+                out.push((mk, vv))
+              }
+            }
+          }
         }
       }
       match unknowns {
@@ -719,38 +967,125 @@ fn EvalState::eval_expr_inner(
         None => Ok(Value::Map(out))
       }
     }
+    @ast.Struct(type_name, fields) => {
+      let raw_fields : Array[(String, Value)] = []
+      let out : Array[(MapKey, Value)] = []
+      let mut unknowns : Array[String]? = None
+      for pair in fields {
+        let vv = match self.eval_expr(pair.1) {
+          Ok(x) => x
+          Err(err) => return Err(err)
+        }
+        match collect_value_unknowns(vv) {
+          Some(ps) =>
+            unknowns = match unknowns {
+              Some(acc) => Some(merge_unknowns(acc, ps))
+              None => Some(ps)
+            }
+          None => {
+            raw_fields.push((pair.0, vv))
+            map_set(out, MapKey::String(pair.0), vv)
+          }
+        }
+      }
+      match unknowns {
+        Some(ps) => Ok(Value::Unknown(ps))
+        None =>
+          match eval_well_known_struct(type_name, raw_fields) {
+            Ok(Some(v)) => Ok(v)
+            Ok(None) => Ok(Value::Object(type_name, out))
+            Err(e) => Err(e)
+          }
+      }
+    }
+    @ast.OptStruct(type_name, fields) => {
+      let raw_fields : Array[(String, Value)] = []
+      let out : Array[(MapKey, Value)] = []
+      let mut unknowns : Array[String]? = None
+      for entry in fields {
+        let vv = match self.eval_expr(entry.2) {
+          Ok(x) => x
+          Err(err) => return Err(err)
+        }
+        if entry.0 {
+          match vv {
+            Value::Unknown(ps) =>
+              unknowns = match unknowns {
+                Some(acc) => Some(merge_unknowns(acc, ps))
+                None => Some(ps)
+              }
+            Value::Optional(None) => ()
+            Value::Optional(Some(inner)) => {
+              raw_fields.push((entry.1, inner))
+              map_set(out, MapKey::String(entry.1), inner)
+            }
+            other =>
+              return Err(
+                TypeMismatch(
+                  "optional struct field '?' expects optional, got \{other.cel_type().display()}",
+                ),
+              )
+          }
+        } else {
+          match collect_value_unknowns(vv) {
+            Some(ps) =>
+              unknowns = match unknowns {
+                Some(acc) => Some(merge_unknowns(acc, ps))
+                None => Some(ps)
+              }
+            None => {
+              raw_fields.push((entry.1, vv))
+              map_set(out, MapKey::String(entry.1), vv)
+            }
+          }
+        }
+      }
+      match unknowns {
+        Some(ps) => Ok(Value::Unknown(ps))
+        None =>
+          match eval_well_known_struct(type_name, raw_fields) {
+            Ok(Some(v)) => Ok(v)
+            Ok(None) => Ok(Value::Object(type_name, out))
+            Err(e) => Err(e)
+          }
+      }
+    }
     @ast.Call(recv_opt, name, args) => self.eval_call(recv_opt, name, args)
     @ast.Comprehension(comp) => self.eval_comprehension(comp)
+    @ast.Comprehension2(comp) => self.eval_comprehension2(comp)
   }
 }
 
 ///|
 /// Kleene 3-valued conjunction (`&&`) over `(Bool, Unknown, RuntimeError)`.
-/// Fatal budget errors (`CostLimitExceeded`, `DepthLimitExceeded`) are never absorbed.
+/// Per `cel-spec`, non-bool operands produce a `TypeMismatch` error which `false` absorbs;
+/// fatal budget errors (`CostLimitExceeded`, `DepthLimitExceeded`) are never absorbed.
 fn EvalState::eval_kleene_and(
   self : EvalState,
   lhs : @ast.Expr,
   rhs : @ast.Expr,
 ) -> Result[Value, RuntimeError] {
-  let lres = self.eval_expr(lhs)
-  match lres {
+  let lres : Result[Value, RuntimeError] = match self.eval_expr(lhs) {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(false)) => return Ok(Value::Bool(false))
-    Ok(Value::Bool(true)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(Value::Bool(true)) => Ok(Value::Bool(true))
+    Ok(Value::Unknown(u)) => Ok(Value::Unknown(u))
+    Err(e) => Err(e)
     Ok(other) =>
-      return Err(
+      Err(
         TypeMismatch(
           "&& expects bool operands, got \{other.cel_type().display()}",
         ),
       )
   }
-  let rres = self.eval_expr(rhs)
-  match rres {
+  let rres : Result[Value, RuntimeError] = match self.eval_expr(rhs) {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(false)) => return Ok(Value::Bool(false))
-    Ok(Value::Bool(true)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(Value::Bool(true)) => Ok(Value::Bool(true))
+    Ok(Value::Unknown(u)) => Ok(Value::Unknown(u))
+    Err(e) => Err(e)
     Ok(other) =>
-      return Err(
+      Err(
         TypeMismatch(
           "&& expects bool operands, got \{other.cel_type().display()}",
         ),
@@ -766,48 +1101,42 @@ fn EvalState::eval_kleene_and(
     (Err(e), Ok(Value::Bool(true))) => Err(e)
     (Ok(Value::Unknown(u)), Err(_)) => Ok(Value::Unknown(u))
     (Err(_), Ok(Value::Unknown(u))) => Ok(Value::Unknown(u))
-    (Err(e), Err(_)) => Err(e)
-    (Err(e), Ok(_)) => Err(e)
-    (Ok(a), Err(_)) =>
-      Err(
-        TypeMismatch("&& expects bool operands, got \{a.cel_type().display()}"),
-      )
-    (Ok(a), Ok(b)) =>
-      Err(
-        TypeMismatch(
-          "&& expects (bool, bool), got (\{a.cel_type().display()}, \{b.cel_type().display()})",
-        ),
-      )
+    (Err(e), _) => Err(e)
+    (_, Err(e)) => Err(e)
+    _ => Err(TypeMismatch("&& expects (bool, bool)"))
   }
 }
 
 ///|
 /// Kleene 3-valued disjunction (`||`) over `(Bool, Unknown, RuntimeError)`.
-/// Fatal budget errors (`CostLimitExceeded`, `DepthLimitExceeded`) are never absorbed.
+/// Per `cel-spec`, non-bool operands produce a `TypeMismatch` error which `true` absorbs;
+/// fatal budget errors (`CostLimitExceeded`, `DepthLimitExceeded`) are never absorbed.
 fn EvalState::eval_kleene_or(
   self : EvalState,
   lhs : @ast.Expr,
   rhs : @ast.Expr,
 ) -> Result[Value, RuntimeError] {
-  let lres = self.eval_expr(lhs)
-  match lres {
+  let lres : Result[Value, RuntimeError] = match self.eval_expr(lhs) {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(true)) => return Ok(Value::Bool(true))
-    Ok(Value::Bool(false)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(Value::Bool(false)) => Ok(Value::Bool(false))
+    Ok(Value::Unknown(u)) => Ok(Value::Unknown(u))
+    Err(e) => Err(e)
     Ok(other) =>
-      return Err(
+      Err(
         TypeMismatch(
           "|| expects bool operands, got \{other.cel_type().display()}",
         ),
       )
   }
-  let rres = self.eval_expr(rhs)
-  match rres {
+  let rres : Result[Value, RuntimeError] = match self.eval_expr(rhs) {
     Err(e) if is_fatal_limit_error(e) => return Err(e)
     Ok(Value::Bool(true)) => return Ok(Value::Bool(true))
-    Ok(Value::Bool(false)) | Ok(Value::Unknown(_)) | Err(_) => ()
+    Ok(Value::Bool(false)) => Ok(Value::Bool(false))
+    Ok(Value::Unknown(u)) => Ok(Value::Unknown(u))
+    Err(e) => Err(e)
     Ok(other) =>
-      return Err(
+      Err(
         TypeMismatch(
           "|| expects bool operands, got \{other.cel_type().display()}",
         ),
@@ -823,18 +1152,9 @@ fn EvalState::eval_kleene_or(
     (Err(e), Ok(Value::Bool(false))) => Err(e)
     (Ok(Value::Unknown(u)), Err(_)) => Ok(Value::Unknown(u))
     (Err(_), Ok(Value::Unknown(u))) => Ok(Value::Unknown(u))
-    (Err(e), Err(_)) => Err(e)
-    (Err(e), Ok(_)) => Err(e)
-    (Ok(a), Err(_)) =>
-      Err(
-        TypeMismatch("|| expects bool operands, got \{a.cel_type().display()}"),
-      )
-    (Ok(a), Ok(b)) =>
-      Err(
-        TypeMismatch(
-          "|| expects (bool, bool), got (\{a.cel_type().display()}, \{b.cel_type().display()})",
-        ),
-      )
+    (Err(e), _) => Err(e)
+    (_, Err(e)) => Err(e)
+    _ => Err(TypeMismatch("|| expects (bool, bool)"))
   }
 }
 
@@ -864,8 +1184,45 @@ fn EvalState::eval_binary_concrete(
           Err(e) => return Err(e)
         }
       }
-      let eq = cel_eq(lv, rv)
-      Ok(Value::Bool(if op == @ast.Eq { eq } else { !eq }))
+      // Handle nested container unknowns cleanly during partial evaluation
+      match (collect_value_unknowns(lv), collect_value_unknowns(rv)) {
+        (None, None) => {
+          let eq = cel_eq(lv, rv)
+          Ok(Value::Bool(if op == @ast.Eq { eq } else { !eq }))
+        }
+        (lu, ru) => {
+          // If concrete lengths or concrete sibling elements already differ, return definite result!
+          let definite_ne = match (lv, rv) {
+            (Value::List(xs), Value::List(ys)) =>
+              if xs.length() != ys.length() {
+                true
+              } else {
+                let mut diff = false
+                for i in 0..<xs.length() {
+                  if collect_value_unknowns(xs[i]) is None &&
+                    collect_value_unknowns(ys[i]) is None &&
+                    !cel_eq(xs[i], ys[i]) {
+                    diff = true
+                    break
+                  }
+                }
+                diff
+              }
+            _ => false
+          }
+          if definite_ne {
+            Ok(Value::Bool(op == @ast.Ne))
+          } else {
+            let ps = match (lu, ru) {
+              (Some(a), Some(b)) => merge_unknowns(a, b)
+              (Some(a), None) => a
+              (None, Some(b)) => b
+              (None, None) => []
+            }
+            Ok(Value::Unknown(ps))
+          }
+        }
+      }
     }
     @ast.Lt | @ast.Le | @ast.Gt | @ast.Ge =>
       match cel_compare(lv, rv) {
@@ -885,16 +1242,25 @@ fn EvalState::eval_binary_concrete(
     @ast.In =>
       match rv {
         Value::List(xs) => {
+          let mut saw_unk : Array[String]? = None
           for item in xs {
             match self.charge(1L) {
               Ok(_) => ()
               Err(e) => return Err(e)
             }
-            if cel_eq(lv, item) {
-              return Ok(Value::Bool(true))
+            match collect_value_unknowns(item) {
+              Some(ps) =>
+                saw_unk = match saw_unk {
+                  Some(acc) => Some(merge_unknowns(acc, ps))
+                  None => Some(ps)
+                }
+              None => if cel_eq(lv, item) { return Ok(Value::Bool(true)) }
             }
           }
-          Ok(Value::Bool(false))
+          match saw_unk {
+            Some(ps) => Ok(Value::Unknown(ps))
+            None => Ok(Value::Bool(false))
+          }
         }
         Value::Map(entries) => {
           let extra = (entries.length() / 4).to_int64()
@@ -904,9 +1270,9 @@ fn EvalState::eval_binary_concrete(
               Err(e) => return Err(e)
             }
           }
-          match lv.as_map_key() {
-            Ok(mk) => Ok(Value::Bool(map_get(entries, mk) is Some(_)))
-            Err(_) => Ok(Value::Bool(false))
+          match lv.as_lookup_map_key() {
+            Some(mk) => Ok(Value::Bool(map_get(entries, mk) is Some(_)))
+            None => Ok(Value::Bool(false))
           }
         }
         _ =>
@@ -1129,11 +1495,34 @@ fn EvalState::eval_call(
       _ => return Ok(Value::Bool(true))
     }
   }
-  // Handle extension namespace receiver calls before evaluating the namespace ident.
+  // Special internal helper for transformMap() comprehension accumulation.
+  if recv_opt is None && name == "__map_insert__" && args.length() == 3 {
+    let (vals, unk) = match self.eval_args(args) {
+      Ok(x) => x
+      Err(e) => return Err(e)
+    }
+    match unk {
+      Some(ps) => return Ok(Value::Unknown(ps))
+      None => ()
+    }
+    match vals[0] {
+      Value::Map(entries) => {
+        let mk = match vals[1].as_map_key() {
+          Ok(k) => k
+          Err(e) => return Err(e)
+        }
+        let next = entries.copy()
+        map_set(next, mk, vals[2])
+        return Ok(Value::Map(next))
+      }
+      _ => return Err(TypeMismatch("__map_insert__ requires map accumulator"))
+    }
+  }
+  // Handle extension namespace receiver calls only when NOT shadowed by a declared/local variable.
   match recv_opt {
     Some(recv) =>
       match recv.kind {
-        @ast.Ident("math") => {
+        @ast.Ident("math") if self.is_extension_namespace("math") => {
           let (vals, unk) = match self.eval_args(args) {
             Ok(x) => x
             Err(e) => return Err(e)
@@ -1143,7 +1532,7 @@ fn EvalState::eval_call(
             None => return eval_math_ext(name, vals)
           }
         }
-        @ast.Ident("base64") => {
+        @ast.Ident("base64") if self.is_extension_namespace("base64") => {
           let (vals, unk) = match self.eval_args(args) {
             Ok(x) => x
             Err(e) => return Err(e)
@@ -1198,7 +1587,9 @@ fn EvalState::eval_call(
               }
           }
         }
-        @ast.Ident("strings") if name == "quote" && args.length() == 1 => {
+        @ast.Ident("strings") if self.is_extension_namespace("strings") &&
+          name == "quote" &&
+          args.length() == 1 => {
           let (vals, unk) = match self.eval_args(args) {
             Ok(x) => x
             Err(e) => return Err(e)
@@ -1222,7 +1613,7 @@ fn EvalState::eval_call(
               }
           }
         }
-        @ast.Ident("optional") => {
+        @ast.Ident("optional") if self.is_extension_namespace("optional") => {
           let (vals, unk) = match self.eval_args(args) {
             Ok(x) => x
             Err(e) => return Err(e)
@@ -1243,6 +1634,7 @@ fn EvalState::eval_call(
                     Value::Bytes(b) => b.length() == 0
                     Value::List(xs) => xs.is_empty()
                     Value::Map(entries) => entries.is_empty()
+                    Value::Object(_, entries) => entries.is_empty()
                     Value::Duration(d) => d.seconds == 0L && d.nanos == 0
                     _ => false
                   }
@@ -1262,6 +1654,60 @@ fn EvalState::eval_call(
               }
           }
         }
+        @ast.Ident("sets") if self.is_extension_namespace("sets") => {
+          let (vals, unk) = match self.eval_args(args) {
+            Ok(x) => x
+            Err(e) => return Err(e)
+          }
+          match unk {
+            Some(ps) => return Ok(Value::Unknown(ps))
+            None => {
+              for v in vals {
+                match collect_value_unknowns(v) {
+                  Some(ps) => return Ok(Value::Unknown(ps))
+                  None => ()
+                }
+              }
+              return eval_sets_ext(name, vals)
+            }
+          }
+        }
+        @ast.Ident("lists") if self.is_extension_namespace("lists") => {
+          let (vals, unk) = match self.eval_args(args) {
+            Ok(x) => x
+            Err(e) => return Err(e)
+          }
+          match unk {
+            Some(ps) => return Ok(Value::Unknown(ps))
+            None =>
+              return match name {
+                "range" if vals.length() == 1 =>
+                  match vals[0] {
+                    Value::Int(n) =>
+                      if n < 0L || n > 1000000L {
+                        Err(
+                          InvalidArgument(
+                            "lists.range() argument \{n} out of range [0..1000000]",
+                          ),
+                        )
+                      } else {
+                        match self.charge(n) {
+                          Ok(_) => ()
+                          Err(e) => return Err(e)
+                        }
+                        let out : Array[Value] = Array(capacity=n.to_int())
+                        for i in 0..<n.to_int() {
+                          out.push(Value::Int(i.to_int64()))
+                        }
+                        Ok(Value::List(out))
+                      }
+                    _ => Err(NoSuchOverload("lists.range() expects int"))
+                  }
+                _ =>
+                  Err(NoSuchOverload("unknown lists function 'lists.\{name}'"))
+              }
+          }
+        }
         _ => ()
       }
     None => ()
@@ -1272,7 +1718,7 @@ fn EvalState::eval_call(
         Ok(x) => x
         Err(e) => return Err(e)
       }
-      // Lazy optional short-circuiting methods per Google CEL optional spec
+      // Lazy optional short-circuiting methods & binding macros (`optMap`, `optFlatMap`, `sortBy`)
       match (rv, name) {
         (Value::Optional(opt), "hasValue") if args.is_empty() =>
           return Ok(Value::Bool(opt is Some(_)))
@@ -1297,6 +1743,104 @@ fn EvalState::eval_call(
           return Ok(v)
         (Value::Optional(None), "orValue") if args.length() == 1 =>
           return self.eval_expr(args[0])
+        (Value::Unknown(ps), "optMap" | "optFlatMap" | "sortBy") =>
+          return Ok(Value::Unknown(ps))
+        (Value::Optional(None), "optMap" | "optFlatMap") if args.length() == 2 =>
+          return Ok(Value::Optional(None))
+        (Value::Optional(Some(v)), "optMap") if args.length() == 2 => {
+          let var_name = match args[0].kind {
+            @ast.Ident(s) => s
+            _ =>
+              return Err(
+                InvalidArgument("optMap() first argument must be an identifier"),
+              )
+          }
+          let frame : Map[String, Result[Value, RuntimeError]] = Map([])
+          frame[var_name] = Ok(v)
+          self.scopes.push(frame)
+          self.loop_depth = self.loop_depth + 1
+          let body_res = self.eval_expr(args[1])
+          self.loop_depth = self.loop_depth - 1
+          ignore(self.scopes.pop())
+          return match body_res {
+            Ok(Value::Unknown(ps)) => Ok(Value::Unknown(ps))
+            Ok(res) => Ok(Value::Optional(Some(res)))
+            Err(e) => Err(e)
+          }
+        }
+        (Value::Optional(Some(v)), "optFlatMap") if args.length() == 2 => {
+          let var_name = match args[0].kind {
+            @ast.Ident(s) => s
+            _ =>
+              return Err(
+                InvalidArgument(
+                  "optFlatMap() first argument must be an identifier",
+                ),
+              )
+          }
+          let frame : Map[String, Result[Value, RuntimeError]] = Map([])
+          frame[var_name] = Ok(v)
+          self.scopes.push(frame)
+          self.loop_depth = self.loop_depth + 1
+          let body_res = self.eval_expr(args[1])
+          self.loop_depth = self.loop_depth - 1
+          ignore(self.scopes.pop())
+          return match body_res {
+            Ok(Value::Optional(opt)) => Ok(Value::Optional(opt))
+            Ok(Value::Unknown(ps)) => Ok(Value::Unknown(ps))
+            Ok(other) =>
+              Err(
+                TypeMismatch(
+                  "optFlatMap() body must return optional, got \{other.cel_type().display()}",
+                ),
+              )
+            Err(e) => Err(e)
+          }
+        }
+        (Value::List(xs), "sortBy") if args.length() == 2 => {
+          match collect_value_unknowns(rv) {
+            Some(ps) => return Ok(Value::Unknown(ps))
+            None => ()
+          }
+          let var_name = match args[0].kind {
+            @ast.Ident(s) => s
+            _ =>
+              return Err(
+                InvalidArgument("sortBy() first argument must be an identifier"),
+              )
+          }
+          let pairs : Array[(Value, Value)] = []
+          let frame : Map[String, Result[Value, RuntimeError]] = Map([])
+          self.scopes.push(frame)
+          self.loop_depth = self.loop_depth + 1
+          for elem in xs {
+            match self.charge(1L) {
+              Ok(_) => ()
+              Err(e) => {
+                self.loop_depth = self.loop_depth - 1
+                ignore(self.scopes.pop())
+                return Err(e)
+              }
+            }
+            frame[var_name] = Ok(elem)
+            match self.eval_expr(args[1]) {
+              Ok(Value::Unknown(ps)) => {
+                self.loop_depth = self.loop_depth - 1
+                ignore(self.scopes.pop())
+                return Ok(Value::Unknown(ps))
+              }
+              Ok(k) => pairs.push((k, elem))
+              Err(e) => {
+                self.loop_depth = self.loop_depth - 1
+                ignore(self.scopes.pop())
+                return Err(e)
+              }
+            }
+          }
+          self.loop_depth = self.loop_depth - 1
+          ignore(self.scopes.pop())
+          return eval_list_sort_pairs(pairs)
+        }
         _ => ()
       }
       let (vals, arg_unk) = match self.eval_args(args) {
@@ -1309,6 +1853,19 @@ fn EvalState::eval_call(
         (Value::Unknown(a), None) => return Ok(Value::Unknown(a))
         (_, Some(b)) => return Ok(Value::Unknown(b))
         _ => ()
+      }
+      // For methods other than size(), collapse nested container unknowns before dispatch
+      if name != "size" {
+        match collect_value_unknowns(rv) {
+          Some(ps) => return Ok(Value::Unknown(ps))
+          None => ()
+        }
+        for v in vals {
+          match collect_value_unknowns(v) {
+            Some(ps) => return Ok(Value::Unknown(ps))
+            None => ()
+          }
+        }
       }
       if name == "matches" && vals.length() == 1 {
         match (rv, vals[0]) {
@@ -1467,6 +2024,92 @@ fn EvalState::eval_comprehension(
 }
 
 ///|
+fn EvalState::eval_comprehension2(
+  self : EvalState,
+  comp : @ast.Comprehension2Expr,
+) -> Result[Value, RuntimeError] {
+  let range_val = match self.eval_expr(comp.iter_range) {
+    Ok(v) => v
+    Err(e) => return Err(e)
+  }
+  let pairs : Array[(Value, Value)] = match range_val {
+    Value::Unknown(ps) => return Ok(Value::Unknown(ps))
+    Value::List(xs) => {
+      let out : Array[(Value, Value)] = Array(capacity=xs.length())
+      for i in 0..<xs.length() {
+        out.push((Value::Int(i.to_int64()), xs[i]))
+      }
+      out
+    }
+    Value::Map(entries) => entries.map(fn(p) { (p.0.to_value(), p.1) })
+    _ =>
+      return Err(
+        TypeMismatch(
+          "two-variable comprehension range must be list or map, got \{range_val.cel_type().display()}",
+        ),
+      )
+  }
+  let init_res = self.eval_expr(comp.accu_init)
+  match init_res {
+    Err(e) if is_fatal_limit_error(e) => return Err(e)
+    _ => ()
+  }
+  let frame : Map[String, Result[Value, RuntimeError]] = Map([])
+  frame[comp.accu_var] = init_res
+  self.scopes.push(frame)
+  if !pairs.is_empty() {
+    self.loop_depth = self.loop_depth + 1
+  }
+  for pair in pairs {
+    match self.charge(1L) {
+      Ok(_) => ()
+      Err(e) => {
+        self.loop_depth = self.loop_depth - 1
+        ignore(self.scopes.pop())
+        return Err(e)
+      }
+    }
+    let cond = self.eval_expr(comp.loop_condition)
+    match cond {
+      Err(e) => {
+        self.loop_depth = self.loop_depth - 1
+        ignore(self.scopes.pop())
+        return Err(e)
+      }
+      Ok(Value::Bool(false)) => break
+      Ok(Value::Bool(true)) => ()
+      Ok(Value::Unknown(_)) => ()
+      Ok(other) => {
+        self.loop_depth = self.loop_depth - 1
+        ignore(self.scopes.pop())
+        return Err(
+          TypeMismatch(
+            "comprehension loop_condition must be bool, got \{other.cel_type().display()}",
+          ),
+        )
+      }
+    }
+    frame[comp.iter_var] = Ok(pair.0)
+    frame[comp.iter_var2] = Ok(pair.1)
+    let next_accu = self.eval_expr(comp.loop_step)
+    match next_accu {
+      Err(e) if is_fatal_limit_error(e) => {
+        self.loop_depth = self.loop_depth - 1
+        ignore(self.scopes.pop())
+        return Err(e)
+      }
+      _ => frame[comp.accu_var] = next_accu
+    }
+  }
+  if !pairs.is_empty() {
+    self.loop_depth = self.loop_depth - 1
+  }
+  let final_res = self.eval_expr(comp.result)
+  ignore(self.scopes.pop())
+  final_res
+}
+
+///|
 fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? {
   match v {
     Value::Null =>
@@ -1517,15 +2160,99 @@ fn value_to_literal_expr(v : Value, id : Int32, span : @ast.Span) -> @ast.Expr? 
 }
 
 ///|
+fn expr_contains_loop(expr : @ast.Expr) -> Bool {
+  match expr.kind {
+    @ast.Literal(_) | @ast.Ident(_) => false
+    @ast.Unary(_, inner)
+    | @ast.Select(inner, _, _)
+    | @ast.SelectOpt(inner, _) => expr_contains_loop(inner)
+    @ast.Binary(_, l, r) | @ast.Index(l, r) | @ast.IndexOpt(l, r) =>
+      expr_contains_loop(l) || expr_contains_loop(r)
+    @ast.Ternary(c, t, f) =>
+      expr_contains_loop(c) || expr_contains_loop(t) || expr_contains_loop(f)
+    @ast.Call(recv_opt, name, args) => {
+      if name == "optMap" || name == "optFlatMap" || name == "sortBy" {
+        return true
+      }
+      let r_has = match recv_opt {
+        Some(r) => expr_contains_loop(r)
+        None => false
+      }
+      if r_has {
+        return true
+      }
+      for a in args {
+        if expr_contains_loop(a) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.List(xs) => {
+      for x in xs {
+        if expr_contains_loop(x) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.OptList(xs) => {
+      for p in xs {
+        if expr_contains_loop(p.1) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.Map(es) => {
+      for p in es {
+        if expr_contains_loop(p.0) || expr_contains_loop(p.1) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.OptMap(es) => {
+      for p in es {
+        if expr_contains_loop(p.1) || expr_contains_loop(p.2) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.Struct(_, fs) => {
+      for p in fs {
+        if expr_contains_loop(p.1) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.OptStruct(_, fs) => {
+      for p in fs {
+        if expr_contains_loop(p.2) {
+          return true
+        }
+      }
+      false
+    }
+    @ast.Comprehension(_) | @ast.Comprehension2(_) => true
+  }
+}
+
+///|
 /// Single-pass O(N) residual AST pruner powered by memoized partial-evaluation node results.
 /// Never allocates fresh `EvalState` instances, never resets cost budgets, and never swallows errors.
 fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
   match self.node_vals.get(expr.id) {
-    Some(Ok(Value::Unknown(_))) => ()
-    Some(Ok(concrete)) =>
-      match value_to_literal_expr(concrete, expr.id, expr.span) {
-        Some(lit_expr) => return lit_expr
-        None => return expr
+    Some(Ok(v)) =>
+      match collect_value_unknowns(v) {
+        Some(_) => ()
+        None =>
+          match value_to_literal_expr(v, expr.id, expr.span) {
+            Some(lit_expr) => return lit_expr
+            None => return expr
+          }
       }
     Some(Err(_)) | None => return expr
   }
@@ -1634,10 +2361,7 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
       let pruned_recv = match recv_opt {
         Some(r) =>
           match r.kind {
-            @ast.Ident("math")
-            | @ast.Ident("base64")
-            | @ast.Ident("strings")
-            | @ast.Ident("optional") => Some(r)
+            @ast.Ident(ns) if self.is_extension_namespace(ns) => Some(r)
             _ => Some(self.prune_from_memo(r))
           }
         None => None
@@ -1658,12 +2382,30 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
         @ast.ExprKind::List(elems.map(fn(e) { self.prune_from_memo(e) })),
         expr.span,
       )
+    @ast.OptList(elems) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.ExprKind::OptList(
+          elems.map(fn(p) { (p.0, self.prune_from_memo(p.1)) }),
+        ),
+        expr.span,
+      )
     @ast.Map(entries) =>
       @ast.Expr::new(
         expr.id,
         @ast.ExprKind::Map(
           entries.map(fn(p) {
             (self.prune_from_memo(p.0), self.prune_from_memo(p.1))
+          }),
+        ),
+        expr.span,
+      )
+    @ast.OptMap(entries) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.ExprKind::OptMap(
+          entries.map(fn(p) {
+            (p.0, self.prune_from_memo(p.1), self.prune_from_memo(p.2))
           }),
         ),
         expr.span,
@@ -1677,15 +2419,67 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
         ),
         expr.span,
       )
+    @ast.OptStruct(name, fields) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.ExprKind::OptStruct(
+          name,
+          fields.map(fn(p) { (p.0, p.1, self.prune_from_memo(p.2)) }),
+        ),
+        expr.span,
+      )
     @ast.Comprehension(comp) =>
       match comp.iter_range.kind {
-        @ast.List(elems) if elems.is_empty() =>
+        @ast.List(elems) if elems.is_empty() && comp.iter_var == "#unused" =>
           match self.node_vals.get(comp.accu_init.id) {
-            Some(Ok(Value::Unknown(_))) | Some(Err(_)) | None => expr
-            Some(Ok(_)) => self.prune_from_memo(comp.result)
+            Some(Ok(init_val)) if collect_value_unknowns(init_val) is None &&
+              !expr_contains_loop(comp.result) =>
+              self.prune_from_memo(comp.result)
+            _ =>
+              @ast.Expr::new(
+                expr.id,
+                @ast.Comprehension({
+                  iter_var: comp.iter_var,
+                  iter_range: comp.iter_range,
+                  accu_var: comp.accu_var,
+                  accu_init: self.prune_from_memo(comp.accu_init),
+                  loop_condition: comp.loop_condition,
+                  loop_step: comp.loop_step,
+                  result: comp.result,
+                }),
+                expr.span,
+              )
           }
-        _ => expr
+        _ =>
+          @ast.Expr::new(
+            expr.id,
+            @ast.Comprehension({
+              iter_var: comp.iter_var,
+              iter_range: self.prune_from_memo(comp.iter_range),
+              accu_var: comp.accu_var,
+              accu_init: comp.accu_init,
+              loop_condition: comp.loop_condition,
+              loop_step: comp.loop_step,
+              result: comp.result,
+            }),
+            expr.span,
+          )
       }
+    @ast.Comprehension2(comp) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.Comprehension2({
+          iter_var: comp.iter_var,
+          iter_var2: comp.iter_var2,
+          iter_range: self.prune_from_memo(comp.iter_range),
+          accu_var: comp.accu_var,
+          accu_init: comp.accu_init,
+          loop_condition: comp.loop_condition,
+          loop_step: comp.loop_step,
+          result: comp.result,
+        }),
+        expr.span,
+      )
     _ => expr
   }
 }
@@ -1720,13 +2514,23 @@ pub fn eval_partial(
 ) -> Result[EvalReport, RuntimeError] {
   let state = EvalState::new(activation, limits, true)
   match state.eval_expr(expr) {
-    Ok(value) => {
-      let residual = match value {
-        Value::Unknown(_) => Some(state.prune_from_memo(expr))
-        _ => None
+    Ok(raw_val) =>
+      match collect_value_unknowns(raw_val) {
+        Some(ps) =>
+          Ok({
+            value: Value::Unknown(ps),
+            cost_used: state.cost_used,
+            steps: state.steps,
+            residual: Some(state.prune_from_memo(expr)),
+          })
+        None =>
+          Ok({
+            value: raw_val,
+            cost_used: state.cost_used,
+            steps: state.steps,
+            residual: None,
+          })
       }
-      Ok({ value, cost_used: state.cost_used, steps: state.steps, residual, })
-    }
     Err(e) => Err(e)
   }
 }

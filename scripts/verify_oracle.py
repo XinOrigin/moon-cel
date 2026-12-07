@@ -247,6 +247,29 @@ def build_oracle_vectors() -> list[dict]:
         {"expr": "'abracadabra'.replace('a', 'A', 2)", "ctx": {}, "expect_ok": True, "expect_val": "abracadabra".replace("a", "A", 2)},
         {"expr": "math.greatest(4, 19, 12) + math.least(4, 19, 12)", "ctx": {}, "expect_ok": True, "expect_val": 23},
         {"expr": "math.bitXor(10, 6) + math.bitShiftRight(-1, 60)", "ctx": {}, "expect_ok": True, "expect_val": (10 ^ 6) + 15},
+        # 10b. v0.2.0 cel-spec v0.26.0 conformance extensions
+        {"expr": "'%.3f %.0f %.0f %.6e'.format([1.2345, 1.5, 2.5, 1052.032911275])", "ctx": {}, "expect_ok": True, "expect_val": "1.234 2 2 1.052033e+03"},
+        {"expr": "sets.equivalent([1, 1, 2], [2u, 2.0, 1]) && sets.contains([1, 2.0], [1u]) && sets.intersects([1], [1.0, 9])", "ctx": {}, "expect_ok": True, "expect_val": True},
+        {"expr": "lists.range(5).slice(1, 4).reverse()", "ctx": {}, "expect_ok": True, "expect_val": [3, 2, 1]},
+        {"expr": "[-3, 1, -5, -2, 4].sortBy(e, -(e * e))", "ctx": {}, "expect_ok": True, "expect_val": [-5, 4, -3, -2, 1]},
+        {"expr": "[2, 4, 6].transformList(i, v, i != 1, v / 2 + i)", "ctx": {}, "expect_ok": True, "expect_val": [1, 5]},
+        {"expr": "{'a': 'x', 'b': 'y'}.transformMap(k, v, k == 'a', k + ':' + v)", "ctx": {}, "expect_ok": True, "expect_val": {"a": "a:x"}},
+        {"expr": "{'k': {'sub': 'ok'}}.?k.optFlatMap(m, m.?sub).optMap(s, s.upperAscii()).orValue('no')", "ctx": {}, "expect_ok": True, "expect_val": "OK"},
+        {"expr": "[?{}.?a, ?optional.of(7), ?optional.none()]", "ctx": {}, "expect_ok": True, "expect_val": [7]},
+        {"expr": "{'/api/v1': 42}.`/api/v1` == 42 && google.protobuf.Int64Value{value: 7} == 7 && dyn(google.protobuf.Value{}) == null", "ctx": {}, "expect_ok": True, "expect_val": True},
+        {"expr": "timestamp('2009-02-13T23:31:30Z').getDate('Australia/Sydney') == 14 && math.round(-1.5) == -2.0 && string(base64.decode('aGVsbG8')) == 'hello'", "ctx": {}, "expect_ok": True, "expect_val": True},
+        {"expr": "duration('1h30m15s500ms').getMilliseconds()", "ctx": {}, "expect_ok": True, "expect_val": 500},
+        {
+            "expr": "([1, 2] + [3]).all(e, e < u)",
+            "ctx": {},
+            "unknowns": "u",
+            "expect_ok": True,
+            "expect_residual": "[1, 2, 3].all(e, (e < u))",
+            "full_ctxs": [
+                {"u": 5},
+                {"u": 2},
+            ],
+        },
         # 11. Partial evaluation + TRUE residual re-evaluation equivalence + cost cap
         {
             "expr": "env == 'prod' && (role == 'admin' || (level >= 3 && user.mfa_verified))",

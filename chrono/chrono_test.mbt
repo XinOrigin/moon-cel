@@ -33,7 +33,7 @@ test "Duration parsing, formatting, arithmetic, and CEL accessors" {
   assert_eq(d1.get_hours(), 1L)
   assert_eq(d1.get_minutes(), 90L)
   assert_eq(d1.get_seconds(), 5415L)
-  assert_eq(d1.get_milliseconds(), 5415500L)
+  assert_eq(d1.get_milliseconds(), 500L)
 
   let d2 = @chrono.Duration::parse("-250ms").unwrap()
   assert_eq(d2.seconds, 0L)

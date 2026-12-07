@@ -85,6 +85,7 @@ pub(all) enum Value {
   Duration(@chrono.Duration)
   Type(@ast.CelType)
   Optional(Value?)
+  Object(String, Array[(MapKey, Value)])
   Unknown(Array[String])
 }
 
@@ -106,7 +107,102 @@ pub fn Value::cel_type(self : Value) -> @ast.CelType {
     Type(_) => @ast.CelType::Type
     Optional(Some(v)) => @ast.CelType::Optional(v.cel_type())
     Optional(None) => @ast.CelType::Optional(@ast.Dyn)
+    Object(name, _) => @ast.CelType::Object(name)
     Unknown(_) => @ast.CelType::Dyn
+  }
+}
+
+///|
+/// Converts a `Value` to a `MapKey` for map lookups/indexing (`in`, `m[k]`, `m[?k]`),
+/// permitting exact whole-number `Double` keys (including `-0.0` == `0`) per `cel-spec`.
+pub fn Value::as_lookup_map_key(self : Value) -> MapKey? {
+  match self {
+    Bool(b) => Some(MapKey::Bool(b))
+    Int(i) => Some(MapKey::Int(i))
+    Uint(u) => Some(MapKey::Uint(u))
+    String(s) => Some(MapKey::String(s))
+    Double(d) =>
+      if d != d || d == @double.infinity || d == @double.neg_infinity {
+        None
+      } else if d != @double.trunc(d) {
+        None
+      } else if d == 0.0 {
+        Some(MapKey::Int(0L))
+      } else if d >= -9223372036854775808.0 && d < 9223372036854775808.0 {
+        Some(MapKey::Int(d.to_int64()))
+      } else if d >= 9223372036854775808.0 && d < 18446744073709551616.0 {
+        let u = (d - 9223372036854775808.0).to_int64().reinterpret_as_uint64() +
+          9223372036854775808UL
+        Some(MapKey::Uint(u))
+      } else {
+        None
+      }
+    _ => None
+  }
+}
+
+///|
+/// Converts a CEL numeric list index (`int`, `uint`, or whole-number `double`) to `Int64`.
+pub fn Value::as_list_index(self : Value) -> Result[Int64, RuntimeError] {
+  match self {
+    Int(i) => Ok(i)
+    Uint(u) =>
+      if u > 9223372036854775807UL {
+        Err(IndexOutOfBounds("list index \{u} out of bounds"))
+      } else {
+        Ok(u.reinterpret_as_int64())
+      }
+    Double(d) =>
+      if d != d ||
+        d == @double.infinity ||
+        d == @double.neg_infinity ||
+        d != @double.trunc(d) {
+        Err(InvalidArgument("list index must be an integral number"))
+      } else if d < -9223372036854775808.0 || d >= 9223372036854775808.0 {
+        Err(IndexOutOfBounds("list index out of bounds"))
+      } else {
+        Ok(d.to_int64())
+      }
+    _ =>
+      Err(NoSuchOverload("cannot index list with \{self.cel_type().display()}"))
+  }
+}
+
+///|
+/// Collects all unknown attribute paths contained inside `self` (including nested lists/maps).
+pub fn collect_value_unknowns(v : Value) -> Array[String]? {
+  match v {
+    Unknown(ps) => Some(ps)
+    List(xs) => {
+      let mut acc : Array[String]? = None
+      for item in xs {
+        match collect_value_unknowns(item) {
+          Some(ps) =>
+            acc = match acc {
+              Some(a) => Some(merge_unknowns(a, ps))
+              None => Some(ps)
+            }
+          None => ()
+        }
+      }
+      acc
+    }
+    Map(entries) | Object(_, entries) => {
+      let mut acc : Array[String]? = None
+      for pair in entries {
+        match collect_value_unknowns(pair.1) {
+          Some(ps) =>
+            acc = match acc {
+              Some(a) => Some(merge_unknowns(a, ps))
+              None => Some(ps)
+            }
+          None => ()
+        }
+      }
+      acc
+    }
+    Optional(Some(inner)) => collect_value_unknowns(inner)
+    _ => None
   }
 }
 
@@ -267,9 +363,27 @@ pub fn cel_eq(a : Value, b : Value) -> Bool {
     (Bytes(x), Bytes(y)) => x == y
     (Timestamp(x), Timestamp(y)) => x == y
     (Duration(x), Duration(y)) => x == y
-    (Type(x), Type(y)) => x == y
+    (Type(x), Type(y)) =>
+      match (x, y) {
+        (@ast.CelType::List(_), @ast.CelType::List(_)) => true
+        (@ast.CelType::Map(_, _), @ast.CelType::Map(_, _)) => true
+        (@ast.CelType::Optional(_), @ast.CelType::Optional(_)) => true
+        _ => x == y
+      }
     (Optional(None), Optional(None)) => true
     (Optional(Some(x)), Optional(Some(y))) => cel_eq(x, y)
+    (Object(nx, xs), Object(ny, ys)) => {
+      if nx != ny || xs.length() != ys.length() {
+        return false
+      }
+      for pair in xs {
+        match map_get(ys, pair.0) {
+          Some(yv) => if !cel_eq(pair.1, yv) { return false }
+          None => return false
+        }
+      }
+      true
+    }
     (List(xs), List(ys)) => {
       if xs.length() != ys.length() {
         return false
@@ -384,6 +498,12 @@ pub fn Value::display(self : Value) -> String {
     Type(t) => t.display()
     Optional(Some(v)) => "optional.of(" + v.display() + ")"
     Optional(None) => "optional.none()"
+    Object(name, entries) => {
+      let parts = entries.map(fn(p) {
+        p.0.to_value().display() + ": " + p.1.display()
+      })
+      name + "{" + parts.join(", ") + "}"
+    }
     Unknown(paths) => "Unknown(" + paths.join(", ") + ")"
   }
 }
@@ -446,6 +566,19 @@ pub fn Value::to_json(self : Value) -> Json {
     Type(t) => Json::string(t.display())
     Optional(Some(v)) => v.to_json()
     Optional(None) => Json::null()
+    Object(_, entries) => {
+      let obj : Map[String, Json] = Map([])
+      for p in entries {
+        let k_str = match p.0 {
+          MapKey::String(s) => s
+          MapKey::Int(i) => i.to_string()
+          MapKey::Uint(u) => u.to_string()
+          MapKey::Bool(b) => b.to_string()
+        }
+        obj[k_str] = p.1.to_json()
+      }
+      Json::object(obj)
+    }
     Unknown(paths) =>
       Json::object(Map([("$unknown", Json::array(paths.map(Json::string)))]))
   }

@@ -132,10 +132,11 @@ fn Parser::expand_macro(
       }
     }
     (Some(range), "all") => {
-      if args.length() != 2 {
+      if args.length() != 2 && args.length() != 3 {
         return Err(
           @ast.Diagnostic::new(
-            "MACRO_INVALID_ARGS", "all() expects (ident, predicate)", span,
+            "MACRO_INVALID_ARGS", "all() expects (ident, predicate) or (ident, ident, predicate)",
+            span,
           ),
         )
       }
@@ -158,30 +159,63 @@ fn Parser::expand_macro(
         span,
       )
       let accu_ref2 = self.mk(@ast.Ident(accu_var), span)
-      let loop_step = self.mk(@ast.Binary(@ast.And, accu_ref2, args[1]), span)
       let result = self.mk(@ast.Ident(accu_var), span)
-      Ok(
-        Some(
-          self.mk(
-            @ast.Comprehension({
-              iter_var,
-              iter_range: range,
-              accu_var,
-              accu_init,
-              loop_condition,
-              loop_step,
-              result,
-            }),
-            span,
+      if args.length() == 2 {
+        let loop_step = self.mk(@ast.Binary(@ast.And, accu_ref2, args[1]), span)
+        Ok(
+          Some(
+            self.mk(
+              @ast.Comprehension({
+                iter_var,
+                iter_range: range,
+                accu_var,
+                accu_init,
+                loop_condition,
+                loop_step,
+                result,
+              }),
+              span,
+            ),
           ),
-        ),
-      )
+        )
+      } else {
+        let iter_var2 = match args[1].kind {
+          @ast.Ident(v) => v
+          _ =>
+            return Err(
+              @ast.Diagnostic::new(
+                "MACRO_INVALID_ARGS",
+                "all() second argument must be an identifier",
+                args[1].span,
+              ),
+            )
+        }
+        let loop_step = self.mk(@ast.Binary(@ast.And, accu_ref2, args[2]), span)
+        Ok(
+          Some(
+            self.mk(
+              @ast.Comprehension2({
+                iter_var,
+                iter_var2,
+                iter_range: range,
+                accu_var,
+                accu_init,
+                loop_condition,
+                loop_step,
+                result,
+              }),
+              span,
+            ),
+          ),
+        )
+      }
     }
     (Some(range), "exists") => {
-      if args.length() != 2 {
+      if args.length() != 2 && args.length() != 3 {
         return Err(
           @ast.Diagnostic::new(
-            "MACRO_INVALID_ARGS", "exists() expects (ident, predicate)", span,
+            "MACRO_INVALID_ARGS", "exists() expects (ident, predicate) or (ident, ident, predicate)",
+            span,
           ),
         )
       }
@@ -205,30 +239,64 @@ fn Parser::expand_macro(
         span,
       )
       let accu_ref2 = self.mk(@ast.Ident(accu_var), span)
-      let loop_step = self.mk(@ast.Binary(@ast.Or, accu_ref2, args[1]), span)
       let result = self.mk(@ast.Ident(accu_var), span)
-      Ok(
-        Some(
-          self.mk(
-            @ast.Comprehension({
-              iter_var,
-              iter_range: range,
-              accu_var,
-              accu_init,
-              loop_condition,
-              loop_step,
-              result,
-            }),
-            span,
+      if args.length() == 2 {
+        let loop_step = self.mk(@ast.Binary(@ast.Or, accu_ref2, args[1]), span)
+        Ok(
+          Some(
+            self.mk(
+              @ast.Comprehension({
+                iter_var,
+                iter_range: range,
+                accu_var,
+                accu_init,
+                loop_condition,
+                loop_step,
+                result,
+              }),
+              span,
+            ),
           ),
-        ),
-      )
+        )
+      } else {
+        let iter_var2 = match args[1].kind {
+          @ast.Ident(v) => v
+          _ =>
+            return Err(
+              @ast.Diagnostic::new(
+                "MACRO_INVALID_ARGS",
+                "exists() second argument must be an identifier",
+                args[1].span,
+              ),
+            )
+        }
+        let loop_step = self.mk(@ast.Binary(@ast.Or, accu_ref2, args[2]), span)
+        Ok(
+          Some(
+            self.mk(
+              @ast.Comprehension2({
+                iter_var,
+                iter_var2,
+                iter_range: range,
+                accu_var,
+                accu_init,
+                loop_condition,
+                loop_step,
+                result,
+              }),
+              span,
+            ),
+          ),
+        )
+      }
     }
-    (Some(range), "exists_one") => {
-      if args.length() != 2 {
+    (Some(range), "exists_one") | (Some(range), "existsOne") => {
+      if args.length() != 2 && args.length() != 3 {
         return Err(
           @ast.Diagnostic::new(
-            "MACRO_INVALID_ARGS", "exists_one() expects (ident, predicate)", span,
+            "MACRO_INVALID_ARGS",
+            "\{name}() expects (ident, predicate) or (ident, ident, predicate)",
+            span,
           ),
         )
       }
@@ -238,7 +306,7 @@ fn Parser::expand_macro(
           return Err(
             @ast.Diagnostic::new(
               "MACRO_INVALID_ARGS",
-              "exists_one() first argument must be an identifier",
+              "\{name}() first argument must be an identifier",
               args[0].span,
             ),
           )
@@ -254,14 +322,6 @@ fn Parser::expand_macro(
         ),
         span,
       )
-      let loop_step = self.mk(
-        @ast.Ternary(
-          args[1],
-          accu_plus_one,
-          self.mk(@ast.Ident(accu_var), span),
-        ),
-        span,
-      )
       let result = self.mk(
         @ast.Binary(
           @ast.Eq,
@@ -270,11 +330,198 @@ fn Parser::expand_macro(
         ),
         span,
       )
+      if args.length() == 2 {
+        let loop_step = self.mk(
+          @ast.Ternary(
+            args[1],
+            accu_plus_one,
+            self.mk(@ast.Ident(accu_var), span),
+          ),
+          span,
+        )
+        Ok(
+          Some(
+            self.mk(
+              @ast.Comprehension({
+                iter_var,
+                iter_range: range,
+                accu_var,
+                accu_init,
+                loop_condition,
+                loop_step,
+                result,
+              }),
+              span,
+            ),
+          ),
+        )
+      } else {
+        let iter_var2 = match args[1].kind {
+          @ast.Ident(v) => v
+          _ =>
+            return Err(
+              @ast.Diagnostic::new(
+                "MACRO_INVALID_ARGS",
+                "\{name}() second argument must be an identifier",
+                args[1].span,
+              ),
+            )
+        }
+        let loop_step = self.mk(
+          @ast.Ternary(
+            args[2],
+            accu_plus_one,
+            self.mk(@ast.Ident(accu_var), span),
+          ),
+          span,
+        )
+        Ok(
+          Some(
+            self.mk(
+              @ast.Comprehension2({
+                iter_var,
+                iter_var2,
+                iter_range: range,
+                accu_var,
+                accu_init,
+                loop_condition,
+                loop_step,
+                result,
+              }),
+              span,
+            ),
+          ),
+        )
+      }
+    }
+    (Some(range), "transformList") => {
+      if args.length() != 3 && args.length() != 4 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "transformList() expects (idx, val, [filter,] transform)",
+            span,
+          ),
+        )
+      }
+      let iter_var = match args[0].kind {
+        @ast.Ident(v) => v
+        _ =>
+          return Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "transformList() first argument must be an identifier",
+              args[0].span,
+            ),
+          )
+      }
+      let iter_var2 = match args[1].kind {
+        @ast.Ident(v) => v
+        _ =>
+          return Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "transformList() second argument must be an identifier",
+              args[1].span,
+            ),
+          )
+      }
+      let accu_var = "__result__"
+      let accu_init = self.mk(@ast.List([]), span)
+      let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
+      let transform = if args.length() == 3 { args[2] } else { args[3] }
+      let appended = self.mk(
+        @ast.Binary(
+          @ast.Add,
+          self.mk(@ast.Ident(accu_var), span),
+          self.mk(@ast.List([transform]), span),
+        ),
+        span,
+      )
+      let loop_step = if args.length() == 3 {
+        appended
+      } else {
+        self.mk(
+          @ast.Ternary(args[2], appended, self.mk(@ast.Ident(accu_var), span)),
+          span,
+        )
+      }
+      let result = self.mk(@ast.Ident(accu_var), span)
       Ok(
         Some(
           self.mk(
-            @ast.Comprehension({
+            @ast.Comprehension2({
               iter_var,
+              iter_var2,
+              iter_range: range,
+              accu_var,
+              accu_init,
+              loop_condition,
+              loop_step,
+              result,
+            }),
+            span,
+          ),
+        ),
+      )
+    }
+    (Some(range), "transformMap") => {
+      if args.length() != 3 && args.length() != 4 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "transformMap() expects (key, val, [filter,] transform)",
+            span,
+          ),
+        )
+      }
+      let iter_var = match args[0].kind {
+        @ast.Ident(v) => v
+        _ =>
+          return Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "transformMap() first argument must be an identifier",
+              args[0].span,
+            ),
+          )
+      }
+      let iter_var2 = match args[1].kind {
+        @ast.Ident(v) => v
+        _ =>
+          return Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "transformMap() second argument must be an identifier",
+              args[1].span,
+            ),
+          )
+      }
+      let accu_var = "__result__"
+      let accu_init = self.mk(@ast.Map([]), span)
+      let loop_condition = self.mk(@ast.Literal(@ast.Bool(true)), span)
+      let transform = if args.length() == 3 { args[2] } else { args[3] }
+      let inserted = self.mk(
+        @ast.Call(None, "__map_insert__", [
+          self.mk(@ast.Ident(accu_var), span),
+          self.mk(@ast.Ident(iter_var), span),
+          transform,
+        ]),
+        span,
+      )
+      let loop_step = if args.length() == 3 {
+        inserted
+      } else {
+        self.mk(
+          @ast.Ternary(args[2], inserted, self.mk(@ast.Ident(accu_var), span)),
+          span,
+        )
+      }
+      let result = self.mk(@ast.Ident(accu_var), span)
+      Ok(
+        Some(
+          self.mk(
+            @ast.Comprehension2({
+              iter_var,
+              iter_var2,
               iter_range: range,
               accu_var,
               accu_init,
@@ -689,10 +936,14 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
           false
         }
         let field_tok = self.peek()
-        let field = match field_tok.kind {
+        let (field, is_escaped) = match field_tok.kind {
           @lexer.Ident(name) => {
             ignore(self.advance())
-            name
+            (name, false)
+          }
+          @lexer.EscapedIdent(name) => {
+            ignore(self.advance())
+            (name, true)
           }
           _ =>
             return Err(
@@ -706,7 +957,7 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         if is_opt {
           let span = expr.span.merge(field_tok.span)
           expr = self.mk(@ast.SelectOpt(expr, field), span)
-        } else if self.peek().kind == @lexer.LParen {
+        } else if !is_escaped && self.peek().kind == @lexer.LParen {
           ignore(self.advance())
           let args = match self.parse_expr_list(@lexer.RParen) {
             Ok(a) => a
@@ -753,12 +1004,20 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         match extract_qualified_name(expr) {
           Some(type_name) => {
             ignore(self.advance())
-            let fields : Array[(String, @ast.Expr)] = []
+            let fields : Array[(Bool, String, @ast.Expr)] = []
+            let mut has_opt = false
             if self.peek().kind != @lexer.RBrace {
               while true {
+                let f_opt = if self.peek().kind == @lexer.Question {
+                  ignore(self.advance())
+                  has_opt = true
+                  true
+                } else {
+                  false
+                }
                 let k_tok = self.peek()
                 let k_name = match k_tok.kind {
-                  @lexer.Ident(s) => {
+                  @lexer.Ident(s) | @lexer.EscapedIdent(s) => {
                     ignore(self.advance())
                     s
                   }
@@ -779,7 +1038,7 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
                   Ok(v) => v
                   Err(e) => return Err(e)
                 }
-                fields.push((k_name, v_expr))
+                fields.push((f_opt, k_name, v_expr))
                 if self.peek().kind == @lexer.Comma {
                   ignore(self.advance())
                   if self.peek().kind == @lexer.RBrace {
@@ -795,10 +1054,17 @@ fn Parser::parse_member(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
               Ok(t) => t
               Err(e) => return Err(e)
             }
-            expr = self.mk(
-              @ast.Struct(type_name, fields),
-              expr.span.merge(close.span),
-            )
+            if has_opt {
+              expr = self.mk(
+                @ast.OptStruct(type_name, fields),
+                expr.span.merge(close.span),
+              )
+            } else {
+              expr = self.mk(
+                @ast.Struct(type_name, fields.map(fn(p) { (p.1, p.2) })),
+                expr.span.merge(close.span),
+              )
+            }
           }
           None => break
         }
@@ -921,21 +1187,59 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
     }
     @lexer.LBracket => {
       ignore(self.advance())
-      let elems = match self.parse_expr_list(@lexer.RBracket) {
-        Ok(es) => es
-        Err(e) => return Err(e)
+      let items : Array[(Bool, @ast.Expr)] = []
+      let mut has_opt = false
+      if self.peek().kind != @lexer.RBracket {
+        while true {
+          let is_opt = if self.peek().kind == @lexer.Question {
+            ignore(self.advance())
+            has_opt = true
+            true
+          } else {
+            false
+          }
+          match self.parse_expr() {
+            Ok(e) => items.push((is_opt, e))
+            Err(e) => return Err(e)
+          }
+          if self.peek().kind == @lexer.Comma {
+            ignore(self.advance())
+            if self.peek().kind == @lexer.RBracket {
+              break
+            }
+          } else {
+            break
+          }
+        }
       }
       let close = match self.expect(@lexer.RBracket, "']'") {
         Ok(t) => t
         Err(e) => return Err(e)
       }
-      Ok(self.mk(@ast.List(elems), tok.span.merge(close.span)))
+      if has_opt {
+        Ok(self.mk(@ast.OptList(items), tok.span.merge(close.span)))
+      } else {
+        Ok(
+          self.mk(
+            @ast.List(items.map(fn(p) { p.1 })),
+            tok.span.merge(close.span),
+          ),
+        )
+      }
     }
     @lexer.LBrace => {
       ignore(self.advance())
-      let entries : Array[(@ast.Expr, @ast.Expr)] = []
+      let entries : Array[(Bool, @ast.Expr, @ast.Expr)] = []
+      let mut has_opt = false
       if self.peek().kind != @lexer.RBrace {
         while true {
+          let is_opt = if self.peek().kind == @lexer.Question {
+            ignore(self.advance())
+            has_opt = true
+            true
+          } else {
+            false
+          }
           let k = match self.parse_expr() {
             Ok(e) => e
             Err(e) => return Err(e)
@@ -948,7 +1252,7 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
             Ok(e) => e
             Err(e) => return Err(e)
           }
-          entries.push((k, v))
+          entries.push((is_opt, k, v))
           if self.peek().kind == @lexer.Comma {
             ignore(self.advance())
             if self.peek().kind == @lexer.RBrace {
@@ -963,7 +1267,16 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
         Ok(t) => t
         Err(e) => return Err(e)
       }
-      Ok(self.mk(@ast.Map(entries), tok.span.merge(close.span)))
+      if has_opt {
+        Ok(self.mk(@ast.OptMap(entries), tok.span.merge(close.span)))
+      } else {
+        Ok(
+          self.mk(
+            @ast.Map(entries.map(fn(p) { (p.1, p.2) })),
+            tok.span.merge(close.span),
+          ),
+        )
+      }
     }
     _ =>
       Err(

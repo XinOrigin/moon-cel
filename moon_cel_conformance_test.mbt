@@ -606,7 +606,7 @@ test "spec/chrono: timestamp & duration arithmetic" {
     @moon_cel.val_bool(true),
   )
   spec_ok(
-    "duration('1h30m15s500ms').getSeconds() == 5415 && duration('1h30m15s500ms').getMilliseconds() == 5415500",
+    "duration('1h30m15s500ms').getSeconds() == 5415 && duration('1h30m15s500ms').getMilliseconds() == 500",
     @moon_cel.val_bool(true),
   )
 }

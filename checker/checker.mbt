@@ -183,7 +183,77 @@ fn is_builtin_type_name(name : String) -> Bool {
     | "list"
     | "map"
     | "null_type"
-    | "type" => true
+    | "type"
+    | "optional_type" => true
+    _ => false
+  }
+}
+
+///|
+fn well_known_struct_type(raw_name : String) -> @ast.CelType? {
+  let name = match raw_name.strip_prefix(".") {
+    Some(rest) => rest.to_owned()
+    None => raw_name
+  }
+  match name {
+    "google.protobuf.BoolValue" => Some(@ast.CelType::Bool)
+    "google.protobuf.Int32Value" | "google.protobuf.Int64Value" =>
+      Some(@ast.CelType::Int)
+    "google.protobuf.UInt32Value" | "google.protobuf.UInt64Value" =>
+      Some(@ast.CelType::Uint)
+    "google.protobuf.FloatValue" | "google.protobuf.DoubleValue" =>
+      Some(@ast.CelType::Double)
+    "google.protobuf.StringValue" => Some(@ast.CelType::String)
+    "google.protobuf.BytesValue" => Some(@ast.CelType::Bytes)
+    "google.protobuf.Timestamp" => Some(@ast.CelType::Timestamp)
+    "google.protobuf.Duration" => Some(@ast.CelType::Duration)
+    "google.protobuf.Value" => Some(@ast.CelType::Dyn)
+    "google.protobuf.ListValue" => Some(@ast.CelType::List(@ast.Dyn))
+    "google.protobuf.Struct" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
+    "google.protobuf.Empty" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
+    _ => None
+  }
+}
+
+///|
+fn checker_dotted_path(expr : @ast.Expr) -> (String, String)? {
+  match expr.kind {
+    @ast.Ident(name) => {
+      let clean = match name.strip_prefix(".") {
+        Some(rest) => rest.to_owned()
+        None => name
+      }
+      Some((clean, clean))
+    }
+    @ast.Select(target, field, false) =>
+      match checker_dotted_path(target) {
+        Some((root, prefix)) => Some((root, prefix + "." + field))
+        None => None
+      }
+    _ => None
+  }
+}
+
+///|
+fn CheckerState::has_local(self : CheckerState, name : String) -> Bool {
+  let mut i = self.scopes.length() - 1
+  while i >= 0 {
+    if self.scopes[i].contains(name) {
+      return true
+    }
+    i = i - 1
+  }
+  false
+}
+
+///|
+fn CheckerState::is_extension_namespace(
+  self : CheckerState,
+  name : String,
+) -> Bool {
+  match name {
+    "math" | "base64" | "strings" | "optional" | "sets" | "lists" =>
+      self.lookup_var(name) is None
     _ => false
   }
 }
@@ -250,7 +320,9 @@ fn CheckerState::check_expr(
           } else if clean == "math" ||
             clean == "base64" ||
             clean == "strings" ||
-            clean == "optional" {
+            clean == "optional" ||
+            clean == "sets" ||
+            clean == "lists" {
             @ast.Object("__namespace__." + clean)
           } else if self.env.allow_undeclared_vars {
             @ast.Dyn
@@ -321,13 +393,44 @@ fn CheckerState::check_expr(
       }
     }
     @ast.Select(target, field, test_only) => {
-      let tt = self.check_expr(target)
+      // Longest-prefix qualified identifier & well-known type resolution
+      if !test_only {
+        match checker_dotted_path(expr) {
+          Some((root, full_path)) if !self.has_local(root) => {
+            match self.env.vars.get(full_path) {
+              Some(vty) => {
+                self.node_types[expr.id] = vty
+                return vty
+              }
+              None => ()
+            }
+            if well_known_struct_type(full_path) is Some(_) ||
+              full_path == "google.protobuf.NullValue" {
+              self.node_types[expr.id] = @ast.Type
+              return @ast.Type
+            }
+          }
+          _ => ()
+        }
+      }
+      let raw_tt = self.check_expr(target)
+      let (tt, is_opt_recv) = match raw_tt {
+        @ast.Optional(inner) => (inner, true)
+        other => (other, false)
+      }
       match tt {
         @ast.Object(schema_name) =>
           match self.env.schemas.get(schema_name) {
             Some(schema) =>
               match schema.fields.get(field) {
-                Some(ft) => if test_only { @ast.Bool } else { ft }
+                Some(ft) =>
+                  if test_only {
+                    @ast.Bool
+                  } else if is_opt_recv {
+                    @ast.Optional(ft)
+                  } else {
+                    ft
+                  }
                 None => {
                   self.error(
                     "TYPE_UNKNOWN_FIELD",
@@ -336,6 +439,8 @@ fn CheckerState::check_expr(
                   )
                   if test_only {
                     @ast.Bool
+                  } else if is_opt_recv {
+                    @ast.Optional(@ast.Dyn)
                   } else {
                     @ast.Dyn
                   }
@@ -352,6 +457,8 @@ fn CheckerState::check_expr(
               }
               if test_only {
                 @ast.Bool
+              } else if is_opt_recv {
+                @ast.Optional(@ast.Dyn)
               } else {
                 @ast.Dyn
               }
@@ -367,19 +474,30 @@ fn CheckerState::check_expr(
           }
           if test_only {
             @ast.Bool
+          } else if is_opt_recv {
+            @ast.Optional(val_ty)
           } else {
             val_ty
           }
         }
-        @ast.Dyn => if test_only { @ast.Bool } else { @ast.Dyn }
+        @ast.Dyn =>
+          if test_only {
+            @ast.Bool
+          } else if is_opt_recv {
+            @ast.Optional(@ast.Dyn)
+          } else {
+            @ast.Dyn
+          }
         _ => {
           self.error(
             "TYPE_INVALID_SELECT",
-            "cannot select field '\{field}' on type \{tt.display()}",
+            "cannot select field '\{field}' on type \{raw_tt.display()}",
             expr.span,
           )
           if test_only {
             @ast.Bool
+          } else if is_opt_recv {
+            @ast.Optional(@ast.Dyn)
           } else {
             @ast.Dyn
           }
@@ -431,39 +549,58 @@ fn CheckerState::check_expr(
       }
     }
     @ast.Index(target, idx) => {
-      let tt = self.check_expr(target)
+      let raw_tt = self.check_expr(target)
+      let (tt, is_opt_recv) = match raw_tt {
+        @ast.Optional(inner) => (inner, true)
+        other => (other, false)
+      }
       let it = self.check_expr(idx)
       match tt {
         @ast.List(elem) => {
-          if it != @ast.Int && it != @ast.Uint && it != @ast.Dyn {
+          if it != @ast.Int &&
+            it != @ast.Uint &&
+            it != @ast.Double &&
+            it != @ast.Dyn {
             self.error(
               "TYPE_MISMATCH",
-              "list index must be int or uint, got \{it.display()}",
+              "list index must be numeric, got \{it.display()}",
               idx.span,
             )
           }
-          elem
+          if is_opt_recv {
+            @ast.Optional(elem)
+          } else {
+            elem
+          }
         }
         @ast.Map(k, v) => {
-          let cross_int_key = (it == @ast.Int && k == @ast.Uint) ||
-            (it == @ast.Uint && k == @ast.Int)
-          if !is_assignable(it, k) && !is_assignable(k, it) && !cross_int_key {
+          let cross_num_key = it.is_numeric() &&
+            (k == @ast.Int || k == @ast.Uint || k == @ast.Dyn)
+          if !is_assignable(it, k) && !is_assignable(k, it) && !cross_num_key {
             self.error(
               "TYPE_MISMATCH",
               "map key type mismatch: expected \{k.display()}, got \{it.display()}",
               idx.span,
             )
           }
-          v
+          if is_opt_recv {
+            @ast.Optional(v)
+          } else {
+            v
+          }
         }
-        @ast.Dyn => @ast.Dyn
+        @ast.Dyn => if is_opt_recv { @ast.Optional(@ast.Dyn) } else { @ast.Dyn }
         _ => {
           self.error(
             "TYPE_INVALID_INDEX",
-            "cannot index into type \{tt.display()}",
+            "cannot index into type \{raw_tt.display()}",
             expr.span,
           )
-          @ast.Dyn
+          if is_opt_recv {
+            @ast.Optional(@ast.Dyn)
+          } else {
+            @ast.Dyn
+          }
         }
       }
     }
@@ -476,19 +613,22 @@ fn CheckerState::check_expr(
       let it = self.check_expr(idx)
       match tt {
         @ast.List(elem) => {
-          if it != @ast.Int && it != @ast.Uint && it != @ast.Dyn {
+          if it != @ast.Int &&
+            it != @ast.Uint &&
+            it != @ast.Double &&
+            it != @ast.Dyn {
             self.error(
               "TYPE_MISMATCH",
-              "optional list index must be int or uint, got \{it.display()}",
+              "optional list index must be numeric, got \{it.display()}",
               idx.span,
             )
           }
           @ast.Optional(elem)
         }
         @ast.Map(k, v) => {
-          let cross_int_key = (it == @ast.Int && k == @ast.Uint) ||
-            (it == @ast.Uint && k == @ast.Int)
-          if !is_assignable(it, k) && !is_assignable(k, it) && !cross_int_key {
+          let cross_num_key = it.is_numeric() &&
+            (k == @ast.Int || k == @ast.Uint || k == @ast.Dyn)
+          if !is_assignable(it, k) && !is_assignable(k, it) && !cross_num_key {
             self.error(
               "TYPE_MISMATCH",
               "optional map key type mismatch: expected \{k.display()}, got \{it.display()}",
@@ -519,6 +659,36 @@ fn CheckerState::check_expr(
         }
         @ast.List(elem_ty)
       }
+    @ast.OptList(elems) =>
+      if elems.is_empty() {
+        @ast.List(@ast.Dyn)
+      } else {
+        let mut elem_ty : @ast.CelType? = None
+        for item in elems {
+          let raw_ty = self.check_expr(item.1)
+          let eff_ty = if item.0 {
+            match raw_ty {
+              @ast.Optional(inner) => inner
+              @ast.Dyn => @ast.Dyn
+              _ => {
+                self.error(
+                  "TYPE_MISMATCH",
+                  "optional list element '?' requires optional<T>, got \{raw_ty.display()}",
+                  item.1.span,
+                )
+                @ast.Dyn
+              }
+            }
+          } else {
+            raw_ty
+          }
+          elem_ty = match elem_ty {
+            None => Some(eff_ty)
+            Some(prev) => Some(unify_types(prev, eff_ty))
+          }
+        }
+        @ast.List(elem_ty.unwrap_or(@ast.Dyn))
+      }
     @ast.Map(entries) =>
       if entries.is_empty() {
         @ast.Map(@ast.Dyn, @ast.Dyn)
@@ -547,37 +717,109 @@ fn CheckerState::check_expr(
         }
         @ast.Map(k_ty, v_ty)
       }
-    @ast.Struct(type_name, fields) =>
-      match self.env.schemas.get(type_name) {
-        Some(schema) => {
-          for pair in fields {
-            let v_ty = self.check_expr(pair.1)
-            match schema.fields.get(pair.0) {
-              Some(expected) =>
-                if !is_assignable(v_ty, expected) {
-                  self.error(
-                    "TYPE_MISMATCH",
-                    "field '\{pair.0}' of '\{type_name}' expects \{expected.display()}, got \{v_ty.display()}",
-                    pair.1.span,
-                  )
-                }
-              None =>
-                self.error(
-                  "TYPE_UNKNOWN_FIELD",
-                  "type '\{type_name}' has no field '\{pair.0}'",
-                  pair.1.span,
-                )
-            }
+    @ast.OptMap(entries) =>
+      if entries.is_empty() {
+        @ast.Map(@ast.Dyn, @ast.Dyn)
+      } else {
+        let mut k_ty : @ast.CelType? = None
+        let mut v_ty : @ast.CelType? = None
+        for entry in entries {
+          let nk = self.check_expr(entry.1)
+          if !nk.is_map_key() {
+            self.error(
+              "TYPE_INVALID_MAP_KEY",
+              "illegal CEL map key type: \{nk.display()}",
+              entry.1.span,
+            )
           }
-          @ast.Object(type_name)
+          let raw_v = self.check_expr(entry.2)
+          let nv = if entry.0 {
+            match raw_v {
+              @ast.Optional(inner) => inner
+              @ast.Dyn => @ast.Dyn
+              _ => {
+                self.error(
+                  "TYPE_MISMATCH",
+                  "optional map entry '?' requires optional<T> value, got \{raw_v.display()}",
+                  entry.2.span,
+                )
+                @ast.Dyn
+              }
+            }
+          } else {
+            raw_v
+          }
+          k_ty = match k_ty {
+            None => Some(nk)
+            Some(prev) => Some(unify_types(prev, nk))
+          }
+          v_ty = match v_ty {
+            None => Some(nv)
+            Some(prev) => Some(unify_types(prev, nv))
+          }
         }
-        None => {
+        @ast.Map(k_ty.unwrap_or(@ast.Dyn), v_ty.unwrap_or(@ast.Dyn))
+      }
+    @ast.Struct(type_name, fields) =>
+      match well_known_struct_type(type_name) {
+        Some(wkt) => {
           for pair in fields {
             ignore(self.check_expr(pair.1))
           }
-          @ast.Object(type_name)
+          wkt
+        }
+        None =>
+          match self.env.schemas.get(type_name) {
+            Some(schema) => {
+              for pair in fields {
+                let v_ty = self.check_expr(pair.1)
+                match schema.fields.get(pair.0) {
+                  Some(expected) =>
+                    if !is_assignable(v_ty, expected) {
+                      self.error(
+                        "TYPE_MISMATCH",
+                        "field '\{pair.0}' of '\{type_name}' expects \{expected.display()}, got \{v_ty.display()}",
+                        pair.1.span,
+                      )
+                    }
+                  None =>
+                    self.error(
+                      "TYPE_UNKNOWN_FIELD",
+                      "type '\{type_name}' has no field '\{pair.0}'",
+                      pair.1.span,
+                    )
+                }
+              }
+              @ast.Object(type_name)
+            }
+            None => {
+              for pair in fields {
+                ignore(self.check_expr(pair.1))
+              }
+              @ast.Object(type_name)
+            }
+          }
+      }
+    @ast.OptStruct(type_name, fields) => {
+      for entry in fields {
+        let raw_v = self.check_expr(entry.2)
+        if entry.0 {
+          match raw_v {
+            @ast.Optional(_) | @ast.Dyn => ()
+            _ =>
+              self.error(
+                "TYPE_MISMATCH",
+                "optional struct field '?' requires optional<T>, got \{raw_v.display()}",
+                entry.2.span,
+              )
+          }
         }
       }
+      match well_known_struct_type(type_name) {
+        Some(wkt) => wkt
+        None => @ast.Object(type_name)
+      }
+    }
     @ast.Call(recv_opt, name, args) =>
       self.check_call(recv_opt, name, args, expr.span)
     @ast.Comprehension(comp) => {
@@ -633,9 +875,79 @@ fn CheckerState::check_expr(
       ignore(self.scopes.pop())
       res_ty
     }
+    @ast.Comprehension2(comp) => {
+      let range_ty = self.check_expr(comp.iter_range)
+      let (iter_ty1, iter_ty2) = match range_ty {
+        @ast.List(elem) => (@ast.CelType::Int, elem)
+        @ast.Map(k, v) => (k, v)
+        @ast.Dyn => (@ast.Dyn, @ast.Dyn)
+        _ => {
+          self.error(
+            "TYPE_MISMATCH",
+            "two-variable comprehension target must be list or map, got \{range_ty.display()}",
+            comp.iter_range.span,
+          )
+          (@ast.Dyn, @ast.Dyn)
+        }
+      }
+      let accu_ty = self.check_expr(comp.accu_init)
+      let accu_scope : Map[String, @ast.CelType] = Map([])
+      accu_scope[comp.accu_var] = accu_ty
+      self.scopes.push(accu_scope)
+      let cond_ty = self.check_expr(comp.loop_condition)
+      if !is_assignable(cond_ty, @ast.Bool) {
+        self.error(
+          "TYPE_MISMATCH",
+          "comprehension loop condition must be bool, got \{cond_ty.display()}",
+          comp.loop_condition.span,
+        )
+      }
+      let iter_scope : Map[String, @ast.CelType] = Map([])
+      iter_scope[comp.iter_var] = iter_ty1
+      iter_scope[comp.iter_var2] = iter_ty2
+      self.scopes.push(iter_scope)
+      let step_ty = self.check_expr(comp.loop_step)
+      ignore(self.scopes.pop())
+      let refined_accu : @ast.CelType = match (accu_ty, step_ty) {
+        (@ast.CelType::List(@ast.Dyn), @ast.CelType::List(elem)) =>
+          @ast.CelType::List(elem)
+        (@ast.CelType::Map(@ast.Dyn, @ast.Dyn), @ast.CelType::Map(k, v)) =>
+          @ast.CelType::Map(k, v)
+        _ => accu_ty
+      }
+      accu_scope[comp.accu_var] = refined_accu
+      let res_ty = self.check_expr(comp.result)
+      ignore(self.scopes.pop())
+      res_ty
+    }
   }
   self.node_types[expr.id] = ty
   ty
+}
+
+///|
+fn is_nullable_wrapper_expr(expr : @ast.Expr) -> Bool {
+  match expr.kind {
+    @ast.Struct(raw, _) | @ast.OptStruct(raw, _) => {
+      let name = match raw.strip_prefix(".") {
+        Some(rest) => rest.to_owned()
+        None => raw
+      }
+      match name {
+        "google.protobuf.BoolValue"
+        | "google.protobuf.Int32Value"
+        | "google.protobuf.Int64Value"
+        | "google.protobuf.UInt32Value"
+        | "google.protobuf.UInt64Value"
+        | "google.protobuf.FloatValue"
+        | "google.protobuf.DoubleValue"
+        | "google.protobuf.StringValue"
+        | "google.protobuf.BytesValue" => true
+        _ => false
+      }
+    }
+    _ => false
+  }
 }
 
 ///|
@@ -671,8 +983,14 @@ fn CheckerState::check_binary(
         lt == @ast.Dyn ||
         rt == @ast.Dyn ||
         (lt.is_numeric() && rt.is_numeric()) ||
-        (lt == @ast.Null && rt is @ast.Object(_)) ||
-        (rt == @ast.Null && lt is @ast.Object(_)) ||
+        (
+          lt == @ast.Null &&
+          (rt is @ast.Object(_) || is_nullable_wrapper_expr(rhs))
+        ) ||
+        (
+          rt == @ast.Null &&
+          (lt is @ast.Object(_) || is_nullable_wrapper_expr(lhs))
+        ) ||
         (lt is @ast.List(_) && rt is @ast.List(_)) ||
         (lt is @ast.Map(_, _) && rt is @ast.Map(_, _)) ||
         (lt is @ast.Optional(_) && rt is @ast.Optional(_))
@@ -820,15 +1138,137 @@ fn CheckerState::check_call(
   args : Array[@ast.Expr],
   span : @ast.Span,
 ) -> @ast.CelType {
+  // Handle binding macros (`optMap`, `optFlatMap`, `sortBy`) BEFORE checking args
+  // so their bound iteration variable is in scope when checking the body expression.
+  match (recv_opt, name) {
+    (Some(recv), "optMap") if args.length() == 2 => {
+      let rt = self.check_expr(recv)
+      let inner_ty = match rt {
+        @ast.Optional(t) => t
+        @ast.Dyn => @ast.Dyn
+        _ => {
+          self.error(
+            "TYPE_NO_OVERLOAD",
+            "optMap() requires optional receiver, got \{rt.display()}",
+            span,
+          )
+          @ast.Dyn
+        }
+      }
+      let var_name = match args[0].kind {
+        @ast.Ident(v) => v
+        _ => {
+          self.error(
+            "MACRO_INVALID_ARGS",
+            "optMap() first argument must be an identifier",
+            args[0].span,
+          )
+          return @ast.Optional(@ast.Dyn)
+        }
+      }
+      let scope : Map[String, @ast.CelType] = Map([])
+      scope[var_name] = inner_ty
+      self.scopes.push(scope)
+      let body_ty = self.check_expr(args[1])
+      ignore(self.scopes.pop())
+      return @ast.Optional(body_ty)
+    }
+    (Some(recv), "optFlatMap") if args.length() == 2 => {
+      let rt = self.check_expr(recv)
+      let inner_ty = match rt {
+        @ast.Optional(t) => t
+        @ast.Dyn => @ast.Dyn
+        _ => {
+          self.error(
+            "TYPE_NO_OVERLOAD",
+            "optFlatMap() requires optional receiver, got \{rt.display()}",
+            span,
+          )
+          @ast.Dyn
+        }
+      }
+      let var_name = match args[0].kind {
+        @ast.Ident(v) => v
+        _ => {
+          self.error(
+            "MACRO_INVALID_ARGS",
+            "optFlatMap() first argument must be an identifier",
+            args[0].span,
+          )
+          return @ast.Optional(@ast.Dyn)
+        }
+      }
+      let scope : Map[String, @ast.CelType] = Map([])
+      scope[var_name] = inner_ty
+      self.scopes.push(scope)
+      let body_ty = self.check_expr(args[1])
+      ignore(self.scopes.pop())
+      return match body_ty {
+        @ast.Optional(u) => @ast.Optional(u)
+        @ast.Dyn => @ast.Optional(@ast.Dyn)
+        _ => {
+          self.error(
+            "TYPE_MISMATCH",
+            "optFlatMap() body must return optional<T>, got \{body_ty.display()}",
+            args[1].span,
+          )
+          @ast.Optional(@ast.Dyn)
+        }
+      }
+    }
+    (Some(recv), "sortBy") if args.length() == 2 => {
+      let rt = self.check_expr(recv)
+      let elem_ty = match rt {
+        @ast.List(elem) => elem
+        @ast.Dyn => @ast.Dyn
+        _ => {
+          self.error(
+            "TYPE_NO_OVERLOAD",
+            "sortBy() requires list receiver, got \{rt.display()}",
+            span,
+          )
+          @ast.Dyn
+        }
+      }
+      let var_name = match args[0].kind {
+        @ast.Ident(v) => v
+        _ => {
+          self.error(
+            "MACRO_INVALID_ARGS",
+            "sortBy() first argument must be an identifier",
+            args[0].span,
+          )
+          return @ast.List(elem_ty)
+        }
+      }
+      let scope : Map[String, @ast.CelType] = Map([])
+      scope[var_name] = elem_ty
+      self.scopes.push(scope)
+      let key_ty = self.check_expr(args[1])
+      ignore(self.scopes.pop())
+      if !is_ordered_type(key_ty) {
+        self.error(
+          "TYPE_MISMATCH",
+          "sortBy() key must be comparable, got \{key_ty.display()}",
+          args[1].span,
+        )
+      }
+      return @ast.List(elem_ty)
+    }
+    _ => ()
+  }
   let arg_types = args.map(fn(a) { self.check_expr(a) })
   match recv_opt {
     Some(recv) => {
-      // Handle namespaced extension calls: math.<fn>(...) and base64.<fn>(...)
+      // Handle namespaced extension calls only if not shadowed by a declared/local variable
       match recv.kind {
-        @ast.Ident("math") => return self.check_math_call(name, arg_types, span)
-        @ast.Ident("base64") =>
+        @ast.Ident("math") if self.is_extension_namespace("math") =>
+          return self.check_math_call(name, arg_types, span)
+        @ast.Ident("base64") if self.is_extension_namespace("base64") =>
           return self.check_base64_call(name, arg_types, span)
-        @ast.Ident("strings") if name == "quote" && arg_types.length() == 1 => {
+        @ast.Ident("strings") if self.is_extension_namespace("strings") &&
+          name == "quote" &&
+          arg_types.length() == 1 => {
           if !is_assignable(arg_types[0], @ast.String) {
             self.error(
               "TYPE_NO_OVERLOAD", "strings.quote() expects string", span,
@@ -836,7 +1276,7 @@ fn CheckerState::check_call(
           }
           return @ast.String
         }
-        @ast.Ident("optional") =>
+        @ast.Ident("optional") if self.is_extension_namespace("optional") =>
           match name {
             "of" | "ofNonZeroValue" if arg_types.length() == 1 =>
               return @ast.Optional(arg_types[0])
@@ -848,6 +1288,47 @@ fn CheckerState::check_call(
                 span,
               )
               return @ast.Optional(@ast.Dyn)
+            }
+          }
+        @ast.Ident("sets") if self.is_extension_namespace("sets") =>
+          match name {
+            "contains" | "equivalent" | "intersects" if arg_types.length() == 2 => {
+              if !is_assignable(arg_types[0], @ast.List(@ast.Dyn)) ||
+                !is_assignable(arg_types[1], @ast.List(@ast.Dyn)) {
+                self.error(
+                  "TYPE_NO_OVERLOAD",
+                  "sets.\{name}() requires (list, list)",
+                  span,
+                )
+              }
+              return @ast.Bool
+            }
+            _ => {
+              self.error(
+                "TYPE_UNKNOWN_FUNCTION",
+                "unknown sets function 'sets.\{name}'",
+                span,
+              )
+              return @ast.Bool
+            }
+          }
+        @ast.Ident("lists") if self.is_extension_namespace("lists") =>
+          match name {
+            "range" if arg_types.length() == 1 => {
+              if !is_assignable(arg_types[0], @ast.Int) {
+                self.error(
+                  "TYPE_NO_OVERLOAD", "lists.range() expects int", span,
+                )
+              }
+              return @ast.List(@ast.Int)
+            }
+            _ => {
+              self.error(
+                "TYPE_UNKNOWN_FUNCTION",
+                "unknown lists function 'lists.\{name}'",
+                span,
+              )
+              return @ast.List(@ast.Dyn)
             }
           }
         _ => ()
@@ -933,8 +1414,8 @@ fn CheckerState::check_call(
           }
           @ast.Int
         }
-        // CEL strings extension methods
-        "lowerAscii" | "upperAscii" | "trim" | "reverse" if arg_types.is_empty() => {
+        // CEL strings & lists extension methods
+        "lowerAscii" | "upperAscii" | "trim" if arg_types.is_empty() => {
           if !is_assignable(rt, @ast.String) {
             self.error(
               "TYPE_NO_OVERLOAD",
@@ -944,6 +1425,82 @@ fn CheckerState::check_call(
           }
           @ast.String
         }
+        "reverse" if arg_types.is_empty() =>
+          match rt {
+            @ast.String => @ast.String
+            @ast.List(elem) => @ast.List(elem)
+            @ast.Dyn => @ast.Dyn
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD", "reverse() requires string or list receiver",
+                span,
+              )
+              @ast.Dyn
+            }
+          }
+        "format" if arg_types.length() == 1 => {
+          if !is_assignable(rt, @ast.String) ||
+            !is_assignable(arg_types[0], @ast.List(@ast.Dyn)) {
+            self.error(
+              "TYPE_NO_OVERLOAD", "format() expects string.format(list)", span,
+            )
+          }
+          @ast.String
+        }
+        "slice" if arg_types.length() == 2 => {
+          let elem = match rt {
+            @ast.List(e) => e
+            @ast.Dyn => @ast.Dyn
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD", "slice() requires list receiver", span,
+              )
+              @ast.Dyn
+            }
+          }
+          if !is_assignable(arg_types[0], @ast.Int) ||
+            !is_assignable(arg_types[1], @ast.Int) {
+            self.error(
+              "TYPE_NO_OVERLOAD", "slice() expects (int, int) bounds", span,
+            )
+          }
+          @ast.List(elem)
+        }
+        "flatten" if arg_types.length() <= 1 => {
+          match rt {
+            @ast.List(_) | @ast.Dyn => ()
+            _ =>
+              self.error(
+                "TYPE_NO_OVERLOAD", "flatten() requires list receiver", span,
+              )
+          }
+          if arg_types.length() == 1 && !is_assignable(arg_types[0], @ast.Int) {
+            self.error("TYPE_NO_OVERLOAD", "flatten() depth must be int", span)
+          }
+          @ast.List(@ast.Dyn)
+        }
+        "distinct" if arg_types.is_empty() =>
+          match rt {
+            @ast.List(e) => @ast.List(e)
+            @ast.Dyn => @ast.List(@ast.Dyn)
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD", "distinct() requires list receiver", span,
+              )
+              @ast.List(@ast.Dyn)
+            }
+          }
+        "sort" if arg_types.is_empty() =>
+          match rt {
+            @ast.List(e) => @ast.List(e)
+            @ast.Dyn => @ast.List(@ast.Dyn)
+            _ => {
+              self.error(
+                "TYPE_NO_OVERLOAD", "sort() requires list receiver", span,
+              )
+              @ast.List(@ast.Dyn)
+            }
+          }
         "charAt" if arg_types.length() == 1 => {
           if !is_assignable(rt, @ast.String) ||
             !is_assignable(arg_types[0], @ast.Int) {
@@ -1071,6 +1628,15 @@ fn CheckerState::check_call(
     None =>
       match name {
         "__not_strictly_false__" if arg_types.length() == 1 => @ast.Bool
+        "__map_insert__" if arg_types.length() == 3 =>
+          match arg_types[0] {
+            @ast.Map(k, v) =>
+              @ast.Map(
+                unify_types(k, arg_types[1]),
+                unify_types(v, arg_types[2]),
+              )
+            _ => @ast.Map(arg_types[1], arg_types[2])
+          }
         "size" if arg_types.length() == 1 => {
           match arg_types[0] {
             @ast.String
@@ -1540,6 +2106,18 @@ pub fn estimate_cost(
       }
       { min_cost: mn, max_cost: mx, max_comprehension_depth: dep, }
     }
+    @ast.OptList(elems) => {
+      let mut mn = 10L
+      let mut mx = 10L
+      let mut dep = 0
+      for p in elems {
+        let c = estimate_cost(p.1, max_list_size~, max_string_size~)
+        mn = sat_add(mn, c.min_cost)
+        mx = sat_add(mx, c.max_cost)
+        dep = max_i32(dep, c.max_comprehension_depth)
+      }
+      { min_cost: mn, max_cost: mx, max_comprehension_depth: dep, }
+    }
     @ast.Map(entries) => {
       let mut mn = 30L
       let mut mx = 30L
@@ -1556,12 +2134,40 @@ pub fn estimate_cost(
       }
       { min_cost: mn, max_cost: mx, max_comprehension_depth: dep, }
     }
+    @ast.OptMap(entries) => {
+      let mut mn = 30L
+      let mut mx = 30L
+      let mut dep = 0
+      for p in entries {
+        let kc = estimate_cost(p.1, max_list_size~, max_string_size~)
+        let vc = estimate_cost(p.2, max_list_size~, max_string_size~)
+        mn = sat_add(mn, sat_add(kc.min_cost, vc.min_cost))
+        mx = sat_add(mx, sat_add(kc.max_cost, vc.max_cost))
+        dep = max_i32(
+          dep,
+          max_i32(kc.max_comprehension_depth, vc.max_comprehension_depth),
+        )
+      }
+      { min_cost: mn, max_cost: mx, max_comprehension_depth: dep, }
+    }
     @ast.Struct(_, fields) => {
       let mut mn = 40L
       let mut mx = 40L
       let mut dep = 0
       for p in fields {
         let vc = estimate_cost(p.1, max_list_size~, max_string_size~)
+        mn = sat_add(mn, vc.min_cost)
+        mx = sat_add(mx, vc.max_cost)
+        dep = max_i32(dep, vc.max_comprehension_depth)
+      }
+      { min_cost: mn, max_cost: mx, max_comprehension_depth: dep, }
+    }
+    @ast.OptStruct(_, fields) => {
+      let mut mn = 40L
+      let mut mx = 40L
+      let mut dep = 0
+      for p in fields {
+        let vc = estimate_cost(p.2, max_list_size~, max_string_size~)
         mn = sat_add(mn, vc.min_cost)
         mx = sat_add(mx, vc.max_cost)
         dep = max_i32(dep, vc.max_comprehension_depth)
@@ -1653,6 +2259,59 @@ pub fn estimate_cost(
             max_i32(res_c.max_comprehension_depth, inner_dep + 1),
           )
         },
+      }
+    }
+    @ast.Comprehension2(comp) => {
+      let range_c = estimate_cost(
+        comp.iter_range,
+        max_list_size~,
+        max_string_size~,
+      )
+      let init_c = estimate_cost(
+        comp.accu_init,
+        max_list_size~,
+        max_string_size~,
+      )
+      let cond_c = estimate_cost(
+        comp.loop_condition,
+        max_list_size~,
+        max_string_size~,
+      )
+      let step_c = estimate_cost(
+        comp.loop_step,
+        max_list_size~,
+        max_string_size~,
+      )
+      let res_c = estimate_cost(comp.result, max_list_size~, max_string_size~)
+      let bound = match comp.iter_range.kind {
+        @ast.List(elems) => elems.length().to_int64()
+        @ast.OptList(elems) => elems.length().to_int64()
+        @ast.Map(entries) => entries.length().to_int64()
+        @ast.OptMap(entries) => entries.length().to_int64()
+        _ => max_list_size
+      }
+      let per_iter_max = sat_add(cond_c.max_cost, step_c.max_cost)
+      let total_max = sat_add(
+        sat_add(sat_add(range_c.max_cost, init_c.max_cost), res_c.max_cost),
+        sat_mul(bound, per_iter_max),
+      )
+      let inner_dep = max_i32(
+        cond_c.max_comprehension_depth,
+        step_c.max_comprehension_depth,
+      )
+      {
+        min_cost: sat_add(
+          sat_add(range_c.min_cost, init_c.min_cost),
+          res_c.min_cost,
+        ),
+        max_cost: total_max,
+        max_comprehension_depth: max_i32(
+          max_i32(
+            range_c.max_comprehension_depth,
+            init_c.max_comprehension_depth,
+          ),
+          max_i32(res_c.max_comprehension_depth, inner_dep + 1),
+        ),
       }
     }
   }

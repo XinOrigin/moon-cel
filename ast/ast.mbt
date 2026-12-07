@@ -191,6 +191,21 @@ pub(all) struct ComprehensionExpr {
 }
 
 ///|
+/// Canonical CEL v2 two-variable comprehension node (`all(i, v, p)`, `exists(i, v, p)`,
+/// `existsOne(i, v, p)`, `transformList(i, v, [f,] t)`, `transformMap(k, v, [f,] t)`).
+#derive(Eq, Debug)
+pub(all) struct Comprehension2Expr {
+  iter_var : String
+  iter_var2 : String
+  iter_range : Expr
+  accu_var : String
+  accu_init : Expr
+  loop_condition : Expr
+  loop_step : Expr
+  result : Expr
+}
+
+///|
 /// Tagged AST expression node mirroring Google `cel.expr.Expr`.
 #derive(Eq, Debug)
 pub(all) struct Expr {
@@ -214,9 +229,13 @@ pub(all) enum ExprKind {
   IndexOpt(Expr, Expr)
   Call(Expr?, String, Array[Expr])
   List(Array[Expr])
+  OptList(Array[(Bool, Expr)])
   Map(Array[(Expr, Expr)])
+  OptMap(Array[(Bool, Expr, Expr)])
   Struct(String, Array[(String, Expr)])
+  OptStruct(String, Array[(Bool, String, Expr)])
   Comprehension(ComprehensionExpr)
+  Comprehension2(Comprehension2Expr)
 }
 
 ///|
@@ -277,6 +296,280 @@ fn escape_cel_bytes(b : Bytes) -> String {
 }
 
 ///|
+fn is_plain_cel_ident(s : String) -> Bool {
+  if s.is_empty() {
+    return false
+  }
+  match s {
+    "as"
+    | "break"
+    | "const"
+    | "continue"
+    | "else"
+    | "for"
+    | "function"
+    | "if"
+    | "import"
+    | "in"
+    | "let"
+    | "loop"
+    | "package"
+    | "namespace"
+    | "return"
+    | "var"
+    | "void"
+    | "while"
+    | "true"
+    | "false"
+    | "null" => return false
+    _ => ()
+  }
+  let mut first = true
+  for ch in s {
+    let c = ch.to_int()
+    let ok_start = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95
+    let ok_cont = ok_start || (c >= 48 && c <= 57)
+    if first {
+      if !ok_start {
+        return false
+      }
+      first = false
+    } else if !ok_cont {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn format_cel_field(field : String) -> String {
+  if is_plain_cel_ident(field) {
+    field
+  } else {
+    "`" + field + "`"
+  }
+}
+
+///|
+fn format_cel_double(d : Double) -> String {
+  let s = d.to_string()
+  if s == "NaN" {
+    "double(\"NaN\")"
+  } else if s == "Infinity" {
+    "double(\"Infinity\")"
+  } else if s == "-Infinity" {
+    "double(\"-Infinity\")"
+  } else if !s.contains(".") && !s.contains("e") && !s.contains("E") {
+    s + ".0"
+  } else {
+    s
+  }
+}
+
+///|
+fn pretty_comprehension(c : ComprehensionExpr) -> String {
+  let range_str = wrap_if_compound(c.iter_range)
+  // 1. cel.bind(var, init, body): iter_var == "#unused", empty list range, loop_condition == false
+  match (c.iter_range.kind, c.loop_condition.kind) {
+    (List(xs), Literal(Bool(false))) if xs.is_empty() && c.iter_var == "#unused" =>
+      return "cel.bind(" +
+        c.accu_var +
+        ", " +
+        c.accu_init.pretty() +
+        ", " +
+        c.result.pretty() +
+        ")"
+    _ => ()
+  }
+  // 2. range.all(x, pred)
+  match (c.accu_init.kind, c.loop_step.kind, c.result.kind) {
+    (Literal(Bool(true)), Binary(And, l, pred), Ident(r)) if r == c.accu_var &&
+      l.kind == Ident(c.accu_var) =>
+      return range_str + ".all(" + c.iter_var + ", " + pred.pretty() + ")"
+    // 3. range.exists(x, pred)
+    (Literal(Bool(false)), Binary(Or, l, pred), Ident(r)) if r == c.accu_var &&
+      l.kind == Ident(c.accu_var) =>
+      return range_str + ".exists(" + c.iter_var + ", " + pred.pretty() + ")"
+    // 4. range.exists_one(x, pred)
+    (Literal(Int(0L)), Ternary(pred, _, else_e), Binary(Eq, l, r)) if else_e.kind ==
+      Ident(c.accu_var) &&
+      l.kind == Ident(c.accu_var) &&
+      r.kind == Literal(Int(1L)) =>
+      return range_str +
+        ".exists_one(" +
+        c.iter_var +
+        ", " +
+        pred.pretty() +
+        ")"
+    // 5. range.map(x, tr)
+    (List(init_xs), Binary(Add, l, r), Ident(res)) if init_xs.is_empty() &&
+      res == c.accu_var &&
+      l.kind == Ident(c.accu_var) =>
+      match r.kind {
+        List(one) if one.length() == 1 =>
+          return range_str + ".map(" + c.iter_var + ", " + one[0].pretty() + ")"
+        _ => ()
+      }
+    // 6. range.filter(x, pred) or range.map(x, flt, tr)
+    (List(init_xs), Ternary(flt, then_e, else_e), Ident(res)) if init_xs.is_empty() &&
+      res == c.accu_var &&
+      else_e.kind == Ident(c.accu_var) =>
+      match then_e.kind {
+        Binary(Add, l, r) if l.kind == Ident(c.accu_var) =>
+          match r.kind {
+            List(one) if one.length() == 1 =>
+              if one[0].kind == Ident(c.iter_var) {
+                return range_str +
+                  ".filter(" +
+                  c.iter_var +
+                  ", " +
+                  flt.pretty() +
+                  ")"
+              } else {
+                return range_str +
+                  ".map(" +
+                  c.iter_var +
+                  ", " +
+                  flt.pretty() +
+                  ", " +
+                  one[0].pretty() +
+                  ")"
+              }
+            _ => ()
+          }
+        _ => ()
+      }
+    _ => ()
+  }
+  "__comprehension__(" +
+  c.iter_var +
+  " in " +
+  c.iter_range.pretty() +
+  "; " +
+  c.accu_var +
+  " = " +
+  c.accu_init.pretty() +
+  "; cond=" +
+  c.loop_condition.pretty() +
+  "; step=" +
+  c.loop_step.pretty() +
+  "; result=" +
+  c.result.pretty() +
+  ")"
+}
+
+///|
+fn pretty_comprehension2(c : Comprehension2Expr) -> String {
+  let range_str = wrap_if_compound(c.iter_range)
+  match (c.accu_init.kind, c.loop_step.kind, c.result.kind) {
+    (Literal(Bool(true)), Binary(And, l, pred), Ident(r)) if r == c.accu_var &&
+      l.kind == Ident(c.accu_var) =>
+      return range_str +
+        ".all(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", " +
+        pred.pretty() +
+        ")"
+    (Literal(Bool(false)), Binary(Or, l, pred), Ident(r)) if r == c.accu_var &&
+      l.kind == Ident(c.accu_var) =>
+      return range_str +
+        ".exists(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", " +
+        pred.pretty() +
+        ")"
+    (Literal(Int(0L)), Ternary(pred, _, else_e), Binary(Eq, l, r)) if else_e.kind ==
+      Ident(c.accu_var) &&
+      l.kind == Ident(c.accu_var) &&
+      r.kind == Literal(Int(1L)) =>
+      return range_str +
+        ".existsOne(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", " +
+        pred.pretty() +
+        ")"
+    (List(init_xs), Binary(Add, l, r), Ident(res)) if init_xs.is_empty() &&
+      res == c.accu_var &&
+      l.kind == Ident(c.accu_var) =>
+      match r.kind {
+        List(one) if one.length() == 1 =>
+          return range_str +
+            ".transformList(" +
+            c.iter_var +
+            ", " +
+            c.iter_var2 +
+            ", " +
+            one[0].pretty() +
+            ")"
+        _ => ()
+      }
+    (List(init_xs), Ternary(flt, then_e, else_e), Ident(res)) if init_xs.is_empty() &&
+      res == c.accu_var &&
+      else_e.kind == Ident(c.accu_var) =>
+      match then_e.kind {
+        Binary(Add, l, r) if l.kind == Ident(c.accu_var) =>
+          match r.kind {
+            List(one) if one.length() == 1 =>
+              return range_str +
+                ".transformList(" +
+                c.iter_var +
+                ", " +
+                c.iter_var2 +
+                ", " +
+                flt.pretty() +
+                ", " +
+                one[0].pretty() +
+                ")"
+            _ => ()
+          }
+        _ => ()
+      }
+    (Map(init_es), Call(None, "__map_insert__", args), Ident(res)) if init_es.is_empty() &&
+      res == c.accu_var &&
+      args.length() == 3 =>
+      return range_str +
+        ".transformMap(" +
+        c.iter_var +
+        ", " +
+        c.iter_var2 +
+        ", " +
+        args[2].pretty() +
+        ")"
+    (Map(init_es), Ternary(flt, then_e, else_e), Ident(res)) if init_es.is_empty() &&
+      res == c.accu_var &&
+      else_e.kind == Ident(c.accu_var) =>
+      match then_e.kind {
+        Call(None, "__map_insert__", args) if args.length() == 3 =>
+          return range_str +
+            ".transformMap(" +
+            c.iter_var +
+            ", " +
+            c.iter_var2 +
+            ", " +
+            flt.pretty() +
+            ", " +
+            args[2].pretty() +
+            ")"
+        _ => ()
+      }
+    _ => ()
+  }
+  "__comprehension2__(" +
+  c.iter_var +
+  ", " +
+  c.iter_var2 +
+  " in " +
+  c.iter_range.pretty() +
+  ")"
+}
+
+///|
 /// Pretty-prints a CEL AST back into valid, readable CEL source syntax
 /// (also used to render simplified residual expressions from partial evaluation).
 pub fn Expr::pretty(self : Expr) -> String {
@@ -286,7 +579,7 @@ pub fn Expr::pretty(self : Expr) -> String {
     Literal(Bool(false)) => "false"
     Literal(Int(n)) => n.to_string()
     Literal(Uint(u)) => u.to_string() + "u"
-    Literal(Double(d)) => d.to_string()
+    Literal(Double(d)) => format_cel_double(d)
     Literal(String(s)) => escape_cel_string(s)
     Literal(Bytes(b)) => escape_cel_bytes(b)
     Ident(name) => name
@@ -296,47 +589,64 @@ pub fn Expr::pretty(self : Expr) -> String {
       "(" + l.pretty() + " " + op.symbol() + " " + r.pretty() + ")"
     Ternary(cond, t, f) =>
       "(" + cond.pretty() + " ? " + t.pretty() + " : " + f.pretty() + ")"
-    Select(target, field, test_only) =>
+    Select(target, field, test_only) => {
+      let rendered = wrap_if_compound(target) + "." + format_cel_field(field)
       if test_only {
-        "has(" + target.pretty() + "." + field + ")"
+        "has(" + rendered + ")"
       } else {
-        target.pretty() + "." + field
+        rendered
       }
-    SelectOpt(target, field) => target.pretty() + ".?" + field
-    Index(target, idx) => target.pretty() + "[" + idx.pretty() + "]"
-    IndexOpt(target, idx) => target.pretty() + "[?" + idx.pretty() + "]"
+    }
+    SelectOpt(target, field) =>
+      wrap_if_compound(target) + ".?" + format_cel_field(field)
+    Index(target, idx) => wrap_if_compound(target) + "[" + idx.pretty() + "]"
+    IndexOpt(target, idx) =>
+      wrap_if_compound(target) + "[?" + idx.pretty() + "]"
     Call(recv_opt, name, args) => {
       let rendered_args = args.map(fn(a) { a.pretty() }).join(", ")
       match recv_opt {
-        Some(recv) => recv.pretty() + "." + name + "(" + rendered_args + ")"
+        Some(recv) =>
+          wrap_if_compound(recv) + "." + name + "(" + rendered_args + ")"
         None => name + "(" + rendered_args + ")"
       }
     }
     List(elems) => "[" + elems.map(fn(e) { e.pretty() }).join(", ") + "]"
+    OptList(elems) => {
+      let parts = elems.map(fn(p) {
+        if p.0 {
+          "?" + p.1.pretty()
+        } else {
+          p.1.pretty()
+        }
+      })
+      "[" + parts.join(", ") + "]"
+    }
     Map(entries) => {
       let parts = entries.map(fn(p) { p.0.pretty() + ": " + p.1.pretty() })
       "{" + parts.join(", ") + "}"
     }
+    OptMap(entries) => {
+      let parts = entries.map(fn(p) {
+        let prefix = if p.0 { "?" } else { "" }
+        prefix + p.1.pretty() + ": " + p.2.pretty()
+      })
+      "{" + parts.join(", ") + "}"
+    }
     Struct(type_name, fields) => {
-      let parts = fields.map(fn(p) { p.0 + ": " + p.1.pretty() })
+      let parts = fields.map(fn(p) {
+        format_cel_field(p.0) + ": " + p.1.pretty()
+      })
       type_name + "{" + parts.join(", ") + "}"
     }
-    Comprehension(c) =>
-      "__comprehension__(" +
-      c.iter_var +
-      " in " +
-      c.iter_range.pretty() +
-      "; " +
-      c.accu_var +
-      " = " +
-      c.accu_init.pretty() +
-      "; cond=" +
-      c.loop_condition.pretty() +
-      "; step=" +
-      c.loop_step.pretty() +
-      "; result=" +
-      c.result.pretty() +
-      ")"
+    OptStruct(type_name, fields) => {
+      let parts = fields.map(fn(p) {
+        let prefix = if p.0 { "?" } else { "" }
+        prefix + format_cel_field(p.1) + ": " + p.2.pretty()
+      })
+      type_name + "{" + parts.join(", ") + "}"
+    }
+    Comprehension(c) => pretty_comprehension(c)
+    Comprehension2(c) => pretty_comprehension2(c)
   }
 }
 

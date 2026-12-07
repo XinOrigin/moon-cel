@@ -425,16 +425,34 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
         @ast.List(elems.map(fn(e) { self.opt(e) })),
         expr.span,
       )
+    @ast.OptList(elems) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.OptList(elems.map(fn(p) { (p.0, self.opt(p.1)) })),
+        expr.span,
+      )
     @ast.Map(entries) =>
       @ast.Expr::new(
         expr.id,
         @ast.Map(entries.map(fn(p) { (self.opt(p.0), self.opt(p.1)) })),
         expr.span,
       )
+    @ast.OptMap(entries) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.OptMap(entries.map(fn(p) { (p.0, self.opt(p.1), self.opt(p.2)) })),
+        expr.span,
+      )
     @ast.Struct(name, fields) =>
       @ast.Expr::new(
         expr.id,
         @ast.Struct(name, fields.map(fn(p) { (p.0, self.opt(p.1)) })),
+        expr.span,
+      )
+    @ast.OptStruct(name, fields) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.OptStruct(name, fields.map(fn(p) { (p.0, p.1, self.opt(p.2)) })),
         expr.span,
       )
     @ast.Call(recv_opt, name, args) => {
@@ -498,6 +516,21 @@ fn OptCtx::opt(self : OptCtx, expr : @ast.Expr) -> @ast.Expr {
         expr.id,
         @ast.Comprehension({
           iter_var: c.iter_var,
+          iter_range: self.opt(c.iter_range),
+          accu_var: c.accu_var,
+          accu_init: self.opt(c.accu_init),
+          loop_condition: self.opt(c.loop_condition),
+          loop_step: self.opt(c.loop_step),
+          result: self.opt(c.result),
+        }),
+        expr.span,
+      )
+    @ast.Comprehension2(c) =>
+      @ast.Expr::new(
+        expr.id,
+        @ast.Comprehension2({
+          iter_var: c.iter_var,
+          iter_var2: c.iter_var2,
           iter_range: self.opt(c.iter_range),
           accu_var: c.accu_var,
           accu_init: self.opt(c.accu_init),

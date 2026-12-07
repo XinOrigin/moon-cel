@@ -17,6 +17,8 @@ pub fn cel_compare(Value, Value) -> Result[Int32?, RuntimeError]
 
 pub fn cel_eq(Value, Value) -> Bool
 
+pub fn collect_value_unknowns(Value) -> Array[String]?
+
 pub fn compare_i64_double(Int64, Double) -> Int32?
 
 pub fn compare_u64_double(UInt64, Double) -> Int32?
@@ -24,6 +26,8 @@ pub fn compare_u64_double(UInt64, Double) -> Int32?
 pub fn eval(@ast.Expr, Activation, limits? : EvalLimits) -> Result[EvalReport, RuntimeError]
 
 pub fn eval_partial(@ast.Expr, Activation, limits? : EvalLimits) -> Result[EvalReport, RuntimeError]
+
+pub fn eval_string_format(String, Array[Value]) -> Result[Value, RuntimeError]
 
 pub fn map_get(Array[(MapKey, Value)], MapKey) -> Value?
 
@@ -101,8 +105,11 @@ pub(all) enum Value {
   Duration(@chrono.Duration)
   Type(@ast.CelType)
   Optional(Value?)
+  Object(String, Array[(MapKey, Value)])
   Unknown(Array[String])
 }
+pub fn Value::as_list_index(Self) -> Result[Int64, RuntimeError]
+pub fn Value::as_lookup_map_key(Self) -> MapKey?
 pub fn Value::as_map_key(Self) -> Result[MapKey, RuntimeError]
 pub fn Value::cel_type(Self) -> @ast.CelType
 pub fn Value::display(Self) -> String

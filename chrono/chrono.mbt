@@ -117,6 +117,22 @@ fn pad_digits(v : Int64, width : Int32) -> String {
 }
 
 ///|
+/// Constructs a validated `Timestamp` strictly without carry normalization
+/// (matches `google.protobuf.Timestamp{seconds, nanos}` conformance rules).
+pub fn Timestamp::new_strict(
+  seconds : Int64,
+  nanos : Int32,
+) -> Result[Timestamp, ChronoError] {
+  if nanos < 0 || nanos >= 1000000000 {
+    return Err(Overflow("timestamp nanos out of range [0..999999999]"))
+  }
+  if seconds < min_timestamp_seconds || seconds > max_timestamp_seconds {
+    return Err(Overflow("timestamp seconds out of RFC 3339 range [0001..9999]"))
+  }
+  Ok({ seconds, nanos, })
+}
+
+///|
 /// Constructs a validated `Timestamp` from Unix epoch `seconds` and `nanos`.
 pub fn Timestamp::new(
   seconds : Int64,
@@ -240,11 +256,22 @@ pub fn Timestamp::parse(raw : StringView) -> Result[Timestamp, ChronoError] {
 }
 
 ///|
-/// Parses a CEL timezone specifier (`"UTC"`, `"Z"`, `"+HH:MM"`, `"-HH:MM"`).
+/// Parses a CEL fixed timezone offset specifier (`"UTC"`, `"Z"`, `"+HH:MM"`, `"-HH:MM"`, or `"HH:MM"`).
 pub fn parse_timezone_offset(tz : StringView) -> Result[Int64, ChronoError] {
   let s = tz.trim().to_owned()
   if s == "Z" || s == "z" || s == "UTC" || s == "GMT" || s == "Etc/UTC" {
     return Ok(0L)
+  }
+  if s.length() == 5 && s[2].to_int() == 58 {
+    let hh = match parse_fixed_digits(s, 0, 2) {
+      Some(v) if v <= 23L => v
+      _ => return Err(InvalidTimezone("invalid timezone hour: \{s}"))
+    }
+    let mm = match parse_fixed_digits(s, 3, 2) {
+      Some(v) if v <= 59L => v
+      _ => return Err(InvalidTimezone("invalid timezone minute: \{s}"))
+    }
+    return Ok(hh * 3600L + mm * 60L)
   }
   if s.length() != 6 {
     return Err(InvalidTimezone("unsupported timezone specifier: \{s}"))
@@ -326,7 +353,7 @@ fn Timestamp::shifted_components(
   let off = match tz {
     None => 0L
     Some(spec) =>
-      match parse_timezone_offset(spec) {
+      match resolve_timezone_offset(spec, self.seconds) {
         Ok(o) => o
         Err(e) => return Err(e)
       }
@@ -460,11 +487,32 @@ pub fn Timestamp::get_milliseconds(
   match tz {
     None => Ok((self.nanos / 1000000).to_int64())
     Some(spec) =>
-      match parse_timezone_offset(spec) {
+      match resolve_timezone_offset(spec, self.seconds) {
         Ok(_) => Ok((self.nanos / 1000000).to_int64())
         Err(e) => Err(e)
       }
   }
+}
+
+///|
+/// Constructs a validated `Duration` strictly without carry normalization
+/// (matches `google.protobuf.Duration{seconds, nanos}` conformance rules).
+pub fn Duration::new_strict(
+  seconds : Int64,
+  nanos : Int32,
+) -> Result[Duration, ChronoError] {
+  if nanos <= -1000000000 || nanos >= 1000000000 {
+    return Err(Overflow("duration nanos out of range [-999999999..999999999]"))
+  }
+  if seconds < -max_duration_seconds || seconds > max_duration_seconds {
+    return Err(Overflow("duration seconds out of Protobuf range"))
+  }
+  if (seconds > 0L && nanos < 0) || (seconds < 0L && nanos > 0) {
+    return Err(
+      InvalidDuration("duration seconds and nanos must have matching signs"),
+    )
+  }
+  Ok({ seconds, nanos, })
 }
 
 ///|
@@ -725,7 +773,7 @@ pub fn Duration::get_seconds(self : Duration) -> Int64 {
 }
 
 ///|
-/// Returns total truncated milliseconds (`cel-spec` `duration.getMilliseconds()`).
+/// Returns the sub-second milliseconds component (`cel-spec` `duration.getMilliseconds()`, `-999..999`).
 pub fn Duration::get_milliseconds(self : Duration) -> Int64 {
-  self.seconds * 1000L + (self.nanos / 1000000).to_int64()
+  (self.nanos / 1000000).to_int64()
 }
