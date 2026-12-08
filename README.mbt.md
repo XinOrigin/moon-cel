@@ -1,20 +1,26 @@
 # moon-cel (`XinOrigin/moon_cel`)
 
+[![CI](https://github.com/XinOrigin/moon-cel/actions/workflows/ci.yml/badge.svg)](https://github.com/XinOrigin/moon-cel/actions/workflows/ci.yml)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-XinOrigin%2Fmoon__cel-f59e0b.svg)](https://mooncakes.io/docs/XinOrigin/moon_cel)
+[![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-6366f1.svg)](moon.mod)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Live WasmGC Playground](https://img.shields.io/badge/Live%20Demo-WasmGC%20Playground%20%26%20ReDoS%20Duel-10b981.svg)](https://xinorigin.github.io/moon-cel/)
 
 **Live Interactive WasmGC Playground, AI Agent Guardrail Sandbox & 3-Backend Arena**: https://xinorigin.github.io/moon-cel/
+**中文评审导览 / Judging Dossier**: [docs/JUDGING_DOSSIER.md](docs/JUDGING_DOSSIER.md)
 
-**Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine** — passing **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance tests across all 22 core & standard extension suites (21/22 suites at 100.0%)**, and compiling to a **405.1 KiB zero-import WasmGC sandbox** (1.73×–3.88× faster and 4.64× smaller than JS on V8), **Wasm 1.0**, **JS**, and **Native** (`11.1 µs` pre-parsed / `17.0 µs` end-to-end JSON guardrail eval, `5.2 µs` $O(N)$ partial eval).
+**Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine (`v0.2.1`)** — passing **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance tests across all 22 core & standard extension suites (21/22 suites at 100.0%)**, and compiling to a **473.4 KiB zero-import WasmGC sandbox** (**54.6× smaller raw / 27.8× smaller gzip**, **5.2× faster symmetric cold start**, **44.2× faster Wasm compile**, and **22.1× faster Wasm FFI partial eval** than Google `cel.dev/cel-go` Go Wasm), **Wasm 1.0**, **JS**, and **Native** (`8.82 µs` pre-parsed / `9.64 µs` end-to-end JSON guardrail eval, `5.74 µs` $O(N)$ partial eval).
 
-Built for **AI Agent MCP tool-call guardrails**, **Kubernetes `ValidatingAdmissionPolicy`**, **feature flags**, and **edge WasmGC policy enforcement**.
+Built for **AI Agent MCP tool-call guardrails** ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) & [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), **Kubernetes `ValidatingAdmissionPolicy`**, **feature flags**, and **edge WasmGC policy enforcement**.
+
+![External Benchmark](docs/assets/bench_external.svg)
 
 - **Zero external dependencies** (`moonbitlang/core` only; **0 host imports** in WasmGC & Wasm 1.0).
 - **Official `cel-spec` v0.26.0 Conformance (99.8%)**: Full frontend (single/triple/raw/bytes literals, CEP-348 backtick selectors `` .`/api/v1` ``, longest-prefix qualified identifiers), all v1 & **v2 two-variable comprehension macros (`macros2`)**, **`cel.bind`**, complete **`optionals`** (`.?`, `[?]`, `optMap`, `optFlatMap`, optional chaining, `{?k: v}`, `[?e]`, `optional_type`), and all 14 `google.protobuf.*` well-known wrapper/value/timestamp/duration types ([docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md)).
-- **Static Type Checker & Cost Budgeting**: `TypeEnv` with typed `ObjectSchema` field checks, custom function overloads, compile-time regex validation, namespace variable shadowing hygiene, and static `min_cost` / `max_cost` / `max_comprehension_depth` limits.
-- **Sound AST Optimizer & Metered Kleene 3-Valued Evaluator**: Error-preserving constant folding, Kleene `&&`/`||` & `__not_strictly_false__` comprehension error absorption, exact 64-bit `Int64`/`UInt64`/`Double` comparisons, checked 64-bit arithmetic, non-absorbable runtime `EvalLimits`, compiled regex caching, and **$O(N)$ memoized partial evaluation (`UnknownSet` + element-level container unknowns + 100% re-parseable residual macro pretty-printing)**.
-- **Batteries-Included Standard Extensions**: ReDoS-proof linear-time Thompson NFA regex (`regex/`), RFC 3339 `Timestamp` & Protobuf `Duration` with pure-MoonBit IANA DST rules (`chrono/`), full `strings` (incl. `string.format` with IEEE round-half-to-even & Unicode `trim`), `sets_ext`, `lists_ext`, `math_ext`, and `base64`.
-- **Two First-Class Ways to Use It**: Pure MoonBit library (`moon add XinOrigin/moon_cel` — single import!) **and** standalone zero-dependency JS/TS/Edge WasmGC SDK ([npm/](npm/) with pre-compiled handles).
+- **Static Type Checker & Cost Budgeting**: `TypeEnv` with typed `ObjectSchema` / `OptStruct` field checks, custom function overloads, compile-time regex validation, namespace variable shadowing hygiene, and static `min_cost` / `max_cost` / `max_comprehension_depth` limits.
+- **Sound AST Optimizer & Metered Kleene 3-Valued Evaluator**: Error-preserving constant folding (`1 MiB` string cap), Kleene `&&`/`||` & `__not_strictly_false__` comprehension error absorption, exact 64-bit `Int64`/`UInt64`/`Double` comparisons, checked 64-bit arithmetic, non-absorbable runtime `EvalLimits` + KMP / bounded `display`/`to_json`, compiled regex caching, and **$O(N)$ memoized partial evaluation (`UnknownSet` + local-scope isolation + element-level container unknowns + 100% re-parseable residual macro pretty-printing)**.
+- **Batteries-Included Standard Extensions**: ReDoS-proof linear-time Thompson NFA regex (`regex/` with POSIX classes & quantifier overflow protection), RFC 3339 `Timestamp` & Protobuf `Duration` with pure-MoonBit 2024–2026 IANA DST rules (`chrono/`), full `strings` (incl. `string.format` with IEEE round-half-to-even & Unicode `trim`), `sets_ext`, `lists_ext`, `math_ext`, and `base64`.
+- **Two First-Class Ways to Use It**: Pure MoonBit library (`moon add XinOrigin/moon_cel` — single import!) **and** standalone zero-dependency JS/TS/MCP/Edge WasmGC SDK ([npm/](npm/), [npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs), [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)).
 
 ## Quickstart — MoonBit (Single Import)
 
@@ -126,12 +132,12 @@ test "readme: redos-proof regex, chrono, strings, math, base64" {
 }
 ```
 
-## Quickstart — Node.js / Browser / Edge WasmGC SDK (`npm/`, 0 dependencies)
+## Quickstart — Node.js / MCP Guardrail / Cloudflare Workers (`npm/`, 0 deps)
 
 ```js
 import { createCelEngine } from './npm/index.mjs';
 
-const cel = await createCelEngine(); // loads 405.1 KiB WasmGC, 0 host imports
+const cel = await createCelEngine(); // loads 473.4 KiB WasmGC, 0 host imports (npm/index.mjs 2.4 KiB + npm/edge.mjs 6.5 KiB)
 const policy = cel.compile(
   "cel.bind(cost, tool.?estimated_cost_usd.orValue(0.0), tool.name in agent.allowed_tools && (cost <= 2.5 || agent.human_approved))",
 );
@@ -142,38 +148,27 @@ const res = policy.evalPartial(
 // res.residual === "agent.human_approved"
 ```
 
-## Measured Benchmarks (Native M4 + Node v24 WasmGC vs Wasm 1.0 vs JS)
+- **MCP JSON-RPC 2.0 Stdio Guardrail Server**: [npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) (`node npm/test_mcp_stdio.mjs`).
+- **Cloudflare Worker Edge Gateway**: [examples/cf_worker_guardrail/worker.mjs](examples/cf_worker_guardrail/worker.mjs) (`CompiledWasm`, 0 cold-start parse).
 
-### Native Release (`moon bench --release --target native`, Apple M4)
+## External Benchmarks & Ecosystem Comparison ([docs/BENCHMARKS.md](docs/BENCHMARKS.md))
 
-| Benchmark | Mean Latency | Throughput |
-| :--- | ---: | ---: |
-| Full compile (`lex + parse + check + cost + fold`) | `11.22 µs` | ~89,100 ops/s |
-| AI Agent MCP guardrail (pre-parsed `Activation`) | `11.14 µs` | ~89,800 ops/s |
-| AI Agent MCP guardrail (end-to-end `eval_json` incl. JSON parse) | `17.02 µs` | ~58,800 ops/s |
-| K8s admission comprehension + `.?` optional (N=3 containers) | `15.90 µs` | ~62,900 ops/s |
-| Comprehension scale (`N=200` paths + cached Thompson NFA regex) | `538.57 µs` | `2.69 µs/item` |
-| Partial eval + $O(N)$ memoized residual pruning | **`5.17 µs`** | **~193,400 ops/s** |
-| Thompson NFA ReDoS match (`^(a+)+b$` on 30 `'a'`s + `'!'`) | `8.82 µs` | ~113,400 ops/s |
-| Kleene 3-valued comprehension error absorption | `3.05 µs` | ~327,900 ops/s |
+| Capability | `XinOrigin/moon_cel` (`v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `jaredzhou/mooncedar` (`0.1.5`) | Google `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Model & Deps** | Google CEL (`cel-spec v0.26.0`), `0` deps | Google CEL (`v0.25.3` bounded `v0.1` subset), `0` deps | AWS Cedar (`permit`/`forbid`), `moonbitlang/x` | Go CEL (+ Protobuf + ANTLR4) | Pure-JS CEL (`0` npm deps) |
+| **Official `cel-spec`** | **1,771 / 1,775 (99.8%)**, 21/22 suites 100% | Not claimed ("intentionally bounded v0.1 subset") | N/A (Cedar, 494 tests) | Reference ~100% (incl. `.proto`) | Partial (rejects `(?i)`) |
+| **Wasm Size & Cold Start** | **`473.4 KiB`** (`177.2 KiB` gz), **`0` imports**, **`35.5 ms`** | No Wasm SDK | No Wasm SDK | `25.26 MiB` (`4.81 MiB` gz), `24` imports, `184.1 ms` | N/A (~`222 KiB` JS) |
+| **Wasm Compile / Partial FFI** | **`53.5 µs`** / **`16.7 µs`** | No partial eval | `evaluate` + `reauthorize` | `2,364 µs` (**44.2×**) / `368.2 µs` (**22.1×**) | `7.36 µs` parse only (no partial) |
+| **ReDoS (`^(a+)+b$`, 24`'a'`)** | Linear Thompson NFA (**`7.99 µs`** WasmGC) | Bounded subset (no groups/classes/alternation) | Cedar `like` | Linear Go RE2 (`19.0 µs` Wasm) | **Vulnerable** (`136.1 ms` = **17,024× slower**) |
 
-### 3-Backend WasmGC vs Wasm 1.0 vs JS (Node.js v24 V8, `v0.2.0`, `BIT_EXACT` Parity)
+- **Native Release (`arm64`)**: `moon-cel` compiles **7.5× faster** (`33.4 µs` vs `251.8 µs`; `11.22 µs` idle P-core), partial-evaluates **8.7× faster** (`5.74 µs` vs `50.2 µs`; `5.17 µs` idle P-core), and evaluates end-to-end JSON guardrails **1.2× faster** (`9.64 µs` vs `11.6 µs`) than `cel-go`, while `cel-go` leads steady-state pre-parsed Go-map eval (`2.29 µs` vs `8.82 µs`).
 
-| Workload | WasmGC (**405.1 KiB**, 0 imports) | Wasm 1.0 (**539.0 KiB**, 0 imports) | MoonBit JS (**1,880.9 KiB**) | WasmGC Speedup vs JS |
-| :--- | ---: | ---: | ---: | ---: |
-| W0: Full Compile Pipeline | **`25.9 µs`** | `79.4 µs` | `92.2 µs` | **3.56×** |
-| W1: AI Agent MCP Guardrail (`cel.bind` + Regex + Chrono) | **`15.2 µs`** | `50.4 µs` | `59.0 µs` | **3.88×** |
-| W2: K8s Admission Comprehensions + `.?` Optional | **`26.3 µs`** | `69.0 µs` | `59.0 µs` | **2.24×** |
-| W3: Partial Eval + $O(N)$ Residual Pruning | **`12.1 µs`** | `35.6 µs` | `22.1 µs` | **1.82×** |
-| W4: ReDoS NFA + Base64 / Strings / Math | **`20.2 µs`** | `58.1 µs` | `35.1 µs` | **1.73×** |
+## Scope, Verification & Reproduction
 
-## Scope, Positioning & Verification Honesty
+- **Official `google/cel-spec` v0.26.0 Conformance (`python3 scripts/conformance/run_conformance.py`)**: **1,771 / 1,775 (99.8%)** across 22 Core + Standard Extension suites (**21/22 suites at 100.0%**), 4 documented exact-arithmetic `big_lossy_double` divergences, 5 disclosed `list<*>`/`map<*>` type-display normalizations, `network_ext` **`0 / 69` (Out of Scope)**, and 8 binary `.proto` descriptor files (`808` cases) + `119` skipped cases (`106` proto2/proto3 `TestAllTypes` + `13` non-proto CEL `container` namespace) + `unknowns.textproto` (`0`-case empty stub) transparently accounted for ([docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md)).
+- **Verification Gates**: **153** MoonBit tests (incl. 4 `README.mbt.md` doc-tests) under `--warn-list '@a'`, **80 / 80** Python differential oracle vectors (4/4 residual re-evaluation equivalences), `npm/test.mjs` + `npm/test_mcp_stdio.mjs`, and 3-OS CI green across `ubuntu-latest` / `macos-latest` / `windows-latest` (`v0.2.1` [PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)).
 
-- **Positioning vs `Cedar` / `cel-go`**: `Cedar` targets RBAC/ABAC authorization hierarchies (`permit`/`forbid`); **Google CEL** is a general-purpose, non-Turing-complete expression & validation language powering Kubernetes `ValidatingAdmissionPolicy`, Envoy/Istio, Firebase, and AI Agent guardrails. Unlike `cel-go` (Go runtime + Protobuf reflection -> multi-MB Wasm), `moon-cel` uses lightweight `ObjectSchema` + JSON activations to ship a **405.1 KiB zero-import WasmGC sandbox**.
-- **Scope Boundaries**: `moon-cel` targets JSON/`ObjectSchema` activations plus all 14 standard `google.protobuf.*` well-known types (no binary Protobuf descriptor reflection; optional Kubernetes `network_ext` IP/CIDR library out of core scope; ~100+ IANA zones use modern POSIX DST rules rather than shipping pre-2007 historical TZDB tables). See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md) for every detail.
-- **Verification**: **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance** across 22 core & standard extension suites (**21/22 suites at 100.0%**), **111 tests passing across all 4 targets** (`wasm`, `wasm-gc`, `js`, `native` = 444 runs with `--deny-warn`), **80-vector Python differential oracle** (incl. macro residual re-evaluation equivalence), fresh external single-import consumer test across all 4 targets, standalone `npm/test.mjs` WasmGC SDK checks, and `docs/index.html` browser Playground & Live ReDoS Duel.
-
-See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the live browser playground & ReDoS duel in [docs/index.html](docs/index.html).
+See [docs/JUDGING_DOSSIER.md](docs/JUDGING_DOSSIER.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [AI_USAGE.md](AI_USAGE.md), and [NOTICE](NOTICE).
 
 ## Run CLI, Examples, Benchmarks & Full Verification
 
@@ -181,11 +176,13 @@ See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md), [docs/ARCHITECTURE
 moon run cmd/main --target native
 moon run examples/agent_guardrail --target native
 node npm/mcp_guardrail_example.mjs
-moon test --deny-warn --target all
-moon bench --release --target native
+node npm/test_mcp_stdio.mjs
+python3 scripts/conformance/run_conformance.py
+python3 scripts/bench_external.py --write-svg
+moon test --warn-list '@a' --target all
 bash scripts/verify_all.sh
 ```
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

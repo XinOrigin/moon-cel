@@ -171,8 +171,69 @@ fn Parser::parse_escape_char_or_class(
           InvalidSyntax("RE2 does not support backreferences (\\1..\\9)"),
         )
       }
+      if (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) {
+        let ch = c.to_char().unwrap().to_string()
+        return Err(
+          InvalidSyntax("unsupported or invalid escape sequence '\\\{ch}'"),
+        )
+      }
       Ok((Some(c), None, false))
     }
+  }
+}
+
+///|
+fn Parser::parse_posix_class(
+  self : Parser,
+) -> Result[Array[(Int32, Int32)], RegexError] {
+  // '[:' at self.pos, self.pos + 1
+  self.pos = self.pos + 2
+  let sb = StringBuilder()
+  let mut closed = false
+  while self.pos < self.chars.length() {
+    let ch = self.chars[self.pos]
+    if ch.to_int() == 58 &&
+      self.pos + 1 < self.chars.length() &&
+      self.chars[self.pos + 1].to_int() == 93 {
+      self.pos = self.pos + 2
+      closed = true
+      break
+    }
+    sb.write_char(ch)
+    self.pos = self.pos + 1
+  }
+  if !closed {
+    return Err(InvalidSyntax("unterminated POSIX character class '[:'"))
+  }
+  let name = sb.to_string()
+  let (neg_posix, base_name) = if name.has_prefix("^") {
+    (true, name[1:name.length()].to_owned())
+  } else {
+    (false, name)
+  }
+  let base_ranges = match base_name {
+    "digit" => digit_ranges()
+    "alpha" => [(65, 90), (97, 122)]
+    "alnum" => [(48, 57), (65, 90), (97, 122)]
+    "space" => space_ranges()
+    "lower" => [(97, 122)]
+    "upper" => [(65, 90)]
+    "xdigit" => [(48, 57), (65, 70), (97, 102)]
+    "ascii" => [(0, 127)]
+    _ =>
+      return Err(
+        InvalidSyntax("unsupported POSIX character class '[:\{name}:]'"),
+      )
+  }
+  let effective_ranges = if self.case_insensitive {
+    fold_ascii_case_ranges(base_ranges)
+  } else {
+    base_ranges
+  }
+  if neg_posix {
+    Ok(invert_ranges(effective_ranges))
+  } else {
+    Ok(effective_ranges)
   }
 }
 
@@ -196,7 +257,17 @@ fn Parser::parse_char_class(self : Parser) -> Result[AstNode, RegexError] {
       _ => ()
     }
     first = false
-    let start_opt : Int32? = if self.peek() == Some(92) {
+    let start_opt : Int32? = if self.peek() == Some(91) &&
+      self.pos + 1 < self.chars.length() &&
+      self.chars[self.pos + 1].to_int() == 58 {
+      match self.parse_posix_class() {
+        Err(e) => return Err(e)
+        Ok(posix_ranges) => {
+          append_ranges(ranges, posix_ranges)
+          None
+        }
+      }
+    } else if self.peek() == Some(92) {
       self.pos = self.pos + 1
       match self.parse_escape_char_or_class(in_class=true) {
         Err(e) => return Err(e)
@@ -268,16 +339,58 @@ fn invert_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
 }
 
 ///|
+fn fold_ascii_case_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
+  let expanded : Array[(Int32, Int32)] = []
+  for r in src {
+    let (lo, hi) = r
+    expanded.push((lo, hi))
+    let u_lo = if lo > 65 { lo } else { 65 }
+    let u_hi = if hi < 90 { hi } else { 90 }
+    if u_lo <= u_hi {
+      expanded.push((u_lo + 32, u_hi + 32))
+    }
+    let l_lo = if lo > 97 { lo } else { 97 }
+    let l_hi = if hi < 122 { hi } else { 122 }
+    if l_lo <= l_hi {
+      expanded.push((l_lo - 32, l_hi - 32))
+    }
+  }
+  if expanded.is_empty() {
+    return expanded
+  }
+  expanded.sort_by(fn(a, b) {
+    let c = a.0.compare(b.0)
+    if c != 0 {
+      c
+    } else {
+      a.1.compare(b.1)
+    }
+  })
+  let merged : Array[(Int32, Int32)] = [expanded[0]]
+  for i in 1..<expanded.length() {
+    let r = expanded[i]
+    let last_idx = merged.length() - 1
+    let last = merged[last_idx]
+    if r.0 <= last.1 + 1 {
+      let new_hi = if r.1 > last.1 { r.1 } else { last.1 }
+      merged[last_idx] = (last.0, new_hi)
+    } else {
+      merged.push(r)
+    }
+  }
+  merged
+}
+
+///|
 fn Parser::parse_int_opt(self : Parser) -> Int32? {
   let start = self.pos
   let mut acc = 0
   while true {
     match self.peek() {
       Some(c) if c >= 48 && c <= 57 => {
-        if acc > 100000 {
-          return None
+        if acc <= 100000 {
+          acc = acc * 10 + (c - 48)
         }
-        acc = acc * 10 + (c - 48)
         self.pos = self.pos + 1
       }
       _ => break

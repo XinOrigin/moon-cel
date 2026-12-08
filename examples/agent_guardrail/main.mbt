@@ -52,7 +52,7 @@ fn evaluate_scenario(
   compiled : Array[(String, String, @moon_cel.Program)],
 ) -> Unit {
   println("\nScenario: \{label}")
-  let mut act = @runtime.Activation::new().with_json_object(ctx_json).unwrap()
+  let mut act = @moon_cel.activation_from_json(ctx_json).unwrap()
   for u in unknowns {
     act = act.with_unknown(u)
   }
@@ -66,14 +66,14 @@ fn evaluate_scenario(
     } else {
       prog.eval_partial(act).unwrap()
     }
-    match rep.value {
-      @runtime.Value::Bool(true) =>
-        println("  [ALLOW  ] \{id} (cost=\{rep.cost_used})")
-      @runtime.Value::Bool(false) => {
+    match
+      (@moon_cel.val_as_bool(rep.value), @moon_cel.val_as_unknown(rep.value)) {
+      (Some(true), _) => println("  [ALLOW  ] \{id} (cost=\{rep.cost_used})")
+      (Some(false), _) => {
         denied = denied + 1
         println("  [DENY   ] \{id} (cost=\{rep.cost_used})")
       }
-      @runtime.Value::Unknown(paths) => {
+      (_, Some(paths)) => {
         pending = pending + 1
         let residual = match rep.residual {
           Some(r) => r.pretty()
@@ -84,7 +84,7 @@ fn evaluate_scenario(
           "  [PENDING] \{id} waiting_for=[\{joined}] residual=\{residual}",
         )
       }
-      other => println("  [OTHER  ] \{id} => \{other.display()}")
+      _ => println("  [OTHER  ] \{id} => \{rep.value.display()}")
     }
   }
   let verdict = if denied > 0 {

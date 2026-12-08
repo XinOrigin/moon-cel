@@ -1,0 +1,69 @@
+# Cloudflare Worker Edge AI Agent & MCP Guardrail Gateway
+
+Zero-cold-start Google CEL policy enforcement at the edge using `@xinorigin/moon-cel` (`0`-import MoonBit WasmGC).
+
+## How Zero-Cold-Start Works
+
+1. `worker.mjs` uses a static ES module `.wasm` import alongside the pure-Web edge entrypoint (zero `node:*` imports, no `nodejs_compat` flag required):
+   ```js
+   import wasmMod from './moon_cel_gc.wasm';
+   import { createCelEngine } from '../../npm/edge.mjs';
+   ```
+   (In standalone npm projects, import `@xinorigin/moon-cel/edge` and `@xinorigin/moon-cel/moon_cel_gc.wasm`.)
+2. `wrangler.toml` runs a cross-platform `[build]` hook to stage `./moon_cel_gc.wasm` inside the Worker root and compiles it into a `WebAssembly.Module` at deploy time (`type = "CompiledWasm"`).
+3. Inside the isolate, `createCelEngine(wasmMod)` instantiates the pre-compiled `WebAssembly.Module` directly (`0` host imports, no `fetch()`, no runtime `WebAssembly.compile()`), and compiles the CEL guardrail policies once into cached handles.
+
+## Local Development & Deployment
+
+From `examples/cf_worker_guardrail/`:
+
+```bash
+npx wrangler dev
+# or deploy to Cloudflare Workers:
+npx wrangler deploy
+```
+
+## Endpoints
+
+- `GET /health`: returns WasmGC engine metadata (`version: "0.2.1"`, `imports_count: 0`, `policies_loaded`).
+- `POST /guardrail` (or `POST /`): evaluates `{ tool, agent, unknowns? }` against cached CEL guardrail policies, or `{ expr, ctx?, unknowns?, max_cost? }` for ad-hoc CEL evaluation (`max_cost` is server-capped to `[1, 1_000_000]` and payloads over `2 MiB` return HTTP `413`).
+- `POST /mcp`: HTTP JSON-RPC 2.0 MCP endpoint (`initialize`, `ping`, `tools/list`, `tools/call`, and notifications returning HTTP `202`), returning JSON-RPC `-32700` on malformed JSON (`400`), `-32000` on payloads exceeding `2 MiB` (`413`), `-32001 POLICY_BLOCKED` (`403`), `-32002 REQUIRE_HUMAN_APPROVAL` (`428`) with simplified `residual`, or `200` with `cost_used` audit metadata.
+
+> **Security note:** `agent` (REST) and `_meta.agent` / `_meta.unknowns` (MCP) represent authenticated gateway/server context and MUST be populated by your trusted API gateway — never forwarded from untrusted LLM tool arguments. On `/mcp`, untrusted `params.arguments.{agent,tool,unknowns}` and `params.tool` are ignored, and `tool.*` paths are blocked from `unknowns`.
+
+## Example Requests
+
+### 1. Safe Read-Only Tool Call (`200 APPROVED`)
+
+```bash
+curl -sS -X POST http://127.0.0.1:8787/guardrail \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "tool": { "name": "git_diff", "command": "git diff HEAD~1", "estimated_cost_usd": 0.1 },
+    "agent": { "env": "prod", "trust_tier": 3, "allowed_tools": ["git_diff", "deploy_prod"], "timestamp": "2026-12-07T14:30:00Z" }
+  }'
+```
+
+### 2. Destructive Shell Injection (`403 POLICY_BLOCKED`)
+
+```bash
+curl -sS -X POST http://127.0.0.1:8787/guardrail \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "tool": { "name": "shell", "command": "rm -rf /etc/app", "estimated_cost_usd": 0.01 },
+    "agent": { "env": "prod", "trust_tier": 4, "allowed_tools": ["shell"] }
+  }'
+```
+
+### 3. High-Cost Prod Deploy with Pending Approval (`428 REQUIRE_HUMAN_APPROVAL`)
+
+```bash
+curl -sS -X POST http://127.0.0.1:8787/guardrail \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "tool": { "name": "deploy_prod", "command": "rollout restart", "target_host": "k8s.internal.corp", "estimated_cost_usd": 15.0 },
+    "agent": { "env": "prod", "trust_tier": 4, "allowed_tools": ["deploy_prod"], "timestamp": "2026-12-07T14:30:00Z" }
+  }'
+```
+
+Returns `verdict: "REQUIRE_HUMAN_APPROVAL"` and `residual: "agent.human_approved"`. Re-sending with `"human_approved": true` inside `agent` returns `200` `APPROVED` with `cost_used`.

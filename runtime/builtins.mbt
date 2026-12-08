@@ -311,6 +311,63 @@ fn ascii_upper_str(s : String) -> String {
 }
 
 ///|
+fn kmp_build_lps(needle : Array[Char]) -> Array[Int32] {
+  let n = needle.length()
+  let lps : Array[Int32] = Array(capacity=n)
+  for _ in 0..<n {
+    lps.push(0)
+  }
+  let mut len = 0
+  let mut i = 1
+  while i < n {
+    if needle[i] == needle[len] {
+      len = len + 1
+      lps[i] = len
+      i = i + 1
+    } else if len > 0 {
+      len = lps[len - 1]
+    } else {
+      lps[i] = 0
+      i = i + 1
+    }
+  }
+  lps
+}
+
+///|
+fn find_subchars_kmp(
+  hay : Array[Char],
+  needle : Array[Char],
+  lps : Array[Int32],
+  from : Int32,
+) -> Int32 {
+  let hlen = hay.length()
+  let nlen = needle.length()
+  if nlen == 0 {
+    return if from <= hlen { from } else { -1 }
+  }
+  if from < 0 || from + nlen > hlen {
+    return -1
+  }
+  let mut i = from
+  let mut j = 0
+  while i < hlen {
+    if hay[i] == needle[j] {
+      i = i + 1
+      j = j + 1
+      if j == nlen {
+        return i - nlen
+      }
+    } else if j > 0 {
+      j = lps[j - 1]
+    } else {
+      i = i + 1
+    }
+  }
+  -1
+}
+
+///|
 fn find_subchars(
   hay : Array[Char],
   needle : Array[Char],
@@ -324,19 +381,17 @@ fn find_subchars(
   if from < 0 || from + nlen > hlen {
     return -1
   }
-  for i in from..<(hlen - nlen + 1) {
-    let mut ok = true
-    for j in 0..<nlen {
-      if hay[i + j] != needle[j] {
-        ok = false
-        break
+  if nlen == 1 {
+    let target = needle[0]
+    for i in from..<hlen {
+      if hay[i] == target {
+        return i
       }
     }
-    if ok {
-      return i
-    }
+    return -1
   }
-  -1
+  let lps = kmp_build_lps(needle)
+  find_subchars_kmp(hay, needle, lps, from)
 }
 
 ///|
@@ -353,19 +408,40 @@ fn rfind_subchars(
   if nlen == 0 {
     return max_idx
   }
-  let mut i = if max_idx > hlen - nlen { hlen - nlen } else { max_idx }
-  while i >= 0 {
-    let mut ok = true
-    for j in 0..<nlen {
-      if hay[i + j] != needle[j] {
-        ok = false
-        break
+  let max_start = if max_idx > hlen - nlen { hlen - nlen } else { max_idx }
+  if max_start < 0 {
+    return -1
+  }
+  if nlen == 1 {
+    let target = needle[0]
+    let mut i = max_start
+    while i >= 0 {
+      if hay[i] == target {
+        return i
       }
+      i = i - 1
     }
-    if ok {
-      return i
+    return -1
+  }
+  let rev : Array[Char] = Array(capacity=nlen)
+  for k in 0..<nlen {
+    rev.push(needle[nlen - 1 - k])
+  }
+  let lps = kmp_build_lps(rev)
+  let mut i = max_start + nlen - 1
+  let mut j = 0
+  while i >= 0 {
+    if hay[i] == rev[j] {
+      i = i - 1
+      j = j + 1
+      if j == nlen {
+        return i + 1
+      }
+    } else if j > 0 {
+      j = lps[j - 1]
+    } else {
+      i = i - 1
     }
-    i = i - 1
   }
   -1
 }
@@ -546,7 +622,7 @@ fn eval_math_ext(
             Ok(Int(i))
           }
         Uint(u) => Ok(Uint(u))
-        Double(d) => Ok(Double(if d < 0.0 { -d } else { d }))
+        Double(d) => Ok(Double(if d <= 0.0 { 0.0 - d } else { d }))
         _ => Err(NoSuchOverload("math.abs() requires numeric argument"))
       }
     "sign" if args.length() == 1 =>
@@ -700,7 +776,16 @@ fn eval_method_builtin(
     (_, "size") if args.is_empty() => eval_size(recv)
     (String(s), "contains") if args.length() == 1 =>
       match args[0] {
-        String(sub) => Ok(Bool(s.contains(sub)))
+        String(sub) =>
+          if s.length() > 64 && sub.length() > 1 {
+            Ok(
+              Bool(
+                find_subchars(string_to_chars(s), string_to_chars(sub), 0) >= 0,
+              ),
+            )
+          } else {
+            Ok(Bool(s.contains(sub)))
+          }
         _ => Err(NoSuchOverload("contains() expects string"))
       }
     (String(s), "startsWith") if args.length() == 1 =>
@@ -1030,14 +1115,29 @@ fn eval_method_builtin(
       } else {
         ""
       }
-      let parts : Array[String] = []
-      for item in xs {
-        match item {
-          String(s) => parts.push(s)
+      let sep_len = sep.length().to_int64()
+      let sb = StringBuilder()
+      let mut out_len = 0L
+      for i in 0..<xs.length() {
+        match xs[i] {
+          String(s) => {
+            out_len = out_len +
+              s.length().to_int64() +
+              (if i > 0 { sep_len } else { 0L })
+            if out_len > 1_048_576L {
+              return Err(
+                CostLimitExceeded("list join() output exceeds 1 MiB safety cap"),
+              )
+            }
+            if i > 0 {
+              sb.write_string(sep)
+            }
+            sb.write_string(s)
+          }
           _ => return Err(TypeMismatch("join() requires list of strings"))
         }
       }
-      Ok(String(parts.join(sep)))
+      Ok(String(sb.to_string()))
     }
     // Timestamp accessors
     (Timestamp(ts), m) if args.length() <= 1 => {

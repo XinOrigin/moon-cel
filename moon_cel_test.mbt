@@ -23,7 +23,7 @@ fn demo_env() -> @moon_cel.TypeEnv {
 
 ///|
 test "root facade compile, type-check, cost-budget, optimize, and single-import DX" {
-  assert_eq(@moon_cel.library_version(), "0.2.0")
+  assert_eq(@moon_cel.library_version(), "0.2.1")
   let env = demo_env()
   let opts : @moon_cel.CompileOptions = {
     optimize: true,
@@ -128,4 +128,73 @@ test "custom schema + host function single-import workflow and partial eval JSON
     ])
     .unwrap()
   assert_eq(rep.residual.unwrap().pretty(), "user.mfa_verified")
+}
+
+///|
+test "v0.2.1: A02-01 compile pipeline order (check -> optimize -> post-opt cost budget)" {
+  let env = demo_env()
+  let opts : @moon_cel.CompileOptions = {
+    optimize: true,
+    max_static_cost: Some(5000L),
+    max_parse_depth: 64,
+  }
+  // Existing guardrail expression still compiles under max_static_cost = 5000L
+  let ok_prog = @moon_cel.compile(
+    "(10 + 20 == 30) && tool.name in agent.allowed_tools && tool.estimated_cost_usd <= 5.0",
+    env~,
+    options=opts,
+  ).unwrap()
+  assert_true(ok_prog.cost_estimate().max_cost <= 5000L)
+
+  // Dead-branch type errors MUST still be caught BEFORE optimization eliminates the dead branch
+  let dead_type_err = @moon_cel.compile(
+    "true ? 1 : tool.nonexistent",
+    env~,
+    options=opts,
+  )
+  assert_true(dead_type_err is Err(@moon_cel.TypeErrors(_)))
+
+  // Constant-folded / bound-propagated expensive expressions MUST be rejected by max_static_cost
+  for
+    expensive in [
+      "lists.range(1000 * 1000)", "cel.bind(n, 1000000, lists.range(n))", "tool.paths.flatten(3 + 3)",
+      "lists.range(500 + 500).distinct()",
+    ] {
+    match @moon_cel.compile(expensive, env~, options=opts) {
+      Err(@moon_cel.CostBudgetExceeded(est, limit)) => {
+        assert_eq(limit, 5000L)
+        assert_true(est.max_cost > 5000L)
+      }
+      _ => fail("expected CostBudgetExceeded for \{expensive}")
+    }
+  }
+
+  // Dead expensive branch pruned by optimizer reflects post-optimization cost in Program.cost_estimate()
+  let pruned_opts : @moon_cel.CompileOptions = {
+    optimize: true,
+    max_static_cost: Some(500L),
+    max_parse_depth: 64,
+  }
+  let pruned = @moon_cel.compile(
+    "false ? lists.range(1000 * 1000) : [1]",
+    env~,
+    options=pruned_opts,
+  ).unwrap()
+  assert_true(pruned.cost_estimate().max_cost <= 500L)
+  assert_eq(pruned.pretty_optimized(), "[1]")
+
+  // Without optimization, the same dead branch keeps its unpruned static cost and is rejected
+  let unopt_opts : @moon_cel.CompileOptions = {
+    optimize: false,
+    max_static_cost: Some(500L),
+    max_parse_depth: 64,
+  }
+  assert_true(
+    @moon_cel.compile(
+      "false ? lists.range(1000 * 1000) : [1]",
+      env~,
+      options=unopt_opts,
+    )
+    is Err(@moon_cel.CostBudgetExceeded(_, 500L)),
+  )
 }

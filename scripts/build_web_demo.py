@@ -104,23 +104,23 @@ fn guardrail_specs() -> Array[(String, String, String)] {
   [
     (
       "mcp-no-destructive-shell",
-      "Block destructive shell commands unless human-approved",
-      "tool.category != 'shell' || (!tool.command.matches(r'(?i)(rm\\s+-rf|mkfs|dd\\s+if=|curl.*\\|\\s*sh)') && (agent.env != 'prod' || agent.human_approved))",
+      "Block destructive shell commands unconditionally",
+      "!has(tool.command) || !tool.command.matches(r'(?is)(\\brm\\s+(?:-[a-z]*(?:r[a-z]*f|f[a-z]*r)[a-z]*|(?:-r|--recursive)(?:\\s+\\S+)*\\s+(?:-f|--force)|(?:-f|--force)(?:\\s+\\S+)*\\s+(?:-r|--recursive)|(?:-[a-z]*r[a-z]*|--recursive)\\s+/)|\\bmkfs(?:\\.[a-z0-9]+)?\\b|\\bdd\\s+if=|\\b(?:curl|wget)\\b.*\\|\\s*(?:ba|z|da|k|a)?sh\\b)')",
     ),
     (
       "mcp-no-secret-exfil",
       "Prevent reading credential files or exfiltrating to unapproved hosts",
-      "tool.paths.all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.target_host == '' || tool.target_host.endsWith('.internal.corp') || tool.target_host == 'api.github.com')",
+      "tool.paths.all(p, !p.matches(r'(?i)(\\.env|id_rsa|credentials|secret|\\.aws/)')) && (tool.target_host == '' || (size(tool.target_host) <= 253 && tool.target_host.matches(r'(?i)^(?:api\\.github\\.com|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+internal\\.corp)$')))",
     ),
     (
       "mcp-budget-and-allowlist",
       "Enforce tool allowlist, trust tier, and per-call USD spend cap",
-      "tool.name in agent.allowed_tools && (tool.estimated_cost_usd <= 2.50 || (agent.trust_tier >= 3 && agent.human_approved))",
+      "cel.bind(cost, tool.estimated_cost_usd, tool.name in agent.allowed_tools && cost >= 0.0 && (cost <= 2.50 || (agent.trust_tier >= 3 && agent.human_approved)))",
     ),
     (
       "mcp-business-hours-prod",
       "Require human approval for production mutations outside 08:00-20:00 UTC",
-      "agent.env != 'prod' || cel.bind(hr, timestamp(agent.timestamp).getHours(), hr >= 8 && hr < 20) || agent.human_approved",
+      "agent.env != 'prod' || (has(agent.timestamp) && cel.bind(hr, timestamp(agent.timestamp).getHours(), hr >= 8 && hr < 20)) || agent.human_approved",
     ),
   ]
 }
@@ -171,7 +171,7 @@ fn eval_playground_impl(
     }
   }
   let lim = @cel.eval_limits(
-    if max_cost > 0L { max_cost } else { 1_000_000L },
+    if max_cost > 0L { max_cost } else { 1L },
     128,
   )
   let eval_res = if unknowns.is_empty() {
@@ -485,6 +485,7 @@ options(
         "out_u32",
         "cel_compile_handle",
         "cel_eval_handle",
+        "cel_free_handle",
         "cel_eval_playground",
         "cel_eval_guardrail",
         "arena_run",
@@ -500,6 +501,7 @@ options(
         "out_u32",
         "cel_compile_handle",
         "cel_eval_handle",
+        "cel_free_handle",
         "cel_eval_playground",
         "cel_eval_guardrail",
         "arena_run",
@@ -511,12 +513,28 @@ options(
 
 WASM_MBT = SHARED_LOGIC_MBT + r'''
 ///|
+priv struct HandleSlot {
+  mut gen : Int32
+  mut prog : @cel.Program?
+}
+
+///|
+let max_handle_slots : Int32 = 65536
+
+///|
+let handle_slot_mask : Int32 = 0xffff
+
+///|
+let handle_gen_mask : Int32 = 0x7fff
+
+///|
 priv struct WasmState {
   mut in_buf : FixedArray[Byte]
   mut in_cap : Int32
   mut in_pos : Int32
   mut out_buf : Bytes
-  handles : Array[@cel.Program]
+  handles : Array[HandleSlot]
+  free_handles : Array[Int32]
 }
 
 ///|
@@ -526,6 +544,20 @@ let ws : WasmState = {
   in_pos: 0,
   out_buf: b"",
   handles: [],
+  free_handles: [],
+}
+
+///|
+fn decode_handle(handle : Int32) -> (Int32, Int32)? {
+  if handle < 0 {
+    return None
+  }
+  let slot = handle & handle_slot_mask
+  let gen = (handle >> 16) & handle_gen_mask
+  if gen <= 0 || slot < 0 || slot >= ws.handles.length() {
+    return None
+  }
+  Some((slot, gen))
 }
 
 ///|
@@ -622,8 +654,36 @@ pub fn cel_compile_handle() -> Int32 {
   }
   match @cel.compile(src) {
     Ok(prog) => {
-      let id = ws.handles.length()
-      ws.handles.push(prog)
+      let id = match ws.free_handles.pop() {
+        Some(slot) => {
+          let entry = ws.handles[slot]
+          entry.prog = Some(prog)
+          (entry.gen << 16) | slot
+        }
+        None => {
+          if ws.handles.length() >= max_handle_slots {
+            ignore(
+              set_out_str(
+                Json::object(
+                  Map([
+                    ("ok", Json::boolean(false)),
+                    (
+                      "error",
+                      Json::string(
+                        "program handle table capacity exceeded (65536)",
+                      ),
+                    ),
+                  ]),
+                ).stringify(),
+              ),
+            )
+            return -1
+          }
+          let slot = ws.handles.length()
+          ws.handles.push({ gen: 1, prog: Some(prog) })
+          (1 << 16) | slot
+        }
+      }
       let est = prog.cost_estimate()
       let stats = prog.optimize_stats()
       ignore(
@@ -660,15 +720,64 @@ pub fn cel_compile_handle() -> Int32 {
 }
 
 ///|
+/// Frees a previously compiled `Program` handle so its slot can be reused.
+/// Returns `1` on free, or `0` if the handle is invalid, stale, or already freed.
+pub fn cel_free_handle(handle : Int32) -> Int32 {
+  let (slot, gen) = match decode_handle(handle) {
+    Some(pair) => pair
+    None => return 0
+  }
+  let entry = ws.handles[slot]
+  if entry.gen != gen {
+    return 0
+  }
+  match entry.prog {
+    Some(_) => {
+      entry.prog = None
+      entry.gen = if entry.gen >= handle_gen_mask { 1 } else { entry.gen + 1 }
+      ws.free_handles.push(slot)
+      1
+    }
+    None => 0
+  }
+}
+
+///|
 /// Evaluates a pre-compiled `Program` handle against JSON `{"ctx": {...}, "unknowns": [...]}`
 /// from the input buffer without recompiling the CEL expression.
 pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
-  if handle_id < 0 || handle_id >= ws.handles.length() {
+  let (slot, gen) = match decode_handle(handle_id) {
+    Some(pair) => pair
+    None =>
+      return set_out_str(
+        Json::object(
+          Map([
+            ("ok", Json::boolean(false)),
+            ("error", Json::string("invalid program handle")),
+          ]),
+        ).stringify(),
+      )
+  }
+  let entry = ws.handles[slot]
+  let prog = if entry.gen == gen {
+    match entry.prog {
+      Some(p) => p
+      None =>
+        return set_out_str(
+          Json::object(
+            Map([
+              ("ok", Json::boolean(false)),
+              ("error", Json::string("program handle has been freed")),
+            ]),
+          ).stringify(),
+        )
+    }
+  } else {
     return set_out_str(
       Json::object(
         Map([
           ("ok", Json::boolean(false)),
-          ("error", Json::string("invalid program handle")),
+          ("error", Json::string("program handle has been freed")),
         ]),
       ).stringify(),
     )
@@ -696,6 +805,7 @@ pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
   let (ctx_json, unknowns) = match parsed {
     Object(obj) => {
       let ctx_str = match obj.get("ctx") {
+        Some(String(s)) => if s.trim().is_empty() { "{}" } else { s }
         Some(c) => c.stringify()
         None => "{}"
       }
@@ -723,9 +833,8 @@ pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
     }
     _ => ("{}", [])
   }
-  let prog = ws.handles[handle_id]
   let lim = @cel.eval_limits(
-    if max_cost > 0 { max_cost.to_int64() } else { 1_000_000L },
+    if max_cost > 0 { max_cost.to_int64() } else { 1L },
     128,
   )
   let res = if unknowns.is_empty() {
@@ -1017,6 +1126,64 @@ function readOutStr(exp) {
     if (!hRes.ok || hRes.residual !== 'user.mfa_verified') {
       throw new Error(label + ' handle partial eval failed: ' + JSON.stringify(hRes));
     }
+    // 1b) Free handle + idempotency + generation-tagged slot reuse + ABA protection
+    if (exp.cel_free_handle(-1) !== 0 || exp.cel_free_handle(0) !== 0 || exp.cel_free_handle(9999) !== 0) {
+      throw new Error(label + ' cel_free_handle bounds check failed');
+    }
+    if (exp.cel_free_handle(h) !== 1 || exp.cel_free_handle(h) !== 0) {
+      throw new Error(label + ' cel_free_handle idempotency failed');
+    }
+    pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
+    exp.cel_eval_handle(h, 100000);
+    const freedRes = JSON.parse(readOutStr(exp));
+    if (freedRes.ok !== false || !freedRes.error) {
+      throw new Error(label + ' eval on freed handle should return JSON error: ' + JSON.stringify(freedRes));
+    }
+    pushStr(exp, "1 + 2 == 3");
+    const hReused = exp.cel_compile_handle();
+    if ((hReused & 0xffff) !== (h & 0xffff) || (hReused >>> 16) !== ((h >>> 16) + 1) || hReused === h) {
+      throw new Error(label + ' expected generation-tagged slot reuse from ' + h + ', got ' + hReused);
+    }
+    // Stale handle MUST NOT evaluate or free the reallocated slot (ABA defense)
+    pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
+    exp.cel_eval_handle(h, 100000);
+    const staleEvalRes = JSON.parse(readOutStr(exp));
+    if (staleEvalRes.ok !== false) {
+      throw new Error(label + ' stale handle eval succeeded on reused slot: ' + JSON.stringify(staleEvalRes));
+    }
+    if (exp.cel_free_handle(h) !== 0) {
+      throw new Error(label + ' stale handle free corrupted reused slot');
+    }
+    pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
+    exp.cel_eval_handle(hReused, 100000);
+    const liveRes = JSON.parse(readOutStr(exp));
+    if (!liveRes.ok || liveRes.value_json !== true) {
+      throw new Error(label + ' live reused handle broken after stale free: ' + JSON.stringify(liveRes));
+    }
+    if (exp.cel_free_handle(hReused) !== 1) {
+      throw new Error(label + ' failed to free reused handle');
+    }
+    // 1c) Fail-closed max_cost <= 0 (0, -5, int32-overflowed 3000000000 | 0) on handle & playground
+    pushStr(exp, "lists.range(5).all(x, x >= 0)");
+    const hLoop = exp.cel_compile_handle();
+    if (hLoop < 0) throw new Error(label + ' failed to compile hLoop');
+    for (const badCost of [0, -5, 3000000000 | 0]) {
+      pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
+      exp.cel_eval_handle(hLoop, badCost);
+      const fcHandle = JSON.parse(readOutStr(exp));
+      if (fcHandle.ok !== false) {
+        throw new Error(label + ' cel_eval_handle failed open on max_cost=' + badCost + ': ' + JSON.stringify(fcHandle));
+      }
+      pushStr(exp, JSON.stringify({ expr: "lists.range(5).all(x, x >= 0)", ctx: "{}", unknowns: "" }));
+      exp.cel_eval_playground(badCost);
+      const fcPg = JSON.parse(readOutStr(exp));
+      if (fcPg.ok !== false) {
+        throw new Error(label + ' cel_eval_playground failed open on max_cost=' + badCost + ': ' + JSON.stringify(fcPg));
+      }
+    }
+    if (exp.cel_free_handle(hLoop) !== 1) {
+      throw new Error(label + ' failed to free hLoop');
+    }
     // 2) Dynamic playground call
     pushStr(exp, JSON.stringify({
       expr: "size('🚀🔥中文字') == 5 && !'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$')",
@@ -1028,7 +1195,7 @@ function readOutStr(exp) {
     if (!pgRes.ok || pgRes.value_json !== true) {
       throw new Error(label + ' playground failed: ' + JSON.stringify(pgRes));
     }
-    // 3) Cached AI Agent guardrail suite
+    // 3) Cached AI Agent guardrail suite (all 4 policies must compile + hardened negative cases)
     pushStr(exp, JSON.stringify({
       ctx: JSON.stringify({
         tool: { name: 'deploy_prod', category: 'deploy', command: 'rollout', target_host: 'k8s.internal.corp', estimated_cost_usd: 15.0, paths: ['deploy.yaml'] },
@@ -1038,8 +1205,41 @@ function readOutStr(exp) {
     }));
     exp.cel_eval_guardrail();
     const grRes = JSON.parse(readOutStr(exp));
-    if (!grRes.ok || grRes.verdict !== 'REQUIRE_HUMAN_APPROVAL') {
+    if (!grRes.ok || grRes.verdict !== 'REQUIRE_HUMAN_APPROVAL' || !Array.isArray(grRes.policies) || grRes.policies.length !== 4) {
       throw new Error(label + ' guardrail failed: ' + JSON.stringify(grRes));
+    }
+    const negGuardrailCases = [
+      {
+        label: 'rm -fr in non-shell category',
+        tool: { name: 'deploy_prod', category: 'deploy', command: 'rm -fr /etc/app', target_host: '', estimated_cost_usd: 0.1, paths: [] },
+        agent: { agent_id: 'sre-1', env: 'dev', trust_tier: 4, human_approved: true, allowed_tools: ['deploy_prod'], timestamp: '2026-12-07T14:00:00Z' }
+      },
+      {
+        label: 'host query suffix bypass',
+        tool: { name: 'deploy_prod', category: 'deploy', command: 'echo ok', target_host: 'evil.com?.internal.corp', estimated_cost_usd: 0.1, paths: [] },
+        agent: { agent_id: 'sre-1', env: 'dev', trust_tier: 4, human_approved: true, allowed_tools: ['deploy_prod'], timestamp: '2026-12-07T14:00:00Z' }
+      },
+      {
+        label: 'negative estimated_cost_usd',
+        tool: { name: 'deploy_prod', category: 'deploy', command: 'echo ok', target_host: '', estimated_cost_usd: -500.0, paths: [] },
+        agent: { agent_id: 'sre-1', env: 'dev', trust_tier: 4, human_approved: true, allowed_tools: ['deploy_prod'], timestamp: '2026-12-07T14:00:00Z' }
+      }
+    ];
+    for (const nc of negGuardrailCases) {
+      pushStr(exp, JSON.stringify({ ctx: JSON.stringify({ tool: nc.tool, agent: nc.agent }), unknowns: '' }));
+      exp.cel_eval_guardrail();
+      const ncRes = JSON.parse(readOutStr(exp));
+      if (!ncRes.ok || ncRes.verdict !== 'BLOCKED') {
+        throw new Error(label + ' guardrail negative case (' + nc.label + ') did not block: ' + JSON.stringify(ncRes));
+      }
+    }
+  }
+
+  // Verify JS backend also fails closed on max_cost <= 0
+  for (const badCost of [0, -5, 3000000000 | 0]) {
+    const jsFc = JSON.parse(api.evalPlayground("lists.range(5).all(x, x >= 0)", "{}", "", badCost));
+    if (jsFc.ok !== false) {
+      throw new Error('js evalPlayground failed open on max_cost=' + badCost + ': ' + JSON.stringify(jsFc));
     }
   }
 

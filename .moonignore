@@ -3,6 +3,7 @@ scripts/
 docs/
 PROJECT_PROPOSAL.md
 AI_USAGE.md
-SUBMISSION_CHECKLIST.md
+README.md
 pkg-list.txt
 npm/
+examples/cf_worker_guardrail/

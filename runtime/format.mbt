@@ -1,38 +1,4 @@
 ///|
-fn round_half_to_even(x : Double) -> Double {
-  let fl = @double.floor(x)
-  let diff = x - fl
-  if diff < 0.5 {
-    fl
-  } else if diff > 0.5 {
-    fl + 1.0
-  } else if fl % 2.0 == 0.0 {
-    fl
-  } else {
-    fl + 1.0
-  }
-}
-
-///|
-fn pow10_double(n : Int32) -> Double {
-  let mut p = 1.0
-  let mut k = if n < 0 { -n } else { n }
-  let mut base = 10.0
-  while k > 0 {
-    if (k & 1) == 1 {
-      p = p * base
-    }
-    base = base * base
-    k = k >> 1
-  }
-  if n < 0 {
-    1.0 / p
-  } else {
-    p
-  }
-}
-
-///|
 fn u64_to_radix(val : UInt64, base : UInt64, upper : Bool) -> String {
   if val == 0UL {
     return "0"
@@ -99,6 +65,257 @@ fn is_neg_double(d : Double) -> Bool {
 }
 
 ///|
+/// Decomposes a finite positive `Double` into canonical `(sig, exp2)` with odd
+/// `sig > 0` such that `abs_d == sig * 2^exp2` exactly across all targets
+/// (including subnormals and `DBL_MAX`).
+fn decompose_pos_double(abs_d : Double) -> (Int64, Int32) {
+  let p2_52 = 4503599627370496.0 // 2^52
+  let p2_53 = 9007199254740992.0 // 2^53
+  let p2_64 = 18446744073709551616.0 // 2^64
+  let p2_256 = p2_64 * p2_64 * p2_64 * p2_64 // 2^256
+  let inv_p2_64 = 1.0 / p2_64 // 2^-64
+  let inv_p2_256 = 1.0 / p2_256 // 2^-256
+  let mut m = abs_d
+  let mut exp2 = 0
+  while m >= p2_256 {
+    m = m * inv_p2_256
+    exp2 = exp2 + 256
+  }
+  while m >= p2_64 {
+    m = m * inv_p2_64
+    exp2 = exp2 + 64
+  }
+  while m >= p2_53 {
+    m = m * 0.5
+    exp2 = exp2 + 1
+  }
+  while m < inv_p2_256 {
+    m = m * p2_256
+    exp2 = exp2 - 256
+  }
+  while m < inv_p2_64 {
+    m = m * p2_64
+    exp2 = exp2 - 64
+  }
+  if m < 1.0 {
+    m = m * p2_52
+    exp2 = exp2 - 52
+  }
+  while m < p2_52 {
+    m = m * 2.0
+    exp2 = exp2 - 1
+  }
+  let mut sig = m.to_int64()
+  while sig > 0L && (sig & 1L) == 0L {
+    sig = sig >> 1
+    exp2 = exp2 + 1
+  }
+  (sig, exp2)
+}
+
+///|
+fn bit_len_i64(v : Int64) -> Int32 {
+  let mut x = v
+  let mut n = 0
+  while x > 0L {
+    x = x >> 1
+    n = n + 1
+  }
+  n
+}
+
+///|
+fn big_from_i64(v : Int64) -> Array[Int64] {
+  let base = 1_000_000_000L
+  if v <= 0L {
+    return [0L]
+  }
+  let limbs : Array[Int64] = []
+  let mut tmp = v
+  while tmp > 0L {
+    limbs.push(tmp % base)
+    tmp = tmp / base
+  }
+  limbs
+}
+
+///|
+fn big_trim(limbs : Array[Int64]) -> Unit {
+  while limbs.length() > 1 && limbs[limbs.length() - 1] == 0L {
+    let _ = limbs.pop()
+  }
+}
+
+///|
+fn big_mul_small(limbs : Array[Int64], factor : Int64) -> Unit {
+  let base = 1_000_000_000L
+  let mut carry = 0L
+  for i in 0..<limbs.length() {
+    let cur = limbs[i] * factor + carry
+    limbs[i] = cur % base
+    carry = cur / base
+  }
+  while carry > 0L {
+    limbs.push(carry % base)
+    carry = carry / base
+  }
+  big_trim(limbs)
+}
+
+///|
+fn big_mul_pow2(limbs : Array[Int64], exp : Int32) -> Unit {
+  let mut rem = exp
+  while rem > 0 {
+    let step = if rem > 30 { 30 } else { rem }
+    big_mul_small(limbs, 1L << step)
+    rem = rem - step
+  }
+}
+
+///|
+fn big_mul_pow5(limbs : Array[Int64], exp : Int32) -> Unit {
+  let mut rem = exp
+  while rem > 0 {
+    let step = if rem > 12 { 12 } else { rem }
+    let mut factor = 1L
+    for _ in 0..<step {
+      factor = factor * 5L
+    }
+    big_mul_small(limbs, factor)
+    rem = rem - step
+  }
+}
+
+///|
+fn big_div_pow2_step(limbs : Array[Int64], step : Int32) -> Int64 {
+  let base = 1_000_000_000L
+  let div = 1L << step
+  let mut rem = 0L
+  let mut i = limbs.length() - 1
+  while i >= 0 {
+    let cur = rem * base + limbs[i]
+    limbs[i] = cur / div
+    rem = cur % div
+    i = i - 1
+  }
+  big_trim(limbs)
+  rem
+}
+
+///|
+fn big_add_one(limbs : Array[Int64]) -> Unit {
+  let base = 1_000_000_000L
+  let mut carry = 1L
+  for i in 0..<limbs.length() {
+    let cur = limbs[i] + carry
+    if cur >= base {
+      limbs[i] = cur - base
+      carry = 1L
+    } else {
+      limbs[i] = cur
+      carry = 0L
+      break
+    }
+  }
+  if carry > 0L {
+    limbs.push(carry)
+  }
+}
+
+///|
+fn big_div_pow2_round_even(limbs : Array[Int64], shift : Int32) -> Unit {
+  if shift <= 0 {
+    return
+  }
+  let mut rem_shift = shift - 1
+  let mut sticky = false
+  while rem_shift > 0 {
+    let step = if rem_shift > 30 { 30 } else { rem_shift }
+    let r = big_div_pow2_step(limbs, step)
+    if r != 0L {
+      sticky = true
+    }
+    rem_shift = rem_shift - step
+  }
+  let half_bit = big_div_pow2_step(limbs, 1)
+  if half_bit == 1L && (sticky || (limbs[0] & 1L) == 1L) {
+    big_add_one(limbs)
+  }
+}
+
+///|
+fn big_cmp(a : Array[Int64], b : Array[Int64]) -> Int32 {
+  if a.length() != b.length() {
+    return if a.length() < b.length() { -1 } else { 1 }
+  }
+  let mut i = a.length() - 1
+  while i >= 0 {
+    if a[i] != b[i] {
+      return if a[i] < b[i] { -1 } else { 1 }
+    }
+    i = i - 1
+  }
+  0
+}
+
+///|
+fn big_sub_in_place(a : Array[Int64], b : Array[Int64]) -> Unit {
+  let base = 1_000_000_000L
+  let mut borrow = 0L
+  for i in 0..<a.length() {
+    let bv = if i < b.length() { b[i] } else { 0L }
+    let diff = a[i] - bv - borrow
+    if diff < 0L {
+      a[i] = diff + base
+      borrow = 1L
+    } else {
+      a[i] = diff
+      borrow = 0L
+    }
+  }
+  big_trim(a)
+}
+
+///|
+fn big_to_decimal_string(limbs : Array[Int64]) -> String {
+  let sb = StringBuilder()
+  let top = limbs.length() - 1
+  sb.write_string(limbs[top].to_string())
+  let mut i = top - 1
+  while i >= 0 {
+    let s = limbs[i].to_string()
+    if s.length() < 9 {
+      sb.write_string("0".repeat(9 - s.length()))
+    }
+    sb.write_string(s)
+    i = i - 1
+  }
+  sb.to_string()
+}
+
+///|
+fn double_pow10_ratio(
+  sig : Int64,
+  exp2 : Int32,
+  exp10 : Int32,
+) -> (Array[Int64], Array[Int64]) {
+  let num = big_from_i64(sig)
+  let den = big_from_i64(1L)
+  let e2 = exp2 - exp10
+  if e2 > 0 {
+    big_mul_pow2(num, e2)
+  } else if e2 < 0 {
+    big_mul_pow2(den, -e2)
+  }
+  if exp10 < 0 {
+    big_mul_pow5(num, -exp10)
+  } else if exp10 > 0 {
+    big_mul_pow5(den, exp10)
+  }
+  (num, den)
+}
+
+///|
 fn format_fixed_double(d : Double, prec : Int32) -> String {
   match format_special_double(d) {
     Some(s) => return s
@@ -111,50 +328,42 @@ fn format_fixed_double(d : Double, prec : Int32) -> String {
   if abs_d == 0.0 {
     return if p == 0 { sign + "0" } else { sign + "0." + "0".repeat(p) }
   }
-  let scale = pow10_double(p)
-  let scaled = abs_d * scale
-  if p <= 12 && scaled < 4503599627370496.0 {
-    let rounded = round_half_to_even(scaled)
-    let int_val = rounded.to_int64()
-    let raw = int_val.to_string()
-    if p == 0 {
-      return sign + raw
-    }
-    let padded = if raw.length() <= p {
-      "0".repeat(p + 1 - raw.length()) + raw
+  let (sig, exp2) = decompose_pos_double(abs_d)
+  if exp2 >= 0 {
+    let limbs = big_from_i64(sig)
+    big_mul_pow2(limbs, exp2)
+    let int_str = big_to_decimal_string(limbs)
+    return if p == 0 {
+      sign + int_str
     } else {
-      raw
+      sign + int_str + "." + "0".repeat(p)
     }
-    let split_at = padded.length() - p
-    return sign +
-      padded[0:split_at].to_owned() +
-      "." +
-      padded[split_at:padded.length()].to_owned()
   }
-  // Fallback for very large magnitudes or high precisions
-  let int_part = @double.floor(abs_d)
-  let frac_part = abs_d - int_part
-  let int_str = if int_part < 9223372036854775808.0 {
-    int_part.to_int64().to_string()
+  let e2 = exp2 + p
+  if e2 < 0 && -e2 >= 54 + 3 * p {
+    return if p == 0 { sign + "0" } else { sign + "0." + "0".repeat(p) }
+  }
+  let limbs = big_from_i64(sig)
+  big_mul_pow5(limbs, p)
+  if e2 >= 0 {
+    big_mul_pow2(limbs, e2)
   } else {
-    int_part.to_string()
+    big_div_pow2_round_even(limbs, -e2)
   }
+  let raw = big_to_decimal_string(limbs)
   if p == 0 {
-    return sign + round_half_to_even(abs_d).to_int64().to_string()
+    return sign + raw
   }
-  let sb = StringBuilder()
-  sb.write_string(sign)
-  sb.write_string(int_str)
-  sb.write_char('.')
-  let mut rem = frac_part
-  for _ in 0..<p {
-    rem = rem * 10.0
-    let dig = @double.floor(rem).to_int()
-    let clamped = if dig < 0 { 0 } else if dig > 9 { 9 } else { dig }
-    sb.write_char((48 + clamped).to_char().unwrap())
-    rem = rem - clamped.to_double()
+  let padded = if raw.length() <= p {
+    "0".repeat(p + 1 - raw.length()) + raw
+  } else {
+    raw
   }
-  sb.to_string()
+  let split_at = padded.length() - p
+  sign +
+  padded[0:split_at].to_owned() +
+  "." +
+  padded[split_at:padded.length()].to_owned()
 }
 
 ///|
@@ -171,52 +380,70 @@ fn format_scientific_double(d : Double, prec : Int32) -> String {
     let mant = if p == 0 { "0" } else { "0." + "0".repeat(p) }
     return sign + mant + "e+00"
   }
-  // Find base-10 exponent cleanly
-  let mut exp = 0
-  let mut probe = abs_d
-  while probe >= 10.0 {
-    probe = probe / 10.0
-    exp = exp + 1
-  }
-  while probe < 1.0 {
-    probe = probe * 10.0
-    exp = exp - 1
-  }
-  let mut mant = if exp >= 0 {
-    abs_d / pow10_double(exp)
+  let (sig, exp2) = decompose_pos_double(abs_d)
+  let k = bit_len_i64(sig) - 1 + exp2
+  let mut exp = if k >= 0 {
+    k * 30103 / 100000
   } else {
-    abs_d * pow10_double(-exp)
+    -((-k * 30103 + 99999) / 100000)
   }
-  if mant >= 10.0 {
-    mant = mant / 10.0
-    exp = exp + 1
-  } else if mant < 1.0 {
-    mant = mant * 10.0
-    exp = exp - 1
-  }
-  let use_p = if p > 15 { 15 } else { p }
-  let scale = pow10_double(use_p)
-  let mut rounded = round_half_to_even(mant * scale).to_int64()
-  let carry_bound = pow10_double(use_p + 1).to_int64()
-  if rounded >= carry_bound {
-    rounded = rounded / 10L
-    exp = exp + 1
-  }
-  let digits = rounded.to_string()
-  let padded = if digits.length() < use_p + 1 {
-    "0".repeat(use_p + 1 - digits.length()) + digits
-  } else {
-    digits
-  }
-  let lead = padded[0:1].to_owned()
-  let frac = if p == 0 {
-    ""
-  } else {
-    let base_frac = padded[1:padded.length()].to_owned()
-    if p > use_p {
-      "." + base_frac + "0".repeat(p - use_p)
+  while true {
+    let (num, den) = double_pow10_ratio(sig, exp2, exp)
+    if big_cmp(num, den) < 0 {
+      exp = exp - 1
     } else {
-      "." + base_frac
+      break
+    }
+  }
+  while true {
+    let (num_next, den_next) = double_pow10_ratio(sig, exp2, exp + 1)
+    if big_cmp(num_next, den_next) >= 0 {
+      exp = exp + 1
+    } else {
+      break
+    }
+  }
+  let (rem, den) = double_pow10_ratio(sig, exp2, exp)
+  let digits : Array[Int32] = []
+  for i in 0..<(p + 1) {
+    let mut q = 0
+    while big_cmp(rem, den) >= 0 {
+      big_sub_in_place(rem, den)
+      q = q + 1
+    }
+    digits.push(q)
+    if i < p {
+      big_mul_small(rem, 10L)
+    }
+  }
+  big_mul_small(rem, 2L)
+  let cmp = big_cmp(rem, den)
+  if cmp > 0 || (cmp == 0 && (digits[p] & 1) == 1) {
+    let mut carry = 1
+    let mut idx = p
+    while idx >= 0 && carry > 0 {
+      let sum = digits[idx] + carry
+      if sum == 10 {
+        digits[idx] = 0
+        carry = 1
+      } else {
+        digits[idx] = sum
+        carry = 0
+      }
+      idx = idx - 1
+    }
+    if carry > 0 {
+      digits[0] = 1
+      exp = exp + 1
+    }
+  }
+  let sb = StringBuilder()
+  sb.write_string(sign)
+  sb.write_char((48 + digits[0]).to_char().unwrap())
+  if p > 0 {
+    sb.write_char('.')
+    for i in 1..<(p + 1) {
+      sb.write_char((48 + digits[i]).to_char().unwrap())
     }
   }
   let exp_sign = if exp >= 0 { "+" } else { "-" }
@@ -226,7 +453,10 @@ fn format_scientific_double(d : Double, prec : Int32) -> String {
   } else {
     abs_exp.to_string()
   }
-  sign + lead + frac + "e" + exp_sign + exp_str
+  sb.write_char('e')
+  sb.write_string(exp_sign)
+  sb.write_string(exp_str)
+  sb.to_string()
 }
 
 ///|

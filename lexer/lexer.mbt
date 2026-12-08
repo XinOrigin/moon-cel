@@ -159,13 +159,13 @@ fn Lexer::read_hex_u32(
   self : Lexer,
   count : Int32,
   err_span : @ast.Span,
-) -> Result[Int32, @ast.Diagnostic] {
-  let mut acc = 0
+) -> Result[Int64, @ast.Diagnostic] {
+  let mut acc : Int64 = 0L
   for _ in 0..<count {
     match self.advance() {
       Some(ch) =>
         match hex_val(ch.to_int()) {
-          Some(v) => acc = (acc << 4) | v
+          Some(v) => acc = (acc << 4) | v.to_int64()
           None =>
             return Err(
               @ast.Diagnostic::new(
@@ -230,6 +230,20 @@ fn Lexer::lex_string_or_bytes(
             @ast.Span::new(start_pos, self.pos, start_line, start_col),
           ),
         )
+      Some(13) if is_triple => {
+        ignore(self.advance())
+        if self.peek() == Some(10) {
+          ignore(self.advance())
+        } else {
+          self.line = self.line + 1
+          self.col = 1
+        }
+        if is_bytes {
+          byte_buf.write_byte(b'\n')
+        } else {
+          str_buf.write_char('\n')
+        }
+      }
       Some(c) if c == quote_code =>
         if is_triple {
           if self.peek(offset=1) == Some(quote_code) &&
@@ -326,7 +340,7 @@ fn Lexer::lex_string_or_bytes(
             } else if ec == 120 || ec == 88 {
               // \xHH
               let v = match self.read_hex_u32(2, esc_span) {
-                Ok(n) => n
+                Ok(n) => n.to_int()
                 Err(e) => return Err(e)
               }
               if is_bytes {
@@ -349,7 +363,7 @@ fn Lexer::lex_string_or_bytes(
                 Ok(n) => n
                 Err(e) => return Err(e)
               }
-              if cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) {
+              if cp < 0L || cp > 0x10ffffL || (cp >= 0xd800L && cp <= 0xdfffL) {
                 return Err(
                   @ast.Diagnostic::new(
                     "LEX_INVALID_ESCAPE", "invalid Unicode scalar value in escape sequence",
@@ -357,7 +371,16 @@ fn Lexer::lex_string_or_bytes(
                   ),
                 )
               }
-              str_buf.write_char(cp.to_char().unwrap())
+              match cp.to_int().to_char() {
+                Some(ch) => str_buf.write_char(ch)
+                None =>
+                  return Err(
+                    @ast.Diagnostic::new(
+                      "LEX_INVALID_ESCAPE", "invalid Unicode scalar value in escape sequence",
+                      esc_span,
+                    ),
+                  )
+              }
             } else if ec >= 48 && ec <= 51 {
               // 3-digit octal \000..\377
               let d1 = ec - 48

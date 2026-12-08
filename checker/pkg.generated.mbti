@@ -11,6 +11,8 @@ pub fn check(@ast.Expr, TypeEnv, max_list_size? : Int64, max_string_size? : Int6
 
 pub fn estimate_cost(@ast.Expr, max_list_size? : Int64, max_string_size? : Int64) -> CostEstimate
 
+pub fn estimate_cost_with_types(@ast.Expr, Map[Int32, @ast.CelType], max_list_size? : Int64, max_string_size? : Int64) -> CostEstimate
+
 // Errors
 
 // Types and methods

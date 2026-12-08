@@ -1,0 +1,11 @@
+name = "moon-cel-cf-guardrail"
+main = "worker.mjs"
+compatibility_date = "2025-02-01"
+
+[build]
+command = "node -e \"const fs=require('fs');if(!fs.existsSync('moon_cel_gc.wasm')&&fs.existsSync('../../npm/moon_cel_gc.wasm'))fs.copyFileSync('../../npm/moon_cel_gc.wasm','moon_cel_gc.wasm')\""
+
+[[rules]]
+type = "CompiledWasm"
+globs = ["**/*.wasm"]
+fallthrough = true

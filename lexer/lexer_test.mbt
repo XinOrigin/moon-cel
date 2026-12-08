@@ -41,3 +41,82 @@ test "lexer handles triple-quoted strings, Int64::MIN magnitude, floats, and res
   assert_true(@lexer.tokenize("\"unterminated") is Err(_))
   assert_true(@lexer.tokenize("a = b") is Err(_))
 }
+
+///|
+test "lexer rejects out-of-range \\U80000000..FFFFFFFF and surrogate escapes without panicking" {
+  let bad_escapes = [
+    "\"\\U80000000\"", "\"\\UFFFFFFFF\"", "\"\\U00110000\"", "\"\\U0000D800\"", "\"\\uDFFF\"",
+  ]
+  for src in bad_escapes {
+    match @lexer.tokenize(src) {
+      Err(d) => assert_eq(d.code, "LEX_INVALID_ESCAPE")
+      Ok(_) => fail("expected LEX_INVALID_ESCAPE for \{src}")
+    }
+  }
+  let emoji_cp : Int32 = 0x1f600
+  let ok_emoji = @lexer.tokenize("\"\\U0001F600\"").unwrap()
+  assert_eq(
+    ok_emoji[0].kind,
+    @lexer.String(emoji_cp.to_char().unwrap().to_string()),
+  )
+  let max_cp : Int32 = 0x10ffff
+  let ok_max = @lexer.tokenize("\"\\U0010FFFF\"").unwrap()
+  assert_eq(
+    ok_max[0].kind,
+    @lexer.String(max_cp.to_char().unwrap().to_string()),
+  )
+  let hex_cp : Int32 = 0x7f
+  let ok_hex = @lexer.tokenize("\"\\x7f\" b\"\\xff\"").unwrap()
+  assert_eq(
+    ok_hex[0].kind,
+    @lexer.String(hex_cp.to_char().unwrap().to_string()),
+  )
+  assert_eq(ok_hex[1].kind, @lexer.Bytes(b"\xff"))
+}
+
+///|
+test "lexer normalizes CRLF and bare CR in triple-quoted string and bytes literals (A01-004)" {
+  let str_cases = [
+    "\"\"\"a\r\nb\"\"\"", "\"\"\"a\rb\"\"\"", "'''a\r\nb'''", "r\"\"\"a\r\nb\"\"\"",
+    "r'''a\rb'''",
+  ]
+  for src in str_cases {
+    let toks = @lexer.tokenize(src).unwrap()
+    assert_eq(toks[0].kind, @lexer.String("a\nb"))
+  }
+
+  let bytes_cases = [
+    "b\"\"\"a\r\nb\"\"\"", "rb\"\"\"a\rb\"\"\"", "br\"\"\"a\r\nb\"\"\"",
+  ]
+  for src in bytes_cases {
+    let toks = @lexer.tokenize(src).unwrap()
+    assert_eq(toks[0].kind, @lexer.Bytes(b"a\nb"))
+  }
+
+  // Adjacent bare CR followed by CRLF produces two LFs
+  let multi = @lexer.tokenize("\"\"\"a\r\r\nb\"\"\"").unwrap()
+  assert_eq(multi[0].kind, @lexer.String("a\n\nb"))
+
+  // Escaped \r inside non-raw triple-quoted literals preserves literal 0x0d
+  let esc_str = @lexer.tokenize("\"\"\"a\\rb\"\"\"").unwrap()
+  assert_eq(esc_str[0].kind, @lexer.String("a\rb"))
+  let esc_bytes = @lexer.tokenize("b\"\"\"a\\rb\"\"\"").unwrap()
+  assert_eq(esc_bytes[0].kind, @lexer.Bytes(b"a\rb"))
+
+  // Line/column tracking stays consistent across LF, CRLF, and bare CR
+  let lf_toks = @lexer.tokenize("\"\"\"a\nb\"\"\" x").unwrap()
+  let crlf_toks = @lexer.tokenize("\"\"\"a\r\nb\"\"\" x").unwrap()
+  let cr_toks = @lexer.tokenize("\"\"\"a\rb\"\"\" x").unwrap()
+  assert_eq(crlf_toks[1].span.line, lf_toks[1].span.line)
+  assert_eq(crlf_toks[1].span.col, lf_toks[1].span.col)
+  assert_eq(cr_toks[1].span.line, lf_toks[1].span.line)
+  assert_eq(cr_toks[1].span.col, lf_toks[1].span.col)
+
+  // Single-quoted literals still reject unescaped CR / CRLF
+  for bad in ["\"a\rb\"", "\"a\r\nb\"", "r\"a\rb\"", "b\"a\r\nb\""] {
+    match @lexer.tokenize(bad) {
+      Err(d) => assert_eq(d.code, "LEX_UNTERMINATED_STRING")
+      Ok(_) => fail("expected LEX_UNTERMINATED_STRING for single-quoted CR")
+    }
+  }
+}

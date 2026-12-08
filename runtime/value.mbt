@@ -463,49 +463,204 @@ pub fn cel_compare(a : Value, b : Value) -> Result[Int32?, RuntimeError] {
 }
 
 ///|
-/// Formats a `Value` for human-readable inspection.
-pub fn Value::display(self : Value) -> String {
-  match self {
-    Null => "null"
-    Bool(true) => "true"
-    Bool(false) => "false"
-    Int(i) => i.to_string()
-    Uint(u) => u.to_string() + "u"
-    Double(d) => d.to_string()
-    String(s) => s
+let value_output_max_chars : Int64 = 1_048_576L
+
+///|
+fn write_str_bounded(
+  s : String,
+  sb : StringBuilder,
+  rem_chars : Ref[Int64],
+) -> Unit {
+  let n = s.length().to_int64()
+  if n <= rem_chars.val {
+    rem_chars.val = rem_chars.val - n
+    sb.write_string(s)
+    return
+  }
+  if rem_chars.val > 0L {
+    for ch in s {
+      let cu : Int64 = if ch.to_int() > 0xFFFF { 2L } else { 1L }
+      if cu > rem_chars.val {
+        break
+      }
+      rem_chars.val = rem_chars.val - cu
+      sb.write_char(ch)
+    }
+  }
+  rem_chars.val = 0L
+  sb.write_string("...")
+}
+
+///|
+fn write_map_key_display_bounded(
+  k : MapKey,
+  sb : StringBuilder,
+  rem_chars : Ref[Int64],
+) -> Unit {
+  match k {
+    MapKey::Bool(true) => write_str_bounded("true", sb, rem_chars)
+    MapKey::Bool(false) => write_str_bounded("false", sb, rem_chars)
+    MapKey::Int(i) => write_str_bounded(i.to_string(), sb, rem_chars)
+    MapKey::Uint(u) => write_str_bounded(u.to_string() + "u", sb, rem_chars)
+    MapKey::String(s) => write_str_bounded(s, sb, rem_chars)
+  }
+}
+
+///|
+fn value_display_bounded(
+  v : Value,
+  sb : StringBuilder,
+  depth : Int32,
+  rem : Ref[Int32],
+  rem_chars : Ref[Int64],
+) -> Unit {
+  if rem.val <= 0 || rem_chars.val <= 0L {
+    sb.write_string("...")
+    return
+  }
+  rem.val = rem.val - 1
+  if depth > 64 {
+    sb.write_string("...")
+    return
+  }
+  match v {
+    Null => write_str_bounded("null", sb, rem_chars)
+    Bool(true) => write_str_bounded("true", sb, rem_chars)
+    Bool(false) => write_str_bounded("false", sb, rem_chars)
+    Int(i) => write_str_bounded(i.to_string(), sb, rem_chars)
+    Uint(u) => write_str_bounded(u.to_string() + "u", sb, rem_chars)
+    Double(d) => write_str_bounded(d.to_string(), sb, rem_chars)
+    String(s) => write_str_bounded(s, sb, rem_chars)
     Bytes(b) => {
+      if rem_chars.val < 3L {
+        rem_chars.val = 0L
+        sb.write_string("...")
+        return
+      }
+      rem_chars.val = rem_chars.val - 3L
       let hex = "0123456789abcdef"
-      let sb = StringBuilder()
       sb.write_string("b\"")
       for i in 0..<b.length() {
-        let v = b[i].to_int()
+        if rem_chars.val < 4L {
+          rem_chars.val = 0L
+          sb.write_string("...\"")
+          return
+        }
+        rem_chars.val = rem_chars.val - 4L
+        let bv = b[i].to_int()
         sb.write_string("\\x")
-        sb.write_char(hex[(v >> 4) & 0x0f].to_int().to_char().unwrap())
-        sb.write_char(hex[v & 0x0f].to_int().to_char().unwrap())
+        sb.write_char(hex[(bv >> 4) & 0x0f].to_int().to_char().unwrap())
+        sb.write_char(hex[bv & 0x0f].to_int().to_char().unwrap())
       }
       sb.write_char('"')
-      sb.to_string()
     }
-    List(xs) => "[" + xs.map(fn(v) { v.display() }).join(", ") + "]"
+    List(xs) => {
+      sb.write_char('[')
+      rem_chars.val = rem_chars.val - 2L
+      for i in 0..<xs.length() {
+        if i > 0 {
+          sb.write_string(", ")
+          rem_chars.val = rem_chars.val - 2L
+        }
+        if rem.val <= 0 || rem_chars.val <= 0L {
+          sb.write_string("...")
+          break
+        }
+        value_display_bounded(xs[i], sb, depth + 1, rem, rem_chars)
+      }
+      sb.write_char(']')
+    }
     Map(entries) => {
-      let parts = entries.map(fn(p) {
-        p.0.to_value().display() + ": " + p.1.display()
-      })
-      "{" + parts.join(", ") + "}"
+      sb.write_char('{')
+      rem_chars.val = rem_chars.val - 2L
+      for i in 0..<entries.length() {
+        if i > 0 {
+          sb.write_string(", ")
+          rem_chars.val = rem_chars.val - 2L
+        }
+        if rem.val <= 0 || rem_chars.val <= 0L {
+          sb.write_string("...")
+          break
+        }
+        let p = entries[i]
+        write_map_key_display_bounded(p.0, sb, rem_chars)
+        if rem_chars.val <= 0L {
+          break
+        }
+        sb.write_string(": ")
+        rem_chars.val = rem_chars.val - 2L
+        value_display_bounded(p.1, sb, depth + 1, rem, rem_chars)
+      }
+      sb.write_char('}')
     }
-    Timestamp(t) => t.format()
-    Duration(d) => d.format()
-    Type(t) => t.display()
-    Optional(Some(v)) => "optional.of(" + v.display() + ")"
-    Optional(None) => "optional.none()"
+    Timestamp(t) => write_str_bounded(t.format(), sb, rem_chars)
+    Duration(d) => write_str_bounded(d.format(), sb, rem_chars)
+    Type(t) => write_str_bounded(t.display(), sb, rem_chars)
+    Optional(Some(inner)) => {
+      write_str_bounded("optional.of(", sb, rem_chars)
+      if rem_chars.val > 0L {
+        value_display_bounded(inner, sb, depth + 1, rem, rem_chars)
+      }
+      sb.write_char(')')
+      rem_chars.val = rem_chars.val - 1L
+    }
+    Optional(None) => write_str_bounded("optional.none()", sb, rem_chars)
     Object(name, entries) => {
-      let parts = entries.map(fn(p) {
-        p.0.to_value().display() + ": " + p.1.display()
-      })
-      name + "{" + parts.join(", ") + "}"
+      write_str_bounded(name, sb, rem_chars)
+      if rem_chars.val <= 0L {
+        return
+      }
+      sb.write_char('{')
+      rem_chars.val = rem_chars.val - 2L
+      for i in 0..<entries.length() {
+        if i > 0 {
+          sb.write_string(", ")
+          rem_chars.val = rem_chars.val - 2L
+        }
+        if rem.val <= 0 || rem_chars.val <= 0L {
+          sb.write_string("...")
+          break
+        }
+        let p = entries[i]
+        write_map_key_display_bounded(p.0, sb, rem_chars)
+        if rem_chars.val <= 0L {
+          break
+        }
+        sb.write_string(": ")
+        rem_chars.val = rem_chars.val - 2L
+        value_display_bounded(p.1, sb, depth + 1, rem, rem_chars)
+      }
+      sb.write_char('}')
     }
-    Unknown(paths) => "Unknown(" + paths.join(", ") + ")"
+    Unknown(paths) => {
+      write_str_bounded("Unknown(", sb, rem_chars)
+      if rem_chars.val > 0L {
+        for i in 0..<paths.length() {
+          if i > 0 {
+            sb.write_string(", ")
+            rem_chars.val = rem_chars.val - 2L
+          }
+          if rem.val <= 0 || rem_chars.val <= 0L {
+            sb.write_string("...")
+            break
+          }
+          write_str_bounded(paths[i], sb, rem_chars)
+        }
+      }
+      sb.write_char(')')
+      rem_chars.val = rem_chars.val - 1L
+    }
   }
+}
+
+///|
+/// Formats a `Value` for human-readable inspection (bounded against deep/DAG OOM).
+pub fn Value::display(self : Value) -> String {
+  let sb = StringBuilder()
+  let rem : Ref[Int32] = Ref(100_000)
+  let rem_chars : Ref[Int64] = Ref(value_output_max_chars)
+  value_display_bounded(self, sb, 0, rem, rem_chars)
+  sb.to_string()
 }
 
 ///|
@@ -537,51 +692,168 @@ pub fn Value::from_json(j : Json) -> Value {
 }
 
 ///|
-/// Converts a CEL `Value` into a standard JSON value for serialization.
-pub fn Value::to_json(self : Value) -> Json {
-  match self {
-    Null => Json::null()
-    Bool(b) => Json::boolean(b)
-    Int(i) => Json::number(i.to_double())
-    Uint(u) => Json::number(u.to_double())
-    Double(d) => Json::number(d)
-    String(s) => Json::string(s)
-    Bytes(b) => Json::string(base64_encode(b[:]))
-    List(xs) => Json::array(xs.map(Value::to_json))
-    Map(entries) => {
-      let obj : Map[String, Json] = Map([])
-      for p in entries {
-        let k_str = match p.0 {
-          MapKey::String(s) => s
-          MapKey::Int(i) => i.to_string()
-          MapKey::Uint(u) => u.to_string()
-          MapKey::Bool(b) => b.to_string()
-        }
-        obj[k_str] = p.1.to_json()
-      }
-      Json::object(obj)
-    }
-    Timestamp(t) => Json::string(t.format())
-    Duration(d) => Json::string(d.format())
-    Type(t) => Json::string(t.display())
-    Optional(Some(v)) => v.to_json()
-    Optional(None) => Json::null()
-    Object(_, entries) => {
-      let obj : Map[String, Json] = Map([])
-      for p in entries {
-        let k_str = match p.0 {
-          MapKey::String(s) => s
-          MapKey::Int(i) => i.to_string()
-          MapKey::Uint(u) => u.to_string()
-          MapKey::Bool(b) => b.to_string()
-        }
-        obj[k_str] = p.1.to_json()
-      }
-      Json::object(obj)
-    }
-    Unknown(paths) =>
-      Json::object(Map([("$unknown", Json::array(paths.map(Json::string)))]))
+fn value_to_json_bounded(
+  v : Value,
+  depth : Int32,
+  rem : Ref[Int32],
+  rem_chars : Ref[Int64],
+) -> Json {
+  if rem.val <= 0 || rem_chars.val <= 0L {
+    return Json::string("<truncated>")
   }
+  rem.val = rem.val - 1
+  if depth > 64 {
+    return Json::string("<truncated>")
+  }
+  match v {
+    Null => {
+      rem_chars.val = rem_chars.val - 4L
+      Json::null()
+    }
+    Bool(b) => {
+      rem_chars.val = rem_chars.val - (if b { 4L } else { 5L })
+      Json::boolean(b)
+    }
+    Int(i) => {
+      rem_chars.val = rem_chars.val - 12L
+      Json::number(i.to_double())
+    }
+    Uint(u) => {
+      rem_chars.val = rem_chars.val - 12L
+      Json::number(u.to_double())
+    }
+    Double(d) => {
+      rem_chars.val = rem_chars.val - 12L
+      Json::number(d)
+    }
+    String(s) => {
+      let cost = s.length().to_int64() + 2L
+      if cost > rem_chars.val {
+        rem_chars.val = 0L
+        Json::string("<truncated>")
+      } else {
+        rem_chars.val = rem_chars.val - cost
+        Json::string(s)
+      }
+    }
+    Bytes(b) => {
+      let enc_len = if b.length() == 0 {
+        0L
+      } else {
+        (b.length().to_int64() + 2L) / 3L * 4L
+      }
+      if enc_len + 2L > rem_chars.val {
+        rem_chars.val = 0L
+        Json::string("<truncated>")
+      } else {
+        rem_chars.val = rem_chars.val - (enc_len + 2L)
+        Json::string(base64_encode(b[:]))
+      }
+    }
+    List(xs) => {
+      rem_chars.val = rem_chars.val - 2L
+      let arr : Array[Json] = []
+      for i in 0..<xs.length() {
+        if i > 0 {
+          rem_chars.val = rem_chars.val - 1L
+        }
+        if rem.val <= 0 || rem_chars.val <= 0L {
+          arr.push(Json::string("<truncated>"))
+          break
+        }
+        arr.push(value_to_json_bounded(xs[i], depth + 1, rem, rem_chars))
+      }
+      Json::array(arr)
+    }
+    Map(entries) | Object(_, entries) => {
+      rem_chars.val = rem_chars.val - 2L
+      let obj : Map[String, Json] = Map([])
+      for p in entries {
+        if rem.val <= 0 || rem_chars.val <= 0L {
+          obj["$truncated"] = Json::boolean(true)
+          break
+        }
+        let k_str = match p.0 {
+          MapKey::String(s) => s
+          MapKey::Int(i) => i.to_string()
+          MapKey::Uint(u) => u.to_string()
+          MapKey::Bool(b) => b.to_string()
+        }
+        let k_cost = k_str.length().to_int64() + 4L
+        if k_cost > rem_chars.val {
+          rem_chars.val = 0L
+          obj["$truncated"] = Json::boolean(true)
+          break
+        }
+        rem_chars.val = rem_chars.val - k_cost
+        obj[k_str] = value_to_json_bounded(p.1, depth + 1, rem, rem_chars)
+      }
+      Json::object(obj)
+    }
+    Timestamp(t) => {
+      let s = t.format()
+      let cost = s.length().to_int64() + 2L
+      if cost > rem_chars.val {
+        rem_chars.val = 0L
+        Json::string("<truncated>")
+      } else {
+        rem_chars.val = rem_chars.val - cost
+        Json::string(s)
+      }
+    }
+    Duration(d) => {
+      let s = d.format()
+      let cost = s.length().to_int64() + 2L
+      if cost > rem_chars.val {
+        rem_chars.val = 0L
+        Json::string("<truncated>")
+      } else {
+        rem_chars.val = rem_chars.val - cost
+        Json::string(s)
+      }
+    }
+    Type(t) => {
+      let s = t.display()
+      let cost = s.length().to_int64() + 2L
+      if cost > rem_chars.val {
+        rem_chars.val = 0L
+        Json::string("<truncated>")
+      } else {
+        rem_chars.val = rem_chars.val - cost
+        Json::string(s)
+      }
+    }
+    Optional(Some(inner)) =>
+      value_to_json_bounded(inner, depth + 1, rem, rem_chars)
+    Optional(None) => {
+      rem_chars.val = rem_chars.val - 4L
+      Json::null()
+    }
+    Unknown(paths) => {
+      rem_chars.val = rem_chars.val - 14L
+      let arr : Array[Json] = []
+      for p in paths {
+        let cost = p.length().to_int64() + 3L
+        if rem.val <= 0 || rem_chars.val <= 0L || cost > rem_chars.val {
+          rem_chars.val = 0L
+          arr.push(Json::string("<truncated>"))
+          break
+        }
+        rem.val = rem.val - 1
+        rem_chars.val = rem_chars.val - cost
+        arr.push(Json::string(p))
+      }
+      Json::object(Map([("$unknown", Json::array(arr))]))
+    }
+  }
+}
+
+///|
+/// Converts a CEL `Value` into a standard JSON value for serialization (bounded against deep/DAG OOM).
+pub fn Value::to_json(self : Value) -> Json {
+  let rem : Ref[Int32] = Ref(100_000)
+  let rem_chars : Ref[Int64] = Ref(value_output_max_chars)
+  value_to_json_bounded(self, 0, rem, rem_chars)
 }
 
 ///|
