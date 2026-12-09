@@ -1,3 +1,10 @@
+/*
+ * Copyright 2026 XinOrigin. Licensed under the Apache License, Version 2.0.
+ * Modified/derived conformance exporter for Google CEL (`cel.dev/expr` / `google/cel-spec`,
+ * Copyright The CEL Authors, Apache License, Version 2.0, https://github.com/google/cel-spec).
+ * Exports `tests/simple/testdata/*.textproto` into portable `cases.json` vectors.
+ * See `../../LICENSE` and `../../NOTICE` for full license and attribution notices.
+ */
 package main
 
 import (

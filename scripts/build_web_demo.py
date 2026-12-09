@@ -48,7 +48,6 @@ def resolve_moon_env() -> tuple[str, dict[str, str]]:
             candidates.append(Path(pwd.getpwuid(os.getuid()).pw_dir) / ".moon")
         except (KeyError, OSError):
             pass
-    candidates.append(Path("/Users/xinorigin/.moon"))
     for home in candidates:
         cand = home / "bin" / exe_name
         if cand.is_file() and os.access(cand, os.X_OK):
@@ -981,6 +980,30 @@ pub fn arena_run(workload_id : Int32, iters : Int32) -> Int32 {
 '''
 
 
+def read_upstream_core_notice_comment() -> str:
+    notice_text = (REPO_ROOT / "NOTICE").read_text(encoding="utf-8")
+    m = re.search(
+        r"BEGIN UPSTREAM `moonbitlang/core` NOTICE.*?={10,}\n(.*?)\n={10,}\nEND UPSTREAM",
+        notice_text,
+        re.S,
+    )
+    core_notice = m.group(1).strip() if m else (
+        "This product includes software developed at\n"
+        "International Digital Economy Academy (https://www.idea.edu.cn/)."
+    )
+    safe_lines = [line.replace("*/", "* /") for line in core_notice.splitlines()]
+    comment_body = "\n".join(f" * {line}" if line else " *" for line in safe_lines)
+    return (
+        "/* Built from XinOrigin/moon_cel via MoonBit --target js --release (Apache-2.0).\n"
+        " * Includes compiled code from moonbitlang/core (https://github.com/moonbitlang/core),\n"
+        " * licensed under Apache License 2.0 with the following verbatim upstream NOTICE\n"
+        " * and third-party BSD/MIT/SunPro attributions retained under Apache-2.0 §4(d):\n"
+        " *\n"
+        + comment_body
+        + "\n */\n"
+    )
+
+
 def wrap_umd(raw_js: str) -> str:
     m = re.search(r"export\s*\{([^}]*)\}\s*;?\s*$", raw_js)
     if not m:
@@ -998,8 +1021,8 @@ def wrap_umd(raw_js: str) -> str:
             pairs.append(f"    {tok}: {tok},")
     export_obj = "{\n" + "\n".join(pairs) + "\n  }"
     return (
-        "/* Built from XinOrigin/moon_cel via MoonBit --target js --release */\n"
-        "(function (root, factory) {\n"
+        read_upstream_core_notice_comment()
+        + "(function (root, factory) {\n"
         "  if (typeof module === 'object' && module.exports) {\n"
         "    module.exports = factory();\n"
         "  } else {\n"

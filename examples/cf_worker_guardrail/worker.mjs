@@ -4,6 +4,9 @@
  *
  * Wrangler bundles the static `.wasm` import as a pre-compiled `WebAssembly.Module`
  * at deploy time, so `createCelEngine(wasmMod)` skips network fetch and Wasm compilation.
+ *
+ * Licensed under Apache-2.0 (`../../LICENSE`). Upstream `moonbitlang/core` (IDEA) and
+ * third-party BSD/MIT/SunPro notices for `moon_cel_gc.wasm` live in `../../npm/NOTICE`.
  */
 
 import wasmMod from './moon_cel_gc.wasm';

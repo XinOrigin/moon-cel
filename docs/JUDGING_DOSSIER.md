@@ -52,7 +52,7 @@
 | 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.0` → `v0.2.1` 完整变更 |
 | 4 | 静态检查、格式与 `.mbti` 接口 | `moon check --warn-list '@a' --target all` 0 错误 0 告警（兼容 `--deny-warn` 回退）；`moon fmt --check` 与 `moon info` 校验全部 11 包 `pkg.generated.mbti` 零漂移 |
 | 5 | 全目标测试与可执行文档测试 | 153 项 MoonBit 单测（含 [`README.mbt.md`](../README.mbt.md) 4 项 `moonbit check` 文档测试），覆盖 `wasm`/`wasm-gc`/`js`/`native` 四端共 612 次运行 |
-| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（`v0.2.1` [PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)） |
+| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（`v0.2.1` `main` 基线：[PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)） |
 | 7 | 示例、MCP 护栏与差分预言机 | [`cmd/main`](../cmd/main/main.mbt)、[`examples/agent_guardrail`](../examples/agent_guardrail/main.mbt)、[`npm/mcp_stdio_guardrail.mjs`](../npm/mcp_stdio_guardrail.mjs)（`npm/test_mcp_stdio.mjs` 通过）、[`scripts/verify_oracle.py`](../scripts/verify_oracle.py)（`native == js` + 80/80 向量 & 4/4 残差等价）、[`scripts/conformance/run_conformance.py`](../scripts/conformance/run_conformance.py)（1,771/1,775） |
 | 8 | 量化性能基准与在线演示 | [`moon_cel_bench_test.mbt`](../moon_cel_bench_test.mbt) + [`scripts/bench_external.py`](../scripts/bench_external.py) 同机对拍 `cel-go v0.33.4` 与 `cel-js v8.0.0`（数据见 [`docs/BENCHMARKS.md`](BENCHMARKS.md) 与 [`docs/assets/bench_external.svg`](assets/bench_external.svg)）；在线演示见文首链接 |
 | 9 | 工程文档与 AI 使用披露 | 齐备使用手册、架构、一致性、基准、`NOTICE`（入口见第五节）与详述 12 项黑盒规范缺陷及 16 项红队 P0 缺陷修复记录的 [`AI_USAGE.md`](../AI_USAGE.md) |
@@ -89,8 +89,8 @@
    ```
 
 ### 第 3 分钟：Tab 3 `3-Backend Arena`（WasmGC vs Wasm 1.0 vs MoonBit JS）
-1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (473.4 KiB, 0 imports)`、`Wasm 1.0 (632.2 KiB, 0 imports)` 与 `MoonBit JS (2,245.6 KiB)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
-2. **观察结果**：`WasmGC` 产物大小约为 JS 的 `1/4.74`，界面会列出三端在 5 项负载下的耗时对比，且 `Parity` 列均显示 `BIT_EXACT`（三后端输出结果的 32 位校验和一致）。
+1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (473.4 KiB, 0 imports)`、`Wasm 1.0 (632.2 KiB, 0 imports)` 与 `MoonBit JS (2,254.1 KiB)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
+2. **观察结果**：`WasmGC` 产物大小约为 JS 的 `1/4.76`，界面会列出三端在 5 项负载下的耗时对比，且 `Parity` 列均显示 `BIT_EXACT`（三后端输出结果的 32 位校验和一致）。
 
 ---
 

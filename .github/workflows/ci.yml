@@ -81,9 +81,20 @@ jobs:
           "$PY" scripts/conformance/run_conformance.py
           "$PY" scripts/verify_oracle.py
 
-      - name: Package hygiene check
+      - name: Apache-2.0 4(d) & Package hygiene check
         shell: bash
         run: |
+          for nf in NOTICE docs/NOTICE npm/NOTICE docs/moon_cel_web.js; do
+            for needle in \
+              "International Digital Economy Academy" \
+              "The Go Authors" \
+              "Redistribution and use in source and binary forms" \
+              "THIS SOFTWARE IS PROVIDED"; do
+              grep -q "$needle" "$nf"
+            done
+          done
+          test -f docs/LICENSE
+          test -f npm/LICENSE
           trap 'rm -f pkg-list.txt' EXIT
           moon package --list | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' > pkg-list.txt
           cat pkg-list.txt

@@ -30,7 +30,8 @@
     "mcp_guardrail_example.mjs",
     "mcp_stdio_guardrail.mjs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "repository": {
     "type": "git",

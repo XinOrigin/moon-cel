@@ -90,6 +90,6 @@ export default {
 - [Live Interactive WasmGC Playground](https://xinorigin.github.io/moon-cel/)
 - [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md)
 
-## License
+## License & Upstream Notices
 
-[Apache-2.0](./LICENSE)
+Licensed under [Apache-2.0](./LICENSE). The bundled `moon_cel_gc.wasm` links compiled `moonbitlang/core` runtime components and distributes the complete verbatim upstream `NOTICE`—including International Digital Economy Academy (`IDEA`) attribution and third-party BSD/MIT/SunPro notices (`The Go Authors`, `V8`, `fdlibm`, `musl`, `SunPro`, `FreeBSD`)—in [NOTICE](./NOTICE) per Apache-2.0 Section 4(d).

@@ -72,7 +72,7 @@ Both `moon-cel` Wasm binaries (`docs/moon_cel_arena_gc.wasm` / `npm/moon_cel_gc.
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`moon-cel` WasmGC** (`docs/moon_cel_arena_gc.wasm`) | **`484,793`** | **`473.4 KiB`** | **`181,442`** | **`177.2 KiB`** | **`0`** | **`0 B`** *(optional zero-dep SDK: `npm/index.mjs` `2.4 KiB` [`0.9 KiB` gz] + `npm/edge.mjs` `6.5 KiB` [`2.2 KiB` gz])* | **`35.5 ms`** / `34.1 ms` |
 | **`moon-cel` Wasm 1.0** (`docs/moon_cel_arena_wasm.wasm`) | `647,344` | `632.2 KiB` | `276,295` | `269.8 KiB` | **`0`** | **`0 B`** | `51.7 ms` / `46.6 ms` |
-| **`moon-cel` JS** (`docs/moon_cel_web.js`) | `2,299,542` | `2,245.6 KiB` *(2.19 MiB)* | `231,429` | `226.0 KiB` | — | Self-contained UMD | — |
+| **`moon-cel` JS** (`docs/moon_cel_web.js`) | `2,308,244` | `2,254.1 KiB` *(2.20 MiB)* | `234,015` | `228.5 KiB` | — | Self-contained UMD | — |
 | **Google `cel-go` Wasm** (`-ldflags="-s -w"`) | `26,491,094` | `25.26 MiB` | `5,041,586` | `4.81 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`, `4.25 KiB` gz) `wasm_exec.js` | `184.1 ms` / `149.2 ms` |
 | **Google `cel-go` Wasm** (default unstripped) | `27,504,220` | `26.23 MiB` | `5,192,506` | `4.95 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`) `wasm_exec.js` | — |
 
@@ -117,7 +117,7 @@ This table measures real host-to-sandbox invocation in Node.js v26: passing a JS
 
 Both engines are compiled ahead-of-time to native Apple Silicon `arm64` binaries (`moon-cel` via `moon bench --release --target native`, `cel-go` via `go build -ldflags="-s -w"` with `cel.OptOptimize` enabled so regexes are pre-compiled identically to `moon-cel`).
 
-| Workload (Identical Expressions) | `moon-cel` Native (Atomic Run, Median / Min) | `cel.dev/cel-go v0.33.4` Native (Atomic Run, Median / Min) | Atomic Ratio | `moon-cel` Idle P-Core Reference (`README.md`) | Architectural Explanation |
+| Workload (Identical Expressions) | `moon-cel` Native (Atomic Run, Median / Min) | `cel.dev/cel-go v0.33.4` Native (Atomic Run, Median / Min) | Atomic Ratio | `moon-cel` Idle P-Core Reference (`README.mbt.md`) | Architectural Explanation |
 | :--- | ---: | ---: | :--- | ---: | :--- |
 | **Compile Pipeline** (`lex+parse+check+cost+opt`) | **`33.4 µs`** / `31.3 µs` | `251.8 µs` / `229.8 µs` *(AST only: `245.8 µs`)* | **7.5× faster** | `11.22 µs` | Hand-written recursive-descent parser & lean AST vs ANTLR4 + `google.golang.org/protobuf` `CheckedExpr` |
 | **Partial Eval + Residual AST Pruning** | **`5.74 µs`** / `5.45 µs` | `50.2 µs` / `42.0 µs` *(+`AstToString`: `50.1 µs`)* | **8.7× faster** | `5.17 µs` | Single-pass $O(N)$ memoized `prune_from_memo` vs `OptTrackState` + Protobuf `ResidualAst` rebuild |

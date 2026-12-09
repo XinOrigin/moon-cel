@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Playground](https://img.shields.io/badge/playground-WasmGC%20demo-10b981.svg)](https://xinorigin.github.io/moon-cel/)
 
-A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0, `v0.2.1`) with zero external dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`.
+A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0, `v0.2.1`) with zero external dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`. Built as a near-complete engine rather than a bounded v0.1 core subset (`aloyscc/moon_cel@0.1.0`) or Cedar engine (`jaredzhou/mooncedar@0.1.5`), it supports `cel.bind`, full `optionals`, `macros2`, all 6 standard extensions, modern IANA DST timestamps, and $O(N)$ partial evaluation with a standalone zero-import WasmGC SDK (full feature matrix in [§1 below](#1-cel-ecosystem-capability-matrix)).
 
 It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests (21/22 suites at 100%; `.proto` descriptors and `network_ext` are out of scope below) and compiles to a 473.4 KiB `wasm-gc` module (177.2 KiB gzipped) with zero host imports. Built for embedded policy evaluation in AI agent MCP tool-call guardrails ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs), [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), Kubernetes admission checks, feature flags, and edge workers.
 
@@ -113,7 +113,7 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 - **Official `google/cel-spec` v0.26.0 Conformance**: 1,771 / 1,775 (99.8%) across 22 core and standard-extension suites (21/22 at 100%); reproduce with `python3 scripts/conformance/run_conformance.py`.
   - **Known divergences & normalizations**: 4 intentional exact-arithmetic comparisons against legacy `comparisons` `big_lossy_double` expectations, and 5 `list<*>`/`map<*>` type-display normalizations.
   - **Out of scope / excluded**: Optional K8s `network_ext` (0 / 69, not implemented); 8 `.textproto` files (808 cases) requiring unregistered `.proto` `TestAllTypes` descriptors; 119 skipped cases inside parsed suites (106 `TestAllTypes` container cases + 13 non-proto CEL `container` namespace cases); and the empty upstream `unknowns.textproto` stub (0 cases). Details in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
-- **Test Suites & CI**: 153 MoonBit tests (including 4 `README.mbt.md` doc-tests under `--warn-list '@a'`), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), `node npm/test.mjs`, and `node npm/test_mcp_stdio.mjs`, verified across `ubuntu-latest`, `macos-latest`, and `windows-latest` ([3-OS CI](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)).
+- **Test Suites & CI**: 153 MoonBit tests (including 4 `README.mbt.md` doc-tests under `--warn-list '@a'`), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), `node npm/test.mjs`, and `node npm/test_mcp_stdio.mjs`, verified across `ubuntu-latest`, `macos-latest`, and `windows-latest` (`v0.2.1` `main` baseline: [PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)).
 
 ## Documentation
 
@@ -123,4 +123,4 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA attributions for redistributed compiled bundles in [docs/NOTICE](docs/NOTICE) and [npm/NOTICE](npm/NOTICE)).

@@ -38,5 +38,5 @@ Optional flags:
 ## Files
 
 - `run_conformance.py`: portable Python + Node.js conformance runner & regression gate.
-- `cases.json.gz`: gzip-compressed exported conformance cases (`~32 KiB`; excluded from `moon package` via `.moonignore`).
+- `cases.json.gz`: gzip-compressed JSON conformance vectors exported and adapted from `google/cel-spec` / `cel.dev/expr` (`tests/simple/testdata/*.textproto`, Copyright The CEL Authors, licensed under Apache-2.0 — see `../../LICENSE` and `../../NOTICE`; ~32 KiB, excluded from `moon package` via `.moonignore`).
 - `export_cases.go`: Go exporter that converts `testdata/*.textproto` (`SimpleTestFile`) into `cases.json` (which can then be re-compressed with `gzip -9 cases.json`).
