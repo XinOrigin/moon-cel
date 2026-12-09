@@ -139,7 +139,7 @@ import { createCelEngine } from './npm/index.mjs';
 
 const cel = await createCelEngine(); // loads 473.4 KiB WasmGC, 0 host imports (npm/index.mjs 2.4 KiB + npm/edge.mjs 6.5 KiB)
 const policy = cel.compile(
-  "cel.bind(cost, tool.?estimated_cost_usd.orValue(0.0), tool.name in agent.allowed_tools && (cost <= 2.5 || agent.human_approved))",
+  "cel.bind(cost, tool.?estimated_cost_usd.orValue(0.0), tool.name in agent.allowed_tools && cost >= 0.0 && (cost <= 2.5 || agent.human_approved))",
 );
 const res = policy.evalPartial(
   { tool: { name: 'deploy_prod', estimated_cost_usd: 15.0 }, agent: { allowed_tools: ['deploy_prod'] } },

@@ -7,7 +7,7 @@ Common Expression Language (CEL). The following upstream specifications,
 conformance test artifacts, and algorithmic references are acknowledged:
 
 1. Google Common Expression Language Specification & Conformance Corpus (`google/cel-spec`, `cel.dev/expr`)
-   - License: Apache License, Version 2.0
+   - Copyright The CEL Authors; License: Apache License 2.0
    - Upstream: https://github.com/google/cel-spec
    - Usage: Language semantics, grammar, type checking rules, standard extensions,
      and the compressed conformance test suite (`scripts/conformance/cases.json.gz`)

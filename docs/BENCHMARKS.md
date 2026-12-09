@@ -117,7 +117,7 @@ This table measures real host-to-sandbox invocation in Node.js v26: passing a JS
 
 Both engines are compiled ahead-of-time to native Apple Silicon `arm64` binaries (`moon-cel` via `moon bench --release --target native`, `cel-go` via `go build -ldflags="-s -w"` with `cel.OptOptimize` enabled so regexes are pre-compiled identically to `moon-cel`).
 
-| Workload (Identical Expressions) | `moon-cel` Native (Atomic Run, Median / Min) | `cel.dev/cel-go v0.33.4` Native (Atomic Run, Median / Min) | Atomic Ratio | `moon-cel` Idle P-Core Reference (`README.md`) | Architectural Explanation |
+| Workload (Identical Expressions) | `moon-cel` Native (Atomic Run, Median / Min) | `cel.dev/cel-go v0.33.4` Native (Atomic Run, Median / Min) | Atomic Ratio | `moon-cel` Idle P-Core Reference (`README.mbt.md`) | Architectural Explanation |
 | :--- | ---: | ---: | :--- | ---: | :--- |
 | **Compile Pipeline** (`lex+parse+check+cost+opt`) | **`33.4 µs`** / `31.3 µs` | `251.8 µs` / `229.8 µs` *(AST only: `245.8 µs`)* | **7.5× faster** | `11.22 µs` | Hand-written recursive-descent parser & lean AST vs ANTLR4 + `google.golang.org/protobuf` `CheckedExpr` |
 | **Partial Eval + Residual AST Pruning** | **`5.74 µs`** / `5.45 µs` | `50.2 µs` / `42.0 µs` *(+`AstToString`: `50.1 µs`)* | **8.7× faster** | `5.17 µs` | Single-pass $O(N)$ memoized `prune_from_memo` vs `OptTrackState` + Protobuf `ResidualAst` rebuild |
