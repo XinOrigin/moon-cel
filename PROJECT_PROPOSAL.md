@@ -68,4 +68,14 @@ Because MoonBit compiles algebraic data types directly to WasmGC structs with no
 
 - **Differential, Parity & Integration Checks**: CLI outputs match byte-for-byte between `native` and `js`, checksums match `BIT_EXACT` across `wasm-gc`, `wasm`, and `js`, and 80/80 differential checks pass against an independent Python oracle (including 4/4 residual re-evaluation equivalences), alongside integration suites for the JS SDK ([npm/test.mjs](npm/test.mjs)) and MCP stdio server ([npm/test_mcp_stdio.mjs](npm/test_mcp_stdio.mjs)).
 
+## 5. Originality, Upstream References & Licenses
+
+- **Originality**: Independent, clean-room, zero-dependency pure-MoonBit implementation authored from scratch across all 11 packages (`ast/`, `lexer/`, `parser/`, `checker/`, `optimize/`, `runtime/`, `regex/`, `chrono/`, and root facade). Repository history contains 26+ substantive milestone commits on `main`.
+- **Redistributed Compiled Component Notice (Apache-2.0 §4(d))**: Prebuilt browser/edge JS and Wasm artifacts (`docs/moon_cel_web.js`, `docs/moon_cel_arena_gc.wasm`, `docs/moon_cel_arena_wasm.wasm`, `npm/moon_cel_gc.wasm`) link compiled `moonbitlang/core` code (`Apache-2.0`, https://github.com/moonbitlang/core) and preserve the full verbatim upstream `NOTICE`—including the International Digital Economy Academy (IDEA) attribution and third-party BSD/MIT/SunPro notices (`The Go Authors`, `V8`, `fdlibm`, `musl`, `SunPro`, `FreeBSD`)—in [NOTICE](NOTICE), [docs/NOTICE](docs/NOTICE), [npm/NOTICE](npm/NOTICE), [docs/moon_cel_web.js](docs/moon_cel_web.js), and [docs/index.html](docs/index.html).
+- **Upstream References & Licenses**:
+  - `google/cel-spec` & `cel.dev/expr` (https://github.com/google/cel-spec, `Apache-2.0`): language spec and exported conformance suite ([scripts/conformance/cases.json.gz](scripts/conformance/cases.json.gz)).
+  - `cel.dev/cel-go` & Kubernetes CEL (https://github.com/google/cel-go, `Apache-2.0`): cost estimation design reference and external benchmark baseline.
+  - Google RE2 / Thompson NFA (https://github.com/google/re2, `BSD-3-Clause`): linear-time NFA regex semantics reference.
+  - Howard Hinnant Civil Calendar & IANA TZDB (https://howardhinnant.github.io/date_algorithms.html, https://www.iana.org/time-zones, `Public Domain`).
+
 - **Benchmarks, Live Demo & AI Disclosure**: External comparison scripts ([scripts/bench_external.py](scripts/bench_external.py)) and raw logs live in [docs/BENCHMARKS.md](docs/BENCHMARKS.md), the interactive WasmGC playground runs at [xinorigin.github.io/moon-cel](https://xinorigin.github.io/moon-cel/) (source: [docs/index.html](docs/index.html)), and AI-assisted development details are documented in [AI_USAGE.md](AI_USAGE.md).

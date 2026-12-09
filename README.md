@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Playground](https://img.shields.io/badge/playground-WasmGC%20demo-10b981.svg)](https://xinorigin.github.io/moon-cel/)
 
-A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0, `v0.2.1`) with zero external dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`.
+A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0, `v0.2.1`) with zero external dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`. Built as a near-complete engine rather than a bounded v0.1 core subset (`aloyscc/moon_cel@0.1.0`) or Cedar engine (`jaredzhou/mooncedar@0.1.5`), it supports `cel.bind`, full `optionals`, `macros2`, all 6 standard extensions, modern IANA DST timestamps, and $O(N)$ partial evaluation with a standalone zero-import WasmGC SDK (full feature matrix in [§1 below](#1-cel-ecosystem-capability-matrix)).
 
 It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests (21/22 suites at 100%; `.proto` descriptors and `network_ext` are out of scope below) and compiles to a 473.4 KiB `wasm-gc` module (177.2 KiB gzipped) with zero host imports. Built for embedded policy evaluation in AI agent MCP tool-call guardrails ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs), [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), Kubernetes admission checks, feature flags, and edge workers.
 

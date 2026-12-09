@@ -933,7 +933,7 @@ def find_node_bin() -> str:
 
 
 def find_moon_bin() -> str | None:
-    for cand in [shutil.which("moon") or "", "/Users/xinorigin/.moon/bin/moon"]:
+    for cand in [shutil.which("moon") or ""]:
         if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
     return None

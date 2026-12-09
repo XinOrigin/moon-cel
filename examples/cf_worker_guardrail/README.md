@@ -67,3 +67,7 @@ curl -sS -X POST http://127.0.0.1:8787/guardrail \
 ```
 
 Returns `verdict: "REQUIRE_HUMAN_APPROVAL"` and `residual: "agent.human_approved"`. Re-sending with `"human_approved": true` inside `agent` returns `200` `APPROVED` with `cost_used`.
+
+## License & Upstream Notices
+
+Apache-2.0 ([../../LICENSE](../../LICENSE)) — the bundled `moon_cel_gc.wasm` module compiled via `moonbitlang/core` carries full upstream IDEA (`https://www.idea.edu.cn/`) and third-party BSD/MIT/SunPro notices (`The Go Authors`, `V8`, `fdlibm`, `musl`, `SunPro`, `FreeBSD`) in [../../npm/LICENSE](../../npm/LICENSE) and [../../npm/NOTICE](../../npm/NOTICE).

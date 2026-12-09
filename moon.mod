@@ -21,4 +21,4 @@ keywords = [
   "compiler",
 ]
 
-description = "Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine: cel-spec lexer/parser/macros, static type checker, Kubernetes-style cost estimator, AST constant folder, Kleene 3-valued evaluator, partial evaluation with unknowns, ReDoS-proof Thompson NFA regex, RFC 3339 timestamps/durations, and AI Agent guardrail policies."
+description = "Zero-dependency, pure-MoonBit Google CEL engine (99.8% cel-spec v0.26.0, 21/22 suites 100%): macros2, cel.bind, full optionals, static CostEstimate, O(N) partial eval, Thompson NFA regex, modern IANA DST, 0-import 473 KiB WasmGC, and MCP/Edge guardrails."

@@ -11,7 +11,7 @@
 
 **Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine (`v0.2.1`)** — passing **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance tests across all 22 core & standard extension suites (21/22 suites at 100.0%)**, and compiling to a **473.4 KiB zero-import WasmGC sandbox** (**54.6× smaller raw / 27.8× smaller gzip**, **5.2× faster symmetric cold start**, **44.2× faster Wasm compile**, and **22.1× faster Wasm FFI partial eval** than Google `cel.dev/cel-go` Go Wasm), **Wasm 1.0**, **JS**, and **Native** (`8.82 µs` pre-parsed / `9.64 µs` end-to-end JSON guardrail eval, `5.74 µs` $O(N)$ partial eval).
 
-Built for **AI Agent MCP tool-call guardrails** ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) & [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), **Kubernetes `ValidatingAdmissionPolicy`**, **feature flags**, and **edge WasmGC policy enforcement**.
+Built for **AI Agent MCP tool-call guardrails** ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) & [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), **Kubernetes `ValidatingAdmissionPolicy`**, **feature flags**, and **edge WasmGC policy enforcement** — extending the MoonBit ecosystem beyond `aloyscc/moon_cel@0.1.0` (*"bounded v0.1 subset"* without `optionals`/chrono/partial eval/Wasm SDK) and AWS Cedar (`jaredzhou/mooncedar@0.1.5`). See the comparison matrix below.
 
 ![External Benchmark](docs/assets/bench_external.svg)
 

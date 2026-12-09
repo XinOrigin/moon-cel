@@ -330,8 +330,8 @@
     </section>
   </main>
   <footer class="wrap muted" style="padding-top:4px;padding-bottom:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-    <span>Apache-2.0 · Includes <code>moonbitlang/core</code> (developed at International Digital Economy Academy / IDEA)</span>
-    <span><a href="LICENSE" style="color:var(--accent);">LICENSE</a> · <a href="NOTICE" style="color:var(--accent);">NOTICE (Third-Party Attributions)</a></span>
+    <span id="footerAttribution">Apache-2.0 · Includes compiled <code>moonbitlang/core</code> (International Digital Economy Academy / IDEA &amp; third-party BSD/MIT notices)</span>
+    <span><a id="footerLicense" href="LICENSE" style="color:var(--accent);">LICENSE</a> · <a id="footerNotice" href="NOTICE" style="color:var(--accent);">NOTICE (Attributions)</a></span>
   </footer>
 
   <script src="moon_cel_web.js"></script>
@@ -413,6 +413,9 @@
         thJs: 'JS (µs/op)',
         thVsJs: 'vs JS',
         thParity: 'Parity',
+        footerAttribution: 'Apache-2.0 · Includes compiled moonbitlang/core (International Digital Economy Academy / IDEA & third-party BSD/MIT notices)',
+        footerLicense: 'LICENSE',
+        footerNotice: 'NOTICE (Attributions)',
         statusOk: 'OK',
         statusRejected: 'REJECTED',
         residualNone: '(fully resolved — no residual)',
@@ -492,6 +495,9 @@
         thJs: 'JS (µs/次)',
         thVsJs: '对比 JS 加速',
         thParity: '一致性',
+        footerAttribution: 'Apache-2.0 · 含 moonbitlang/core 编译产物（保留 IDEA 归属与 Go/v8/fdlibm/musl 等第三方声明）',
+        footerLicense: 'LICENSE',
+        footerNotice: 'NOTICE（第三方声明全文）',
         statusOk: '通过',
         statusRejected: '已拒绝',
         residualNone: '（已完全求值 — 无残余表达式）',
@@ -1123,6 +1129,7 @@
         'grInputTitle', 'lblGrUnknowns', 'grRunBtn', 'grApproveBtn',
         'arenaTitle', 'lblArenaIters', 'arenaRunBtn', 'lblSzGc', 'lblSzW1', 'lblSzJs',
         'thWorkload', 'thWasmGc', 'thWasm1', 'thJs', 'thVsJs', 'thParity',
+        'footerAttribution', 'footerLicense', 'footerNotice',
       ];
       textIds.forEach((id) => {
         const el = document.getElementById(id);

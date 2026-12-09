@@ -74,12 +74,18 @@ if [ -f scripts/conformance/run_conformance.py ]; then
   "$PY" scripts/conformance/run_conformance.py
 fi
 
-echo "=== Apache-2.0 4(d) Upstream NOTICE Attribution Check ==="
+echo "=== Apache-2.0 4(d) & BSD Upstream Notice Attribution Check ==="
 for nf in NOTICE docs/NOTICE npm/NOTICE docs/moon_cel_web.js; do
-  if ! grep -q "International Digital Economy Academy" "$nf"; then
-    echo "ERROR: missing moonbitlang/core IDEA attribution in $nf"
-    exit 1
-  fi
+  for needle in \
+    "International Digital Economy Academy" \
+    "The Go Authors" \
+    "Redistribution and use in source and binary forms" \
+    "THIS SOFTWARE IS PROVIDED"; do
+    if ! grep -q "$needle" "$nf"; then
+      echo "ERROR: missing upstream notice ($needle) in $nf"
+      exit 1
+    fi
+  done
 done
 test -f docs/LICENSE
 test -f npm/LICENSE
