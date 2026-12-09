@@ -90,7 +90,7 @@
 
 ### 第 3 分钟：Tab 3 `3-Backend Arena`（WasmGC vs Wasm 1.0 vs MoonBit JS）
 1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (473.4 KiB, 0 imports)`、`Wasm 1.0 (632.2 KiB, 0 imports)` 与 `MoonBit JS (2,254.1 KiB)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
-2. **观察结果**：`WasmGC` 产物大小约为 JS 的 `1/4.74`，界面会列出三端在 5 项负载下的耗时对比，且 `Parity` 列均显示 `BIT_EXACT`（三后端输出结果的 32 位校验和一致）。
+2. **观察结果**：`WasmGC` 产物大小约为 JS 的 `1/4.76`，界面会列出三端在 5 项负载下的耗时对比，且 `Parity` 列均显示 `BIT_EXACT`（三后端输出结果的 32 位校验和一致）。
 
 ---
 
