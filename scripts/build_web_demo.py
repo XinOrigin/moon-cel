@@ -998,7 +998,12 @@ def wrap_umd(raw_js: str) -> str:
             pairs.append(f"    {tok}: {tok},")
     export_obj = "{\n" + "\n".join(pairs) + "\n  }"
     return (
-        "/* Built from XinOrigin/moon_cel via MoonBit --target js --release */\n"
+        "/* Built from XinOrigin/moon_cel via MoonBit --target js --release (Apache-2.0).\n"
+        " * Includes compiled code from moonbitlang/core (Apache-2.0, https://github.com/moonbitlang/core):\n"
+        " *   This product includes software developed at\n"
+        " *   International Digital Economy Academy (https://www.idea.edu.cn/).\n"
+        " * Full upstream NOTICE and third-party notices: see ../NOTICE and ./NOTICE.\n"
+        " */\n"
         "(function (root, factory) {\n"
         "  if (typeof module === 'object' && module.exports) {\n"
         "    module.exports = factory();\n"

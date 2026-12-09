@@ -72,7 +72,7 @@ Both `moon-cel` Wasm binaries (`docs/moon_cel_arena_gc.wasm` / `npm/moon_cel_gc.
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`moon-cel` WasmGC** (`docs/moon_cel_arena_gc.wasm`) | **`484,793`** | **`473.4 KiB`** | **`181,442`** | **`177.2 KiB`** | **`0`** | **`0 B`** *(optional zero-dep SDK: `npm/index.mjs` `2.4 KiB` [`0.9 KiB` gz] + `npm/edge.mjs` `6.5 KiB` [`2.2 KiB` gz])* | **`35.5 ms`** / `34.1 ms` |
 | **`moon-cel` Wasm 1.0** (`docs/moon_cel_arena_wasm.wasm`) | `647,344` | `632.2 KiB` | `276,295` | `269.8 KiB` | **`0`** | **`0 B`** | `51.7 ms` / `46.6 ms` |
-| **`moon-cel` JS** (`docs/moon_cel_web.js`) | `2,299,542` | `2,245.6 KiB` *(2.19 MiB)* | `231,429` | `226.0 KiB` | — | Self-contained UMD | — |
+| **`moon-cel` JS** (`docs/moon_cel_web.js`) | `2,299,853` | `2,246.0 KiB` *(2.19 MiB)* | `231,626` | `226.2 KiB` | — | Self-contained UMD | — |
 | **Google `cel-go` Wasm** (`-ldflags="-s -w"`) | `26,491,094` | `25.26 MiB` | `5,041,586` | `4.81 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`, `4.25 KiB` gz) `wasm_exec.js` | `184.1 ms` / `149.2 ms` |
 | **Google `cel-go` Wasm** (default unstripped) | `27,504,220` | `26.23 MiB` | `5,192,506` | `4.95 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`) `wasm_exec.js` | — |
 

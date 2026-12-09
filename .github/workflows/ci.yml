@@ -81,9 +81,14 @@ jobs:
           "$PY" scripts/conformance/run_conformance.py
           "$PY" scripts/verify_oracle.py
 
-      - name: Package hygiene check
+      - name: Apache-2.0 4(d) & Package hygiene check
         shell: bash
         run: |
+          for nf in NOTICE docs/NOTICE npm/NOTICE docs/moon_cel_web.js; do
+            grep -q "International Digital Economy Academy" "$nf"
+          done
+          test -f docs/LICENSE
+          test -f npm/LICENSE
           trap 'rm -f pkg-list.txt' EXIT
           moon package --list | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' > pkg-list.txt
           cat pkg-list.txt

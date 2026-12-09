@@ -185,4 +185,4 @@ bash scripts/verify_all.sh
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA attributions for redistributed compiled bundles in [docs/NOTICE](docs/NOTICE) and [npm/NOTICE](npm/NOTICE)).

@@ -92,4 +92,4 @@ export default {
 
 ## License
 
-[Apache-2.0](./LICENSE)
+[Apache-2.0](./LICENSE) — see [NOTICE](./NOTICE) for upstream `moonbitlang/core` (International Digital Economy Academy / IDEA) and third-party notices preserved under Apache-2.0 Section 4(d).

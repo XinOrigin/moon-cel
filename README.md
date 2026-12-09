@@ -123,4 +123,4 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA attributions for redistributed compiled bundles in [docs/NOTICE](docs/NOTICE) and [npm/NOTICE](npm/NOTICE)).

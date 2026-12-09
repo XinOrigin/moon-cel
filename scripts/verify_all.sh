@@ -74,6 +74,16 @@ if [ -f scripts/conformance/run_conformance.py ]; then
   "$PY" scripts/conformance/run_conformance.py
 fi
 
+echo "=== Apache-2.0 4(d) Upstream NOTICE Attribution Check ==="
+for nf in NOTICE docs/NOTICE npm/NOTICE docs/moon_cel_web.js; do
+  if ! grep -q "International Digital Economy Academy" "$nf"; then
+    echo "ERROR: missing moonbitlang/core IDEA attribution in $nf"
+    exit 1
+  fi
+done
+test -f docs/LICENSE
+test -f npm/LICENSE
+
 echo "=== Package Archive Hygiene (moon package --list) ==="
 trap 'rm -f pkg-list.txt' EXIT
 moon package --list 2>&1 | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' >pkg-list.txt

@@ -1,4 +1,9 @@
-/* Built from XinOrigin/moon_cel via MoonBit --target js --release */
+/* Built from XinOrigin/moon_cel via MoonBit --target js --release (Apache-2.0).
+ * Includes compiled code from moonbitlang/core (Apache-2.0, https://github.com/moonbitlang/core):
+ *   This product includes software developed at
+ *   International Digital Economy Academy (https://www.idea.edu.cn/).
+ * Full upstream NOTICE and third-party notices: see ../NOTICE and ./NOTICE.
+ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
