@@ -59,46 +59,59 @@ moon run examples/agent_guardrail --target js
 echo "=== Independent Python Differential Oracle ==="
 "$PY" scripts/verify_oracle.py
 
-if [ -f npm/test.mjs ] && [ -f npm/moon_cel_gc.wasm ]; then
-  echo "=== Standalone Zero-Dep npm WasmGC SDK Test ==="
-  node npm/test.mjs
-fi
-
-if [ -f npm/test_mcp_stdio.mjs ] && [ -f npm/moon_cel_gc.wasm ]; then
-  echo "=== Real MCP JSON-RPC 2.0 Stdio Guardrail E2E Test ==="
-  node npm/test_mcp_stdio.mjs
-fi
-
-if [ -f scripts/conformance/run_conformance.py ]; then
-  echo "=== Official google/cel-spec v0.26.0 Conformance Gate (1,771/1,775) ==="
-  "$PY" scripts/conformance/run_conformance.py
-fi
-
-echo "=== Apache-2.0 4(d) & BSD Upstream Notice Attribution Check ==="
-for nf in NOTICE docs/NOTICE npm/NOTICE docs/moon_cel_web.js; do
-  for needle in \
-    "International Digital Economy Academy" \
-    "The Go Authors" \
-    "Redistribution and use in source and binary forms" \
-    "THIS SOFTWARE IS PROVIDED"; do
-    if ! grep -q "$needle" "$nf"; then
-      echo "ERROR: missing upstream notice ($needle) in $nf"
-      exit 1
-    fi
-  done
+echo "=== Standalone Zero-Dep npm WasmGC SDK Test ==="
+for req in npm/test.mjs npm/test_mcp_stdio.mjs npm/moon_cel_gc.wasm scripts/conformance/run_conformance.py scripts/conformance/cases.json.gz; do
+  if [ ! -f "$req" ]; then
+    echo "ERROR: required verification asset missing: $req" >&2
+    exit 1
+  fi
 done
-test -f docs/LICENSE
-test -f npm/LICENSE
+node npm/test.mjs
+
+echo "=== Real MCP JSON-RPC 2.0 Stdio Guardrail E2E Test ==="
+node npm/test_mcp_stdio.mjs
+
+echo "=== Official google/cel-spec Conformance Gate (1,771/1,775) ==="
+"$PY" scripts/conformance/run_conformance.py
+
+echo "=== Apache-2.0 4(d) Verbatim Notice & 0-Import Wasm Check ==="
+"$PY" -c '
+import pathlib, re
+root_notice = pathlib.Path("NOTICE").read_text(encoding="utf-8")
+m = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE.*?={10,}\n(.*?)\n={10,}\nEND UPSTREAM", root_notice, re.S)
+assert m, "Missing upstream core NOTICE block in NOTICE"
+core_block = m.group(1).strip()
+for req in ("International Digital Economy Academy", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
+    assert req in core_block, f"Missing {req}"
+for copy_path in ("docs/NOTICE", "npm/NOTICE"):
+    assert pathlib.Path(copy_path).read_text(encoding="utf-8") == root_notice, f"{copy_path} differs from root NOTICE"
+root_lic = pathlib.Path("LICENSE").read_bytes()
+for lic_path in ("docs/LICENSE", "npm/LICENSE"):
+    assert pathlib.Path(lic_path).read_bytes() == root_lic, f"{lic_path} differs from root LICENSE"
+js_head = "\n".join(pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").splitlines()[:220])
+for line in core_block.splitlines():
+    expected = (" * " + line.replace("*/", "* /")) if line else " *"
+    assert expected in js_head, f"JS bundle header missing verbatim notice line: {expected!r}"
+'
+node -e '
+const fs = require("fs");
+for (const p of ["docs/moon_cel_arena_gc.wasm", "docs/moon_cel_arena_wasm.wasm", "npm/moon_cel_gc.wasm"]) {
+  const m = new WebAssembly.Module(fs.readFileSync(p));
+  const imps = WebAssembly.Module.imports(m);
+  if (imps.length !== 0) { throw new Error(p + " has non-zero imports: " + JSON.stringify(imps)); }
+}
+'
 
 echo "=== Package Archive Hygiene (moon package --list) ==="
-trap 'rm -f pkg-list.txt' EXIT
-moon package --list 2>&1 | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' >pkg-list.txt
-cat pkg-list.txt
-if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_guardrail/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|README\.md$|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt; then
+PKG_LIST="$(mktemp)"
+trap 'rm -f "$PKG_LIST"' EXIT
+moon package --list 2>&1 | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' >"$PKG_LIST"
+cat "$PKG_LIST"
+if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_guardrail/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|README\.md$|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' "$PKG_LIST"; then
   echo "ERROR: non-package files leaked into moon package"
   exit 1
 fi
-rm -f pkg-list.txt
+rm -f "$PKG_LIST"
 trap - EXIT
 
 echo "=== ALL VERIFICATION GATES PASSED ==="

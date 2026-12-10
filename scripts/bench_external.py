@@ -23,6 +23,10 @@ import math
 import os
 from pathlib import Path
 import platform
+try:
+    import pwd
+except ImportError:
+    pwd = None
 import re
 import shutil
 import statistics
@@ -933,9 +937,23 @@ def find_node_bin() -> str:
 
 
 def find_moon_bin() -> str | None:
-    for cand in [shutil.which("moon") or ""]:
-        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
-            return cand
+    exe_name = "moon.exe" if os.name == "nt" else "moon"
+    which_moon = shutil.which(exe_name) or shutil.which("moon")
+    if which_moon and os.path.isfile(which_moon) and os.access(which_moon, os.X_OK):
+        return which_moon
+    candidates: list[Path] = []
+    if os.environ.get("MOON_HOME"):
+        candidates.append(Path(os.environ["MOON_HOME"]))
+    candidates.append(Path.home() / ".moon")
+    if pwd is not None and hasattr(os, "getuid"):
+        try:
+            candidates.append(Path(pwd.getpwuid(os.getuid()).pw_dir) / ".moon")
+        except (KeyError, OSError):
+            pass
+    for home in candidates:
+        cand = home / "bin" / exe_name
+        if cand.is_file() and (os.name == "nt" or os.access(cand, os.X_OK)):
+            return str(cand)
     return None
 
 
@@ -1494,10 +1512,9 @@ def main() -> int:
         if not req_path.is_file():
             raise FileNotFoundError(f"Required artifact missing: {req_path}")
 
-    tmp_dir: Path = args.tmp_dir.resolve()
-    if tmp_dir.exists():
-        shutil.rmtree(tmp_dir)
-    tmp_dir.mkdir(parents=True, exist_ok=True)
+    base_tmp_dir: Path = args.tmp_dir.resolve()
+    base_tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_dir: Path = Path(tempfile.mkdtemp(prefix="moon_cel_bench_", dir=base_tmp_dir))
 
     try:
         print("[1/6] Capturing hardware and toolchain environment...", file=sys.stderr)

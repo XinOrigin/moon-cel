@@ -2,6 +2,18 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [0.2.2] - 2026-12-10
+
+### Release Packaging, Notice Provenance, & Audit Hardening
+- **Apache-2.0 §4(d) & Registry Synchronization**: Synchronized `v0.2.2` across `moon.mod`, `moon_cel.mbt`, `npm/package.json`, `docs/`, `npm/`, and `mooncakes.io` so every release channel distributes identical `LICENSE` and verbatim 157-line `moonbitlang/core` `NOTICE` (`SHA-256 a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d`, built with `moonc v0.10.22+124d61d05`).
+- **`mooncakes.io` & `npm/README.md` Fixes**: Replaced `.moonignore`-excluded relative links in `README.mbt.md` with canonical GitHub URLs (fixing 404s on `mooncakes.io`), and corrected `npm/README.md` to document local `npm/` / `npm pack` usage instead of an unpublished `npmjs.org` install command.
+- **Script & Gate Hardening (`scripts/`, `.github/workflows/ci.yml`)**:
+  - `scripts/bench_external.py`: Stopped deleting pre-existing `--tmp-dir` directories by creating isolated `tempfile.mkdtemp()` workspaces inside the target parent directory, and added `MOON_HOME` / `~/.moon` resolution in `find_moon_bin()`.
+  - `scripts/build_web_demo.py`: Preflight-checks `node`, fails closed if the verbatim upstream `NOTICE` block is missing, and builds/verifies inside `_build/_web_demo_stage` before atomically replacing `docs/` and `npm/` artifacts.
+  - `scripts/conformance/run_conformance.py`: Added result-count and case-ID sequence assertions, locked known divergence IDs when passing `1,771/1,775`, and disclosed `cases.json.gz` SHA-256 (`c5d56e62...`) and stage-only verification of `213` expected-error cases.
+  - `scripts/verify_all.sh` & `.github/workflows/ci.yml`: Switched `moon package --list` temp output to `mktemp`, eliminated silent skips when npm/conformance assets are missing, enforced verbatim `NOTICE` / `LICENSE` parity and Node `WebAssembly.Module.imports(mod).length === 0` checks across all `.wasm` binaries, and checked untracked `.mbti` files in CI.
+- **Documentation Precision**: Separated raw size ratios (`4.76×`) from `gzip -9` transfer ratios (`1.29×` macOS `zlib` / `1.284×` GNU `gzip 1.13`), clarified mock MCP policy evaluation and CF deploy-stage `CompiledWasm` startup behavior, recorded exact `v0.2.2` artifact SHA-256 hashes, and updated CI links to `main` baseline Run `#48346039209` (ready for `[0.2.2]` release CI).
+
 ## [0.2.1] - 2026-12-07
 
 ### Red-Team Security & Spec Hardening (16 P0 Defects Remediated & Regression-Tested)

@@ -1,6 +1,6 @@
 # Official `google/cel-spec` Conformance Harness
 
-Portable conformance runner and compressed test corpus (`cel.dev/expr` v0.25.1 / `google/cel-spec` v0.26.0) for `XinOrigin/moon_cel`.
+Portable conformance runner and compressed test corpus (`cel.dev/expr` v0.25.1 @ `21ec6f4e52e8d694687ff9ed7408d3eccbb955d7` / `google/cel-spec` v0.26.0) for `XinOrigin/moon_cel`.
 
 ## 1-Command Reproduction
 
@@ -38,5 +38,5 @@ Optional flags:
 ## Files
 
 - `run_conformance.py`: portable Python + Node.js conformance runner & regression gate.
-- `cases.json.gz`: gzip-compressed JSON conformance vectors exported and adapted from `google/cel-spec` / `cel.dev/expr` (`tests/simple/testdata/*.textproto`, Copyright The CEL Authors, licensed under Apache-2.0 — see `../../LICENSE` and `../../NOTICE`; ~32 KiB, excluded from `moon package` via `.moonignore`).
+- `cases.json.gz`: gzip-compressed JSON conformance vectors exported and adapted from `google/cel-spec` / `cel.dev/expr` (`tests/simple/testdata/*.textproto`, Copyright The CEL Authors, licensed under Apache-2.0 — see `../../LICENSE` and `../../NOTICE`; `sha256=c5d56e6219acfb6d066d20eaabeb1814e979e5a9e0f5aa5fa14cd773d7fccadf`, excluded from `moon package` via `.moonignore`). Also verified at runner stage that `len(results) == len(runnable)` with exact `id` alignment and expected-error vector accounting (`expected_error_total`).
 - `export_cases.go`: Go exporter that converts `testdata/*.textproto` (`SimpleTestFile`) into `cases.json` (which can then be re-compressed with `gzip -9 cases.json`).

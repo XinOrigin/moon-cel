@@ -7,20 +7,20 @@
 [![Live WasmGC Playground](https://img.shields.io/badge/Live%20Demo-WasmGC%20Playground%20%26%20ReDoS%20Duel-10b981.svg)](https://xinorigin.github.io/moon-cel/)
 
 **Live Interactive WasmGC Playground, AI Agent Guardrail Sandbox & 3-Backend Arena**: https://xinorigin.github.io/moon-cel/
-**中文评审导览 / Judging Dossier**: [docs/JUDGING_DOSSIER.md](docs/JUDGING_DOSSIER.md)
+**中文评审导览 / Judging Dossier**: [docs/JUDGING_DOSSIER.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/JUDGING_DOSSIER.md)
 
-**Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine (`v0.2.1`)** — passing **1,771 / 1,775 (99.8%) official `google/cel-spec` v0.26.0 conformance tests across all 22 core & standard extension suites (21/22 suites at 100.0%)**, and compiling to a **473.4 KiB zero-import WasmGC sandbox** (`177.2 KiB` gzip; `35.5 ms` cold start, `53.5 µs` compile, `16.7 µs` FFI partial eval vs. Google `cel.dev/cel-go` Go Wasm `25.26 MiB` / `184.1 ms` / `2.36 ms` / `368.2 µs`), **Wasm 1.0** (`632.2 KiB` zero-import), **JS**, and **Native** (`33.4 µs` compile, `8.82 µs` pre-parsed / `9.64 µs` end-to-end JSON guardrail eval, `5.74 µs` $O(N)$ partial eval).
+**Zero-dependency, pure-MoonBit Google CEL (Common Expression Language) engine (`v0.2.2`)** — passing **1,771 / 1,775 (99.8%)** runnable Core & Standard Extension conformance tests exported from `google/cel-spec` (`21ec6f4e52e8`; **21/22 suites at 100.0%**; `.proto` descriptors & K8s `network_ext` are out of scope — not an official certification), and compiling (`moonc v0.10.22+124d61d05`) to a **473.4 KiB zero-import WasmGC sandbox** (`177.2 KiB` macOS `zlib` gz9; `35.5 ms` cold start, `53.5 µs` compile, `16.7 µs` FFI partial eval vs. Google `cel.dev/cel-go v0.33.4` Go Wasm `25.26 MiB` / `184.1 ms` / `2.36 ms` / `368.2 µs` measured at `v0.2.1` on Apple M4), **Wasm 1.0** (`632.2 KiB` zero-import), **JS** (`2,254.1 KiB` raw / `228.5 KiB` gz9 — `4.76×` raw vs `1.29×` gz9 vs WasmGC), and **Native** (`33.4 µs` compile, `8.82 µs` pre-parsed / `9.64 µs` end-to-end JSON guardrail eval, `5.74 µs` $O(N)$ partial eval).
 
-Built for **AI Agent MCP tool-call guardrails** ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) & [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), **Kubernetes `ValidatingAdmissionPolicy`**, **feature flags**, and **edge WasmGC policy enforcement** — extending the MoonBit ecosystem beyond `aloyscc/moon_cel@0.1.0` (*"bounded v0.1 subset"* without `optionals`/chrono/partial eval/Wasm SDK) and AWS Cedar (`jaredzhou/mooncedar@0.1.5`). See the comparison matrix below.
+Built for embedded CEL evaluation in **AI Agent MCP tool-call guardrails** (offline stdio policy server [npm/mcp_stdio_guardrail.mjs](https://github.com/XinOrigin/moon-cel/blob/main/npm/mcp_stdio_guardrail.mjs) & deploy-time `CompiledWasm` worker example [examples/cf_worker_guardrail/](https://github.com/XinOrigin/moon-cel/blob/main/examples/cf_worker_guardrail/README.md)), **Kubernetes admission policy**, **feature flags**, and **edge WasmGC sandboxes** — extending the MoonBit ecosystem beyond `aloyscc/moon_cel@0.1.0` (*"bounded v0.1 subset"* without `optionals`/chrono/partial eval/Wasm SDK) and AWS Cedar (`jaredzhou/mooncedar@0.1.5`). See the comparison matrix below.
 
-![External Benchmark](docs/assets/bench_external.svg)
+![External Benchmark](https://github.com/XinOrigin/moon-cel/blob/main/docs/assets/bench_external.svg?raw=true)
 
 - **Zero external dependencies** (`moonbitlang/core` only; **0 host imports** in WasmGC & Wasm 1.0).
-- **Official `cel-spec` v0.26.0 Conformance (99.8%)**: Full frontend (single/triple/raw/bytes literals, CEP-348 backtick selectors `` .`/api/v1` ``, longest-prefix qualified identifiers), all v1 & **v2 two-variable comprehension macros (`macros2`)**, **`cel.bind`**, complete **`optionals`** (`.?`, `[?]`, `optMap`, `optFlatMap`, optional chaining, `{?k: v}`, `[?e]`, `optional_type`), and all 14 `google.protobuf.*` well-known wrapper/value/timestamp/duration types ([docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md)).
+- **Official `cel-spec` Conformance (99.8% of runnable Core+Std)**: Full frontend (single/triple/raw/bytes literals, CEP-348 backtick selectors `` .`/api/v1` ``, longest-prefix qualified identifiers), all v1 & **v2 two-variable comprehension macros (`macros2`)**, **`cel.bind`**, complete **`optionals`** (`.?`, `[?]`, `optMap`, `optFlatMap`, optional chaining, `{?k: v}`, `[?e]`, `optional_type`), and all 14 `google.protobuf.*` well-known wrapper/value/timestamp/duration types ([docs/CONFORMANCE_REPORT.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md)).
 - **Static Type Checker & Cost Budgeting**: `TypeEnv` with typed `ObjectSchema` / `OptStruct` field checks, custom function overloads, compile-time regex validation, namespace variable shadowing hygiene, and static `min_cost` / `max_cost` / `max_comprehension_depth` limits.
 - **Sound AST Optimizer & Metered Kleene 3-Valued Evaluator**: Error-preserving constant folding (`1 MiB` string cap), Kleene `&&`/`||` & `__not_strictly_false__` comprehension error absorption, exact 64-bit `Int64`/`UInt64`/`Double` comparisons, checked 64-bit arithmetic, non-absorbable runtime `EvalLimits` + KMP / bounded `display`/`to_json`, compiled regex caching, and **$O(N)$ memoized partial evaluation (`UnknownSet` + local-scope isolation + element-level container unknowns + 100% re-parseable residual macro pretty-printing)**.
 - **Batteries-Included Standard Extensions**: ReDoS-proof linear-time Thompson NFA regex (`regex/` with POSIX classes & quantifier overflow protection), RFC 3339 `Timestamp` & Protobuf `Duration` with pure-MoonBit 2024–2026 IANA DST rules (`chrono/`), full `strings` (incl. `string.format` with IEEE round-half-to-even & Unicode `trim`), `sets_ext`, `lists_ext`, `math_ext`, and `base64`.
-- **Two First-Class Ways to Use It**: Pure MoonBit library (`moon add XinOrigin/moon_cel` — single import!) **and** standalone zero-dependency JS/TS/MCP/Edge WasmGC SDK ([npm/](npm/), [npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs), [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)).
+- **Two First-Class Ways to Use It**: Pure MoonBit library (`moon add XinOrigin/moon_cel` — single import!) **and** standalone zero-dependency in-repo JS/TS/MCP/Edge WasmGC SDK ([npm/](https://github.com/XinOrigin/moon-cel/tree/main/npm), [npm/mcp_stdio_guardrail.mjs](https://github.com/XinOrigin/moon-cel/blob/main/npm/mcp_stdio_guardrail.mjs), [examples/cf_worker_guardrail/](https://github.com/XinOrigin/moon-cel/blob/main/examples/cf_worker_guardrail/README.md)).
 
 ## Quickstart — MoonBit (Single Import)
 
@@ -148,16 +148,16 @@ const res = policy.evalPartial(
 // res.residual === "agent.human_approved"
 ```
 
-- **MCP JSON-RPC 2.0 Stdio Guardrail Server**: [npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs) (`node npm/test_mcp_stdio.mjs`).
-- **Cloudflare Worker Edge Gateway**: [examples/cf_worker_guardrail/worker.mjs](examples/cf_worker_guardrail/worker.mjs) (`CompiledWasm`, 0 cold-start parse).
+- **MCP JSON-RPC 2.0 Stdio Guardrail Server (Mock Policy Evaluation)**: [npm/mcp_stdio_guardrail.mjs](https://github.com/XinOrigin/moon-cel/blob/main/npm/mcp_stdio_guardrail.mjs) (`node npm/test_mcp_stdio.mjs`).
+- **Cloudflare Worker Edge Gateway**: [examples/cf_worker_guardrail/worker.mjs](https://github.com/XinOrigin/moon-cel/blob/main/examples/cf_worker_guardrail/worker.mjs) (deploy-time `CompiledWasm`, zero fetch/runtime `.wasm` compile).
 
-## External Benchmarks & Ecosystem Comparison ([docs/BENCHMARKS.md](docs/BENCHMARKS.md))
+## External Benchmarks & Ecosystem Comparison ([docs/BENCHMARKS.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/BENCHMARKS.md))
 
-| Capability | `XinOrigin/moon_cel` (`v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `jaredzhou/mooncedar` (`0.1.5`) | Google `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Capability | `XinOrigin/moon_cel` (`v0.2.2` · M4 bench at `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `jaredzhou/mooncedar` (`0.1.5`) | Google `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Model & Deps** | Google CEL (`cel-spec v0.26.0`), `0` deps | Google CEL (`v0.25.3` bounded `v0.1` subset), `0` deps | AWS Cedar (`permit`/`forbid`), `moonbitlang/x` | Go CEL (+ Protobuf + ANTLR4) | Pure-JS CEL (`0` npm deps) |
 | **Official `cel-spec`** | **1,771 / 1,775 (99.8%)**, 21/22 suites 100% | Not claimed ("intentionally bounded v0.1 subset") | N/A (Cedar, 494 tests) | Reference ~100% (incl. `.proto`) | Partial (rejects `(?i)`) |
-| **Wasm Size & Cold Start** | **`473.4 KiB`** WasmGC (`177.2 KiB` gz, **`0` imports**, **`35.5 ms`**); **`632.2 KiB`** Wasm 1.0 | No Wasm SDK | No Wasm SDK | `25.26 MiB` (`4.81 MiB` gz), `24` imports + `16.6 KiB` glue, `184.1 ms` | N/A (~`222 KiB` JS) |
+| **Wasm Size & Cold Start** | **`473.4 KiB`** WasmGC (`177.2 KiB` gz9, **`0` imports**, **`35.5 ms`**); **`632.2 KiB`** Wasm 1.0 | No Wasm SDK | No Wasm SDK | `25.26 MiB` (`4.81 MiB` gz9), `24` imports + `16.6 KiB` glue, `184.1 ms` | N/A (~`222 KiB` JS) |
 | **Wasm Compile / Partial FFI** | **`53.5 µs`** / **`16.7 µs`** | No partial eval | `evaluate` + `reauthorize` | `2.36 ms` / `368.2 µs` | `7.36 µs` parse only (no partial) |
 | **ReDoS (`^(a+)+b$`, 24`'a'`)** | Linear Thompson NFA (**`7.99 µs`** WasmGC) | Bounded subset (no groups/classes/alternation) | Cedar `like` | Linear Go RE2 (`19.0 µs` Wasm) | V8 backtracking (**`136.1 ms`**) |
 
@@ -165,10 +165,10 @@ const res = policy.evalPartial(
 
 ## Scope, Verification & Reproduction
 
-- **Official `google/cel-spec` v0.26.0 Conformance (`python3 scripts/conformance/run_conformance.py`)**: **1,771 / 1,775 (99.8%)** across 22 Core + Standard Extension suites (**21/22 suites at 100.0%**), 4 documented exact-arithmetic `big_lossy_double` divergences, 5 disclosed `list<*>`/`map<*>` type-display normalizations, `network_ext` **`0 / 69` (Out of Scope)**, and 8 binary `.proto` descriptor files (`808` cases) + `119` skipped cases (`106` proto2/proto3 `TestAllTypes` + `13` non-proto CEL `container` namespace) + `unknowns.textproto` (`0`-case empty stub) transparently accounted for ([docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md)).
-- **Verification Gates**: **153** MoonBit tests (incl. 4 `README.mbt.md` doc-tests) under `--warn-list '@a'`, **80 / 80** Python differential oracle vectors (4/4 residual re-evaluation equivalences), `npm/test.mjs` + `npm/test_mcp_stdio.mjs`, and 3-OS CI green across `ubuntu-latest` / `macos-latest` / `windows-latest` (`v0.2.1` `main` baseline: [PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)).
+- **Exported `google/cel-spec` Conformance (`python3 scripts/conformance/run_conformance.py`)**: **1,771 / 1,775 (99.8%)** across 22 Core + Standard Extension suites (**21/22 suites at 100.0%**, incl. `213` expected-error cases verified at stage `parse`/`check`/`eval` without per-code string matching), `4` documented exact-arithmetic `big_lossy_double` divergences, `5` disclosed `list<*>`/`map<*>` type-display normalizations, `network_ext` **`0 / 69` (Out of Scope)**, and `8` binary `.proto` descriptor files (`808` cases) + `119` skipped cases (`106` proto2/proto3 `TestAllTypes` + `13` non-proto CEL `container` namespace) + `unknowns.textproto` (`0`-case empty stub) transparently accounted for ([docs/CONFORMANCE_REPORT.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md)). Not an official Google/K8s certification.
+- **Verification Gates**: **153** MoonBit tests (incl. 4 `README.mbt.md` doc-tests) under `--warn-list '@a'`, **80 / 80** Python differential oracle vectors (4/4 residual re-evaluation equivalences), `npm/test.mjs` + `npm/test_mcp_stdio.mjs`, exact verbatim `core/NOTICE` SHA-256 & 0-import Wasm check, and `main` 3-OS CI green across `ubuntu-latest` / `macos-latest` / `windows-latest` (`v0.2.1` + §4(d) baseline: [Run `#48346039209`](https://github.com/XinOrigin/moon-cel/actions/runs/48346039209)).
 
-See [docs/JUDGING_DOSSIER.md](docs/JUDGING_DOSSIER.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [AI_USAGE.md](AI_USAGE.md), and [NOTICE](NOTICE).
+See [docs/JUDGING_DOSSIER.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/JUDGING_DOSSIER.md), [docs/BENCHMARKS.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/BENCHMARKS.md), [docs/CONFORMANCE_REPORT.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md), [docs/ARCHITECTURE.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/ARCHITECTURE.md), [AI_USAGE.md](https://github.com/XinOrigin/moon-cel/blob/main/AI_USAGE.md), and [NOTICE](NOTICE).
 
 ## Run CLI, Examples, Benchmarks & Full Verification
 
@@ -185,4 +185,4 @@ bash scripts/verify_all.sh
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA attributions for redistributed compiled bundles in [docs/NOTICE](docs/NOTICE) and [npm/NOTICE](npm/NOTICE)).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA & Go/V8/fdlibm/musl/SunPro/FreeBSD attributions for redistributed compiled bundles in [docs/NOTICE](https://github.com/XinOrigin/moon-cel/blob/main/docs/NOTICE) and [npm/NOTICE](https://github.com/XinOrigin/moon-cel/blob/main/npm/NOTICE)).

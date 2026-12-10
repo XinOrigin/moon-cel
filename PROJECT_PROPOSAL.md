@@ -1,11 +1,11 @@
 # Project Proposal: `moon-cel` (`XinOrigin/moon_cel`)
 
-*MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.1`)*
+*MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.2`)*
 
 **Try it live:** [WasmGC Playground](https://xinorigin.github.io/moon-cel/) · [Judging Dossier (中文)](docs/JUDGING_DOSSIER.md) · [GitHub](https://github.com/XinOrigin/moon-cel) · [mooncakes.io (`XinOrigin/moon_cel`)](https://mooncakes.io/docs/XinOrigin/moon_cel)  
 *Apache-2.0 · Zero third-party deps (`moonbitlang/core` only)*
 
-`moon-cel` is a pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0) targeting `wasm-gc`, `wasm`, `js`, and `native`. It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests, compiles to a 473.4 KiB `wasm-gc` module (177.2 KiB gzipped, 0 host imports), and ships with a linear-time Thompson NFA regex engine and memoized partial evaluation with single-pass AST pruning.
+`moon-cel` is a pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` `21ec6f4e52e8`, v0.26.0) targeting `wasm-gc`, `wasm`, `js`, and `native`. It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests (`.proto` descriptors & `network_ext` out of scope; not an official certification), compiles (`moonc v0.10.22+124d61d05`) to a 473.4 KiB `wasm-gc` module (177.2 KiB macOS `zlib` gzipped, 0 host imports), and ships with a linear-time Thompson NFA regex engine and memoized partial evaluation with single-pass AST pruning.
 
 ## 1. Motivation & Ecosystem Context
 
@@ -16,7 +16,7 @@ Kubernetes (`ValidatingAdmissionPolicy`), Envoy/Istio, Firebase, and Google Clou
 
 Because MoonBit compiles algebraic data types directly to WasmGC structs with no heavyweight language runtime, `moon-cel` can run a near-complete CEL engine in WasmGC without Go's Wasm footprint or JS's event-loop ReDoS exposure:
 
-| Metric | `XinOrigin/moon_cel` (`v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Metric | `XinOrigin/moon_cel` (`v0.2.2`, M4 bench at `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- |
 | `cel-spec` conformance | 99.8% (1,771/1,775 runnable; excl. proto & `network_ext`) | v0.1 core subset | ~100% (reference, incl. proto & `network_ext`) | Partial (no RE2 `(?i)`) |
 | Wasm size (raw / gzip) | 473.4 / 177.2 KiB (WasmGC, 0 imports; Wasm 1.0: 632.2 KiB) | — (no Wasm SDK) | 25.26 / 4.81 MiB (24 imports + 16.6 KiB `wasm_exec.js`, `-s -w`) | — (JS-only, ~222 KiB unpacked) |
@@ -42,7 +42,7 @@ Because MoonBit compiles algebraic data types directly to WasmGC structs with no
 
    Marking `agent.human_approved` unknown splits evaluation into two paths: disallowed calls return `false` immediately without prompting, whereas an allowed high-cost call (`agent.trust_tier: 3`, `tool.estimated_cost_usd: 15.0`) simplifies to the re-parseable residual `agent.human_approved` so the caller can pause for approval and re-evaluate that residual later.
 
-   End-to-end JSON guardrail evaluation takes 9.64 µs on native (vs. 11.6 µs for native `cel-go`), and in-Wasm evaluation takes 11.6 µs on WasmGC (vs. 31.4 µs for `cel-go` Wasm, excluding JS↔Wasm JSON FFI). The repository includes a zero-dependency JS/TS WasmGC SDK ([npm/](npm/)), an MCP JSON-RPC 2.0 stdio server ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs)), and a Cloudflare Worker example ([examples/cf_worker_guardrail/README.md](examples/cf_worker_guardrail/README.md)).
+   End-to-end JSON guardrail evaluation takes 9.64 µs on native (vs. 11.6 µs for native `cel-go`), and in-Wasm evaluation takes 11.6 µs on WasmGC (vs. 31.4 µs for `cel-go` Wasm, excluding JS↔Wasm JSON FFI). The repository includes an in-repo zero-dependency JS/TS WasmGC SDK ([npm/](npm/), packaged locally via `npm pack`, not yet published on `npmjs.org`), an offline MCP JSON-RPC 2.0 stdio policy server ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs)), and a Cloudflare Worker example ([examples/cf_worker_guardrail/README.md](examples/cf_worker_guardrail/README.md)) using deploy-time `CompiledWasm` (instantiation and CEL compile still run at worker startup).
 
 2. **Kubernetes Admission & Sparse JSON Validation**: Policy expressions are type-checked against `ObjectSchema` at compile time, static cost budgeting rejects quadratic comprehensions before execution, and sparse-JSON rules stay concise via `cel.bind` and chained `optionals` (for example, `object.?spec.?securityContext.?runAsNonRoot.orValue(false)`).
 
@@ -62,9 +62,9 @@ Because MoonBit compiles algebraic data types directly to WasmGC structs with no
 
 ## 4. Verification & Measured Results
 
-- **Official `cel-spec` v0.26.0 Conformance**: Passes 1,771 / 1,775 (99.8%) runnable core and standard-extension tests across 22 suites (21 at 100%) via [scripts/conformance/run_conformance.py](scripts/conformance/run_conformance.py). The 4 remaining cases are intentional exact-arithmetic comparisons against legacy lossy-double expectations (`big_lossy_double`); 5 `list<*>`/`map<*>` type-display normalizations, `0/69` out-of-scope K8s `network_ext`, 119 skipped `TestAllTypes`/container-namespace cases, the 0-case upstream `unknowns.textproto` stub, and 8 `.textproto` files (808 cases) requiring unregistered `.proto` `TestAllTypes` descriptors are itemized in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
+- **Official `cel-spec` Conformance**: Passes 1,771 / 1,775 (99.8%) runnable core and standard-extension tests across 22 suites (21 at 100%, incl. 213 expected-error vectors verified by stage without exact error-code string checks) via [scripts/conformance/run_conformance.py](scripts/conformance/run_conformance.py). The 4 remaining cases are intentional exact-arithmetic comparisons against legacy lossy-double expectations (`big_lossy_double`); 5 `list<*>`/`map<*>` type-display normalizations, `0/69` out-of-scope K8s `network_ext`, 119 skipped `TestAllTypes`/container-namespace cases, the 0-case upstream `unknowns.textproto` stub, and 8 `.textproto` files (808 cases) requiring unregistered `.proto` `TestAllTypes` descriptors are itemized in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
 
-- **Cross-Target Test Suite**: 153 MoonBit tests (including 16 adversarial regression tests and 4 executable doc-tests in [README.mbt.md](README.mbt.md)) pass with zero warnings (`--warn-list '@a'`) across `wasm-gc`, `wasm`, `js`, and `native` (`v0.2.1` `main` baseline: [3-OS CI Run #47992955558](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558) across Linux, macOS, and Windows).
+- **Cross-Target Test Suite**: 153 MoonBit tests (including 16 adversarial regression tests and 4 executable doc-tests in [README.mbt.md](README.mbt.md)) pass with zero warnings (`--warn-list '@a'`) across `wasm-gc`, `wasm`, `js`, and `native` (`v0.2.1` + §4(d) `main` baseline: [3-OS CI Run #48346039209](https://github.com/XinOrigin/moon-cel/actions/runs/48346039209) across Linux, macOS, and Windows).
 
 - **Differential, Parity & Integration Checks**: CLI outputs match byte-for-byte between `native` and `js`, checksums match `BIT_EXACT` across `wasm-gc`, `wasm`, and `js`, and 80/80 differential checks pass against an independent Python oracle (including 4/4 residual re-evaluation equivalences), alongside integration suites for the JS SDK ([npm/test.mjs](npm/test.mjs)) and MCP stdio server ([npm/test_mcp_stdio.mjs](npm/test_mcp_stdio.mjs)).
 

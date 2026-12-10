@@ -15,6 +15,7 @@ import argparse
 import atexit
 from collections import Counter
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -33,11 +34,19 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CASES_GZ_PATH = SCRIPT_DIR / "cases.json.gz"
 TMP_PKG = "_conf_probe_tmp"
 
+# Upstream fixture commit: google/cel-spec v0.26.0 (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7)
+# Exported with cel.dev/expr Go types (proto2/proto3 TestAllTypes descriptor files excluded).
 CORE_STD_MIN_PASS = 1771
+KNOWN_DIVERGENCE_IDS = frozenset({
+    "comparisons/lt_literal/not_lt_dyn_int_big_lossy_double",
+    "comparisons/gt_literal/not_gt_dyn_big_double_int",
+    "comparisons/lte_literal/lte_dyn_big_double_int",
+    "comparisons/gte_literal/gte_dyn_int_big_lossy_double",
+})
 OPTIONAL_SUITES = frozenset({"network_ext"})
 VALID_ERROR_STAGES = frozenset({"parse", "check", "eval"})
 
-# Upstream google/cel-spec (cel.dev/expr v0.25.1) tests/simple/testdata accounting:
+# Upstream google/cel-spec tests/simple/testdata accounting (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7):
 UPSTREAM_TEXTPROTO_FILES = 32
 PARSED_TEXTPROTO_FILES = 24
 EMPTY_STUB_TEXTPROTO_FILES = 1  # unknowns.textproto (0 sections/cases upstream)
@@ -504,9 +513,11 @@ for (const c of cases) {
       disable_check: !!c.disable_check,
       bindings: c.bindings || []
     }));
-    out.push(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    parsed.id = c.id;
+    out.push(parsed);
   } catch (e) {
-    out.push({ ok: false, stage: 'panic', error: String(e) });
+    out.push({ id: c.id, ok: false, stage: 'panic', error: String(e) });
   }
 }
 process.stdout.write(JSON.stringify(out));
@@ -693,12 +704,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SETUP ERROR: {exc}", file=sys.stderr)
         return 1
 
+    cases_sha256 = hashlib.sha256(CASES_GZ_PATH.read_bytes()).hexdigest()
     total_parsed = len(cases)
     skipped_cases = [c for c in cases if c.get("skipped")]
     proto_skipped = [c for c in skipped_cases if is_proto_skip(c.get("skipped", ""))]
     container_skipped = [c for c in skipped_cases if not is_proto_skip(c.get("skipped", ""))]
     container_skipped_by_suite: Counter[str] = Counter(c["suite"] for c in container_skipped)
     runnable = [c for c in cases if not c.get("skipped")]
+    for c in runnable:
+        c["id"] = f"{c['suite']}/{c['section']}/{c['name']}"
 
     tmp_dir = REPO_ROOT / TMP_PKG
     atexit.register(lambda: shutil.rmtree(tmp_dir, ignore_errors=True))
@@ -744,6 +758,14 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
     results = json.loads(node_proc.stdout)
+    if not isinstance(results, list) or len(results) != len(runnable):
+        raise RuntimeError(
+            f"Conformance result count mismatch: expected {len(runnable)}, got {len(results) if isinstance(results, list) else type(results).__name__}"
+        )
+    expected_ids = [c["id"] for c in runnable]
+    got_ids = [g.get("id") for g in results]
+    if got_ids != expected_ids:
+        raise RuntimeError("Conformance result ID sequence mismatch against runnable corpus")
 
     core_pass_by_suite: Counter[str] = Counter()
     core_total_by_suite: Counter[str] = Counter()
@@ -794,10 +816,14 @@ def main(argv: list[str] | None = None) -> int:
 
     optional_total = sum(optional_total_by_suite.values())
 
-    print("=== OFFICIAL google/cel-spec CONFORMANCE AUDIT (XinOrigin/moon_cel) ===")
+    expected_error_total = sum(
+        1 for c in runnable if c["suite"] not in OPTIONAL_SUITES and c["expect_kind"] == "error"
+    )
+    print(f"=== OFFICIAL google/cel-spec CONFORMANCE AUDIT (XinOrigin/moon_cel, corpus_sha256={cases_sha256}) ===")
     print(
         f"Core + Standard Extension Suites ({len(core_suites)} suites): "
-        f"{core_pass}/{core_total} ({core_pct:.1f}%) passed | "
+        f"{core_pass}/{core_total} ({core_pct:.1f}%) passed "
+        f"[incl. {expected_error_total} expected-error stage-verified cases] | "
         f"{full_suites}/{len(core_suites)} suites 100.0% | "
         f"{len(core_failures)} failed"
     )
@@ -871,6 +897,20 @@ def main(argv: list[str] | None = None) -> int:
     if core_pass < args.min_pass:
         print(
             f"\nREGRESSION GATE FAILED: Core + Standard Extension passes {core_pass} < minimum {args.min_pass}",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.min_pass == CORE_STD_MIN_PASS and not KNOWN_DIVERGENCE_IDS.issubset(
+        {c["id"] for c in runnable}
+    ):
+        print("\nREGRESSION GATE FAILED: Missing expected divergence IDs in corpus.", file=sys.stderr)
+        return 1
+
+    failure_ids = {f["id"] for f in core_failures}
+    if core_pass == CORE_STD_MIN_PASS and failure_ids != KNOWN_DIVERGENCE_IDS:
+        print(
+            f"\nREGRESSION GATE FAILED: Unexpected divergence ID swap: {sorted(failure_ids)}",
             file=sys.stderr,
         )
         return 1

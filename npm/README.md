@@ -2,22 +2,28 @@
 
 Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to a **zero-import WasmGC** binary.
 
-- **99.8% official `google/cel-spec` v0.26.0 conformance** across 22 core & standard extension suites (**21/22 suites at 100.0%** — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
+- **99.8% official `google/cel-spec` conformance** (`1,771 / 1,775` runnable Core & Standard Extension tests; **21/22 suites at 100.0%** — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
 - **0 host imports**, **0 npm dependencies** — runs in Node.js 22+, Deno, Bun, modern browsers, and Cloudflare Workers
 - **Pre-compiled program handles** (`compile` / `eval` / `evalPartial` / `free`) with static type checking, AST constant folding, and cost budgeting
 - **Partial evaluation** ($O(N)$ memoized residual pruning) for AI Agent MCP guardrails and deferred policy checks
 - **ReDoS-proof Thompson NFA** regex, `cel.bind`, full `optionals` (`.?`, `[?]`), `macros2`, `string.format`, `sets`, `lists`, `math`, `base64`, and IANA DST timestamps
 
-## Install
+## Install (In-Repo / Local Tarball SDK)
+
+`@xinorigin/moon-cel` is currently distributed inside the GitHub repository (`npm/`, packaged cleanly via `npm pack`; not yet published on `npmjs.org`):
 
 ```bash
-npm install @xinorigin/moon-cel
+# Directly from a clone of https://github.com/XinOrigin/moon-cel
+import { createCelEngine } from './npm/index.mjs';
+
+# Or pack a local tarball from npm/ (includes LICENSE, NOTICE, and moon_cel_gc.wasm)
+npm pack ./npm
 ```
 
 ## Quickstart (Node.js 22+ / Deno / Bun / Browser)
 
 ```js
-import { createCelEngine } from '@xinorigin/moon-cel';
+import { createCelEngine } from './npm/index.mjs';
 
 const cel = await createCelEngine();
 const policy = cel.compile(
@@ -43,13 +49,13 @@ policy.free();
 
 ## Cloudflare Workers & Edge Runtimes
 
-`@xinorigin/moon-cel` exposes a pure-Web entrypoint (`./edge.mjs`, zero `node:*` imports — no `nodejs_compat` flag required) automatically selected via `package.json` conditional exports (`workerd`, `worker`, `browser`, `edge-light`) or explicitly via `@xinorigin/moon-cel/edge`.
+`@xinorigin/moon-cel` exposes a pure-Web entrypoint (`./edge.mjs`, zero `node:*` imports — no `nodejs_compat` flag required) automatically selected via `package.json` conditional exports (`workerd`, `worker`, `browser`, `edge-light`) when importing the packed SDK or explicitly importing `./npm/edge.mjs`.
 
-Import the bundled `.wasm` module directly (Cloudflare Workers resolves `.wasm` imports to a pre-compiled `WebAssembly.Module`):
+Import the bundled `.wasm` module directly (Cloudflare Workers `CompiledWasm` pre-compiles `.wasm` at deploy time while still instantiating the module and compiling CEL policy handles at worker startup):
 
 ```js
-import { createCelEngine } from '@xinorigin/moon-cel/edge';
-import celWasm from '@xinorigin/moon-cel/moon_cel_gc.wasm';
+import { createCelEngine } from './edge.mjs';
+import celWasm from './moon_cel_gc.wasm';
 
 let enginePromise;
 

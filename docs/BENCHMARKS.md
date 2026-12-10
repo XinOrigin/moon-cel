@@ -1,8 +1,8 @@
-# External Benchmarks & Ecosystem Comparison (`moon-cel v0.2.1`)
+# External Benchmarks & Ecosystem Comparison (`moon-cel v0.2.2`, M4 capture at `v0.2.1`)
 
 ![moon-cel External Benchmarks vs Google cel-go and cel-js](assets/bench_external.svg)
 
-This report presents **100% live-measured, reproducible external benchmarks** comparing **`XinOrigin/moon_cel` (`v0.2.1`)** across its **Native Release**, **0-import WasmGC**, **0-import Wasm 1.0**, and **JS** targets against:
+This report presents **100% live-measured, reproducible external benchmarks** comparing **`XinOrigin/moon_cel` (`v0.2.1`, unchanged CEL core/runtime in `v0.2.2`)** across its **Native Release**, **0-import WasmGC**, **0-import Wasm 1.0**, and **JS** targets against:
 
 - **Google official `cel.dev/cel-go` (`v0.33.4`)** — both **Native Go (`darwin/arm64`)** and **Go WebAssembly (`GOOS=js GOARCH=wasm`, `-ldflags="-s -w"`)**.
 - **`@marcbachmann/cel-js` (`v8.0.0`)** — widely used pure-JavaScript CEL engine running on Node.js v26 V8.
@@ -15,7 +15,7 @@ This report presents **100% live-measured, reproducible external benchmarks** co
 
 - **WebAssembly Footprint (`moon-cel` WasmGC vs `cel-go` Go Wasm `-s -w`)**:
   - **54.6× smaller raw `.wasm` binary**: **`473.4 KiB`** (`484,793 B`) vs **`25.26 MiB`** (`26,491,094 B`, or `26.23 MiB` unstripped).
-  - **27.8× smaller gzip (`-9`) transfer**: **`177.2 KiB`** (`181,442 B`) vs **`4.81 MiB`** (`5,041,586 B`).
+  - **27.8× smaller gzip (`-9`) transfer vs Go Wasm (`177.2 KiB` vs `4.81 MiB` under Python `zlib` / macOS `gzip -9`)**: **`181,442 B`** vs **`5,041,586 B`** (against `moon-cel` JS `234,015 B`, WasmGC is `4.76×` smaller uncompressed and `1.29×` smaller gzipped under macOS `zlib`, or `182,610 B` vs `234,415 B` = `1.284×` under GNU `gzip 1.13`).
   - **Zero host import surface**: **`0` WebAssembly imports** and **`0 B` required runtime glue** vs **`24` `gojs.*` imports** and **`16.6 KiB` required `wasm_exec.js`**.
   - **5.2× faster cold start in Node.js v26** (symmetric 1-env + 1-policy + 1-JSON-parse + 1-eval boot, median across 5 fresh subprocesses): **`35.5 ms`** (`min 34.1 ms`) vs **`184.1 ms`** (`min 149.2 ms`).
 - **WebAssembly Execution Latency in Node.js v26 (`moon-cel` WasmGC vs `cel-go` Go Wasm)**:
@@ -73,6 +73,8 @@ Both `moon-cel` Wasm binaries (`docs/moon_cel_arena_gc.wasm` / `npm/moon_cel_gc.
 | **`moon-cel` WasmGC** (`docs/moon_cel_arena_gc.wasm`) | **`484,793`** | **`473.4 KiB`** | **`181,442`** | **`177.2 KiB`** | **`0`** | **`0 B`** *(optional zero-dep SDK: `npm/index.mjs` `2.4 KiB` [`0.9 KiB` gz] + `npm/edge.mjs` `6.5 KiB` [`2.2 KiB` gz])* | **`35.5 ms`** / `34.1 ms` |
 | **`moon-cel` Wasm 1.0** (`docs/moon_cel_arena_wasm.wasm`) | `647,344` | `632.2 KiB` | `276,295` | `269.8 KiB` | **`0`** | **`0 B`** | `51.7 ms` / `46.6 ms` |
 | **`moon-cel` JS** (`docs/moon_cel_web.js`) | `2,308,244` | `2,254.1 KiB` *(2.20 MiB)* | `234,015` | `228.5 KiB` | — | Self-contained UMD | — |
+
+`v0.2.2` prebuilt artifact provenance (`moonc v0.10.22+124d61d05`, `core/NOTICE` SHA-256 `a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d`, macOS `zlib` `gzip -9`; GNU `gzip 1.13` differs by ~`1 KiB`): `docs/moon_cel_arena_gc.wasm` == `npm/moon_cel_gc.wasm` (`28b8b2651b598348bb16684a0ab379f7fa9cdd3b590d099251379eb60536b196`), `docs/moon_cel_arena_wasm.wasm` (`d5f22a804a58d3ea88cd5f39644fffc0006cf49dc1f314034220f27829256935`), `docs/moon_cel_web.js` (`488495b9ed15437bce45e294f100adcca3585c25f1d4059731bd7ea0c9dd6c7e`).
 | **Google `cel-go` Wasm** (`-ldflags="-s -w"`) | `26,491,094` | `25.26 MiB` | `5,041,586` | `4.81 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`, `4.25 KiB` gz) `wasm_exec.js` | `184.1 ms` / `149.2 ms` |
 | **Google `cel-go` Wasm** (default unstripped) | `27,504,220` | `26.23 MiB` | `5,192,506` | `4.95 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`) `wasm_exec.js` | — |
 
