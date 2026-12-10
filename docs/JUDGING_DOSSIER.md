@@ -50,9 +50,9 @@
 | 1 | 公开开源仓库、原创与协议 | [`XinOrigin/moon-cel`](https://github.com/XinOrigin/moon-cel) · [`LICENSE`](../LICENSE)（`Apache-2.0`）· [`NOTICE`](../NOTICE) · [`moon.mod`](../moon.mod) 零外部 `[deps]` |
 | 2 | `mooncakes.io` 包配置与归档洁净 | [`mooncakes.io/docs/XinOrigin/moon_cel`](https://mooncakes.io/docs/XinOrigin/moon_cel)；[`.moonignore`](../.moonignore) 排除 `scripts/`、`docs/`、`npm/` 等非包文件并通过 `moon package --list` 断言 |
 | 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.2` 完整变更及制品 SHA-256 |
-| 4 | 静态检查、格式与 `.mbti` 接口 | `moon check --warn-list '@a' --target all` 0 错误 0 告警（兼容 `--deny-warn` 回退）；`moon fmt --check` 与 `moon info` 校验全部 11 包 `pkg.generated.mbti` 零漂移 |
+| 4 | 静态检查、格式与 `.mbti` 接口 | `moon check --warn-list '@a' --target all` 0 错误 0 告警；`moon fmt --check` 与 `moon info` 校验全部 11 包 `pkg.generated.mbti` 零漂移 |
 | 5 | 全目标测试与可执行文档测试 | 153 项 MoonBit 单测（含 [`README.mbt.md`](../README.mbt.md) 4 项 `moonbit check` 文档测试），覆盖 `wasm`/`wasm-gc`/`js`/`native` 四端共 612 次运行 |
-| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（`v0.2.1` + §4(d) `main` 基线：[Run `#48346039209`](https://github.com/XinOrigin/moon-cel/actions/runs/48346039209)） |
+| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（`v0.2.2` 代码/制品 `main` 基线：[Run `#48495968537`](https://github.com/XinOrigin/moon-cel/actions/runs/48495968537)，全部门禁见 [Actions](https://github.com/XinOrigin/moon-cel/actions)；四端核验运行于三系统，CLI/Oracle/打包等脚本门禁运行于 `ubuntu-latest` 与本地环境） |
 | 7 | 示例、MCP 护栏与差分预言机 | [`cmd/main`](../cmd/main/main.mbt)、[`examples/agent_guardrail`](../examples/agent_guardrail/main.mbt)、[`npm/mcp_stdio_guardrail.mjs`](../npm/mcp_stdio_guardrail.mjs)（`npm/test_mcp_stdio.mjs` 通过）、[`scripts/verify_oracle.py`](../scripts/verify_oracle.py)（`native == js` + 80/80 向量 & 4/4 残差等价）、[`scripts/conformance/run_conformance.py`](../scripts/conformance/run_conformance.py)（1,771/1,775） |
 | 8 | 量化性能基准与在线演示 | [`moon_cel_bench_test.mbt`](../moon_cel_bench_test.mbt) + [`scripts/bench_external.py`](../scripts/bench_external.py) 同机对拍 `cel-go v0.33.4` 与 `cel-js v8.0.0`（数据见 [`docs/BENCHMARKS.md`](BENCHMARKS.md) 与 [`docs/assets/bench_external.svg`](assets/bench_external.svg)）；在线演示见文首链接 |
 | 9 | 工程文档与 AI 使用披露 | 齐备使用手册、架构、一致性、基准、`NOTICE`（入口见第五节）与详述 12 项黑盒规范缺陷及 16 项红队 P0 缺陷修复记录的 [`AI_USAGE.md`](../AI_USAGE.md) |
@@ -63,7 +63,7 @@
 
 | 评审维度 | 权重 | 工程实证与评委核验入口 |
 | --- | :-: | --- |
-| **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 零漂移、153 项四端单测与 `v0.2.1` 三平台 CI 通过。 |
+| **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 零漂移、153 项四端单测与 `v0.2.2` 三平台 CI（`Run #48495968537`）通过。 |
 | **2. 规范完整度与核心机制** | 25% | `cel-spec v0.26.0` 核心+标准扩展 1,771/1,775（99.8%，21/22 套件 100%）；具备局部作用域隔离的单遍 `O(N)` 记忆化部分求值（可重解析残差 AST）、零导入 WasmGC 句柄缓存及 MCP Stdio `-32002` 审批拦截流。 |
 | **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 同机对拍 `cel-go v0.33.4`（Wasm 473.4 KiB vs 25.26 MiB、冷启动 35.5 ms vs 184.1 ms、编译 53.5 µs vs 2.36 ms、FFI 部分求值 16.7 µs vs 368.2 µs；Native 预解析 Go map `cel-go` 2.29 µs 领先）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；Web 三端校验和 `BIT_EXACT`；`run_conformance.py` 可直接复现。 |
 | **4. 生态边界与工程披露** | 25% | 明确列出未实现项与语料分母：4 项有意精确比较 `big_lossy_double`、5 项 `list<*>`/`map<*>` 类型显示归一化、K8s `network_ext` `0/69`（Out of Scope）、8 个依赖未注册 `.proto` 描述符的 `.textproto` 文件（808 用例）、119 项跳过用例（106 项 proto2/proto3 + 13 项非 proto `container` 命名空间）及 `unknowns.textproto` 0 用例空桩；[`AI_USAGE.md`](../AI_USAGE.md) 公开 12 项规范缺陷与 16 项红队缺陷修复记录。 |

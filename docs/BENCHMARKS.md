@@ -73,10 +73,10 @@ Both `moon-cel` Wasm binaries (`docs/moon_cel_arena_gc.wasm` / `npm/moon_cel_gc.
 | **`moon-cel` WasmGC** (`docs/moon_cel_arena_gc.wasm`) | **`484,793`** | **`473.4 KiB`** | **`181,442`** | **`177.2 KiB`** | **`0`** | **`0 B`** *(optional zero-dep SDK: `npm/index.mjs` `2.4 KiB` [`0.9 KiB` gz] + `npm/edge.mjs` `6.5 KiB` [`2.2 KiB` gz])* | **`35.5 ms`** / `34.1 ms` |
 | **`moon-cel` Wasm 1.0** (`docs/moon_cel_arena_wasm.wasm`) | `647,344` | `632.2 KiB` | `276,295` | `269.8 KiB` | **`0`** | **`0 B`** | `51.7 ms` / `46.6 ms` |
 | **`moon-cel` JS** (`docs/moon_cel_web.js`) | `2,308,244` | `2,254.1 KiB` *(2.20 MiB)* | `234,015` | `228.5 KiB` | — | Self-contained UMD | — |
-
-`v0.2.2` prebuilt artifact provenance (`moonc v0.10.22+124d61d05`, `core/NOTICE` SHA-256 `a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d`, macOS `zlib` `gzip -9`; GNU `gzip 1.13` differs by ~`1 KiB`): `docs/moon_cel_arena_gc.wasm` == `npm/moon_cel_gc.wasm` (`28b8b2651b598348bb16684a0ab379f7fa9cdd3b590d099251379eb60536b196`), `docs/moon_cel_arena_wasm.wasm` (`d5f22a804a58d3ea88cd5f39644fffc0006cf49dc1f314034220f27829256935`), `docs/moon_cel_web.js` (`488495b9ed15437bce45e294f100adcca3585c25f1d4059731bd7ea0c9dd6c7e`).
 | **Google `cel-go` Wasm** (`-ldflags="-s -w"`) | `26,491,094` | `25.26 MiB` | `5,041,586` | `4.81 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`, `4.25 KiB` gz) `wasm_exec.js` | `184.1 ms` / `149.2 ms` |
 | **Google `cel-go` Wasm** (default unstripped) | `27,504,220` | `26.23 MiB` | `5,192,506` | `4.95 MiB` | `24` (`gojs.*`) | `16,992 B` (`16.6 KiB`) `wasm_exec.js` | — |
+
+> **`v0.2.2` Prebuilt Artifact Provenance** (`moonc v0.10.22+124d61d05`, `core/NOTICE` SHA-256 `a20a618afc132a32e340f567fc2fb4296cfbefda7284422b6085afcd394e478d`, macOS `zlib` `gzip -9`; GNU `gzip 1.13` differs by ~`1 KiB`): `docs/moon_cel_arena_gc.wasm` == `npm/moon_cel_gc.wasm` (`28b8b2651b598348bb16684a0ab379f7fa9cdd3b590d099251379eb60536b196`), `docs/moon_cel_arena_wasm.wasm` (`d5f22a804a58d3ea88cd5f39644fffc0006cf49dc1f314034220f27829256935`), `docs/moon_cel_web.js` (`488495b9ed15437bce45e294f100adcca3585c25f1d4059731bd7ea0c9dd6c7e`). Note: `177.2 KiB` (`484,793 B` raw) is the single-module WasmGC payload size; the live 3-Backend Arena page loads all 3 compiled backends (`WasmGC` + `Wasm 1.0` + `JS`) for side-by-side comparison.
 
 ### Why the 54.6× Raw / 27.8× Gzip Gap Exists
 
