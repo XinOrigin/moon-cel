@@ -6,9 +6,9 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Playground](https://img.shields.io/badge/playground-WasmGC%20demo-10b981.svg)](https://xinorigin.github.io/moon-cel/)
 
-A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0, `v0.2.1`) with zero external dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`. Built as a near-complete engine rather than a bounded v0.1 core subset (`aloyscc/moon_cel@0.1.0`) or Cedar engine (`jaredzhou/mooncedar@0.1.5`), it supports `cel.bind`, full `optionals`, `macros2`, all 6 standard extensions, modern IANA DST timestamps, and $O(N)$ partial evaluation with a standalone zero-import WasmGC SDK (full feature matrix in [§1 below](#1-cel-ecosystem-capability-matrix)).
+A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0, `v0.2.2`) with zero external dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`. Built as a near-complete engine rather than a bounded v0.1 core subset (`aloyscc/moon_cel@0.1.0`) or Cedar engine (`jaredzhou/mooncedar@0.1.5`), it supports `cel.bind`, full `optionals`, `macros2`, all 6 standard extensions, modern IANA DST timestamps, and $O(N)$ partial evaluation with a standalone zero-import WasmGC SDK (full feature matrix in [§1 below](#1-cel-ecosystem-capability-matrix)).
 
-It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests (21/22 suites at 100%; `.proto` descriptors and `network_ext` are out of scope below) and compiles to a 473.4 KiB `wasm-gc` module (177.2 KiB gzipped) with zero host imports. Built for embedded policy evaluation in AI agent MCP tool-call guardrails ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs), [examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), Kubernetes admission checks, feature flags, and edge workers.
+It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests exported from `google/cel-spec` (`21ec6f4e52e8`; 21/22 suites at 100%, with expected-error cases verified by stage without error-code identity matching; `.proto` descriptors and `network_ext` are out of scope below) and compiles to a 473.4 KiB `wasm-gc` module (`177.2 KiB` macOS `zlib` gz9 vs. `228.5 KiB` gz9 for MoonBit JS) with zero host imports. Built for embedded policy evaluation in offline AI agent MCP tool-call policy harnesses ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs)), deploy-time `CompiledWasm` edge workers ([examples/cf_worker_guardrail/](examples/cf_worker_guardrail/README.md)), Kubernetes admission checks, and feature flags.
 
 [Live WasmGC Playground](https://xinorigin.github.io/moon-cel/) · [Project Proposal](PROJECT_PROPOSAL.md) · [Benchmarks](docs/BENCHMARKS.md) · [Conformance Report](docs/CONFORMANCE_REPORT.md) · [Judging Dossier (中文)](docs/JUDGING_DOSSIER.md)
 
@@ -81,7 +81,7 @@ Measurements below were captured in a single run (`scripts/bench_external.py --w
 
 *Related MoonBit policy engines*: `aloyscc/moon_cel` (`0.1.0`) targets a bounded v0.1 CEL subset; `jaredzhou/mooncedar` (`0.1.5`) implements AWS Cedar (`permit`/`forbid`) rather than Google CEL and is omitted from the CEL matrix below.
 
-| Capability | `XinOrigin/moon_cel` (`v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Capability | `XinOrigin/moon_cel` (`v0.2.2`, M4 bench at `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- |
 | Language / Model | Google CEL (`cel-spec v0.26.0`) | Google CEL (`v0.25.3`, bounded v0.1 subset) | Google CEL (official reference) | Google CEL (pure JS) |
 | Deps & Targets | 0 deps; `wasm-gc`, `wasm`, `js`, `native` | 0 deps; core all, CLI `native`-only | Go + Protobuf + ANTLR4; Native & Go Wasm | 0 npm deps; JS / Edge |
@@ -113,7 +113,7 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 - **Official `google/cel-spec` v0.26.0 Conformance**: 1,771 / 1,775 (99.8%) across 22 core and standard-extension suites (21/22 at 100%); reproduce with `python3 scripts/conformance/run_conformance.py`.
   - **Known divergences & normalizations**: 4 intentional exact-arithmetic comparisons against legacy `comparisons` `big_lossy_double` expectations, and 5 `list<*>`/`map<*>` type-display normalizations.
   - **Out of scope / excluded**: Optional K8s `network_ext` (0 / 69, not implemented); 8 `.textproto` files (808 cases) requiring unregistered `.proto` `TestAllTypes` descriptors; 119 skipped cases inside parsed suites (106 `TestAllTypes` container cases + 13 non-proto CEL `container` namespace cases); and the empty upstream `unknowns.textproto` stub (0 cases). Details in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
-- **Test Suites & CI**: 153 MoonBit tests (including 4 `README.mbt.md` doc-tests under `--warn-list '@a'`), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), `node npm/test.mjs`, and `node npm/test_mcp_stdio.mjs`, verified across `ubuntu-latest`, `macos-latest`, and `windows-latest` (`v0.2.1` `main` baseline: [PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)).
+- **Test Suites & CI**: 153 MoonBit tests (including 4 `README.mbt.md` doc-tests under `--warn-list '@a'`), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), `node npm/test.mjs`, and `node npm/test_mcp_stdio.mjs` (offline mock tool-call policy harness), verified across `ubuntu-latest`, `macos-latest`, and `windows-latest` (`v0.2.1` + §4(d) `main` baseline: [Run `#48346039209`](https://github.com/XinOrigin/moon-cel/actions/runs/48346039209)).
 
 ## Documentation
 

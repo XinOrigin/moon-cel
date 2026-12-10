@@ -49,6 +49,7 @@ jobs:
           moon fmt --check
           moon info
           git diff --exit-code -- '*.mbti'
+          test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
 
       - name: Check & test all 4 targets (--warn-list '@a')
         shell: bash
@@ -83,19 +84,46 @@ jobs:
 
       - name: Apache-2.0 4(d) & Package hygiene check
         shell: bash
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
         run: |
-          for nf in NOTICE docs/NOTICE npm/NOTICE docs/moon_cel_web.js; do
-            for needle in \
-              "International Digital Economy Academy" \
-              "The Go Authors" \
-              "Redistribution and use in source and binary forms" \
-              "THIS SOFTWARE IS PROVIDED"; do
-              grep -q "$needle" "$nf"
-            done
-          done
-          test -f docs/LICENSE
-          test -f npm/LICENSE
-          trap 'rm -f pkg-list.txt' EXIT
-          moon package --list | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' > pkg-list.txt
-          cat pkg-list.txt
-          ! grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_guardrail/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|README\.md$|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' pkg-list.txt
+          if command -v python >/dev/null 2>&1 && python -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+            PY=python
+          elif command -v python3 >/dev/null 2>&1 && python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+            PY=python3
+          else
+            echo 'ERROR: Python >= 3.9 not found' >&2
+            exit 1
+          fi
+          "$PY" -c '
+          import pathlib, re
+          root_notice = pathlib.Path("NOTICE").read_text(encoding="utf-8")
+          m = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE.*?={10,}\n(.*?)\n={10,}\nEND UPSTREAM", root_notice, re.S)
+          assert m, "Missing upstream core NOTICE block in NOTICE"
+          core_block = m.group(1).strip()
+          for req in ("International Digital Economy Academy", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
+              assert req in core_block, f"Missing {req}"
+          for copy_path in ("docs/NOTICE", "npm/NOTICE"):
+              assert pathlib.Path(copy_path).read_text(encoding="utf-8") == root_notice, f"{copy_path} differs from root NOTICE"
+          root_lic = pathlib.Path("LICENSE").read_bytes()
+          for lic_path in ("docs/LICENSE", "npm/LICENSE"):
+              assert pathlib.Path(lic_path).read_bytes() == root_lic, f"{lic_path} differs from root LICENSE"
+          js_head = "\n".join(pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").splitlines()[:220])
+          for line in core_block.splitlines():
+              expected = (" * " + line.replace("*/", "* /")) if line else " *"
+              assert expected in js_head, f"JS bundle header missing verbatim notice line: {expected!r}"
+          '
+          node -e '
+          const fs = require("fs");
+          for (const p of ["docs/moon_cel_arena_gc.wasm", "docs/moon_cel_arena_wasm.wasm", "npm/moon_cel_gc.wasm"]) {
+            const m = new WebAssembly.Module(fs.readFileSync(p));
+            const imps = WebAssembly.Module.imports(m);
+            if (imps.length !== 0) { throw new Error(p + " has non-zero imports: " + JSON.stringify(imps)); }
+          }
+          '
+          PKG_LIST="$(mktemp)"
+          trap 'rm -f "$PKG_LIST"' EXIT
+          moon package --list | tr '\\' '/' | tr -d '\r' | sed 's|^\./||' > "$PKG_LIST"
+          cat "$PKG_LIST"
+          ! grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_guardrail/|PROJECT_PROPOSAL\.md|AI_USAGE\.md|README\.md$|pkg-list\.txt$)|(\.DS_Store|\.tmp)$' "$PKG_LIST"

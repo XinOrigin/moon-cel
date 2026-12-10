@@ -1,6 +1,6 @@
 name = "XinOrigin/moon_cel"
 
-version = "0.2.1"
+version = "0.2.2"
 
 supported_targets = [ "wasm", "wasm-gc", "js", "native" ]
 

@@ -1,6 +1,6 @@
-# Official `google/cel-spec` v0.26.0 Conformance & Reliability Report (`moon-cel v0.2.1`)
+# Official `google/cel-spec` v0.26.0 Conformance & Reliability Report (`moon-cel v0.2.2`)
 
-This report documents the black-box conformance evaluation of **`XinOrigin/moon_cel` (`v0.2.1`)** against the official **`google/cel-spec` (`v0.26.0` / `cel.dev/expr v0.25.1`)** simple conformance test corpus (`tests/simple/testdata/*.textproto`), exported via [scripts/conformance/export_cases.go](../scripts/conformance/export_cases.go) using Google's official Go `prototext` parser into [scripts/conformance/cases.json.gz](../scripts/conformance/cases.json.gz).
+This report documents the black-box conformance evaluation of **`XinOrigin/moon_cel` (`v0.2.2`)** against the official **`google/cel-spec` (`v0.26.0` / `cel.dev/expr v0.25.1`)** simple conformance test corpus (`tests/simple/testdata/*.textproto`), exported via [scripts/conformance/export_cases.go](../scripts/conformance/export_cases.go) using Google's official Go `prototext` parser into [scripts/conformance/cases.json.gz](../scripts/conformance/cases.json.gz).
 
 ## 1. One-Command Reproduction
 
@@ -24,7 +24,7 @@ Optional flags:
     - **1,844 runnable cases** = **1,775** Core + Standard Extension (22 suites) + **69** Optional K8s `network_ext` (1 suite).
     - **119 skipped cases** inside parsed files = **`106` protobuf `cel.expr.conformance.proto2/proto3` `TestAllTypes` container cases** (`comparisons`: 44, `wrappers`: 36, `sets_ext`: 15, `optionals`: 11) + **`13` non-proto CEL `container` namespace-resolution cases** (`namespace`: 11/14 [9 `com.example`, 2 `x`]; `bindings_ext`: 2/8 [2 `com.example`]).
   - **8 excluded proto-descriptor files → 808 cases excluded by `export_cases.go`**: `block_ext`, `dynamic`, `enums`, `parse`, `proto2`, `proto2_ext`, `proto3`, and `type_deduction` require unregistered `cel.expr.conformance.proto2/proto3.TestAllTypes` `google.protobuf.Any` descriptors in `prototext.Unmarshal`.
-- **Cross-Target Engine Verification (`v0.2.1`)**: **153 MoonBit tests** (incl. 4 `README.mbt.md` doc-tests) checked with `--warn-list '@a'`, **80 / 80 Python differential oracle vectors** (4/4 residual re-evaluation equivalences), standalone `npm/test.mjs` + `npm/test_mcp_stdio.mjs` (`MCP_STDIO_GUARDRAIL_E2E_OK`), and **0-import WasmGC (`473.4 KiB`)** with `BIT_EXACT` 3-backend parity (`v0.2.1` `main` baseline 3-OS CI green across `ubuntu-latest` / `macos-latest` / `windows-latest`, [PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)).
+- **Cross-Target Engine Verification (`v0.2.2`)**: **153 MoonBit tests** (incl. 4 `README.mbt.md` doc-tests) checked with `--warn-list '@a'`, **80 / 80 Python differential oracle vectors** (4/4 residual re-evaluation equivalences), standalone `npm/test.mjs` + `npm/test_mcp_stdio.mjs` (`MCP_STDIO_GUARDRAIL_E2E_OK`, offline mock policy evaluation), and **0-import WasmGC (`473.4 KiB`)** with `BIT_EXACT` 3-backend parity (`v0.2.1` + §4(d) `main` baseline 3-OS CI green across `ubuntu-latest` / `macos-latest` / `windows-latest`, [Run `#48346039209`](https://github.com/XinOrigin/moon-cel/actions/runs/48346039209)).
 
 ## 3. Per-Suite Official `google/cel-spec v0.26.0` Breakdown
 
@@ -80,7 +80,7 @@ The only 4 non-passing tests across all 1,775 Core + Standard Extension cases ar
 
 ### 4.5 Runtime Type Display-String Normalization & Strict Error Stage Gating (`5` `conversions` cases)
 - **Parameterized `list`/`map` type-display normalization (`5` cases)**: `CelType::display()` preserves parameterized type names (`list<dyn>`, `map<dyn, dyn>`), whereas `cel-spec` expects erased runtime type strings `"list"` and `"map"` for `type(...)`. In `scripts/conformance/run_conformance.py:values_equal()`, `list<*>` and `map<*>` match `"list"` and `"map"` and are counted explicitly on every run (**5 passing cases**: `conversions/dyn/dyn_heterogeneous_list`, `conversions/type/list`, `conversions/type/list_denotation`, `conversions/type/map`, and `conversions/type/map_denotation`). No other value or type normalization is performed.
-- **Strict error-stage verification**: `run_conformance.py:evaluate_case()` restricts `expect_kind == "error"` passes strictly to `stage in {"parse", "check", "eval"}`, explicitly rejecting `"panic"`, `"binding"`, or `"req"` harness failures so crashes can never false-pass an error vector.
+- **Strict error-stage verification (`213` expected-error cases)**: `run_conformance.py:evaluate_case()` restricts `expect_kind == "error"` passes strictly to `stage in {"parse", "check", "eval"}` (and verifies matching case-ID sequences and exact divergence-ID sets before scoring), explicitly rejecting `"panic"`, `"binding"`, or `"req"` harness failures so crashes can never false-pass an error vector; exact runtime error-message strings are not compared.
 
 ## 5. `v0.1.0 -> v0.2.0` Defects Found & Remediated via Black-Box Conformance (12 Bugs)
 

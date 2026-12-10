@@ -1,8 +1,8 @@
-# `moon-cel` (`XinOrigin/moon_cel` `v0.2.1`) — MoonBit 2026 开源大赛申报与评审导览
+# `moon-cel` (`XinOrigin/moon_cel` `v0.2.2`) — MoonBit 2026 开源大赛申报与评审导览
 
 > **仓库地址**：[`https://github.com/XinOrigin/moon-cel`](https://github.com/XinOrigin/moon-cel)（`Apache-2.0` · 纯 MoonBit 实现 · 零外部 `[deps]`）  
 > **包注册中心**：[`XinOrigin/moon_cel`（mooncakes.io）](https://mooncakes.io/docs/XinOrigin/moon_cel)  
-> **版本演进**：`v0.1.0` 核心引擎 → `v0.2.0` 官方 `google/cel-spec` v0.26.0 99.8% 一致性与外部基准 → `v0.2.1` 16 项红队边界缺陷修复、MCP Stdio 护栏网关与 Cloudflare Worker 示例  
+> **版本演进**：`v0.1.0` 核心引擎 → `v0.2.0` `cel-spec` 一致性与外部基准 → `v0.2.1` 16 项红队缺陷修复与 MCP/Edge 示例 → `v0.2.2` Apache-2.0 §4(d) 全渠道同步、`mooncakes.io` 链接与构建/基准门禁加固  
 > **在线零安装演示与三后端对比**：[`https://xinorigin.github.io/moon-cel/`](https://xinorigin.github.io/moon-cel/)
 
 ---
@@ -18,7 +18,7 @@
 
 下表对比了同赛道 Google CEL 实现在规范覆盖、Wasm 体积、延迟与能力边界上的实测表现（全部数据源自 [`docs/BENCHMARKS.md`](BENCHMARKS.md)；同生态的 `jaredzhou/mooncedar@0.1.5` 实现的是 AWS Cedar `permit`/`forbid` 策略模型而非 Google CEL，故不列入下表）：
 
-| 对比维度 | `XinOrigin/moon_cel` (`v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| 对比维度 | `XinOrigin/moon_cel` (`v0.2.2`, M4 基准测于 `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | --- | --- | --- | --- | --- |
 | 语言 / 模型与依赖 | Google CEL (`cel-spec v0.26.0`)，纯 MoonBit 0 外部依赖 | Google CEL (`v0.25.3` 有界 v0.1 子集)，纯 MoonBit | 官方 Go 参考实现 (+ Protobuf + ANTLR4) | 纯 JS CEL (0 npm 依赖) |
 | 官方 `cel-spec` 一致性 | 1,771 / 1,775 (99.8%，22 核心+扩展套件，21/22 达 100%) | 未宣称（有界 v0.1 子集） | 参考基准 ~100%（含 `.proto` 与 `network_ext`） | 部分支持（不支持 RE2 `(?i)`） |
@@ -49,10 +49,10 @@
 | :-: | --- | --- |
 | 1 | 公开开源仓库、原创与协议 | [`XinOrigin/moon-cel`](https://github.com/XinOrigin/moon-cel) · [`LICENSE`](../LICENSE)（`Apache-2.0`）· [`NOTICE`](../NOTICE) · [`moon.mod`](../moon.mod) 零外部 `[deps]` |
 | 2 | `mooncakes.io` 包配置与归档洁净 | [`mooncakes.io/docs/XinOrigin/moon_cel`](https://mooncakes.io/docs/XinOrigin/moon_cel)；[`.moonignore`](../.moonignore) 排除 `scripts/`、`docs/`、`npm/` 等非包文件并通过 `moon package --list` 断言 |
-| 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.0` → `v0.2.1` 完整变更 |
+| 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.2` 完整变更及制品 SHA-256 |
 | 4 | 静态检查、格式与 `.mbti` 接口 | `moon check --warn-list '@a' --target all` 0 错误 0 告警（兼容 `--deny-warn` 回退）；`moon fmt --check` 与 `moon info` 校验全部 11 包 `pkg.generated.mbti` 零漂移 |
 | 5 | 全目标测试与可执行文档测试 | 153 项 MoonBit 单测（含 [`README.mbt.md`](../README.mbt.md) 4 项 `moonbit check` 文档测试），覆盖 `wasm`/`wasm-gc`/`js`/`native` 四端共 612 次运行 |
-| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（`v0.2.1` `main` 基线：[PR #2 Run `#47992955558`](https://github.com/XinOrigin/moon-cel/actions/runs/47992955558)） |
+| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（`v0.2.1` + §4(d) `main` 基线：[Run `#48346039209`](https://github.com/XinOrigin/moon-cel/actions/runs/48346039209)） |
 | 7 | 示例、MCP 护栏与差分预言机 | [`cmd/main`](../cmd/main/main.mbt)、[`examples/agent_guardrail`](../examples/agent_guardrail/main.mbt)、[`npm/mcp_stdio_guardrail.mjs`](../npm/mcp_stdio_guardrail.mjs)（`npm/test_mcp_stdio.mjs` 通过）、[`scripts/verify_oracle.py`](../scripts/verify_oracle.py)（`native == js` + 80/80 向量 & 4/4 残差等价）、[`scripts/conformance/run_conformance.py`](../scripts/conformance/run_conformance.py)（1,771/1,775） |
 | 8 | 量化性能基准与在线演示 | [`moon_cel_bench_test.mbt`](../moon_cel_bench_test.mbt) + [`scripts/bench_external.py`](../scripts/bench_external.py) 同机对拍 `cel-go v0.33.4` 与 `cel-js v8.0.0`（数据见 [`docs/BENCHMARKS.md`](BENCHMARKS.md) 与 [`docs/assets/bench_external.svg`](assets/bench_external.svg)）；在线演示见文首链接 |
 | 9 | 工程文档与 AI 使用披露 | 齐备使用手册、架构、一致性、基准、`NOTICE`（入口见第五节）与详述 12 项黑盒规范缺陷及 16 项红队 P0 缺陷修复记录的 [`AI_USAGE.md`](../AI_USAGE.md) |
@@ -113,15 +113,15 @@ node npm/test_mcp_stdio.mjs                      # MCP JSON-RPC 2.0 Stdio 护栏
 ### 6.1 飞书项目精简简介（严格 ≤ 200 字，当前 191 字）
 
 ```text
-moon-cel(v0.2.1)是纯MoonBit零依赖CEL引擎，覆盖v1/v2宏、cel.bind、optionals与O(N)部分求值，cel-spec核心+扩展1771/1775(99.8%)；WasmGC 473.4KiB零导入(cel-go 25.26MiB)，冷启动35.5ms，NFA防ReDoS 7.99µs(cel-js 136.1ms)，153项单测覆盖四端。
+moon-cel(v0.2.2)是纯MoonBit零依赖CEL引擎，覆盖v1/v2宏、cel.bind、optionals与O(N)部分求值，cel-spec核心+扩展1771/1775(99.8%)；WasmGC 473.4KiB零导入(cel-go 25.26MiB)，冷启动35.5ms，NFA防ReDoS 7.99µs(cel-js 136.1ms)，153项单测覆盖四端。
 ```
 
-### 6.2 飞书技术亮点与创新说明（严格 ≤ 500 字，当前 482 字）
+### 6.2 飞书技术亮点与创新说明（严格 ≤ 500 字，当前 473 字）
 
 ```text
-moon-cel(v0.2.1)为纯MoonBit零依赖Google CEL引擎：
-1）规范覆盖：cel-spec v0.26.0核心+扩展通过1771/1775(99.8%，21/22套件100%)，支持v1/v2宏、cel.bind、optionals、string.format、sets/lists/math/base64与现代IANA DST。
-2）WasmGC：473.4KiB(gz 177.2KiB)零导入；冷启动35.5ms、编译53.5µs、FFI部分求值16.7µs(cel-go Wasm为25.26MiB/184.1ms/2.36ms/368.2µs)，Web三端校验一致。
-3）部分求值与护栏：O(N)残差剪枝，支持元素级Unknown、局部作用域隔离与可重解析AST；附MCP Stdio网关与CF Worker示例。
-4）抗DoS与验证：Thompson NFA避免正则回溯(24个'a'+'!' 7.99µs，cel-js 136.1ms)；修复12项规范+16项红队缺陷，153项单测+80向量差分，v0.2.1三系统CI通过。
+moon-cel(v0.2.2)为纯MoonBit零依赖Google CEL引擎：
+1）规范覆盖：cel-spec核心+扩展通过1771/1775(99.8%，21/22套件100%，未含.proto与network_ext)，支持v1/v2宏、cel.bind、optionals、string.format、sets/lists/math/base64与现代IANA DST。
+2）WasmGC：473.4KiB(zlib gz 177.2KiB)零导入；冷启动35.5ms、编译53.5µs、FFI部分求值16.7µs(cel-go Wasm为25.26MiB/184.1ms/2.36ms/368.2µs)，Web三端校验一致。
+3）部分求值与护栏：O(N)残差剪枝，支持元素级Unknown、局部作用域隔离与可重解析AST；附离线MCP策略网关与CF Worker示例。
+4）抗DoS与验证：Thompson NFA防回溯(24个'a'+'!' 7.99µs，cel-js 136.1ms)；153项单测+80向量差分，三系统CI通过。
 ```

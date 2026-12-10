@@ -50,11 +50,20 @@ def resolve_moon_env() -> tuple[str, dict[str, str]]:
             pass
     for home in candidates:
         cand = home / "bin" / exe_name
-        if cand.is_file() and os.access(cand, os.X_OK):
+        if cand.is_file() and (os.name == "nt" or os.access(cand, os.X_OK)):
             env["PATH"] = str(cand.parent) + os.pathsep + env.get("PATH", "")
-            env.setdefault("MOON_HOME", str(home))
+            if not env.get("MOON_HOME"):
+                env["MOON_HOME"] = str(home)
             return str(cand), env
     raise FileNotFoundError("Could not locate 'moon' executable.")
+
+
+def resolve_node_bin() -> str:
+    exe_name = "node.exe" if os.name == "nt" else "node"
+    node_bin = shutil.which(exe_name) or shutil.which("node")
+    if not node_bin:
+        raise FileNotFoundError("Could not locate 'node' executable on PATH.")
+    return node_bin
 
 
 def run_cmd(cmd: list[str], env: dict[str, str]) -> str:
@@ -987,10 +996,19 @@ def read_upstream_core_notice_comment() -> str:
         notice_text,
         re.S,
     )
-    core_notice = m.group(1).strip() if m else (
-        "This product includes software developed at\n"
-        "International Digital Economy Academy (https://www.idea.edu.cn/)."
-    )
+    if not m:
+        raise ValueError(
+            f"Missing verbatim upstream moonbitlang/core NOTICE block in {REPO_ROOT / 'NOTICE'}"
+        )
+    core_notice = m.group(1).strip()
+    for required in (
+        "International Digital Economy Academy",
+        "The Go Authors",
+        "Redistribution and use in source and binary forms",
+        "THIS SOFTWARE IS PROVIDED",
+    ):
+        if required not in core_notice:
+            raise ValueError(f"Upstream NOTICE block missing required clause: {required!r}")
     safe_lines = [line.replace("*/", "* /") for line in core_notice.splitlines()]
     comment_body = "\n".join(f" * {line}" if line else " *" for line in safe_lines)
     return (
@@ -1039,43 +1057,44 @@ def wrap_umd(raw_js: str) -> str:
 
 def main() -> int:
     moon_cmd, env = resolve_moon_env()
+    node_cmd = resolve_node_bin()
     web_dir = REPO_ROOT / TMP_WEB_PKG
     wasm_dir = REPO_ROOT / TMP_ARENA_PKG
     docs_dir = REPO_ROOT / "docs"
     npm_dir = REPO_ROOT / "npm"
     docs_dir.mkdir(parents=True, exist_ok=True)
     npm_dir.mkdir(parents=True, exist_ok=True)
+    stage_dir = REPO_ROOT / "_build" / "_web_demo_stage"
 
     def cleanup() -> None:
         shutil.rmtree(web_dir, ignore_errors=True)
         shutil.rmtree(wasm_dir, ignore_errors=True)
+        shutil.rmtree(stage_dir, ignore_errors=True)
 
     atexit.register(cleanup)
     cleanup()
+    stage_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Build JS release bundle (for 3-backend Arena comparison)
+    # 1. Build JS release bundle into staging first
     web_dir.mkdir(parents=True, exist_ok=True)
     (web_dir / "moon.pkg").write_text(WEB_MOON_PKG, encoding="utf-8")
     (web_dir / "web.mbt").write_text(WEB_MBT, encoding="utf-8")
     run_cmd([moon_cmd, "build", TMP_WEB_PKG, "--target", "js", "--release"], env)
     js_src = REPO_ROOT / "_build" / "js" / "release" / "build" / TMP_WEB_PKG / f"{TMP_WEB_PKG}.js"
-    js_dest = docs_dir / "moon_cel_web.js"
-    js_dest.write_text(wrap_umd(js_src.read_text(encoding="utf-8")), encoding="utf-8")
+    js_stage = stage_dir / "moon_cel_web.js"
+    js_stage.write_text(wrap_umd(js_src.read_text(encoding="utf-8")), encoding="utf-8")
 
-    # 2. Build zero-import WasmGC and Wasm 1.0 release binaries with full String + Handle FFI
+    # 2. Build zero-import WasmGC and Wasm 1.0 release binaries into staging first
     wasm_dir.mkdir(parents=True, exist_ok=True)
     (wasm_dir / "moon.pkg").write_text(WASM_MOON_PKG, encoding="utf-8")
     (wasm_dir / "wasm_ffi.mbt").write_text(WASM_MBT, encoding="utf-8")
 
-    gc_dest = docs_dir / "moon_cel_arena_gc.wasm"
-    w1_dest = docs_dir / "moon_cel_arena_wasm.wasm"
-    for target, dest in [("wasm-gc", gc_dest), ("wasm", w1_dest)]:
+    gc_stage = stage_dir / "moon_cel_arena_gc.wasm"
+    w1_stage = stage_dir / "moon_cel_arena_wasm.wasm"
+    for target, dest in [("wasm-gc", gc_stage), ("wasm", w1_stage)]:
         run_cmd([moon_cmd, "build", TMP_ARENA_PKG, "--target", target, "--release"], env)
         built = REPO_ROOT / "_build" / target / "release" / "build" / TMP_ARENA_PKG / f"{TMP_ARENA_PKG}.wasm"
         shutil.copyfile(built, dest)
-
-    # Copy zero-import WasmGC binary into npm/ for the standalone zero-dep SDK
-    shutil.copyfile(gc_dest, npm_dir / "moon_cel_gc.wasm")
 
     # 3. Verify all 3 artifacts + live WasmGC/Wasm String & Handle FFI + BIT_EXACT parity in Node.js
     verify_js = r"""
@@ -1292,7 +1311,14 @@ function readOutStr(exp) {
   process.exit(1);
 });
 """
-    out = run_cmd(["node", "-e", verify_js, str(js_dest), str(gc_dest), str(w1_dest)], env)
+    out = run_cmd([node_cmd, "-e", verify_js, str(js_stage), str(gc_stage), str(w1_stage)], env)
+    js_dest = docs_dir / "moon_cel_web.js"
+    gc_dest = docs_dir / "moon_cel_arena_gc.wasm"
+    w1_dest = docs_dir / "moon_cel_arena_wasm.wasm"
+    os.replace(js_stage, js_dest)
+    os.replace(gc_stage, gc_dest)
+    os.replace(w1_stage, w1_dest)
+    shutil.copyfile(gc_dest, npm_dir / "moon_cel_gc.wasm")
     print(out.strip())
     return 0
 

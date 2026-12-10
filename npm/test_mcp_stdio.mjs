@@ -100,8 +100,8 @@ const initRes = await client.request(1, 'initialize', {
 assert.equal(initRes.jsonrpc, '2.0');
 assert.equal(initRes.id, 1);
 assert.equal(initRes.result.serverInfo.name, 'moon-cel-mcp-guardrail');
-assert.equal(initRes.result.serverInfo.version, '0.2.1');
-assert.equal(SERVER_VERSION, '0.2.1');
+assert.equal(initRes.result.serverInfo.version, '0.2.2');
+assert.equal(SERVER_VERSION, '0.2.2');
 assert.equal(initRes.result._meta.imports_count, 0);
 assert.ok(initRes.result._meta.policy_count >= 4);
 

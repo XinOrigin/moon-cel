@@ -1,17 +1,17 @@
 # Cloudflare Worker Edge AI Agent & MCP Guardrail Gateway
 
-Zero-cold-start Google CEL policy enforcement at the edge using `@xinorigin/moon-cel` (`0`-import MoonBit WasmGC).
+Pre-compiled deployment-stage Google CEL policy enforcement at the edge using the in-repo `@xinorigin/moon-cel` SDK (`0`-import MoonBit WasmGC, packed via `./npm` rather than `npmjs.org`).
 
-## How Zero-Cold-Start Works
+## How Pre-Compiled Edge Loading Works
 
 1. `worker.mjs` uses a static ES module `.wasm` import alongside the pure-Web edge entrypoint (zero `node:*` imports, no `nodejs_compat` flag required):
    ```js
    import wasmMod from './moon_cel_gc.wasm';
    import { createCelEngine } from '../../npm/edge.mjs';
    ```
-   (In standalone npm projects, import `@xinorigin/moon-cel/edge` and `@xinorigin/moon-cel/moon_cel_gc.wasm`.)
+   (When using a local `npm pack` tarball of `npm/`, import `@xinorigin/moon-cel/edge` and `@xinorigin/moon-cel/moon_cel_gc.wasm`.)
 2. `wrangler.toml` runs a cross-platform `[build]` hook to stage `./moon_cel_gc.wasm` inside the Worker root and compiles it into a `WebAssembly.Module` at deploy time (`type = "CompiledWasm"`).
-3. Inside the isolate, `createCelEngine(wasmMod)` instantiates the pre-compiled `WebAssembly.Module` directly (`0` host imports, no `fetch()`, no runtime `WebAssembly.compile()`), and compiles the CEL guardrail policies once into cached handles.
+3. Inside the isolate, `createCelEngine(wasmMod)` instantiates the pre-compiled `WebAssembly.Module` (skipping fetch and runtime `WebAssembly.compile()`, while module instantiation and CEL policy handle compilation still execute once on isolate cold start).
 
 ## Local Development & Deployment
 
@@ -25,7 +25,7 @@ npx wrangler deploy
 
 ## Endpoints
 
-- `GET /health`: returns WasmGC engine metadata (`version: "0.2.1"`, `imports_count: 0`, `policies_loaded`).
+- `GET /health`: returns WasmGC engine metadata (`version: "0.2.2"`, `imports_count: 0`, `policies_loaded`).
 - `POST /guardrail` (or `POST /`): evaluates `{ tool, agent, unknowns? }` against cached CEL guardrail policies, or `{ expr, ctx?, unknowns?, max_cost? }` for ad-hoc CEL evaluation (`max_cost` is server-capped to `[1, 1_000_000]` and payloads over `2 MiB` return HTTP `413`).
 - `POST /mcp`: HTTP JSON-RPC 2.0 MCP endpoint (`initialize`, `ping`, `tools/list`, `tools/call`, and notifications returning HTTP `202`), returning JSON-RPC `-32700` on malformed JSON (`400`), `-32000` on payloads exceeding `2 MiB` (`413`), `-32001 POLICY_BLOCKED` (`403`), `-32002 REQUIRE_HUMAN_APPROVAL` (`428`) with simplified `residual`, or `200` with `cost_used` audit metadata.
 

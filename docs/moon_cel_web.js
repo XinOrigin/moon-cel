@@ -50241,7 +50241,7 @@ function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16arena__run__impl(workload_
   return _M0FP39XinOrigin9moon__cel15__web__cel__tmp18fold__i64__to__i32(acc);
 }
 function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16library__version() {
-  return "0.2.1";
+  return "0.2.2";
 }
 function _M0FP39XinOrigin9moon__cel15__web__cel__tmp16eval__playground(expr_src, context_json, unknowns_csv, max_cost) {
   return _M0FP39XinOrigin9moon__cel15__web__cel__tmp22eval__playground__impl(expr_src, context_json, unknowns_csv, BigInt.asUintN(64, BigInt(max_cost)));
