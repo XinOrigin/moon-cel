@@ -54,12 +54,8 @@ jobs:
       - name: Check & test all 4 targets (--warn-list '@a')
         shell: bash
         run: |
-          STRICT_WARN_FLAG=(--warn-list '@a')
-          if ! moon check --help 2>&1 | grep -q -- '--warn-list'; then
-            STRICT_WARN_FLAG=(--deny-warn)
-          fi
-          moon check "${STRICT_WARN_FLAG[@]}" --target all
-          moon test "${STRICT_WARN_FLAG[@]}" --target all
+          moon check --warn-list '@a' --target all
+          moon test --warn-list '@a' --target all
 
       - name: Run CLI, guardrail example, npm WasmGC SDK, MCP E2E, conformance gate, and differential oracle
         shell: bash
