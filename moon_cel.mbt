@@ -190,8 +190,18 @@ pub fn Program::eval_json_partial(
 
 ///|
 /// Creates a strict `TypeEnv` (pass `allow_undeclared_vars=true` for dynamic JSON contexts).
-pub fn type_env(allow_undeclared_vars~ : Bool = false) -> @checker.TypeEnv {
-  @checker.TypeEnv::new(allow_undeclared_vars~)
+/// `strict_numeric_equality=true` additionally reports static `==`/`!=` between different
+/// numeric types instead of accepting them for production compatibility.
+pub fn type_env(
+  allow_undeclared_vars~ : Bool = false,
+  strict_numeric_equality~ : Bool = false,
+) -> @checker.TypeEnv {
+  let env = @checker.TypeEnv::new(allow_undeclared_vars~)
+  if strict_numeric_equality {
+    env.with_strict_numeric_equality()
+  } else {
+    env
+  }
 }
 
 ///|

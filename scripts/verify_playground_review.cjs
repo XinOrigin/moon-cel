@@ -11,17 +11,22 @@ const docs = resolve(process.argv[2] || './docs');
 const version = 'v0.2.3 · TZDB 2026f';
 const expected = [7, 8, 21, 7, 30];
 const preset = '#pgPresets button[data-preset="historical-tz"]';
-const publishedFiles = {
-  'moon_cel_arena_gc.wasm': ['application/wasm', 'f72154ed2bab51ce4f6d1de8be8894ca939b8fc3ad6c694825d8e78b945ec9f0'],
-  'moon_cel_arena_wasm.wasm': ['application/wasm', 'cece26253511169ebc1a5fb31e8e0861615fc5b5303f4cde015caca4ac54607c'],
-  'moon_cel_web.js': ['text/javascript', '0a8363dcb0ce5f545a4eb637dfb6a4b7b7e28edabe96f2bff8c6f6f6f5102248'],
-};
+const sha256 = data => createHash('sha256').update(data).digest('hex');
+const { readFileSync: readFileSyncCjs } = require('node:fs');
+// Digests come from the files themselves so a rebuilt artifact cannot hide behind a
+// stale constant; the SRI cross-check lives in scripts/verify_pages_assets.py.
+const publishedFiles = Object.fromEntries(
+  [
+    ['moon_cel_arena_gc.wasm', 'application/wasm'],
+    ['moon_cel_arena_wasm.wasm', 'application/wasm'],
+    ['moon_cel_web.js', 'text/javascript'],
+  ].map(([file, mime]) => [file, [mime, sha256(readFileSyncCjs(join(docs, file)))] ])
+);
 const oldWasm = process.env.OLD_WASM_PATH
   ? require('node:fs').readFileSync(process.env.OLD_WASM_PATH)
   : execFileSync('git', ['show', (process.env.OLD_WASM_REV || 'v0.2.2') + ':docs/moon_cel_arena_gc.wasm'], {
       cwd: dirname(docs), maxBuffer: 8 * 1024 * 1024,
     });
-const sha256 = data => createHash('sha256').update(data).digest('hex');
 assert.equal(sha256(oldWasm), '28b8b2651b598348bb16684a0ab379f7fa9cdd3b590d099251379eb60536b196',
   'tamper fixture must actually be the v0.2.2 Wasm build (set OLD_WASM_PATH or OLD_WASM_REV)');
 

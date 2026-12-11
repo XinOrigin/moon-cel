@@ -102,14 +102,20 @@ test "PE-03: bracket and dot access share one unknown rule" {
     assert_eq(rep.value, @runtime.Value::Unknown(["m.x"]))
   }
   // The residual keeps a live access instead of inlining the known container.
-  let dot = @moon_cel.compile("m.x").unwrap().eval_json_partial(ctx, ["m.x"]).unwrap()
+  let dot = @moon_cel.compile("m.x")
+    .unwrap()
+    .eval_json_partial(ctx, ["m.x"])
+    .unwrap()
   let dot_residual = dot.residual.unwrap().pretty()
   assert_eq(dot_residual, "m.x")
   assert_eq(
     @moon_cel.compile(dot_residual).unwrap().eval_json(ctx).unwrap().value,
     @moon_cel.val_int(1L),
   )
-  let indexed = @moon_cel.compile("m['x']").unwrap().eval_json_partial(ctx, ["m.x"]).unwrap()
+  let indexed = @moon_cel.compile("m['x']")
+    .unwrap()
+    .eval_json_partial(ctx, ["m.x"])
+    .unwrap()
   assert_true(!indexed.residual.unwrap().pretty().contains("{"))
   // A sibling key is unaffected by the mask.
   assert_eq(
@@ -123,11 +129,17 @@ test "PE-03: a key containing a dot stays one segment" {
   let ctx = "{\"m\": {\"x.y\": 7, \"x\": {\"y\": 8}}}"
   // `m['x.y']` is one literal key and is not the unknown two-segment path `m.x.y`.
   assert_eq(
-    @moon_cel.compile("m['x.y']").unwrap().eval_json_partial(ctx, ["m.x.y"]).unwrap().value,
+    @moon_cel.compile("m['x.y']")
+    .unwrap()
+    .eval_json_partial(ctx, ["m.x.y"])
+    .unwrap().value,
     @moon_cel.val_int(7L),
   )
   assert_eq(
-    @moon_cel.compile("m.x.y").unwrap().eval_json_partial(ctx, ["m.x.y"]).unwrap().value,
+    @moon_cel.compile("m.x.y")
+    .unwrap()
+    .eval_json_partial(ctx, ["m.x.y"])
+    .unwrap().value,
     @runtime.Value::Unknown(["m.x.y"]),
   )
 }

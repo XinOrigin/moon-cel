@@ -8,6 +8,31 @@ export interface EvalResult {
   error: string;
 }
 
+/**
+ * Structural source types. They keep these declarations usable in a Node-only TypeScript
+ * project that loads neither the DOM lib nor `@types/node`:
+ *
+ * - `ArrayBuffer | ArrayBufferView` covers raw Wasm bytes (Buffer, Uint8Array, ...);
+ * - a pre-compiled `WebAssembly.Module` only needs to be an opaque object;
+ * - a `Response` only needs `arrayBuffer()`;
+ * - a `URL` only needs `href`/`protocol` (Node `file:` URLs are read from disk).
+ */
+export type CelWasmBytes = ArrayBuffer | ArrayBufferView;
+export type CelWasmModule = object;
+export interface CelWasmResponse {
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+export interface CelWasmUrl {
+  readonly href: string;
+  readonly protocol: string;
+}
+export type CelWasmSource =
+  | CelWasmBytes
+  | CelWasmModule
+  | CelWasmResponse
+  | CelWasmUrl
+  | string;
+
 export interface PlaygroundResult extends EvalResult {
   static_type?: string;
   min_cost?: number;
@@ -72,5 +97,5 @@ export interface CelEngine {
 export const MAX_WASM_INPUT_BYTES: number;
 
 export function createCelEngine(
-  wasmSource?: BufferSource | WebAssembly.Module | Response | URL | string,
+  wasmSource?: CelWasmSource,
 ): Promise<CelEngine>;

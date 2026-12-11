@@ -66,7 +66,17 @@ curl -sS -X POST http://127.0.0.1:8787/guardrail \
   }'
 ```
 
-Returns `verdict: "REQUIRE_HUMAN_APPROVAL"` and `residual: "agent.human_approved"`. Re-sending with `"human_approved": true` inside `agent` returns `200` `APPROVED` with `cost_used`.
+Returns `verdict: "REQUIRE_HUMAN_APPROVAL"` and `residual: "(true && agent.human_approved)"` — the residual keeps the `&&` guard, because a bare `agent.human_approved` would accept a non-bool value that the policy rejects. Re-sending with `"human_approved": true` inside `agent` returns `200` `APPROVED` with `cost_used`.
+
+## Local staging caveat
+
+The `[build]` hook rewrites `./moon_cel_gc.wasm` from `../../npm/moon_cel_gc.wasm` on every
+deploy and exits non-zero when that source is missing. Do not hand-copy an old wasm into
+this directory: a previously staged file made `/health` report the current version while the
+isolate still answered historical timezone queries with the previous engine's values. That
+failure mode was observed only with local stale staging; there is no evidence of it on a
+deployed endpoint, and `python scripts/verify_pages_assets.py` / `node npm/test.mjs` pin the
+built artifact instead of the staged copy.
 
 ## License & Upstream Notices
 

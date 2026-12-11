@@ -117,4 +117,13 @@ fi
 rm -f "$PKG_LIST"
 trap - EXIT
 
+echo "=== Moon Package Archive Gate (members, licences, generated table, self-check) ==="
+"$PY" scripts/verify_package.py
+
+echo "=== GitHub Pages Asset Gate (tracked, SRI match, WasmGC history vectors) ==="
+"$PY" scripts/verify_pages_assets.py
+
+echo "=== cel-go Reference Vectors (recorded fixture, documented divergences pinned) ==="
+"$PY" scripts/verify_reference_vectors.py
+
 echo "=== ALL VERIFICATION GATES PASSED ==="

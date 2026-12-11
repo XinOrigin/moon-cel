@@ -99,21 +99,41 @@ jobs:
         shell: bash
         run: python scripts/test_tzdb_gate.py
 
-      - name: Smoke-test the actual npm tarball outside the checkout
+      - name: Verify the real Moon package archive and the Pages assets
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python scripts/verify_package.py
+          python scripts/verify_pages_assets.py
+          python scripts/verify_reference_vectors.py
+
+      - name: Smoke-test the actual npm tarball as an installed package
         if: runner.os == 'Linux'
         shell: bash
         run: |
           work=$(mktemp -d)
           package_name=$(cd npm && npm pack --offline --ignore-scripts --silent --pack-destination "$work")
-          tar -xzf "$work/$package_name" -C "$work"
+          mkdir -p "$work/node_modules/@xinorigin/moon-cel"
+          tar -xzf "$work/$package_name" -C "$work/node_modules/@xinorigin/moon-cel" --strip-components=1
           cp scripts/tz_artifact_vectors.json "$work/"
           cd "$work"
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import { readFileSync } from 'node:fs';
-          import { createCelEngine } from './package/index.mjs';
+          import { fileURLToPath } from 'node:url';
+          // Import through the package name so the exports map is exercised, not a file path.
+          import { createCelEngine } from '@xinorigin/moon-cel';
+          import { createCelEngine as createEdgeCelEngine } from '@xinorigin/moon-cel/edge';
           const engine = await createCelEngine();
           assert.equal(engine.importsCount, 0);
+          // The edge entry is runtime-agnostic: give it the packaged bytes explicitly
+          // (in a browser/worker it can also fetch a URL).
+          const wasmUrl = import.meta.resolve('@xinorigin/moon-cel/moon_cel_gc.wasm');
+          const packed = readFileSync(fileURLToPath(wasmUrl));
+          const edge = await createEdgeCelEngine(new Uint8Array(packed));
+          assert.equal(edge.importsCount, 0);
+          // The wasm subpath export must resolve to the exact bytes the package ships.
+          assert.equal(packed.length, engine.wasmBytes);
           const vectors = JSON.parse(readFileSync('tz_artifact_vectors.json', 'utf8'));
           assert(vectors.length);
           for (const { expression, expected } of vectors) {
@@ -121,7 +141,7 @@ jobs:
             assert.equal(result.ok, expected !== null, expression);
             if (expected !== null) assert.equal(result.value_json, expected, expression);
           }
-          console.log(`packed npm: ${vectors.length} timezone vectors; imports=0`);
+          console.log(`packed npm: ${vectors.length} timezone vectors; imports=0; exports=ok`);
           JS
 
       - name: Run CLI, guardrail example, npm WasmGC SDK, MCP E2E, conformance gate, and differential oracle

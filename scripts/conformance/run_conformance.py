@@ -908,14 +908,31 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     failure_ids = {f["id"] for f in core_failures}
-    if core_pass == CORE_STD_MIN_PASS and failure_ids != KNOWN_DIVERGENCE_IDS:
+    unexpected = sorted(failure_ids - KNOWN_DIVERGENCE_IDS)
+    if unexpected:
         print(
-            f"\nREGRESSION GATE FAILED: Unexpected divergence ID swap: {sorted(failure_ids)}",
+            "\nREGRESSION GATE FAILED: unexpected failing IDs outside the registered "
+            "divergences (a new failure may not be offset by a higher total):",
             file=sys.stderr,
         )
+        for cid in unexpected:
+            print(f"  - {cid}", file=sys.stderr)
         return 1
-
-    print(f"\nREGRESSION GATE PASSED: {core_pass}/{core_total} >= {args.min_pass}")
+    xpass = sorted(KNOWN_DIVERGENCE_IDS - failure_ids)
+    if xpass:
+        print(
+            "\nREGRESSION GATE FAILED: registered divergence(s) now pass (XPASS). "
+            "Review them, raise CORE_STD_MIN_PASS and delete them from "
+            "KNOWN_DIVERGENCE_IDS:",
+            file=sys.stderr,
+        )
+        for cid in xpass:
+            print(f"  - {cid}", file=sys.stderr)
+        return 1
+    print(
+        f"\nREGRESSION GATE PASSED: {core_pass}/{core_total} >= {args.min_pass}; "
+        f"failing IDs match the {len(KNOWN_DIVERGENCE_IDS)} registered divergences"
+    )
     return 0
 
 

@@ -576,7 +576,9 @@ fn EvalState::mask_extends(self : EvalState, path : AttrPath) -> Bool {
         usable = false
       }
     }
-    if !usable || parts.length() <= 1 + path.segments.length() || parts[0] != path.root {
+    if !usable ||
+      parts.length() <= 1 + path.segments.length() ||
+      parts[0] != path.root {
       continue
     }
     let mut matched = true
@@ -614,7 +616,9 @@ fn EvalState::matches_unknown_attr(self : EvalState, path : AttrPath) -> Bool {
         usable = false
       }
     }
-    if !usable || parts[0] != path.root || parts.length() - 1 > path.segments.length() {
+    if !usable ||
+      parts[0] != path.root ||
+      parts.length() - 1 > path.segments.length() {
       continue
     }
     let mut matched = true
@@ -795,10 +799,10 @@ fn EvalState::eval_expr_inner(
         }
       }
       if self.matches_unknown_attr({
-        root: name,
-        segments: [],
-        absolute: root_qualified,
-      }) {
+          root: name,
+          segments: [],
+          absolute: root_qualified,
+        }) {
         return Ok(Value::Unknown([name]))
       }
       match self.activation.vars.get(name) {
@@ -962,6 +966,22 @@ fn EvalState::eval_expr_inner(
               None => ()
             }
             if !self.activation.vars.contains(root) {
+              // `google.protobuf.NullValue` is the protobuf enum NULL_VALUE (int 0), which
+              // CEL surfaces as null; other members of that enum are not valid.
+              let normalized = strip_leading_dot(full_path)
+              if normalized == "google.protobuf.NullValue.NULL_VALUE" {
+                return Ok(Value::Null)
+              }
+              if normalized == "google.protobuf.NullValue" {
+                return Ok(Value::Null)
+              }
+              if normalized.has_prefix("google.protobuf.NullValue.") {
+                return Err(
+                  NoSuchField(
+                    "google.protobuf.NullValue has no member '\{normalized.strip_prefix("google.protobuf.NullValue.").unwrap_or("")}'",
+                  ),
+                )
+              }
               match well_known_type_ident(full_path) {
                 Some(ty) => return Ok(Value::Type(ty))
                 None => ()
@@ -1440,6 +1460,19 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.Struct(type_name, fields) => {
+      // A repeated field name used to overwrite silently; reject it here and in the
+      // checker instead of picking one of the values.
+      let seen : Map[String, Bool] = Map([])
+      for pair in fields {
+        if seen.contains(pair.0) {
+          return Err(
+            InvalidArgument(
+              "duplicate field '" + pair.0 + "' in " + type_name + "{}",
+            ),
+          )
+        }
+        seen[pair.0] = true
+      }
       let raw_fields : Array[(String, Value)] = []
       let out : Array[(MapKey, Value)] = []
       let mut unknowns : Array[String]? = None
@@ -1472,6 +1505,17 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.OptStruct(type_name, fields) => {
+      let seen : Map[String, Bool] = Map([])
+      for entry in fields {
+        if seen.contains(entry.1) {
+          return Err(
+            InvalidArgument(
+              "duplicate field '" + entry.1 + "' in " + type_name + "{}",
+            ),
+          )
+        }
+        seen[entry.1] = true
+      }
       let raw_fields : Array[(String, Value)] = []
       let out : Array[(MapKey, Value)] = []
       let mut unknowns : Array[String]? = None
