@@ -22,7 +22,10 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+from replay_gate import ReplayError, parse_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -86,7 +89,8 @@ const results = [];
 for (const { expression } of JSON.parse(vectorsJson)) {
   pushStr(JSON.stringify({ expr: expression, ctx: '{}', unknowns: '' }));
   exp.cel_eval_playground(100000);
-  results.push(JSON.parse(readOutStr()));
+  const result = JSON.parse(readOutStr());
+  results.push({ expr: expression, ok: result.ok, value: result.value_json, error: result.error });
 }
 console.log(JSON.stringify(results));
 """
@@ -106,7 +110,8 @@ def sri_of(path: Path) -> str:
 
 def check_tracked() -> None:
     result = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", *[f"docs/{name}" for name in ASSETS]],
+        ["git", "ls-files", "--error-unmatch", "--", "docs/index.html",
+         *(f"docs/{name}" for name in ASSETS)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -117,25 +122,7 @@ def check_tracked() -> None:
             "a published asset is not tracked by git, so Pages would not serve it:\n"
             + result.stdout
         )
-    untracked = subprocess.run(
-        [
-            "git",
-            "ls-files",
-            "--others",
-            "--exclude-standard",
-            "--",
-            "docs/index.html",
-            *(f"docs/{name}" for name in ASSETS),
-        ],
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-    if untracked.stdout.strip():
-        raise GateError(
-            "untracked published assets would not reach Pages:\n" + untracked.stdout
-        )
+
 
 
 def check_sri() -> dict[str, str]:
@@ -155,47 +142,46 @@ def check_sri() -> dict[str, str]:
     return digests
 
 
-def run_vectors(wasm: Path) -> list[dict]:
-    probe = ROOT / "_build" / "_pages_vectors.mjs"
-    probe.parent.mkdir(parents=True, exist_ok=True)
-    probe.write_text(NODE_RUNNER, encoding="utf-8")
-    try:
-        payload = json.dumps([{"expression": expr} for expr, _ in EXPECTED_VECTORS])
+def run_vectors(wasm: Path, node: str) -> None:
+    expressions = [expr for expr, _ in EXPECTED_VECTORS]
+    payload = json.dumps([{"expression": expression} for expression in expressions])
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / "pages_vectors.mjs"
+        probe.write_text(NODE_RUNNER, encoding="utf-8")
         result = subprocess.run(
-            ["node", str(probe), str(wasm), payload],
+            [node, str(probe), str(wasm), payload],
             cwd=ROOT,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            capture_output=True,
             text=True,
+            encoding="utf-8",
         )
-    finally:
-        probe.unlink(missing_ok=True)
     if result.returncode != 0:
-        raise GateError("the Node host could not run the WasmGC vectors:\n" + result.stdout[-4000:])
-    return json.loads(result.stdout.strip().splitlines()[-1])
+        raise GateError("the Node host could not run the WasmGC vectors:\n" + result.stderr[-4000:])
+    for (_, expected), row in zip(EXPECTED_VECTORS, parse_rows(result.stdout, expressions)):
+        if row["ok"] is not True or type(row.get("value")) is not int or row["value"] != expected:
+            raise GateError(
+                f"vector failed for {row['expr']}: expected integer {expected}, got {row}"
+            )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--node", default="node", help="Node.js executable")
     parser.add_argument("--skip-vectors", action="store_true", help="skip the Wasm vector run")
     args = parser.parse_args()
     try:
         check_tracked()
         digests = check_sri()
         if not args.skip_vectors:
-            results = run_vectors(DOCS / "moon_cel_arena_gc.wasm")
-            for (expression, expected), result in zip(EXPECTED_VECTORS, results):
-                if not result.get("ok") or result.get("value_json") != expected:
-                    raise GateError(
-                        f"vector failed for {expression}: expected {expected}, got {result}"
-                    )
-    except GateError as exc:
+            run_vectors(DOCS / "moon_cel_arena_gc.wasm", args.node)
+    except (GateError, ReplayError, OSError) as exc:
         print(f"PAGES_GATE_FAILED: {exc}", file=sys.stderr)
         return 1
     detail = " ".join(f"{name}={digest[:12]}" for name, digest in digests.items())
     print(
         f"PAGES_GATE_OK assets={len(ASSETS)} tracked=yes sri=matched "
-        f"vectors={len(EXPECTED_VECTORS)} backend=wasm-gc {detail} "
+        f"vectors={0 if args.skip_vectors else len(EXPECTED_VECTORS)} "
+        f"backend={'NOT_RUN' if args.skip_vectors else 'wasm-gc'} {detail} "
         f"browser_backend_check=NOT_RUN"
     )
     return 0

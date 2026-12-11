@@ -5,7 +5,7 @@ The archive is what a consumer receives from the registry, so the gate checks:
 
 * the required members are present (including the generated timezone table and the
   licence files) and no development-only path leaks in;
-* ``LICENSE``/``NOTICE`` and the generated table are byte-identical to the checkout;
+* the manifest, ``LICENSE``/``NOTICE`` and generated table are byte-identical to the checkout;
 * the extracted module still checks on its own (zero dependencies, no missing files);
 * a negative control proves the member check actually fails when the generated table is
   removed, so the gate cannot silently stop protecting anything.
@@ -13,6 +13,7 @@ The archive is what a consumer receives from the registry, so the gate checks:
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -47,7 +48,7 @@ FORBIDDEN_PREFIXES = (
 FORBIDDEN_NAMES = frozenset(
     {"PROJECT_PROPOSAL.md", "AI_USAGE.md", "README.md", "pkg-list.txt", ".DS_Store"}
 )
-IDENTICAL_TO_CHECKOUT = ("LICENSE", "NOTICE", "chrono/tzdb_generated.mbt")
+IDENTICAL_TO_CHECKOUT = ("moon.mod", "LICENSE", "NOTICE", "chrono/tzdb_generated.mbt")
 
 
 class GateError(Exception):
@@ -69,6 +70,8 @@ def check_members(zip_path: Path) -> tuple[str, list[str]]:
         names = [name for name in archive.namelist() if not name.endswith("/")]
     prefix, members = strip_prefix(names)
     member_set = set(members)
+    if len(member_set) != len(members):
+        raise GateError("archive contains duplicate member names")
     missing = [name for name in REQUIRED_MEMBERS if name not in member_set]
     if missing:
         raise GateError(f"archive is missing required members: {sorted(missing)}")
@@ -82,7 +85,7 @@ def check_members(zip_path: Path) -> tuple[str, list[str]]:
     return prefix, members
 
 
-def check_contents(zip_path: Path, prefix: str) -> None:
+def check_contents(zip_path: Path, prefix: str) -> str:
     with zipfile.ZipFile(zip_path) as archive:
         for relative in IDENTICAL_TO_CHECKOUT:
             packed = archive.read(prefix + relative)
@@ -96,6 +99,14 @@ def check_contents(zip_path: Path, prefix: str) -> None:
     for expected in ('name = "XinOrigin/moon_cel"', "license = \"Apache-2.0\""):
         if expected not in manifest:
             raise GateError(f"moon.mod is missing {expected!r}")
+        versions = re.findall(
+            r'^[ \t]*version[ \t]*=[ \t]*"([^"\r\n]+)"[ \t]*$',
+            manifest.replace("\r\n", "\n"),
+            re.MULTILINE,
+        )
+        if len(versions) != 1:
+            raise GateError("expected exactly one module version in moon.mod")
+        return versions[0]
 
 
 def check_self_contained(zip_path: Path, moon: str) -> None:
@@ -148,40 +159,42 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    archive = args.archive
-    if archive is None:
-        build = subprocess.run(
-            [args.moon, "package", "--frozen"],
-            cwd=ROOT,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-        )
-        if build.returncode != 0:
-            print(build.stdout, file=sys.stderr)
-            print("PACKAGE_GATE_FAILED: moon package --frozen failed", file=sys.stderr)
-            return 1
-        produced = sorted((ROOT / "_build" / "publish").glob("*.zip"), key=lambda p: p.stat().st_mtime)
-        if not produced:
-            print("PACKAGE_GATE_FAILED: moon package produced no archive", file=sys.stderr)
-            return 1
-        archive = produced[-1]
-
     try:
-        prefix, members = check_members(archive)
-        check_contents(archive, prefix)
-        negative_control(archive)
-        if not args.skip_self_check:
-            check_self_contained(archive, args.moon)
-    except GateError as exc:
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = args.archive
+            if archive is None:
+                # A fresh build directory prevents selecting output left by another run.
+                target = Path(tmp) / "build"
+                build = subprocess.run(
+                    [args.moon, "package", "--frozen", "--target-dir", str(target)],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                )
+                if build.returncode != 0:
+                    print(build.stdout[-4000:] + build.stderr[-4000:], file=sys.stderr)
+                    raise GateError("moon package --frozen failed")
+                produced = list((target / "publish").glob("*.zip"))
+                if len(produced) != 1:
+                    raise GateError(f"expected one newly built archive, got {len(produced)}")
+                archive = produced[0]
+
+            prefix, members = check_members(archive)
+            version = check_contents(archive, prefix)
+            if args.archive is None and archive.name != f"XinOrigin-moon_cel-{version}.zip":
+                raise GateError(f"archive name {archive.name!r} does not match its module version")
+            negative_control(archive)
+            if not args.skip_self_check:
+                check_self_contained(archive, args.moon)
+            print(
+                f"PACKAGE_GATE_OK archive={archive.name} version={version} members={len(members)} "
+                f"bytes={archive.stat().st_size} generated_table=verified "
+                f"licences=verified self_check={'skipped' if args.skip_self_check else 'ok'}"
+            )
+    except (GateError, OSError, UnicodeError, zipfile.BadZipFile) as exc:
         print(f"PACKAGE_GATE_FAILED: {exc}", file=sys.stderr)
         return 1
-
-    print(
-        f"PACKAGE_GATE_OK archive={archive.name} members={len(members)} "
-        f"bytes={archive.stat().st_size} generated_table=verified "
-        f"licences=verified self_check={'skipped' if args.skip_self_check else 'ok'}"
-    )
     return 0
 
 
