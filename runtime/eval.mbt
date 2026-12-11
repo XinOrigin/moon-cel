@@ -168,21 +168,65 @@ fn strings_quote(s : String) -> String {
 }
 
 ///|
-fn expr_opt_root_and_dotted_path(expr : @ast.Expr) -> (String, String, Bool)? {
+/// A structural attribute path: the root binding plus one segment per selected field or
+/// string-literal index. A key that itself contains a dot stays a single segment, so
+/// `m['x.y']` can never be confused with `m.x.y`.
+priv struct AttrPath {
+  root : String
+  segments : Array[String]
+  absolute : Bool
+}
+
+///|
+fn attr_path_of(expr : @ast.Expr) -> AttrPath? {
   match expr.kind {
-    @ast.Ident(name) => {
-      let root_qualified = name.has_prefix(".")
-      let clean = strip_leading_dot(name)
-      Some((clean, clean, root_qualified))
-    }
-    @ast.Select(target, field, false) | @ast.SelectOpt(target, field) =>
-      match expr_opt_root_and_dotted_path(target) {
-        Some((root, prefix, root_qualified)) =>
-          Some((root, prefix + "." + field, root_qualified))
+    @ast.Ident(raw_name) =>
+      Some({
+        root: strip_leading_dot(raw_name),
+        segments: [],
+        absolute: raw_name.has_prefix("."),
+      })
+    @ast.Select(target, field, _) | @ast.SelectOpt(target, field) =>
+      match attr_path_of(target) {
+        Some(path) =>
+          Some({
+            root: path.root,
+            segments: path.segments + [field],
+            absolute: path.absolute,
+          })
         None => None
+      }
+    @ast.Index(target, idx) | @ast.IndexOpt(target, idx) =>
+      match (attr_path_of(target), idx.kind) {
+        (Some(path), @ast.Literal(@ast.Literal::String(key))) =>
+          Some({
+            root: path.root,
+            segments: path.segments + [key],
+            absolute: path.absolute,
+          })
+        _ => None
       }
     _ => None
   }
+}
+
+///|
+/// Renders a structural path for diagnostics: plain names stay dotted, keys that would
+/// blur the segment boundary (`x.y`, empty) are bracketed.
+fn AttrPath::display(self : AttrPath) -> String {
+  let sb = StringBuilder()
+  sb.write_string(self.root)
+  for segment in self.segments {
+    if segment.is_empty() || segment.contains(".") {
+      sb.write_string("[\"")
+      sb.write_string(segment)
+      sb.write_string("\"]")
+    } else {
+      sb.write_char('.')
+      sb.write_string(segment)
+    }
+  }
+  sb.to_string()
 }
 
 ///|
@@ -510,100 +554,77 @@ fn EvalState::cel_compare_metered(
 }
 
 ///|
-fn EvalState::same_value_types_metered(
-  self : EvalState,
-  a : Value,
-  b : Value,
-) -> Result[Bool, RuntimeError] {
-  fn go(
-    st : EvalState,
-    x : Value,
-    y : Value,
-    depth : Int32,
-  ) -> Result[Bool, RuntimeError] {
-    if depth > st.limits.max_depth {
-      return Err(
-        DepthLimitExceeded(
-          "type comparison exceeded depth limit \{st.limits.max_depth}",
-        ),
-      )
-    }
-    if x.cel_type() != y.cel_type() {
-      return Ok(false)
-    }
-    match (x, y) {
-      (Value::Double(dx), Value::Double(dy)) =>
-        Ok(is_neg_double(dx) == is_neg_double(dy))
-      (Value::Optional(Some(ix)), Value::Optional(Some(iy))) =>
-        go(st, ix, iy, depth + 1)
-      (Value::List(xs), Value::List(ys)) => {
-        if xs.length() != ys.length() {
-          return Ok(false)
-        }
-        for i in 0..<xs.length() {
-          match st.charge(1L) {
-            Ok(_) => ()
-            Err(e) => return Err(e)
-          }
-          match go(st, xs[i], ys[i], depth + 1) {
-            Ok(true) => ()
-            Ok(false) => return Ok(false)
-            Err(e) => return Err(e)
-          }
-        }
-        Ok(true)
-      }
-      (Value::Map(xs), Value::Map(ys))
-      | (Value::Object(_, xs), Value::Object(_, ys)) => {
-        if xs.length() != ys.length() {
-          return Ok(false)
-        }
-        let step_cost = (ys.length() / 4 + 1).to_int64()
-        for pair in xs {
-          match st.charge(step_cost) {
-            Ok(_) => ()
-            Err(e) => return Err(e)
-          }
-          let mut matched = false
-          for yp in ys {
-            if pair.0 == yp.0 {
-              match go(st, pair.1, yp.1, depth + 1) {
-                Ok(true) => {
-                  matched = true
-                  break
-                }
-                Ok(false) => return Ok(false)
-                Err(e) => return Err(e)
-              }
-            }
-          }
-          if !matched {
-            return Ok(false)
-          }
-        }
-        Ok(true)
-      }
-      _ => Ok(true)
-    }
-  }
-  go(self, a, b, 0)
-}
-
-///|
 fn EvalState::leave(self : EvalState) -> Unit {
   self.depth = self.depth - 1
 }
 
 ///|
-fn EvalState::is_unknown_path(self : EvalState, path : String) -> Bool {
+/// True when some unknown mask names a path strictly below `path`, so `path` is a live
+/// access prefix that a residual must keep (and must not inline as a value).
+fn EvalState::mask_extends(self : EvalState, path : AttrPath) -> Bool {
   if !self.partial || self.activation.unknowns.is_empty() {
     return false
   }
-  for u in self.activation.unknowns {
-    if path == u {
+  for mask in self.activation.unknowns {
+    let parts : Array[String] = strip_leading_dot(mask)
+      .split(".")
+      .map(fn(part) { part.to_owned() })
+      .collect()
+    let mut usable = parts.length() > 0
+    for part in parts {
+      if part.is_empty() {
+        usable = false
+      }
+    }
+    if !usable || parts.length() <= 1 + path.segments.length() || parts[0] != path.root {
+      continue
+    }
+    let mut matched = true
+    let stop = path.segments.length() + 1
+    for i in 1..<stop {
+      if parts[i] != path.segments[i - 1] {
+        matched = false
+        break
+      }
+    }
+    if matched {
       return true
     }
-    if path.has_prefix(u + ".") {
+  }
+  false
+}
+
+///|
+/// True when an unknown mask covers the given structural path. Masks are dotted paths and
+/// are compared segment by segment: a mask matches when it names the path itself or one of
+/// its ancestors. Masks are never compared against a concatenated access string, so a key
+/// containing a dot cannot impersonate two segments.
+fn EvalState::matches_unknown_attr(self : EvalState, path : AttrPath) -> Bool {
+  if !self.partial || self.activation.unknowns.is_empty() {
+    return false
+  }
+  for mask in self.activation.unknowns {
+    let parts : Array[String] = strip_leading_dot(mask)
+      .split(".")
+      .map(fn(part) { part.to_owned() })
+      .collect()
+    let mut usable = parts.length() > 0
+    for part in parts {
+      if part.is_empty() {
+        usable = false
+      }
+    }
+    if !usable || parts[0] != path.root || parts.length() - 1 > path.segments.length() {
+      continue
+    }
+    let mut matched = true
+    for i in 1..<parts.length() {
+      if parts[i] != path.segments[i - 1] {
+        matched = false
+        break
+      }
+    }
+    if matched {
       return true
     }
   }
@@ -773,7 +794,11 @@ fn EvalState::eval_expr_inner(
           None => ()
         }
       }
-      if self.is_unknown_path(name) {
+      if self.matches_unknown_attr({
+        root: name,
+        segments: [],
+        absolute: root_qualified,
+      }) {
         return Ok(Value::Unknown([name]))
       }
       match self.activation.vars.get(name) {
@@ -884,20 +909,11 @@ fn EvalState::eval_expr_inner(
                 (None, Some(fp)) =>
                   Ok(Value::Unknown(merge_unknowns(cpaths, fp)))
                 (None, None) =>
-                  if a.cel_type() == b.cel_type() {
-                    match self.cel_eq_metered(a, b) {
-                      Ok(true) =>
-                        match self.same_value_types_metered(a, b) {
-                          Ok(true) => Ok(a)
-                          Ok(false) => Ok(Value::Unknown(cpaths))
-                          Err(e) => Err(e)
-                        }
-                      Ok(false) => Ok(Value::Unknown(cpaths))
-                      Err(e) => Err(e)
-                    }
-                  } else {
-                    Ok(Value::Unknown(cpaths))
-                  }
+                  // Both branches are concrete but the condition is not. Folding them
+                  // into one value would drop the condition's bool requirement, so a
+                  // later activation with a non-bool condition would replay a value
+                  // the original expression rejects. Keep the unknown condition.
+                  Ok(Value::Unknown(cpaths))
               }
             }
             (Ok(a), Err(_)) =>
@@ -924,14 +940,23 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.Select(target, field, test_only) => {
-      // Longest-prefix qualified identifier & well-known type resolution
+      // Unknown masks match the structural path of this access, so `m.x`, `m['x']` and
+      // `has(m.x)` share one rule and a literal key with a dot stays one segment.
+      if self.partial && !self.activation.unknowns.is_empty() {
+        match attr_path_of(expr) {
+          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+            if self.matches_unknown_attr(path) {
+              return Ok(Value::Unknown([path.display()]))
+            }
+          _ => ()
+        }
+      }
+      // Longest-prefix qualified identifier & well-known type resolution. Bracketed keys
+      // never take part: `m['a.b']` is a map lookup, not the binding `m.a.b`.
       if !test_only {
         match expr_root_and_dotted_path(expr) {
           Some((root, full_path, root_qualified)) if root_qualified ||
             self.lookup_local(root) is None => {
-            if self.is_unknown_path(full_path) {
-              return Ok(Value::Unknown([full_path]))
-            }
             match self.activation.vars.get(full_path) {
               Some(v) => return Ok(v)
               None => ()
@@ -941,18 +966,6 @@ fn EvalState::eval_expr_inner(
                 Some(ty) => return Ok(Value::Type(ty))
                 None => ()
               }
-            }
-          }
-          _ => ()
-        }
-      }
-      if self.partial && !self.activation.unknowns.is_empty() {
-        match expr_opt_root_and_dotted_path(target) {
-          Some((root, prefix, root_qualified)) if root_qualified ||
-            self.lookup_local(root) is None => {
-            let full_path = prefix + "." + field
-            if self.is_unknown_path(full_path) {
-              return Ok(Value::Unknown([full_path]))
             }
           }
           _ => ()
@@ -1015,14 +1028,11 @@ fn EvalState::eval_expr_inner(
     }
     @ast.SelectOpt(target, field) => {
       if self.partial && !self.activation.unknowns.is_empty() {
-        match expr_opt_root_and_dotted_path(target) {
-          Some((root, prefix, root_qualified)) if root_qualified ||
-            self.lookup_local(root) is None => {
-            let full_path = prefix + "." + field
-            if self.is_unknown_path(full_path) {
-              return Ok(Value::Unknown([full_path]))
+        match attr_path_of(expr) {
+          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+            if self.matches_unknown_attr(path) {
+              return Ok(Value::Unknown([path.display()]))
             }
-          }
           _ => ()
         }
       }
@@ -1052,6 +1062,15 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.Index(target, idx) => {
+      if self.partial && !self.activation.unknowns.is_empty() {
+        match attr_path_of(expr) {
+          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+            if self.matches_unknown_attr(path) {
+              return Ok(Value::Unknown([path.display()]))
+            }
+          _ => ()
+        }
+      }
       let tv = match self.eval_expr(target) {
         Ok(v) => v
         Err(e) => return Err(e)
@@ -1143,6 +1162,15 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.IndexOpt(target, idx) => {
+      if self.partial && !self.activation.unknowns.is_empty() {
+        match attr_path_of(expr) {
+          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+            if self.matches_unknown_attr(path) {
+              return Ok(Value::Unknown([path.display()]))
+            }
+          _ => ()
+        }
+      }
       let tv = match self.eval_expr(target) {
         Ok(v) => v
         Err(e) => return Err(e)
@@ -3458,6 +3486,29 @@ fn expr_contains_loop(expr : @ast.Expr) -> Bool {
 }
 
 ///|
+/// True when a successful evaluation of `expr` is guaranteed to produce a bool.
+/// `x && true` and `x || false` may only drop the guard when the surviving
+/// operand keeps the bool requirement on its own; an arbitrary expression may
+/// evaluate to an int and the guard is exactly what rejects it.
+fn expr_is_definitely_bool(expr : @ast.Expr) -> Bool {
+  match expr.kind {
+    @ast.Literal(@ast.Literal::Bool(_)) => true
+    @ast.Unary(@ast.Not, _) => true
+    @ast.Binary(@ast.Eq, _, _)
+    | @ast.Binary(@ast.Ne, _, _)
+    | @ast.Binary(@ast.Lt, _, _)
+    | @ast.Binary(@ast.Le, _, _)
+    | @ast.Binary(@ast.Gt, _, _)
+    | @ast.Binary(@ast.Ge, _, _)
+    | @ast.Binary(@ast.In, _, _)
+    | @ast.Binary(@ast.And, _, _)
+    | @ast.Binary(@ast.Or, _, _) => true
+    @ast.Select(_, _, true) => true
+    _ => false
+  }
+}
+
+///|
 /// Single-pass O(N) residual AST pruner powered by memoized partial-evaluation node results.
 /// Never allocates fresh `EvalState` instances, never resets cost budgets, and never swallows errors.
 fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
@@ -3465,11 +3516,19 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
     Some(Ok(v)) =>
       match value_unknown_status_bounded(v, Ref(4096), 0) {
         Some(true) => ()
-        Some(false) =>
+        Some(false) => {
+          // A known prefix of an unknown path must stay a live access (`m` in `m.x`):
+          // inlining the container would turn the residual into a lookup of a value the
+          // caller has not supplied yet.
+          match attr_path_of(expr) {
+            Some(path) if self.mask_extends(path) => return expr
+            _ => ()
+          }
           match value_to_literal_expr(v, expr.id, expr.span, Ref(4096), 0) {
             Some(lit_expr) => return lit_expr
             None => return expr
           }
+        }
         None => return expr
       }
     Some(Err(_)) | None => return expr
@@ -3483,8 +3542,10 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
             @ast.Literal(@ast.Literal::Bool(false)),
             expr.span,
           )
-        (Some(Ok(Value::Bool(true))), _) => self.prune_from_memo(r)
-        (_, Some(Ok(Value::Bool(true)))) => self.prune_from_memo(l)
+        (Some(Ok(Value::Bool(true))), _) if expr_is_definitely_bool(r) =>
+          self.prune_from_memo(r)
+        (_, Some(Ok(Value::Bool(true)))) if expr_is_definitely_bool(l) =>
+          self.prune_from_memo(l)
         _ =>
           @ast.Expr::new(
             expr.id,
@@ -3504,8 +3565,10 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
             @ast.Literal(@ast.Literal::Bool(true)),
             expr.span,
           )
-        (Some(Ok(Value::Bool(false))), _) => self.prune_from_memo(r)
-        (_, Some(Ok(Value::Bool(false)))) => self.prune_from_memo(l)
+        (Some(Ok(Value::Bool(false))), _) if expr_is_definitely_bool(r) =>
+          self.prune_from_memo(r)
+        (_, Some(Ok(Value::Bool(false)))) if expr_is_definitely_bool(l) =>
+          self.prune_from_memo(l)
         _ =>
           @ast.Expr::new(
             expr.id,

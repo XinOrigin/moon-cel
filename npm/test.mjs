@@ -5,7 +5,22 @@ import { createCelEngine as createEdgeCelEngine } from './edge.mjs';
 
 const cel = await createCelEngine();
 assert.equal(cel.importsCount, 0, 'WasmGC module must have 0 host imports');
-assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes < 500_000, 'Unexpected WasmGC size');
+// v0.2.3 baseline: 998,127 bytes with the pinned IANA dataset.
+assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes <= 1_100_000, 'Unexpected WasmGC size');
+
+const timezoneVectors = JSON.parse(
+  await readFile(new URL('../scripts/tz_artifact_vectors.json', import.meta.url), 'utf8'),
+);
+assert.ok(timezoneVectors.length > 0);
+function verifyTimezone(engine) {
+  for (const { expression, expected } of timezoneVectors) {
+    const result = engine.evalPlayground(expression);
+    assert.equal(result.ok, expected !== null, expression);
+    if (expected !== null) assert.equal(result.value_json, expected, expression);
+    else assert.match(result.error ?? '', /InvalidTimezone/, expression);
+  }
+}
+verifyTimezone(cel);
 
 // 1. Pre-compiled handle with cel.bind + optional (.?) + partial evaluation residual pruning
 const prog = cel.compile(
@@ -13,7 +28,14 @@ const prog = cel.compile(
 );
 const rPartial = prog.evalPartial({ env: 'prod', user: { level: 5 } }, ['user.mfa_verified']);
 assert.equal(rPartial.ok, true);
-assert.equal(rPartial.residual, 'user.mfa_verified');
+assert.match(rPartial.residual ?? '', /\buser\.mfa_verified\b/);
+// The residual keeps the bool guard, so replaying it must match the original expression:
+// a late non-bool value has to be rejected, not returned.
+const residualProg = cel.compile(rPartial.residual);
+assert.equal(residualProg.eval({ user: { mfa_verified: true } }).value_json, true);
+assert.equal(residualProg.eval({ user: { mfa_verified: false } }).value_json, false);
+assert.equal(residualProg.eval({ user: { mfa_verified: 1 } }).ok, false);
+residualProg.free();
 
 const rAllow = prog.eval({ env: 'prod', user: { level: 5, mfa_verified: true } });
 assert.equal(rAllow.ok, true);
@@ -26,7 +48,11 @@ assert.equal(rStrCtx.value_json, true);
 
 const rStrPartial = prog.evalPartial('{"env":"prod","user":{"level":5}}', ['user.mfa_verified']);
 assert.equal(rStrPartial.ok, true);
-assert.equal(rStrPartial.residual, 'user.mfa_verified');
+assert.match(rStrPartial.residual ?? '', /\buser\.mfa_verified\b/);
+assert.equal(
+  cel.compile(rStrPartial.residual).eval('{"user":{"mfa_verified":true}}').value_json,
+  true,
+);
 
 const rBadStr = prog.eval('{invalid json');
 assert.equal(rBadStr.ok, false);
@@ -136,6 +162,7 @@ assert.equal(modProg.free(), true);
 const edgeSrc = await readFile(new URL('./edge.mjs', import.meta.url), 'utf8');
 assert.equal(edgeSrc.includes('node:'), false, 'edge.mjs must not reference any node:* built-ins');
 const edgeFromMod = await createEdgeCelEngine(wasmModule);
+verifyTimezone(edgeFromMod);
 assert.equal(edgeFromMod.importsCount, 0);
 assert.equal(edgeFromMod.evalPlayground('10 + 32').value_json, 42);
 const edgeFromU8 = await createEdgeCelEngine(new Uint8Array(wasmBytes));

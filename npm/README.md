@@ -2,11 +2,11 @@
 
 Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to a **zero-import WasmGC** binary.
 
-- **99.8% official `google/cel-spec` conformance** (`1,771 / 1,775` runnable Core & Standard Extension tests; **21/22 suites at 100.0%** — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
+- **99.8% of the scored `google/cel-spec` subset** (`1,771 / 1,775` runnable Core & Standard Extension tests; **21/22 suites at 100.0%** — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
 - **0 host imports**, **0 npm dependencies** — runs in Node.js 22+, Deno, Bun, modern browsers, and Cloudflare Workers
 - **Pre-compiled program handles** (`compile` / `eval` / `evalPartial` / `free`) with static type checking, AST constant folding, and cost budgeting
 - **Partial evaluation** ($O(N)$ memoized residual pruning) for AI Agent MCP guardrails and deferred policy checks
-- **ReDoS-proof Thompson NFA** regex, `cel.bind`, full `optionals` (`.?`, `[?]`), `macros2`, `string.format`, `sets`, `lists`, `math`, `base64`, and IANA DST timestamps
+- **ReDoS-proof Thompson NFA** regex, `cel.bind`, full `optionals` (`.?`, `[?]`), `macros2`, `string.format`, `sets`, `lists`, `math`, `base64`, and named timestamp zones based on IANA TZDB 2026f (POSIX main dataset plus backward links)
 
 ## Install (In-Repo / Local Tarball SDK)
 

@@ -1,6 +1,6 @@
 name = "XinOrigin/moon_cel"
 
-version = "0.2.2"
+version = "0.2.3"
 
 supported_targets = [ "wasm", "wasm-gc", "js", "native" ]
 
@@ -21,4 +21,4 @@ keywords = [
   "compiler",
 ]
 
-description = "Zero-dependency, pure-MoonBit Google CEL engine (99.8% cel-spec v0.26.0, 21/22 suites 100%): macros2, cel.bind, full optionals, static CostEstimate, O(N) partial eval, Thompson NFA regex, modern IANA DST, 0-import 473 KiB WasmGC, and MCP/Edge guardrails."
+description = "Pure-MoonBit CEL engine for native, JS, and Wasm, with embedded IANA TZDB 2026f historical offsets, optionals, static cost bounds, and partial evaluation."

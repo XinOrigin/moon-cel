@@ -1,5 +1,7 @@
 # `moon-cel` (`XinOrigin/moon_cel` `v0.2.2`) — MoonBit 2026 开源大赛申报与评审导览
 
+> **归档：v0.2.2 历史评审导览，不用于重交。** 下文旧版本的范围、体积、CI 和演示标签不能用来证明新版。请以 [v0.2.3 候选版技术验证](TZDB-2026f-VERIFICATION.md) 区分已实测的候选产物和仍待验证的发布渠道。
+
 > **仓库地址**：[`https://github.com/XinOrigin/moon-cel`](https://github.com/XinOrigin/moon-cel)（`Apache-2.0` · 纯 MoonBit 实现 · 零外部 `[deps]`）  
 > **包注册中心**：[`XinOrigin/moon_cel`（mooncakes.io）](https://mooncakes.io/docs/XinOrigin/moon_cel)  
 > **版本演进**：`v0.1.0` 核心引擎 → `v0.2.0` `cel-spec` 一致性与外部基准 → `v0.2.1` 16 项红队缺陷修复与 MCP/Edge 示例 → `v0.2.2` Apache-2.0 §4(d) 全渠道同步、`mooncakes.io` 链接与构建/基准门禁加固  
@@ -43,7 +45,7 @@
 
 ## 二、《章程 5.1 阶段三》9 项硬指标验收证据表
 
-以下 9 项指标均已完成实测验收：
+以下 9 项体现 `v0.2.2` 已发布基线的证据。历史时区修复分支的测试、制品体积、导入数量与重新发布状态必须单独核验，不能沿用这张表的旧结果。
 
 | # | 《章程 5.1 阶段三》指标 | 验收实证与可点击入口 |
 | :-: | --- | --- |
@@ -56,6 +58,13 @@
 | 7 | 示例、MCP 护栏与差分预言机 | [`cmd/main`](../cmd/main/main.mbt)、[`examples/agent_guardrail`](../examples/agent_guardrail/main.mbt)、[`npm/mcp_stdio_guardrail.mjs`](../npm/mcp_stdio_guardrail.mjs)（`npm/test_mcp_stdio.mjs` 通过）、[`scripts/verify_oracle.py`](../scripts/verify_oracle.py)（`native == js` + 80/80 向量 & 4/4 残差等价）、[`scripts/conformance/run_conformance.py`](../scripts/conformance/run_conformance.py)（1,771/1,775） |
 | 8 | 量化性能基准与在线演示 | [`moon_cel_bench_test.mbt`](../moon_cel_bench_test.mbt) + [`scripts/bench_external.py`](../scripts/bench_external.py) 同机对拍 `cel-go v0.33.4` 与 `cel-js v8.0.0`（数据见 [`docs/BENCHMARKS.md`](BENCHMARKS.md) 与 [`docs/assets/bench_external.svg`](assets/bench_external.svg)）；在线演示见文首链接 |
 | 9 | 工程文档与 AI 使用披露 | 齐备使用手册、架构、一致性、基准、`NOTICE`（入口见第五节）与详述 12 项黑盒规范缺陷及 16 项红队 P0 缺陷修复记录的 [`AI_USAGE.md`](../AI_USAGE.md) |
+
+### 历史时区补丁的核验入口
+
+- 上游数据：[IANA TZDB 2026f](https://www.iana.org/time-zones)，原始数据包与 SHA-256 见 [`NOTICE`](../NOTICE)。本节只记录技术验收口径，不把待运行的检查写作通过。
+- 首个复核用例：在 CEL 中执行 `timestamp('2006-03-20T12:00:00Z').getHours('America/New_York')`，预期 `7`。2007 年同一月日、同一 UTC 时刻的对应表达式预期 `8`。2006 年仍适用从 4 月开始的夏令时规则，不能套用 2007 年起的 3 月规则。建议同时查询 2006 年和 2007 年的春秋切换边界。
+- 分别记录历史时区差分及 `cel-spec` 官方语料子集的结果。在 `native`、`js`、`wasm`、`wasm-gc` 验证同一用例，并区分补丁源码、本地重建制品和在线已发布制品。
+- 发布时以同一候选提交附上 CI 结果、Mooncakes 安装回测、离线演示复核及产物体积与 SHA-256；未复测的数字继续标注为 `v0.2.2` 基线。
 
 ---
 
@@ -109,6 +118,8 @@ node npm/test_mcp_stdio.mjs                      # MCP JSON-RPC 2.0 Stdio 护栏
 ---
 
 ## 六、飞书申报表可直接复制文案
+
+> **仅保留 v0.2.2 历史记录，不要复制或重新提交本节。** 本届表单如要求本人撰写，以原报名表要求为准。
 
 ### 6.1 飞书项目精简简介（严格 ≤ 200 字，当前 191 字）
 

@@ -2,6 +2,14 @@
 
 In accordance with MoonBit 2026 Open-Source Hackathon transparency guidelines, this project was developed with AI-assisted coding and verification workflows under direct human architectural direction. Every claim, edge case, and security boundary was gated by deterministic compilers, black-box conformance harnesses, differential oracles, and adversarial red-team regression suites.
 
+## 0.2.3 candidate: historical timezone correction
+
+AI-assisted agents independently audited the IANA/CEL behavior and worked on the
+generator, runtime integration, historical tests, release replay, and technical
+documentation. The checks compare actual CEL results against independently
+loaded TZif data and expose any mismatch; the new candidate does not inherit
+the prior version's published CI, benchmark results, or release status.
+
 ## How AI Was Used
 
 - **Architecture & Spec Design**: Translating `google/cel-spec` v0.26.0 semantics (lexer escapes, macro expansions, Kleene 3-valued truth tables, cross-type numeric ordering, Kubernetes-style cost estimation, Thompson NFA regex, RFC 3339 Hinnant calendar math, and $O(N)$ partial evaluation residual pruning) into 11 modular, zero-dependency MoonBit packages (`ast`, `lexer`, `parser`, `checker`, `optimize`, `regex`, `chrono`, `runtime`, `moon_cel`, `cmd/main`, `examples/agent_guardrail`).

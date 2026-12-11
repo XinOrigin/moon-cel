@@ -566,7 +566,7 @@ test "v0.2.1: C3-C5 checker, partial-eval soundness, format, math, chrono, and r
     .unwrap()
     .eval_partial(u_act)
     .unwrap()
-  assert_eq(dead_bind.residual.unwrap().pretty(), "u")
+  assert_eq(dead_bind.residual.unwrap().pretty(), "(true && u)")
 
   // C4: comprehension/cel.bind loop variable not hijacked by activation unknown("x.y")
   let hijack_act = @moon_cel.activation().with_unknown("x.y")

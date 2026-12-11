@@ -16,6 +16,8 @@ Verifies:
 from __future__ import annotations
 
 import atexit
+import base64
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -1013,6 +1015,7 @@ def read_upstream_core_notice_comment() -> str:
     comment_body = "\n".join(f" * {line}" if line else " *" for line in safe_lines)
     return (
         "/* Built from XinOrigin/moon_cel via MoonBit --target js --release (Apache-2.0).\n"
+        " * Includes IANA TZDB transition data (public domain); see the accompanying NOTICE.\n"
         " * Includes compiled code from moonbitlang/core (https://github.com/moonbitlang/core),\n"
         " * licensed under Apache License 2.0 with the following verbatim upstream NOTICE\n"
         " * and third-party BSD/MIT/SunPro attributions retained under Apache-2.0 §4(d):\n"
@@ -1053,6 +1056,25 @@ def wrap_umd(raw_js: str) -> str:
         + ";\n"
         "}));\n"
     )
+
+
+def bind_playground_assets(html: str, assets: dict[str, Path], version: str) -> str:
+    """Bind the page to the exact verified build, independently for each backend."""
+    def integrity(name: str) -> str:
+        digest = hashlib.sha256(assets[name].read_bytes()).digest()
+        return "sha256-" + base64.b64encode(digest).decode("ascii")
+
+    substitutions = (
+        (r'(<script src="moon_cel_web\.js" integrity=")[^"]+(")', integrity("js")),
+        (r"(const wasmGcIntegrity = ')[^']+(')", integrity("gc")),
+        (r"(const wasm1Integrity = ')[^']+(')", integrity("wasm")),
+        (r"(const releaseVersion = ')[^']+(')", version),
+    )
+    for pattern, value in substitutions:
+        html, count = re.subn(pattern, lambda match: match[1] + value + match[2], html)
+        if count != 1:
+            raise ValueError(f"Expected exactly one Playground pin matching {pattern}")
+    return html
 
 
 def main() -> int:
@@ -1102,6 +1124,18 @@ const fs = require('fs');
 const api = require(process.argv[1]);
 const gcPath = process.argv[2];
 const w1Path = process.argv[3];
+const timezoneVectors = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));
+if (timezoneVectors.length === 0) throw new Error('No timezone regression vectors');
+function verifyTimezone(label, evaluate) {
+  for (const { expression, expected } of timezoneVectors) {
+    const res = evaluate(expression);
+    if (res.ok !== (expected !== null) || (expected !== null
+      ? res.value_json !== expected : !/InvalidTimezone/.test(res.error ?? ""))) {
+      throw new Error(label + ' timezone regression: ' + expression +
+        ' expected=' + JSON.stringify(expected) + ' result=' + JSON.stringify(res));
+    }
+  }
+}
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -1165,8 +1199,27 @@ function readOutStr(exp) {
     pushStr(exp, JSON.stringify({ ctx: { env: 'prod', user: { level: 5 } }, unknowns: ['user.mfa_verified'] }));
     exp.cel_eval_handle(h, 100000);
     const hRes = JSON.parse(readOutStr(exp));
-    if (!hRes.ok || hRes.residual !== 'user.mfa_verified') {
+    if (!hRes.ok || typeof hRes.residual !== 'string'
+      || !hRes.residual.includes('user.mfa_verified')
+      || hRes.residual === 'user.mfa_verified') {
       throw new Error(label + ' handle partial eval failed: ' + JSON.stringify(hRes));
+    }
+    if (hRes.residual.includes('{')) {
+      throw new Error(label + ' residual inlined a concrete container: ' + hRes.residual);
+    }
+    // Replaying the handle with the field supplied must agree with the original program,
+    // and a non-bool value must still be rejected (that is what the guard is for).
+    pushStr(exp, JSON.stringify({ ctx: { env: 'prod', user: { level: 5, mfa_verified: true } }, unknowns: [] }));
+    exp.cel_eval_handle(h, 100000);
+    const hAllow = JSON.parse(readOutStr(exp));
+    if (!hAllow.ok || hAllow.value_json !== true) {
+      throw new Error(label + ' handle replay (approved) failed: ' + JSON.stringify(hAllow));
+    }
+    pushStr(exp, JSON.stringify({ ctx: { env: 'prod', user: { level: 5, mfa_verified: 1 } }, unknowns: [] }));
+    exp.cel_eval_handle(h, 100000);
+    const hNonBool = JSON.parse(readOutStr(exp));
+    if (hNonBool.ok !== false) {
+      throw new Error(label + ' non-bool approval was accepted: ' + JSON.stringify(hNonBool));
     }
     // 1b) Free handle + idempotency + generation-tagged slot reuse + ABA protection
     if (exp.cel_free_handle(-1) !== 0 || exp.cel_free_handle(0) !== 0 || exp.cel_free_handle(9999) !== 0) {
@@ -1277,6 +1330,15 @@ function readOutStr(exp) {
     }
   }
 
+  for (const [label, exp] of [['wasm-gc', gc], ['wasm', w1]]) {
+    verifyTimezone(label, (expression) => {
+      pushStr(exp, JSON.stringify({ expr: expression, ctx: "{}", unknowns: "" }));
+      exp.cel_eval_playground(100000);
+      return JSON.parse(readOutStr(exp));
+    });
+  }
+  verifyTimezone('js', (expression) => JSON.parse(api.evalPlayground(expression, "{}", "", 100000)));
+  console.log('TZ_ARTIFACT_PARITY_OK', 'vectors=' + timezoneVectors.length, 'backends=wasm-gc,wasm,js');
   // Verify JS backend also fails closed on max_cost <= 0
   for (const badCost of [0, -5, 3000000000 | 0]) {
     const jsFc = JSON.parse(api.evalPlayground("lists.range(5).all(x, x >= 0)", "{}", "", badCost));
@@ -1311,7 +1373,26 @@ function readOutStr(exp) {
   process.exit(1);
 });
 """
-    out = run_cmd([node_cmd, "-e", verify_js, str(js_stage), str(gc_stage), str(w1_stage)], env)
+    out = run_cmd(
+        [node_cmd, "-e", verify_js, str(js_stage), str(gc_stage), str(w1_stage),
+         str(REPO_ROOT / "scripts" / "tz_artifact_vectors.json")],
+        env,
+    )
+    index = docs_dir / "index.html"
+    version_matches = re.findall(
+        r'^version\s*=\s*"([^"]+)"', (REPO_ROOT / "moon.mod").read_text(encoding="utf-8"), re.M
+    )
+    if len(version_matches) != 1:
+        raise ValueError("Expected exactly one version in moon.mod")
+    index_stage = stage_dir / "index.html"
+    index_stage.write_text(
+        bind_playground_assets(
+            index.read_text(encoding="utf-8"),
+            {"js": js_stage, "gc": gc_stage, "wasm": w1_stage},
+            version_matches[0],
+        ),
+        encoding="utf-8",
+    )
     js_dest = docs_dir / "moon_cel_web.js"
     gc_dest = docs_dir / "moon_cel_arena_gc.wasm"
     w1_dest = docs_dir / "moon_cel_arena_wasm.wasm"
@@ -1319,6 +1400,7 @@ function readOutStr(exp) {
     os.replace(gc_stage, gc_dest)
     os.replace(w1_stage, w1_dest)
     shutil.copyfile(gc_dest, npm_dir / "moon_cel_gc.wasm")
+    os.replace(index_stage, index)
     print(out.strip())
     return 0
 

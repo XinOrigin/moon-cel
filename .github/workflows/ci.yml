@@ -3,8 +3,14 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
+
+# Both official installers honour this version; reproducible artifacts must not
+# follow a moving "latest" compiler or core library.
+env:
+  MOONBIT_INSTALL_VERSION: '1.0.0-rc2+ca74ebe6d'
 
 jobs:
   verify:
@@ -42,6 +48,11 @@ jobs:
           irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
           echo "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Reproduce checked-in timezone tables from pinned IANA sources
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python scripts/generate_tzdb.py --check --oracle-dir "$RUNNER_TEMP/moon-cel-tzref"
+
       - name: Format check & interface freshness
         shell: bash
         run: |
@@ -56,6 +67,62 @@ jobs:
         run: |
           moon check --warn-list '@a' --target all
           moon test --warn-list '@a' --target all
+
+      - name: Rebuild web and npm distributions and reject stale checked-in artifacts
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python - <<'PYCORE'
+          import hashlib, os, pathlib, re
+          home = pathlib.Path(os.getenv("MOON_HOME") or pathlib.Path.home() / ".moon")
+          raw = (home / "lib/core/NOTICE").read_bytes()
+          notice = pathlib.Path("NOTICE").read_text(encoding="utf8")
+          digest = hashlib.sha256(raw).hexdigest()
+          block = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE[^\n]*\n=+\n(.*?)\n=+\nEND UPSTREAM", notice, re.S)
+          assert "Upstream NOTICE SHA-256: " + digest in notice, f"unmatched installed core NOTICE: {digest}"
+          assert block and block.group(1).rstrip("\n") == raw.decode("utf8").rstrip("\n"), "embedded core notice differs from actual build input"
+          PYCORE
+          python scripts/build_web_demo.py
+          git diff --stat --exit-code -- docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_gc.wasm docs/moon_cel_arena_wasm.wasm npm/moon_cel_gc.wasm
+          cmp docs/moon_cel_arena_gc.wasm npm/moon_cel_gc.wasm
+          sha256sum docs/moon_cel_web.js docs/moon_cel_arena_{gc,wasm}.wasm npm/moon_cel_gc.wasm
+
+      - name: Compare all 598 timezone names in the SDK Wasm against Python zoneinfo
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ref="$RUNNER_TEMP/moon-cel-tzref"
+          python scripts/verify_tzdb_wasm.py --tzdir "$ref/zones" --version-file "$ref/version" --expect-zone-count 598
+
+      - name: Reject false passes in the timezone verifier summary gate
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python scripts/test_tzdb_gate.py
+
+      - name: Smoke-test the actual npm tarball outside the checkout
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          work=$(mktemp -d)
+          package_name=$(cd npm && npm pack --offline --ignore-scripts --silent --pack-destination "$work")
+          tar -xzf "$work/$package_name" -C "$work"
+          cp scripts/tz_artifact_vectors.json "$work/"
+          cd "$work"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { createCelEngine } from './package/index.mjs';
+          const engine = await createCelEngine();
+          assert.equal(engine.importsCount, 0);
+          const vectors = JSON.parse(readFileSync('tz_artifact_vectors.json', 'utf8'));
+          assert(vectors.length);
+          for (const { expression, expected } of vectors) {
+            const result = engine.evalPlayground(expression);
+            assert.equal(result.ok, expected !== null, expression);
+            if (expected !== null) assert.equal(result.value_json, expected, expression);
+          }
+          console.log(`packed npm: ${vectors.length} timezone vectors; imports=0`);
+          JS
 
       - name: Run CLI, guardrail example, npm WasmGC SDK, MCP E2E, conformance gate, and differential oracle
         shell: bash
@@ -105,7 +172,7 @@ jobs:
           root_lic = pathlib.Path("LICENSE").read_bytes()
           for lic_path in ("docs/LICENSE", "npm/LICENSE"):
               assert pathlib.Path(lic_path).read_bytes() == root_lic, f"{lic_path} differs from root LICENSE"
-          js_head = "\n".join(pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").splitlines()[:220])
+          js_head = pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").partition("*/")[0]
           for line in core_block.splitlines():
               expected = (" * " + line.replace("*/", "* /")) if line else " *"
               assert expected in js_head, f"JS bundle header missing verbatim notice line: {expected!r}"
