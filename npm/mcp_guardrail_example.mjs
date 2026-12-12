@@ -16,7 +16,8 @@ const r1 = policy.eval({
 });
 console.log('1. Safe call     :', r1.value_json, `(cost=${r1.cost_used})`);
 
-// 2. High-cost call with unknown human_approved -> emits minimal residual `agent.human_approved`!
+// 2. High-cost call with unknown human_approved -> emits a residual that keeps the guard
+//    on `agent.human_approved` (the guard is what rejects a late non-bool value).
 const r2 = policy.evalPartial(
   {
     tool: { name: 'deploy_prod', command: 'rollout', estimated_cost_usd: 15.0 },

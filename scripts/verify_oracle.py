@@ -275,7 +275,7 @@ def build_oracle_vectors() -> list[dict]:
             "ctx": {"env": "prod", "role": "sre", "level": 4, "user": {}},
             "unknowns": "user.mfa_verified",
             "expect_ok": True,
-            "expect_residual": "user.mfa_verified",
+            "expect_residual": "(true && user.mfa_verified)",
             "full_ctxs": [
                 {"env": "prod", "role": "sre", "level": 4, "user": {"mfa_verified": True}},
                 {"env": "prod", "role": "sre", "level": 4, "user": {"mfa_verified": False}},

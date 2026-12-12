@@ -213,18 +213,19 @@ pub fn Timestamp::parse(raw : StringView) -> Result[Timestamp, ChronoError] {
     pos = pos + 1
     let frac_start = pos
     let mut scale = 100000000
+    let mut digits = 0
     while pos < len {
       let c = s[pos].to_int()
       if c < 48 || c > 57 {
         break
       }
-      if pos - frac_start >= 9 {
-        return Err(
-          InvalidTimestamp("timestamp fractional seconds exceed 9 digits: \{s}"),
-        )
+      if digits < 9 {
+        nanos = nanos + (c - 48) * scale
+        scale = scale / 10
       }
-      nanos = nanos + (c - 48) * scale
-      scale = scale / 10
+      // Digits past nanosecond resolution are truncated, matching the reference RFC 3339
+      // parsers (cel-go accepts them) instead of rejecting the whole timestamp.
+      digits = digits + 1
       pos = pos + 1
     }
     if pos == frac_start {
@@ -783,7 +784,14 @@ pub fn Duration::get_seconds(self : Duration) -> Int64 {
 }
 
 ///|
-/// Returns the sub-second milliseconds component (`cel-spec` `duration.getMilliseconds()`, `-999..999`).
+/// Returns the millisecond component (`cel-spec` v0.26.0 `duration.getMilliseconds()`,
+/// `-999..999`).
+///
+/// Unlike `getHours`/`getMinutes`/`getSeconds`, which report the whole span, the cel-spec
+/// corpus pins this getter to the sub-second component
+/// (`timestamps/duration_converters/get_milliseconds`: `123.321s` -> `321`). cel-go v0.33
+/// returns the total span here; the corpus is the scoring reference, so it wins and the
+/// difference is recorded in `scripts/reference_vectors.json`.
 pub fn Duration::get_milliseconds(self : Duration) -> Int64 {
   (self.nanos / 1000000).to_int64()
 }

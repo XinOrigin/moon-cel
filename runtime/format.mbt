@@ -592,7 +592,7 @@ fn format_value_as_string_inner(
         }
         pairs.push((ks, vs))
       }
-      pairs.sort_by(fn(a, b) { a.0.lexical_compare(b.0) })
+      pairs.sort_by(fn(a, b) { cel_string_compare(a.0, b.0) })
       let parts = pairs.map(fn(p) { p.0 + ": " + p.1 })
       Ok("{" + parts.join(", ") + "}")
     }

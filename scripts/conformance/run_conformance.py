@@ -36,13 +36,17 @@ TMP_PKG = "_conf_probe_tmp"
 
 # Upstream fixture commit: google/cel-spec v0.26.0 (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7)
 # Exported with cel.dev/expr Go types (proto2/proto3 TestAllTypes descriptor files excluded).
+CORPUS_SHA256 = "c5d56e6219acfb6d066d20eaabeb1814e979e5a9e0f5aa5fa14cd773d7fccadf"
 CORE_STD_MIN_PASS = 1771
-KNOWN_DIVERGENCE_IDS = frozenset({
-    "comparisons/lt_literal/not_lt_dyn_int_big_lossy_double",
-    "comparisons/gt_literal/not_gt_dyn_big_double_int",
-    "comparisons/lte_literal/lte_dyn_big_double_int",
-    "comparisons/gte_literal/gte_dyn_int_big_lossy_double",
-})
+# Only these successful evaluation values, not all failures under these IDs,
+# are the documented exact-vs-lossy numeric comparison divergences.
+KNOWN_DIVERGENCE_BOOLS = {
+    "comparisons/lt_literal/not_lt_dyn_int_big_lossy_double": True,
+    "comparisons/gt_literal/not_gt_dyn_big_double_int": True,
+    "comparisons/lte_literal/lte_dyn_big_double_int": False,
+    "comparisons/gte_literal/gte_dyn_int_big_lossy_double": False,
+}
+KNOWN_DIVERGENCE_IDS = frozenset(KNOWN_DIVERGENCE_BOOLS)
 OPTIONAL_SUITES = frozenset({"network_ext"})
 VALID_ERROR_STAGES = frozenset({"parse", "check", "eval"})
 
@@ -574,7 +578,10 @@ def values_equal(
     if gk == "null":
         return True
     if gk == "bool":
-        return bool(got.get("bool_val")) == bool(exp.get("bool_val"))
+        gv = got.get("bool_val")
+        # The Go corpus exporter omits its default false bool_val.
+        ev = exp.get("bool_val", False)
+        return type(gv) is bool and type(ev) is bool and gv is ev
     if gk in ("int", "uint", "string", "bytes", "timestamp", "duration"):
         return got.get("val", "") == exp.get("val", "")
     if gk == "type":
@@ -663,12 +670,48 @@ def evaluate_case(
     return False, f"UNSUPPORTED_EXPECT_KIND: {ek}"
 
 
-def load_cases(path: Path) -> list[dict]:
-    """Load conformance cases from gzip-compressed JSON."""
+def load_cases(path: Path) -> tuple[list[dict], str]:
+    """Check and decode the same pinned gzip bytes in one read."""
     if not path.is_file():
         raise FileNotFoundError(f"Missing conformance corpus: {path}")
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        return json.load(fh)
+    compressed = path.read_bytes()
+    digest = hashlib.sha256(compressed).hexdigest()
+    if digest != CORPUS_SHA256:
+        raise ValueError(f"Conformance corpus SHA-256 mismatch: expected {CORPUS_SHA256}, got {digest}")
+    return json.loads(gzip.decompress(compressed)), digest
+
+
+def harness_result_error(row: dict) -> str | None:
+    """Distinguish broken probe transport from CEL-language errors."""
+    ok = row.get("ok")
+    if ok is True:
+        # The current probe omits stage for a successful evaluation.
+        if "stage" in row and row["stage"] != "eval":
+            return f"successful row at unexpected stage {row['stage']!r}"
+        value = row.get("val")
+        if not isinstance(value, dict) or not isinstance(value.get("kind"), str):
+            return "successful row missing a tagged value"
+        if value["kind"] == "bool" and type(value.get("bool_val")) is not bool:
+            return "successful row has a malformed Boolean value"
+    elif ok is False:
+        stage = row.get("stage")
+        if not isinstance(stage, str) or stage not in VALID_ERROR_STAGES:
+            return f"non-language rejection at stage {stage!r}: {row.get('error', '')}"
+    else:
+        return "row missing a Boolean ok flag"
+    return None
+
+
+def matches_divergence_receipt(row: dict, expected: bool) -> bool:
+    """An approved divergence must evaluate successfully to its pinned CEL Bool."""
+    value = row.get("val")
+    return (
+        row.get("ok") is True
+        and ("stage" not in row or row["stage"] == "eval")
+        and isinstance(value, dict)
+        and value.get("kind") == "bool"
+        and value.get("bool_val") is expected
+    )
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -697,14 +740,13 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parse_args(argv)
     try:
+        cases, cases_sha256 = load_cases(CASES_GZ_PATH)
         moon_cmd, env = resolve_moon_env()
         node_cmd = resolve_node()
-        cases = load_cases(CASES_GZ_PATH)
     except Exception as exc:
         print(f"SETUP ERROR: {exc}", file=sys.stderr)
         return 1
 
-    cases_sha256 = hashlib.sha256(CASES_GZ_PATH.read_bytes()).hexdigest()
     total_parsed = len(cases)
     skipped_cases = [c for c in cases if c.get("skipped")]
     proto_skipped = [c for c in skipped_cases if is_proto_skip(c.get("skipped", ""))]
@@ -757,15 +799,31 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    results = json.loads(node_proc.stdout)
+    try:
+        results = json.loads(node_proc.stdout)
+    except ValueError as exc:
+        print(f"CONFORMANCE HARNESS FAILED: invalid result JSON: {exc}", file=sys.stderr)
+        return 1
     if not isinstance(results, list) or len(results) != len(runnable):
-        raise RuntimeError(
-            f"Conformance result count mismatch: expected {len(runnable)}, got {len(results) if isinstance(results, list) else type(results).__name__}"
+        actual_count = len(results) if isinstance(results, list) else type(results).__name__
+        print(
+            f"CONFORMANCE HARNESS FAILED: result count mismatch: expected {len(runnable)}, got {actual_count}",
+            file=sys.stderr,
         )
+        return 1
     expected_ids = [c["id"] for c in runnable]
-    got_ids = [g.get("id") for g in results]
-    if got_ids != expected_ids:
-        raise RuntimeError("Conformance result ID sequence mismatch against runnable corpus")
+    if any(not isinstance(g, dict) for g in results) or [g.get("id") for g in results] != expected_ids:
+        print("CONFORMANCE HARNESS FAILED: result ID sequence mismatch", file=sys.stderr)
+        return 1
+    harness_failures = [
+        (row["id"], err) for row in results if (err := harness_result_error(row)) is not None
+    ]
+    if harness_failures:
+        print(f"CONFORMANCE HARNESS FAILED: {len(harness_failures)} invalid row(s)", file=sys.stderr)
+        for case_id, err in harness_failures[:15]:
+            print(f"  - {case_id}: {err}", file=sys.stderr)
+        return 1
+    known_rows = {row["id"]: row for row in results if row["id"] in KNOWN_DIVERGENCE_IDS}
 
     core_pass_by_suite: Counter[str] = Counter()
     core_total_by_suite: Counter[str] = Counter()
@@ -908,14 +966,45 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     failure_ids = {f["id"] for f in core_failures}
-    if core_pass == CORE_STD_MIN_PASS and failure_ids != KNOWN_DIVERGENCE_IDS:
+    unexpected = sorted(failure_ids - KNOWN_DIVERGENCE_IDS)
+    if unexpected:
         print(
-            f"\nREGRESSION GATE FAILED: Unexpected divergence ID swap: {sorted(failure_ids)}",
+            "\nREGRESSION GATE FAILED: unexpected failing IDs outside the registered "
+            "divergences (a new failure may not be offset by a higher total):",
             file=sys.stderr,
         )
+        for cid in unexpected:
+            print(f"  - {cid}", file=sys.stderr)
         return 1
-
-    print(f"\nREGRESSION GATE PASSED: {core_pass}/{core_total} >= {args.min_pass}")
+    xpass = sorted(KNOWN_DIVERGENCE_IDS - failure_ids)
+    if xpass:
+        print(
+            "\nREGRESSION GATE FAILED: registered divergence(s) now pass (XPASS). "
+            "Review them, raise CORE_STD_MIN_PASS and delete them from "
+            "KNOWN_DIVERGENCE_IDS:",
+            file=sys.stderr,
+        )
+        for cid in xpass:
+            print(f"  - {cid}", file=sys.stderr)
+        return 1
+    receipt_mismatches = [
+        (case_id, expected)
+        for case_id, expected in KNOWN_DIVERGENCE_BOOLS.items()
+        if not matches_divergence_receipt(known_rows.get(case_id, {}), expected)
+    ]
+    if receipt_mismatches:
+        print("\nREGRESSION GATE FAILED: registered divergence outcome changed:", file=sys.stderr)
+        for case_id, expected in receipt_mismatches:
+            print(
+                f"  - {case_id}: expected successful eval Bool({str(expected).lower()}), "
+                f"got {known_rows.get(case_id)!r}",
+                file=sys.stderr,
+            )
+        return 1
+    print(
+        f"\nREGRESSION GATE PASSED: {core_pass}/{core_total} >= {args.min_pass}; "
+        f"failing IDs and outcomes match the {len(KNOWN_DIVERGENCE_IDS)} registered divergences"
+    )
     return 0
 
 

@@ -1,5 +1,7 @@
 # Official `google/cel-spec` v0.26.0 Conformance & Reliability Report (`moon-cel v0.2.2`)
 
+> **v0.2.2 conformance baseline.** This archived report describes the scored upstream corpus subset, not complete historical timezone coverage. See the [v0.2.3 candidate verification](TZDB-2026f-VERIFICATION.md) for the separately measured upstream subset and TZDB differential tests.
+
 This report documents the black-box conformance evaluation of **`XinOrigin/moon_cel` (`v0.2.2`)** against the official **`google/cel-spec` (`v0.26.0` / `cel.dev/expr v0.25.1`)** simple conformance test corpus (`tests/simple/testdata/*.textproto`), exported via [scripts/conformance/export_cases.go](../scripts/conformance/export_cases.go) using Google's official Go `prototext` parser into [scripts/conformance/cases.json.gz](../scripts/conformance/cases.json.gz).
 
 ## 1. One-Command Reproduction

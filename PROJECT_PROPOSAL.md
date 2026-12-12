@@ -1,5 +1,7 @@
 # Project Proposal: `moon-cel` (`XinOrigin/moon_cel`)
 
+> **Archived v0.2.2 proposal. Do not use for resubmission.** The original text below is retained unchanged. Its timezone scope and Wasm sizes describe the old version. See the [v0.2.3 candidate technical verification](docs/TZDB-2026f-VERIFICATION.md) for current scope, measured artifacts, and pending checks.
+
 *MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.2`)*
 
 **Try it live:** [WasmGC Playground](https://xinorigin.github.io/moon-cel/) · [Judging Dossier (中文)](docs/JUDGING_DOSSIER.md) · [GitHub](https://github.com/XinOrigin/moon-cel) · [mooncakes.io (`XinOrigin/moon_cel`)](https://mooncakes.io/docs/XinOrigin/moon_cel)  

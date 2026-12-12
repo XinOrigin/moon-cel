@@ -23,7 +23,7 @@ fn demo_env() -> @moon_cel.TypeEnv {
 
 ///|
 test "root facade compile, type-check, cost-budget, optimize, and single-import DX" {
-  assert_eq(@moon_cel.library_version(), "0.2.2")
+  assert_eq(@moon_cel.library_version(), "0.2.3")
   let env = demo_env()
   let opts : @moon_cel.CompileOptions = {
     optimize: true,
@@ -127,7 +127,7 @@ test "custom schema + host function single-import workflow and partial eval JSON
       "user.mfa_verified",
     ])
     .unwrap()
-  assert_eq(rep.residual.unwrap().pretty(), "user.mfa_verified")
+  assert_eq(rep.residual.unwrap().pretty(), "(true && user.mfa_verified)")
 }
 
 ///|

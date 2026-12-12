@@ -53,25 +53,48 @@ function clampMaxCost(maxCost) {
 }
 
 function prepareCtx(ctx) {
-  if (ctx === undefined || ctx === null) return { ok: true, value: {} };
+  if (ctx === undefined || ctx === null) return { ok: true, text: '{}' };
   if (typeof ctx === 'string') {
     const trimmed = ctx.trim();
-    if (!trimmed) return { ok: true, value: {} };
+    if (!trimmed) return { ok: true, text: '{}' };
+    let parsed;
     try {
-      return { ok: true, value: JSON.parse(trimmed) };
+      parsed = JSON.parse(trimmed);
     } catch (err) {
       return {
         ok: false,
         error: `invalid JSON context: ${err instanceof Error ? err.message : String(err)}`,
       };
     }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, error: 'JSON activation root must be a JSON object' };
+    }
+    // Forward the original text: parsing is a validation step only, so whitespace and
+    // number literals reach the engine exactly as the caller wrote them.
+    return { ok: true, text: ctx };
   }
-  return { ok: true, value: ctx };
+  if (typeof ctx !== 'object' || Array.isArray(ctx)) {
+    return {
+      ok: false,
+      error: 'context must be a plain JSON object or a JSON object string',
+    };
+  }
+  try {
+    const text = JSON.stringify(ctx);
+    return { ok: true, text: text === undefined ? '{}' : text };
+  } catch (err) {
+    return {
+      ok: false,
+      error: `context is not JSON serialisable: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }
 
 /**
  * Instantiates a zero-import MoonBit WasmGC `moon-cel` engine in pure Web/Edge runtimes.
- * @param {BufferSource | WebAssembly.Module | Response | URL | string} [wasmSource] Optional Wasm bytes, pre-compiled WebAssembly.Module, fetch Response, or URL.
+ * @param {BufferSource | WebAssembly.Module | Response | { arrayBuffer(): Promise<ArrayBuffer> } | URL | string} [wasmSource]
+ *   Optional Wasm bytes, pre-compiled WebAssembly.Module, a Response or any object with a
+ *   callable `arrayBuffer()`, a URL, or a path.
  */
 export async function createCelEngine(wasmSource) {
   let mod;
@@ -87,6 +110,17 @@ export async function createCelEngine(wasmSource) {
         throw new Error(`Failed to fetch moon-cel Wasm binary: ${wasmSource.status}`);
       }
       bytes = await wasmSource.arrayBuffer();
+    } else if (
+      wasmSource !== null &&
+      typeof wasmSource === 'object' &&
+      typeof wasmSource.arrayBuffer === 'function'
+    ) {
+      // Duck-typed response, matching the TypeScript surface: any object that can produce
+      // Wasm bytes, for example a runtime-specific fetch wrapper.
+      bytes = await wasmSource.arrayBuffer();
+      if (!(bytes instanceof ArrayBuffer || ArrayBuffer.isView(bytes))) {
+        throw new TypeError('arrayBuffer() must resolve to Wasm bytes');
+      }
     } else {
       const url = wasmSource
         ? new URL(wasmSource, import.meta.url)
@@ -132,7 +166,7 @@ export async function createCelEngine(wasmSource) {
           if (!norm.ok) {
             return { ok: false, error: norm.error };
           }
-          pushUtf8(exp, JSON.stringify({ ctx: norm.value, unknowns: [] }));
+          pushUtf8(exp, JSON.stringify({ ctx: norm.text, unknowns: [] }));
           exp.cel_eval_handle(handle, clampMaxCost(maxCost));
           return JSON.parse(readUtf8(exp));
         },
@@ -146,7 +180,7 @@ export async function createCelEngine(wasmSource) {
             return { ok: false, error: norm.error };
           }
           const unks = Array.isArray(unknowns) ? unknowns : typeof unknowns === 'string' ? unknowns : [];
-          pushUtf8(exp, JSON.stringify({ ctx: norm.value, unknowns: unks }));
+          pushUtf8(exp, JSON.stringify({ ctx: norm.text, unknowns: unks }));
           exp.cel_eval_handle(handle, clampMaxCost(maxCost));
           return JSON.parse(readUtf8(exp));
         },
@@ -165,11 +199,15 @@ export async function createCelEngine(wasmSource) {
 
     /** One-shot compile + evaluate + static/optimization inspection. */
     evalPlayground(expr, ctx = {}, unknownsCsv = '', maxCost = 1_000_000) {
+      const norm = prepareCtx(ctx);
+      if (!norm.ok) {
+        return { ok: false, error: norm.error };
+      }
       pushUtf8(
         exp,
         JSON.stringify({
           expr: String(expr),
-          ctx: typeof ctx === 'string' ? ctx : JSON.stringify(ctx ?? {}),
+          ctx: norm.text,
           unknowns: Array.isArray(unknownsCsv) ? unknownsCsv.join(',') : String(unknownsCsv || ''),
         }),
       );
@@ -179,10 +217,14 @@ export async function createCelEngine(wasmSource) {
 
     /** Evaluates the cached 4-policy AI Agent MCP guardrail suite inside WasmGC. */
     evalGuardrailSuite(ctx = {}, unknowns = []) {
+      const norm = prepareCtx(ctx);
+      if (!norm.ok) {
+        return { ok: false, error: norm.error };
+      }
       pushUtf8(
         exp,
         JSON.stringify({
-          ctx: typeof ctx === 'string' ? ctx : JSON.stringify(ctx ?? {}),
+          ctx: norm.text,
           unknowns: Array.isArray(unknowns) ? unknowns.join(',') : String(unknowns || ''),
         }),
       );

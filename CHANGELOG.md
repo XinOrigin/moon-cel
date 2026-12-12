@@ -2,6 +2,16 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [0.2.3] - Unreleased
+
+- Resolve named timezone selectors with embedded, version-pinned IANA TZDB 2026f
+  offsets and aliases instead of applying modern rules to historical timestamps.
+  Keep fixed offsets and offline, host-independent runtime behavior.
+- Generate the lookup tables from pinned TZif, with offsets at one-second precision.
+  Add history, DST boundaries, aliases, and far-future coverage.
+- Replay historical CEL expressions on rebuilt browser and SDK artifacts and
+  include the exact MoonBit core NOTICE for the toolchain used.
+
 ## [0.2.2] - 2026-12-10
 
 ### Release Packaging, Notice Provenance, & Audit Hardening

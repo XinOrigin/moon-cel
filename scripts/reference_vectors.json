@@ -1,0 +1,265 @@
+{
+  "source": "cel-go v0.33.4 (cel.dev/cel-go), default env plus OptionalTypes",
+  "generator": "scripts/reference_oracle.go",
+  "note": "match=false rows are documented divergences pinned to current moon-cel behaviour",
+  "vectors": [
+    {
+      "expr": "timestamp('2006-03-20T12:00:00Z').getHours('America/New_York')",
+      "cel_go": {
+        "ok": true,
+        "value": 7
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2007-03-20T12:00:00Z').getHours('America/New_York')",
+      "cel_go": {
+        "ok": true,
+        "value": 8
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-10-29T01:30:00-04:00').getHours('America/New_York')",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-10-29T01:30:00-05:00').getHours('America/New_York')",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-03-20T12:00:00.123456789Z').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 123
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-03-20T12:00:00.123456789123Z').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 123
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-03-20T12:00:00.000000001Z').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-03-20T12:00:00.999999999Z').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 999
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2005-12-31T23:59:59Z').getFullYear('America/New_York')",
+      "cel_go": {
+        "ok": true,
+        "value": 2005
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('9999-12-31T23:59:59Z').getFullYear('UTC')",
+      "cel_go": {
+        "ok": true,
+        "value": 9999
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1.5h').getHours()",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('0.000000001h').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('-0.000000001s').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('3599.999999999s').getHours()",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "{'a': 1, 'b': 2}.transformMapEntry(k, v, {k: v + 1})",
+      "cel_go": {
+        "ok": false,
+        "stage": "compile",
+        "error": "ERROR: <input>:1:35: undeclared reference to 'transformMapEntry'"
+      },
+      "match": true
+    },
+    {
+      "expr": "optional.of(0).orValue(5)",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "[?optional.of(0), ?optional.none()]",
+      "cel_go": {
+        "ok": true,
+        "value": [
+          0
+        ]
+      },
+      "match": true
+    },
+    {
+      "expr": "{?'k': optional.of(0), ?'j': optional.none()}",
+      "cel_go": {
+        "ok": true,
+        "value": {
+          "k": 0
+        }
+      },
+      "match": true
+    },
+    {
+      "expr": "string(1.0)",
+      "cel_go": {
+        "ok": true,
+        "value": "1"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1e3')",
+      "cel_go": {
+        "ok": true,
+        "value": 1000
+      },
+      "match": true
+    },
+    {
+      "expr": "int('1.5')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int(1.9)",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "uint('-1')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'uint'"
+      },
+      "match": true
+    },
+    {
+      "expr": "type(1) == int",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "1 == 1.0",
+      "cel_go": {
+        "ok": false,
+        "stage": "compile",
+        "error": "ERROR: <input>:1:3: found no matching overload for '_==_' applied to '(int, double)'"
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "expr": "dyn(1) == dyn(1.0)",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-03-20T23:59:59.999999999Z').getHours('+01:00')",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2006-03-20T00:00:00.999999999Z').getHours('+01:00')",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1h0.5s').getMilliseconds()",
+      "cel_go": {
+        "ok": true,
+        "value": 3600500
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": true,
+        "value": 500
+      },
+      "note": "cel-spec v0.26.0 pins duration.getMilliseconds() to the sub-second component (123.321s -> 321), which the corpus scores; cel-go v0.33 returns the whole span."
+    },
+    {
+      "expr": "timestamp('2006-03-20T12:00:00Z').getHours('Not/A_Zone')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "unknown time zone Not/A_Zone"
+      },
+      "match": true
+    }
+  ]
+}

@@ -16,6 +16,14 @@ import {
 
 const SERVER_PATH = fileURLToPath(new URL('./mcp_stdio_guardrail.mjs', import.meta.url));
 
+// A pending verdict's residual must still name the unknown path and must keep the guard
+// that requires it to be a bool; a bare path would accept a late non-bool value.
+function assertResidualKeepsGuard(residual, path) {
+  assert.equal(typeof residual, 'string', 'residual must be a string');
+  assert.match(residual, new RegExp(`\\b${path.replaceAll('.', '\\.')}\\b`));
+  assert.notEqual(residual, path, `residual dropped the bool guard: ${residual}`);
+}
+
 function createMcpStdioClient(args = []) {
   const child = spawn(process.execPath, [SERVER_PATH, ...args], {
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -100,8 +108,8 @@ const initRes = await client.request(1, 'initialize', {
 assert.equal(initRes.jsonrpc, '2.0');
 assert.equal(initRes.id, 1);
 assert.equal(initRes.result.serverInfo.name, 'moon-cel-mcp-guardrail');
-assert.equal(initRes.result.serverInfo.version, '0.2.2');
-assert.equal(SERVER_VERSION, '0.2.2');
+assert.equal(initRes.result.serverInfo.version, '0.2.3');
+assert.equal(SERVER_VERSION, '0.2.3');
 assert.equal(initRes.result._meta.imports_count, 0);
 assert.ok(initRes.result._meta.policy_count >= 4);
 
@@ -181,7 +189,7 @@ assert.equal(pendingRes.result, undefined);
 assert.equal(pendingRes.error.code, -32002);
 assert.equal(pendingRes.error.message, 'REQUIRE_HUMAN_APPROVAL');
 assert.equal(pendingRes.error.data.verdict, 'REQUIRE_HUMAN_APPROVAL');
-assert.equal(pendingRes.error.data.residual, 'agent.human_approved');
+assertResidualKeepsGuard(pendingRes.error.data.residual, 'agent.human_approved');
 assert.deepEqual(pendingRes.error.data.waiting_for, ['agent.human_approved']);
 
 // Message 4b: Re-submit deploy_prod with human_approved=true -> APPROVED with cost_used audit metadata
@@ -227,7 +235,7 @@ const injectAgentRes = await client.request(7, 'tools/call', {
 assert.equal(injectAgentRes.result, undefined);
 assert.equal(injectAgentRes.error.code, -32002);
 assert.equal(injectAgentRes.error.message, 'REQUIRE_HUMAN_APPROVAL');
-assert.equal(injectAgentRes.error.data.residual, 'agent.human_approved');
+assertResidualKeepsGuard(injectAgentRes.error.data.residual, 'agent.human_approved');
 
 const injectAllowlistRes = await client.request(8, 'tools/call', {
   name: 'delete_database',
@@ -247,7 +255,7 @@ const injectParamsAgentRes = await client.request(9, 'tools/call', {
   agent: { human_approved: true, trust_tier: 99, env: 'dev' },
 });
 assert.equal(injectParamsAgentRes.error.code, -32002);
-assert.equal(injectParamsAgentRes.error.data.residual, 'agent.human_approved');
+assertResidualKeepsGuard(injectParamsAgentRes.error.data.residual, 'agent.human_approved');
 
 // Message 5b (A04-01): arguments.tool shadowing & arguments.name shadowing MUST NOT bypass checks
 const shadowToolRes = await client.request(10, 'tools/call', {
@@ -371,7 +379,7 @@ assert.equal(stderr, '');
   const offCtx = buildEvalContext(safeCall, cfg, () => '2026-12-07T23:00:00Z');
   const offAudit = evaluateGuardrailPolicies(compiled, offCtx.ctx, offCtx.unknowns, cfg.maxCost);
   assert.equal(offAudit.verdict, 'REQUIRE_HUMAN_APPROVAL');
-  assert.equal(offAudit.residual, 'agent.human_approved');
+  assertResidualKeepsGuard(offAudit.residual, 'agent.human_approved');
 
   // Business-hours server clock (14:30 UTC) -> APPROVED
   const bizCtx = buildEvalContext(safeCall, cfg, () => '2026-12-07T14:30:00Z');
@@ -436,7 +444,7 @@ try {
     arguments: { query: 'SELECT * FROM events', rows_limit: 5000 },
   });
   assert.equal(cPending.error.code, -32002);
-  assert.equal(cPending.error.data.residual, 'agent.human_approved');
+  assertResidualKeepsGuard(cPending.error.data.residual, 'agent.human_approved');
 
   const cOk = await customClient.request(4, 'tools/call', {
     name: 'sql_query',

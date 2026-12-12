@@ -1,5 +1,7 @@
 # `moon-cel` Architecture
 
+> **v0.2.2 architecture baseline.** The diagrams, timezone implementation details, and artifact figures below predate the TZDB update. For the v0.2.3 candidate scope and build evidence, see [TZDB 2026f verification](TZDB-2026f-VERIFICATION.md).
+
 ## Package Dependency DAG
 
 All **11 MoonBit packages** form a strict acyclic dependency graph depending exclusively on `moonbitlang/core` — zero external `[deps]`, zero C/JS FFI in core, and a clean single-import root facade (`pkg.generated.mbti`) with zero demo glue:

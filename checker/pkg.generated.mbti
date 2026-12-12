@@ -51,6 +51,7 @@ pub struct TypeEnv {
 pub fn TypeEnv::new(allow_undeclared_vars? : Bool) -> Self
 pub fn TypeEnv::with_function(Self, String, Array[@ast.CelType], @ast.CelType) -> Self
 pub fn TypeEnv::with_schema(Self, String, Array[(String, @ast.CelType)]) -> Self
+pub fn TypeEnv::with_strict_numeric_equality(Self) -> Self
 pub fn TypeEnv::with_var(Self, String, @ast.CelType) -> Self
 
 // Type aliases

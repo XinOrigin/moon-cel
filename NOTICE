@@ -31,11 +31,15 @@ conformance test artifacts, and algorithmic references are acknowledged:
    - Reference: https://howardhinnant.github.io/date_algorithms.html
    - Usage: O(1) proleptic Gregorian calendar arithmetic in `chrono/chrono.mbt`.
 
-5. IANA Time Zone Database (TZDB)
-   - License: Public Domain
+5. IANA Time Zone Database (TZDB), release 2026f
+   - License: Public Domain (data; see the upstream LICENSE).
    - Reference: https://www.iana.org/time-zones
-   - Usage: Modern POSIX DST transition rules and fixed-offset timezone mappings
-     embedded in pure MoonBit in `chrono/tz.mbt`.
+   - Source archive: https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz
+   - Source archive SHA-256:
+     01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d
+   - Usage: historical time zone transitions and offset rules derived from IANA
+     data for the pure-MoonBit chrono implementation; no IANA C source is
+     redistributed.
 
 6. MoonBit Standard Library (`moonbitlang/core`, Compiled Runtime Components)
    - License: Apache License, Version 2.0 (with third-party BSD/MIT/SunPro notices below)
@@ -44,7 +48,9 @@ conformance test artifacts, and algorithmic references are acknowledged:
      and Wasm bundles in this repository (`docs/moon_cel_web.js`,
      `docs/moon_cel_arena_gc.wasm`, `docs/moon_cel_arena_wasm.wasm`, and
      `npm/moon_cel_gc.wasm`). In accordance with Apache License 2.0 Section 4(d),
-     the complete upstream `moonbitlang/core` NOTICE text is preserved verbatim below:
+     the complete upstream `moonbitlang/core` NOTICE is reproduced below.
+     Candidate web artifacts: moonc v1.0.0-rc2+ca74ebe6d.
+     Upstream NOTICE SHA-256: ea653d03f1a8528128a650333f6cfb83f41165ce80e7d5689e7459d528714d52
 
 ================================================================================
 BEGIN UPSTREAM `moonbitlang/core` NOTICE (Apache-2.0 Section 4(d))
@@ -206,6 +212,31 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
 OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
+
+The Shift-DFA in `async/websocket/utf8_dfa.mbt` is adapted from Orson Peters's
+“A Better UTF-8 Automaton” (https://orlp.net/blog/utf8-dfa/). The MoonBit
+adaptation integrates the DFA with the WebSocket streaming validator.
+
+Zlib license (https://orlp.net/):
+Copyright (c) 2024 Orson Peters
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+ 1. The origin of this software must not be misrepresented; you must not claim
+    that you wrote the original software. If you use this software in a product,
+    an acknowledgment in the product documentation would be appreciated but is
+    not required.
+
+ 2. Altered source versions must be plainly marked as such, and must not be
+    misrepresented as being the original software.
+
+ 3. This notice may not be removed or altered from any source distribution.
 ================================================================================
 END UPSTREAM `moonbitlang/core` NOTICE
 ================================================================================

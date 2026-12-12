@@ -5,7 +5,23 @@ import { createCelEngine as createEdgeCelEngine } from './edge.mjs';
 
 const cel = await createCelEngine();
 assert.equal(cel.importsCount, 0, 'WasmGC module must have 0 host imports');
-assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes < 500_000, 'Unexpected WasmGC size');
+// v0.2.3 baseline: the committed WasmGC build is 1,001,420 bytes (pinned Linux toolchain);
+// a local macOS build differs by a few kB, so assert a range instead of an exact size.
+assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes <= 1_100_000, 'Unexpected WasmGC size');
+
+const timezoneVectors = JSON.parse(
+  await readFile(new URL('../scripts/tz_artifact_vectors.json', import.meta.url), 'utf8'),
+);
+assert.ok(timezoneVectors.length > 0);
+function verifyTimezone(engine) {
+  for (const { expression, expected } of timezoneVectors) {
+    const result = engine.evalPlayground(expression);
+    assert.equal(result.ok, expected !== null, expression);
+    if (expected !== null) assert.equal(result.value_json, expected, expression);
+    else assert.match(result.error ?? '', /InvalidTimezone/, expression);
+  }
+}
+verifyTimezone(cel);
 
 // 1. Pre-compiled handle with cel.bind + optional (.?) + partial evaluation residual pruning
 const prog = cel.compile(
@@ -13,7 +29,14 @@ const prog = cel.compile(
 );
 const rPartial = prog.evalPartial({ env: 'prod', user: { level: 5 } }, ['user.mfa_verified']);
 assert.equal(rPartial.ok, true);
-assert.equal(rPartial.residual, 'user.mfa_verified');
+assert.match(rPartial.residual ?? '', /\buser\.mfa_verified\b/);
+// The residual keeps the bool guard, so replaying it must match the original expression:
+// a late non-bool value has to be rejected, not returned.
+const residualProg = cel.compile(rPartial.residual);
+assert.equal(residualProg.eval({ user: { mfa_verified: true } }).value_json, true);
+assert.equal(residualProg.eval({ user: { mfa_verified: false } }).value_json, false);
+assert.equal(residualProg.eval({ user: { mfa_verified: 1 } }).ok, false);
+residualProg.free();
 
 const rAllow = prog.eval({ env: 'prod', user: { level: 5, mfa_verified: true } });
 assert.equal(rAllow.ok, true);
@@ -26,7 +49,11 @@ assert.equal(rStrCtx.value_json, true);
 
 const rStrPartial = prog.evalPartial('{"env":"prod","user":{"level":5}}', ['user.mfa_verified']);
 assert.equal(rStrPartial.ok, true);
-assert.equal(rStrPartial.residual, 'user.mfa_verified');
+assert.match(rStrPartial.residual ?? '', /\buser\.mfa_verified\b/);
+assert.equal(
+  cel.compile(rStrPartial.residual).eval('{"user":{"mfa_verified":true}}').value_json,
+  true,
+);
 
 const rBadStr = prog.eval('{invalid json');
 assert.equal(rBadStr.ok, false);
@@ -136,6 +163,7 @@ assert.equal(modProg.free(), true);
 const edgeSrc = await readFile(new URL('./edge.mjs', import.meta.url), 'utf8');
 assert.equal(edgeSrc.includes('node:'), false, 'edge.mjs must not reference any node:* built-ins');
 const edgeFromMod = await createEdgeCelEngine(wasmModule);
+verifyTimezone(edgeFromMod);
 assert.equal(edgeFromMod.importsCount, 0);
 assert.equal(edgeFromMod.evalPlayground('10 + 32').value_json, 42);
 const edgeFromU8 = await createEdgeCelEngine(new Uint8Array(wasmBytes));
@@ -144,6 +172,78 @@ assert.equal(edgeFromU8.evalPlayground('6 * 7').value_json, 42);
 const edgeFromResp = await createEdgeCelEngine(new Response(wasmBytes, { status: 200 }));
 assert.equal(edgeFromResp.wasmBytes, wasmBytes.byteLength);
 assert.equal(edgeFromResp.evalPlayground('20 + 22').value_json, 42);
+
+// 4b. The declaration promises a structural `{ arrayBuffer() }` source; the runtime must
+//     accept exactly that shape instead of only `Response` instances.
+const duckSource = { arrayBuffer: async () => wasmBytes };
+const edgeFromDuck = await createEdgeCelEngine(duckSource);
+assert.equal(edgeFromDuck.wasmBytes, wasmBytes.byteLength);
+assert.equal(edgeFromDuck.evalPlayground('19 + 23').value_json, 42);
+await assert.rejects(
+  () => createEdgeCelEngine({ arrayBuffer: async () => 'not wasm bytes' }),
+  /arrayBuffer\(\) must resolve to Wasm bytes/,
+);
+
+// 4c. Context contract: the same input must behave identically through evalPlayground,
+//     compile().eval and compile().evalPartial on both the Node and the Edge entry.
+//     Raw JSON strings are forwarded verbatim (parsing only validates), and a non-object
+//     root is rejected by all three entries with the same reason.
+function checkCtxContract(engine, label) {
+  const program = engine.compile('1 + 1 == 2');
+  const accepted = [
+    ['object', { env: 'prod' }],
+    ['object text', '{"env":"prod"}'],
+    ['object text with whitespace', '  {  "env" : "prod" }  '],
+  ];
+  const rejected = [
+    ['non-object root', JSON.stringify('{}')],
+    ['array root', '[]'],
+    ['null root', 'null'],
+    ['double encoded', JSON.stringify('{"env":"prod"}')],
+    ['invalid json', '{invalid'],
+  ];
+  for (const [name, ctx] of accepted) {
+    for (const [entry, result] of [
+      ['eval', program.eval(ctx)],
+      ['evalPartial', program.evalPartial(ctx, [])],
+      ['evalPlayground', engine.evalPlayground('1 + 1 == 2', ctx)],
+    ]) {
+      assert.equal(result.ok, true, `${label} ${entry} ${name}: ${result.error}`);
+      assert.equal(result.value_json, true, `${label} ${entry} ${name}`);
+    }
+  }
+  for (const [name, ctx] of rejected) {
+    for (const [entry, result] of [
+      ['eval', program.eval(ctx)],
+      ['evalPartial', program.evalPartial(ctx, [])],
+      ['evalPlayground', engine.evalPlayground('1 + 1 == 2', ctx)],
+    ]) {
+      assert.equal(result.ok, false, `${label} ${entry} ${name} was accepted`);
+      assert.match(
+        result.error ?? '',
+        /JSON activation root|invalid JSON context|context must be/,
+        `${label} ${entry} ${name}: ${result.error}`,
+      );
+    }
+  }
+  program.free();
+}
+checkCtxContract(cel, 'node');
+checkCtxContract(edgeFromU8, 'edge');
+
+// 4d. Raw JSON text is forwarded unchanged: JSON.parse + JSON.stringify would turn the
+//     `1e400` literal into `null`, which would turn this into an evaluation error.
+const literalProgram = cel.compile('x > 0');
+const literalResult = literalProgram.eval('{"x": 1e400}');
+assert.equal(literalResult.ok, true, literalResult.error);
+assert.equal(literalResult.value_json, true);
+literalProgram.free();
+// Non-object JavaScript inputs are rejected like non-object JSON roots.
+for (const bad of [[], 0, true]) {
+  const result = cel.evalPlayground('1 + 1 == 2', bad);
+  assert.equal(result.ok, false, `input ${JSON.stringify(bad)} was accepted`);
+  assert.match(result.error ?? '', /context must be a plain JSON object/);
+}
 
 // 5. Raw WasmGC ABI regression tests: generation-tagged ABA defense (A04-05) & fail-closed max_cost <= 0 (A04-06)
 {

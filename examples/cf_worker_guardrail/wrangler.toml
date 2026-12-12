@@ -3,7 +3,10 @@ main = "worker.mjs"
 compatibility_date = "2025-02-01"
 
 [build]
-command = "node -e \"const fs=require('fs');if(!fs.existsSync('moon_cel_gc.wasm')&&fs.existsSync('../../npm/moon_cel_gc.wasm'))fs.copyFileSync('../../npm/moon_cel_gc.wasm','moon_cel_gc.wasm')\""
+# Always re-stage from the built SDK and fail loudly when the source is missing: keeping a
+# previously staged (old) wasm would make /health report the new version while the isolate
+# still runs the previous engine.
+command = "node -e \"const fs=require('fs');const src='../../npm/moon_cel_gc.wasm';if(!fs.existsSync(src)){console.error('moon-cel: missing built wasm '+src);process.exit(1)}fs.copyFileSync(src,'moon_cel_gc.wasm')\""
 
 [[rules]]
 type = "CompiledWasm"

@@ -12,7 +12,7 @@
 import wasmMod from './moon_cel_gc.wasm';
 import { createCelEngine } from '../../npm/edge.mjs';
 
-const SERVER_VERSION = '0.2.2';
+const SERVER_VERSION = '0.2.3';
 const MAX_BODY_BYTES = 2_097_152;
 const PLAYGROUND_DEFAULT_MAX_COST = 1_000_000;
 const PLAYGROUND_MAX_COST_CAP = 1_000_000;

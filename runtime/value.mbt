@@ -413,6 +413,29 @@ pub fn cel_eq(a : Value, b : Value) -> Bool {
 }
 
 ///|
+/// Orders two CEL strings by Unicode code point.
+///
+/// MoonBit strings are measured and compared in UTF-16 code units, so a supplementary
+/// code point (a surrogate pair, e.g. U+1F600) sorts before BMP code points above
+/// U+D7FF such as U+FFFD. CEL orders strings by code point instead.
+pub fn cel_string_compare(a : String, b : String) -> Int32 {
+  let left = a.iter()
+  let right = b.iter()
+  while true {
+    match (left.next(), right.next()) {
+      (Some(x), Some(y)) =>
+        if x != y {
+          return if x.to_int() < y.to_int() { -1 } else { 1 }
+        }
+      (Some(_), None) => return 1
+      (None, Some(_)) => return -1
+      (None, None) => return 0
+    }
+  }
+  0
+}
+
+///|
 pub impl Eq for Value with fn equal(self, other) {
   cel_eq(self, other)
 }
@@ -447,7 +470,7 @@ pub fn cel_compare(a : Value, b : Value) -> Result[Int32?, RuntimeError] {
         None => Ok(None)
       }
     (String(x), String(y)) => {
-      let c = x.lexical_compare(y)
+      let c = cel_string_compare(x, y)
       Ok(Some(if c < 0 { -1 } else if c > 0 { 1 } else { 0 }))
     }
     (Bytes(x), Bytes(y)) => Ok(Some(compare_bytes(x, y)))
@@ -873,6 +896,6 @@ pub fn merge_unknowns(a : Array[String], b : Array[String]) -> Array[String] {
       out.push(s)
     }
   }
-  out.sort_by(fn(x, y) { x.lexical_compare(y) })
+  out.sort_by(fn(x, y) { cel_string_compare(x, y) })
   out
 }

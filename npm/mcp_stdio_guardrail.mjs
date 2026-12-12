@@ -15,7 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createCelEngine } from './index.mjs';
 
-export const SERVER_VERSION = '0.2.2';
+export const SERVER_VERSION = '0.2.3';
 export const MAX_LINE_BYTES = 4_194_304;
 const MAX_INT32 = 2_147_483_647;
 
