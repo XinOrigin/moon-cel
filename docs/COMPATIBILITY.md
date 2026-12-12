@@ -110,7 +110,8 @@ Where a Wasm source may come from:
 | --- | --- |
 | omitted | bundled `moon_cel_gc.wasm` next to `index.mjs` |
 | `ArrayBuffer` / `ArrayBufferView` | used as-is (no copy semantics required) |
-| `WebAssembly.Module` | instantiated directly (Cloudflare `CompiledWasm` path) |
+| `WebAssembly.Module` | instantiated directly (Cloudflare `CompiledWasm` path); the declaration resolves to the real `WebAssembly.Module` type when the consumer's lib exposes it, otherwise `never` |
+| `{ arrayBuffer() }` (duck-typed) | `arrayBuffer()` is awaited and must resolve to bytes; other values throw `TypeError: arrayBuffer() must resolve to Wasm bytes` |
 | `string` path (Node) | relative paths resolve against `npm/index.mjs`; absolute paths and `file:` URLs are read from disk |
 | `http(s)` URL / `Response` | fetched; the same 2 MiB request cap applies to raw JSON context text |
 
@@ -119,16 +120,21 @@ so in Node (where `fetch` cannot read `file:` URLs) hand it the packaged bytes:
 `createEdgeCelEngine(new Uint8Array(readFileSync(resolve('@xinorigin/moon-cel/moon_cel_gc.wasm'))))`.
 This is exactly what the packaging gate in CI exercises.
 
-JSON context contract (`eval`/`evalPartial`/`evalPlayground`):
+JSON context contract (`eval`, `evalPartial`, `evalPlayground`, `evalGuardrailSuite` — all
+four entries behave identically):
 
 - a plain object is serialised by the caller side and parsed by the engine: numbers follow
   JavaScript `Number` semantics, so integers above 2^53 lose precision and `1e400` cannot be
   represented at all (`JSON.stringify` emits `null`);
-- a JSON string is forwarded verbatim, so `1e400` becomes a non-finite double and takes part
-  in comparisons as such; it is **not** a lossless integer channel either, because numbers
-  still go through `Double`;
-- `null`, `undefined`, and whitespace-only text are treated as an empty context; the literal
-  strings `"null"` and `"[]"` are rejected (`JSON activation root must be a JSON object`);
+- a JSON **object** string is forwarded verbatim: parsing only validates the root, so
+  whitespace and literals such as `1e400` reach the engine exactly as written (a
+  parse-then-stringify round trip would silently turn that literal into `null`). It is still
+  **not** a lossless integer channel, because numbers go through `Double`;
+- a non-object root — `"{}"` (double encoded), `"[]"`, `"null"`, `1` — is rejected by all
+  entries with `JSON activation root must be a JSON object`; a non-object JavaScript value
+  passed directly (array, number, boolean) is rejected with `context must be a plain JSON
+  object or a JSON object string`;
+- `null`, `undefined`, and whitespace-only text are treated as an empty context;
 - payloads above 2 MiB throw a `RangeError` from the SDK before parsing rather than returning
   an `EvalResult` with `ok: false` — callers that accept untrusted sizes must catch it.
 

@@ -13,14 +13,21 @@ export interface EvalResult {
  * project that loads neither the DOM lib nor `@types/node`:
  *
  * - `ArrayBuffer | ArrayBufferView` covers raw Wasm bytes (Buffer, Uint8Array, ...);
- * - a pre-compiled `WebAssembly.Module` only needs to be an opaque object;
- * - a `Response` only needs `arrayBuffer()`;
- * - a `URL` only needs `href`/`protocol` (Node `file:` URLs are read from disk).
+ * - `CelWasmModule` resolves to the real `WebAssembly.Module` instance type when the
+ *   consumer's lib declares `WebAssembly`, and to `never` otherwise, so it never degrades
+ *   into "any object";
+ * - `CelWasmResponse` is duck-typed and the runtime accepts exactly that shape (any object
+ *   with a callable `arrayBuffer()`), not only `Response` instances;
+ * - `CelWasmUrl` only needs `href`/`protocol` (Node `file:` URLs are read from disk).
  */
 export type CelWasmBytes = ArrayBuffer | ArrayBufferView;
-export type CelWasmModule = object;
+export type CelWasmModule = typeof globalThis extends {
+  WebAssembly: { Module: { prototype: infer ModuleInstance } };
+}
+  ? ModuleInstance
+  : never;
 export interface CelWasmResponse {
-  arrayBuffer(): Promise<ArrayBuffer>;
+  arrayBuffer(): Promise<ArrayBuffer | ArrayBufferView>;
 }
 export interface CelWasmUrl {
   readonly href: string;

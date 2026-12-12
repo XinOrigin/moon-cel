@@ -44,25 +44,25 @@ All four rows were re-run against the current branch build through the packed SD
 - CEL conformance gate: unchanged 1,771/1,775 in the scored Core + Standard
   Extension subset; timestamp suite 94/94. The four existing numeric divergences
   and corpus exclusions are not counted as passing results.
-- The independent Python TZif oracle (measured on the **legacy** candidate build) uses the
-  actual WasmGC engine and all ten timestamp getters. Scope: 598 canonical names and aliases
-  combined, each TZif transition through 2101 with a sample one second before, at, and one
-  second after, plus selected dates from year 0001 through 9999 and an invalid name. Same
-  matrix: 77,036/233,001 on 0.2.2, 233,001/233,001 on the legacy candidate. Historical
-  vectors are not added to the upstream CEL conformance denominator. The CI path also checks
-  an independent, unextended TZif export (123,927/123,927 measured locally). The generated
-  table `chrono/tzdb_generated.mbt` is byte-identical in both builds (enforced by
-  `scripts/verify_package.py`), so the matrix still describes the shipped table, but it was
-  not re-run against the current binary.
+- The independent Python TZif oracle uses the actual WasmGC engine and all ten timestamp
+  getters. Two matrices exist and are not interchangeable:
+  - **standard, unextended TZif export** — **123,927/123,927**, measured on the current
+    branch build by the Ubuntu job 150500232336 (part of the three-OS CI on this branch).
+  - **extended-rule export (transitions through year 9999)** — **233,001/233,001**, measured
+    only on the **legacy** candidate build (0.2.2: 77,036/233,001); it was not re-run against
+    the current bytes. Only this extended matrix counts as legacy evidence.
+  Historical vectors are not added to the upstream CEL conformance denominator, and the
+  generated table `chrono/tzdb_generated.mbt` is byte-identical across the builds (enforced by
+  `scripts/verify_package.py`).
 - The browser build replays 13 timezone vectors in JS, Wasm 1.0, and WasmGC
-  (`build_web_demo.py`); the same vectors run through the SDK Node and Edge entry points.
-  The packed npm SDK was installed offline into an isolated consumer and passed its smoke
-  test. The two Wasm formats have zero host imports. Raw file sizes of the current branch
-  build: WasmGC (also shipped in npm) 999,909 bytes; Wasm 1.0 1,166,697 bytes; JS 3,940,778
-  bytes. WasmGC is larger than the v0.2.2 baseline (484,793 bytes); its regression ceiling
-  stays 1,100,000 bytes, not the old 500,000-byte ceiling. These are the bytes produced by
-  the pinned Linux toolchain, so the rebuild-and-diff step now compares identical files; see
-  *Artifact provenance*.
+  (`build_web_demo.py`). In the source-version SDK tests those 13 vectors run through **both**
+  the Node entry and the Edge entry; the packed-tarball consumer test runs the vectors on the
+  **Node** entry only, so it is not evidence for the packaged Edge entry. The two Wasm formats
+  have zero host imports. Raw file sizes of the current branch build: WasmGC (also shipped in
+  npm) 999,909 bytes; Wasm 1.0 1,166,697 bytes; JS 3,940,778 bytes. WasmGC is larger than the
+  v0.2.2 baseline (484,793 bytes); its regression ceiling stays 1,100,000 bytes, not the old
+  500,000-byte ceiling. These are the bytes produced by the pinned Linux toolchain, so the
+  rebuild-and-diff step now compares identical files; see *Artifact provenance*.
 - Pending before publication: an online GitHub Pages and Mooncakes installation, and edits
   to the entrant's own original application. The branch is pushed and draft PR #6 is open;
   the historical timezone suites pass on Linux, macOS and Windows (timestamps are in the PR

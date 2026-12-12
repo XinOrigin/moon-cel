@@ -173,6 +173,78 @@ const edgeFromResp = await createEdgeCelEngine(new Response(wasmBytes, { status:
 assert.equal(edgeFromResp.wasmBytes, wasmBytes.byteLength);
 assert.equal(edgeFromResp.evalPlayground('20 + 22').value_json, 42);
 
+// 4b. The declaration promises a structural `{ arrayBuffer() }` source; the runtime must
+//     accept exactly that shape instead of only `Response` instances.
+const duckSource = { arrayBuffer: async () => wasmBytes };
+const edgeFromDuck = await createEdgeCelEngine(duckSource);
+assert.equal(edgeFromDuck.wasmBytes, wasmBytes.byteLength);
+assert.equal(edgeFromDuck.evalPlayground('19 + 23').value_json, 42);
+await assert.rejects(
+  () => createEdgeCelEngine({ arrayBuffer: async () => 'not wasm bytes' }),
+  /arrayBuffer\(\) must resolve to Wasm bytes/,
+);
+
+// 4c. Context contract: the same input must behave identically through evalPlayground,
+//     compile().eval and compile().evalPartial on both the Node and the Edge entry.
+//     Raw JSON strings are forwarded verbatim (parsing only validates), and a non-object
+//     root is rejected by all three entries with the same reason.
+function checkCtxContract(engine, label) {
+  const program = engine.compile('1 + 1 == 2');
+  const accepted = [
+    ['object', { env: 'prod' }],
+    ['object text', '{"env":"prod"}'],
+    ['object text with whitespace', '  {  "env" : "prod" }  '],
+  ];
+  const rejected = [
+    ['non-object root', JSON.stringify('{}')],
+    ['array root', '[]'],
+    ['null root', 'null'],
+    ['double encoded', JSON.stringify('{"env":"prod"}')],
+    ['invalid json', '{invalid'],
+  ];
+  for (const [name, ctx] of accepted) {
+    for (const [entry, result] of [
+      ['eval', program.eval(ctx)],
+      ['evalPartial', program.evalPartial(ctx, [])],
+      ['evalPlayground', engine.evalPlayground('1 + 1 == 2', ctx)],
+    ]) {
+      assert.equal(result.ok, true, `${label} ${entry} ${name}: ${result.error}`);
+      assert.equal(result.value_json, true, `${label} ${entry} ${name}`);
+    }
+  }
+  for (const [name, ctx] of rejected) {
+    for (const [entry, result] of [
+      ['eval', program.eval(ctx)],
+      ['evalPartial', program.evalPartial(ctx, [])],
+      ['evalPlayground', engine.evalPlayground('1 + 1 == 2', ctx)],
+    ]) {
+      assert.equal(result.ok, false, `${label} ${entry} ${name} was accepted`);
+      assert.match(
+        result.error ?? '',
+        /JSON activation root|invalid JSON context|context must be/,
+        `${label} ${entry} ${name}: ${result.error}`,
+      );
+    }
+  }
+  program.free();
+}
+checkCtxContract(cel, 'node');
+checkCtxContract(edgeFromU8, 'edge');
+
+// 4d. Raw JSON text is forwarded unchanged: JSON.parse + JSON.stringify would turn the
+//     `1e400` literal into `null`, which would turn this into an evaluation error.
+const literalProgram = cel.compile('x > 0');
+const literalResult = literalProgram.eval('{"x": 1e400}');
+assert.equal(literalResult.ok, true, literalResult.error);
+assert.equal(literalResult.value_json, true);
+literalProgram.free();
+// Non-object JavaScript inputs are rejected like non-object JSON roots.
+for (const bad of [[], 0, true]) {
+  const result = cel.evalPlayground('1 + 1 == 2', bad);
+  assert.equal(result.ok, false, `input ${JSON.stringify(bad)} was accepted`);
+  assert.match(result.error ?? '', /context must be a plain JSON object/);
+}
+
 // 5. Raw WasmGC ABI regression tests: generation-tagged ABA defense (A04-05) & fail-closed max_cost <= 0 (A04-06)
 {
   const enc = new TextEncoder();
