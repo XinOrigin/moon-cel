@@ -8,13 +8,11 @@
 
 A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0) with no external runtime dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`. It supports `cel.bind`, optionals, two-variable comprehensions, six standard extensions, and $O(N)$ partial evaluation with re-parseable CEL residuals.
 
-**Historical timezone verification (0.2.3 candidate):** [Before/after results and reproduction](docs/TZDB-2026f-VERIFICATION.md). At `2006-03-20T12:00:00Z`, CEL `getHours('America/New_York')` gives `7` in the local candidate and `8` in 0.2.2.
-
-The candidate embeds IANA TZDB 2026f (POSIX main data and backward links) and does not consult the host timezone database. Results follow that snapshot; pre-1970 civil-time history can be incomplete, and future legal changes require a new snapshot. The online playground and registry are separate release channels; their links do not indicate candidate publication. The benchmark tables below are frozen historical measurements.
+**`v0.2.3` (`IANA TZDB 2026f` historical time zones):** [Verification report](docs/TZDB-2026f-VERIFICATION.md). `v0.2.3` embeds **IANA TZDB 2026f** (POSIX main data and backward links, `598` zones) for historical named-zone offsets without consulting the host timezone database (e.g., `timestamp('2006-03-20T12:00:00Z').getHours('America/New_York')` returns `7`, vs `8` in `v0.2.2`). Results follow that snapshot; pre-1970 civil-time history can be incomplete, non-Joda `backzone` entries follow POSIX main data, and future legal changes require a new snapshot. Historical benchmark tables below predate the TZDB update (`v0.2.1` M4 timings).
 
 Built for embedded policy evaluation in offline MCP tool-call guardrails ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs)), deploy-time `CompiledWasm` edge workers ([example](examples/cf_worker_guardrail/README.md)), Kubernetes admission checks, and feature flags.
 
-[Historical timezone verification](docs/TZDB-2026f-VERIFICATION.md) · [Online playground](https://xinorigin.github.io/moon-cel/) · [Original project proposal (0.2.2 archive)](PROJECT_PROPOSAL.md) · [Historical benchmarks](docs/BENCHMARKS.md) · [0.2.2 conformance baseline](docs/CONFORMANCE_REPORT.md) · [中文评审导览](docs/JUDGING_DOSSIER.md)
+[Historical timezone verification](docs/TZDB-2026f-VERIFICATION.md) · [Online playground](https://xinorigin.github.io/moon-cel/) · [Project proposal](PROJECT_PROPOSAL.md) · [Historical benchmarks](docs/BENCHMARKS.md) · [Conformance report](docs/CONFORMANCE_REPORT.md) · [中文评审导览](docs/JUDGING_DOSSIER.md)
 
 ## Quickstart
 
@@ -85,13 +83,13 @@ Historical benchmark results below predate the TZDB update. Measurements were ca
 
 *Related MoonBit policy engines*: `aloyscc/moon_cel` (`0.1.0`) targets a bounded v0.1 CEL subset; `jaredzhou/mooncedar` (`0.1.5`) implements AWS Cedar (`permit`/`forbid`) rather than Google CEL and is omitted from the CEL matrix below.
 
-| Capability | `XinOrigin/moon_cel` (pre-TZDB baseline; M4 timings at `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Capability | `XinOrigin/moon_cel` (`v0.2.3`; M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- |
 | Language / Model | Google CEL (`cel-spec v0.26.0`) | Google CEL (`v0.25.3`, bounded v0.1 subset) | Google CEL (official reference) | Google CEL (pure JS) |
 | Deps & Targets | 0 deps; `wasm-gc`, `wasm`, `js`, `native` | 0 deps; core all, CLI `native`-only | Go + Protobuf + ANTLR4; Native & Go Wasm | 0 npm deps; JS / Edge |
 | Official `cel-spec` | 1,771 / 1,775 (99.8% of scored subset; 21/22 suites at 100% within that subset) | Not claimed (bounded v0.1 subset) | Reference implementation; not scored here | Partial (rejects RE2 `(?i)`) |
-| Wasm Size & Imports | 473.4 KiB (177.2 KiB gz), 0 imports | — (no Wasm SDK) | 25.26 MiB (4.81 MiB gz), 24 imports + 16.6 KiB `wasm_exec.js` | — (JS-only, ~222 KiB unpacked) |
-| Macros, Chrono & Extensions | v1 + `macros2`, `cel.bind`, `optionals` (89/89), modern IANA DST, all 6 std exts | v1 macros + core strings (no `optionals` or chrono) | Full + K8s `network_ext` | v1, `cel.bind`, opt-in subset |
+| Wasm Size & Imports | `977.9 KiB` (`1,001,420 B`) post-TZDB WasmGC (`0` imports) / `1,143.2 KiB` Wasm 1.0; pre-TZDB M4 baseline `473.4 KiB` (`177.2 KiB` gz) | — (no Wasm SDK) | 25.26 MiB (4.81 MiB gz), 24 imports + 16.6 KiB `wasm_exec.js` | — (JS-only, ~222 KiB unpacked) |
+| Macros, Chrono & Extensions | v1 + `macros2`, `cel.bind`, `optionals` (89/89), IANA TZDB 2026f (`598` zones, historical + modern DST), all 6 std exts | v1 macros + core strings (no `optionals` or chrono) | Full + K8s `network_ext` | v1, `cel.bind`, opt-in subset |
 | Regex ReDoS Safety | Linear Thompson NFA + RE2 `(?i)` / POSIX | Bounded subset (no groups/classes/alternation) | Linear Go RE2 | JS `RegExp` backtracking on nested quantifiers |
 | Partial Eval & Cost | `O(N)`-node residual pruning + re-parseable `pretty()`; static + runtime `EvalLimits` | No partial eval; runtime `EvalLimits` only | `OptTrackState` + `ResidualAst`; static + runtime cost | No partial eval; parse-time limits only |
 | Proto / Schema Reflection | 14 `google.protobuf.*` WKT + JSON / `ObjectSchema` | Unsupported in v0.1 | Full `.proto` descriptors | JSON / JS objects |
@@ -114,14 +112,14 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 
 ## Verification & Scope
 
-- **Pre-TZDB `google/cel-spec` v0.26.0 baseline**: 1,771 / 1,775 (99.8%) of the scored runnable core and standard-extension subset, not the full upstream corpus or official certification. Within that subset, 21/22 suites reached 100%. Re-run the harness with `python3 scripts/conformance/run_conformance.py`.
+- **`google/cel-spec` v0.26.0 scored subset**: 1,771 / 1,775 (99.8%) of the scored runnable core and standard-extension subset, not the full upstream corpus or official certification. Within that subset, 21/22 suites reached 100%. Re-run the harness with `python3 scripts/conformance/run_conformance.py`.
   - **Known divergences & normalizations**: 4 intentional exact-arithmetic comparisons against legacy `comparisons` `big_lossy_double` expectations, and 5 `list<*>`/`map<*>` type-display normalizations.
   - **Out of scope / excluded**: Optional K8s `network_ext` (0 / 69, not implemented); 8 `.textproto` files (808 cases, including non-proto cases) excluded wholesale because the exporter could not resolve some `TestAllTypes` descriptors; 119 skipped cases inside parsed suites (106 `TestAllTypes` container cases + 13 non-proto CEL `container` namespace cases); and the empty upstream `unknowns.textproto` stub (0 cases). Details in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
-- **`v0.2.2` Test Suites & CI baseline**: 153 MoonBit tests (including 4 `README.mbt.md` doc-tests under `--warn-list '@a'`), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), `node npm/test.mjs`, and `node npm/test_mcp_stdio.mjs` (offline mock tool-call policy harness), verified across `ubuntu-latest`, `macos-latest`, and `windows-latest` (`v0.2.2` code/artifact `main` baseline: [Run `#48495968537`](https://github.com/XinOrigin/moon-cel/actions/runs/48495968537)).
+- **`v0.2.3` Test Suites & CI**: 182 MoonBit tests across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 728 runs under `--warn-list '@a'`), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), 66 / 66 local & 123,927 / 123,927 598-zone `TZif` Linux CI vectors ([docs/TZDB-2026f-VERIFICATION.md](docs/TZDB-2026f-VERIFICATION.md)), 30 `cel-go v0.33.4` reference vectors (28 matched, 2 exact-arithmetic divergences), `node npm/test.mjs` + `node npm/test_mcp_stdio.mjs` + packed npm tarball smoke test, verified across `ubuntu-latest`, `macos-latest`, and `windows-latest`.
 
 ## Documentation
 
-- [Original project proposal (0.2.2 archive)](PROJECT_PROPOSAL.md) & [Architecture & Evaluator Design](docs/ARCHITECTURE.md)
+- [Project proposal](PROJECT_PROPOSAL.md) & [Architecture & Evaluator Design](docs/ARCHITECTURE.md)
 - [Conformance Report](docs/CONFORMANCE_REPORT.md) & [External Benchmarks](docs/BENCHMARKS.md)
 - [Judging Dossier (中文评审导览)](docs/JUDGING_DOSSIER.md) & [AI Usage Disclosure](AI_USAGE.md)
 

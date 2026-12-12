@@ -2,13 +2,14 @@
 
 In accordance with MoonBit 2026 Open-Source Hackathon transparency guidelines, this project was developed with AI-assisted coding and verification workflows under direct human architectural direction. Every claim, edge case, and security boundary was gated by deterministic compilers, black-box conformance harnesses, differential oracles, and adversarial red-team regression suites.
 
-## 0.2.3 candidate: historical timezone correction
+## 0.2.3: Historical Timezone Correction (IANA TZDB 2026f)
 
 AI-assisted agents independently audited the IANA/CEL behavior and worked on the
-generator, runtime integration, historical tests, release replay, and technical
-documentation. The checks compare actual CEL results against independently
-loaded TZif data and expose any mismatch; the new candidate does not inherit
-the prior version's published CI, benchmark results, or release status.
+TZif-driven generator, runtime integration, historical tests, release replay, and
+technical documentation. Automated checks compare actual WasmGC CEL results against
+independently compiled `zic` / `TZif` reference data (`598` zones) and expose any
+mismatch. Pre-TZDB M4 benchmark captures (`v0.2.1`) remain explicitly labeled as
+historical baselines rather than post-TZDB timings.
 
 ## How AI Was Used
 
@@ -57,9 +58,9 @@ See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md) §5–§6 for the f
 
 All code, specifications, and claims were verified through deterministic automated gates:
 1. `moon fmt --check`, `moon info` (`.mbti` interface freshness), and `moon check --warn-list '@a' --target all` (0 errors / 0 warnings; both `ci.yml` and `verify_all.sh` enforce `--warn-list '@a'`).
-2. **153** MoonBit tests (including 4 `README.mbt.md` doc-tests) verified across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 612 runs, `--warn-list '@a'`) with 3-OS GitHub Actions CI green on `v0.2.2` code/artifact `main` baseline ([Run `#48495968537`](https://github.com/XinOrigin/moon-cel/actions/runs/48495968537)).
+2. **182** MoonBit tests (including `README.mbt.md` doc-tests) verified across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 728 runs, `--warn-list '@a'`), plus `66`-vector Wasm TZDB gate controls locally and `123,927`-vector `598`-zone `TZif` oracle parity in Linux CI (`v0.2.2` prior baseline: [Run `#48495968537`](https://github.com/XinOrigin/moon-cel/actions/runs/48495968537)).
 3. `python3 scripts/conformance/run_conformance.py` passing **1,771 / 1,775 (99.8%)** on exported Core + Standard Extension suites (**21/22 suites at 100.0%**, incl. `213` expected-error vectors verified by stage with result-count/ID-sequence/known-divergence assertions) with strict `VALID_ERROR_STAGES = {"parse", "check", "eval"}`, `106` proto + `13` non-proto container skip split, `unknowns.textproto` empty-stub accounting, and `5` disclosed type-display normalizations.
 4. `python3 scripts/verify_oracle.py` validating byte-identical `native == js` CLI/example parity and **80 / 80** differential vectors (4/4 residual re-evaluation equivalences).
-5. `node npm/test.mjs` & `node npm/test_mcp_stdio.mjs` validating zero-import `473.4 KiB` WasmGC instantiation (`npm/index.mjs` `2.4 KiB` + `npm/edge.mjs` `6.5 KiB`) and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
+5. `node npm/test.mjs` & `node npm/test_mcp_stdio.mjs` validating zero-import `977.9 KiB` (`1,001,420 B`) post-TZDB WasmGC instantiation (`npm/index.mjs` + `npm/edge.mjs`) and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
 6. `python3 scripts/bench_external.py --write-svg` measuring real head-to-head baselines (with symmetric 1-env / 1-policy lazy `cel-go` Wasm cold start) against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)).
 7. `moon package --list` confirming clean publish archive hygiene with zero external `[deps]`.

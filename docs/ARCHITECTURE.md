@@ -1,6 +1,6 @@
 # `moon-cel` Architecture
 
-> **v0.2.2 architecture baseline.** The diagrams, timezone implementation details, and artifact figures below predate the TZDB update. For the v0.2.3 candidate scope and build evidence, see [TZDB 2026f verification](TZDB-2026f-VERIFICATION.md).
+> **`v0.2.3` architecture (`IANA TZDB 2026f` release).** The benchmark timing section at the bottom records pre-TZDB (`v0.2.1` / `473.4 KiB`) M4 measurements; post-TZDB `v0.2.3` embeds `598` IANA TZDB 2026f historical zones in `977.9 KiB` (`1,001,420 B`) WasmGC with `0` host imports ([TZDB 2026f verification](TZDB-2026f-VERIFICATION.md)).
 
 ## Package Dependency DAG
 
@@ -10,7 +10,7 @@ All **11 MoonBit packages** form a strict acyclic dependency graph depending exc
 flowchart TD
   CMD["cmd/main (CLI Showcase)"] --> ROOT["moon_cel (Single-Import Root Facade)"]
   EX["examples/agent_guardrail (Agent Policy Demo)"] --> ROOT
-  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (473.4 KiB)" .-> ROOT
+  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (977.9 KiB post-TZDB)" .-> ROOT
 
   ROOT --> CHECKER["checker (TypeEnv / ObjectSchema / 14 WKT / Static CostEstimate)"]
   ROOT --> OPT["optimize (Sound Folding, 1 MiB Cap, Kleene Dead-Branch Pruning)"]
@@ -28,7 +28,7 @@ flowchart TD
 
   RUNTIME --> AST
   RUNTIME --> REGEX
-  RUNTIME --> CHRONO["chrono (RFC 3339, Hinnant Calendar, ~100+ IANA POSIX DST Zones)"]
+  RUNTIME --> CHRONO["chrono (RFC 3339, Hinnant Calendar, 598 IANA TZDB 2026f Zones)"]
 
   AST --> CORE["moonbitlang/core (Zero External Dependencies)"]
   CHRONO --> CORE
@@ -43,7 +43,7 @@ flowchart TD
 4. **Sound Optimization (`optimize/`)**: Constant-folds pure literal subtrees (capped at `1 MiB` for string concatenation) while preserving division-by-zero and integer overflow; guards Kleene dead-branch elimination with `is_definitely_bool` so non-bool type errors are never swallowed.
 5. **Metered Kleene Execution & Extensions (`runtime/`, `chrono/`, `regex/`)**:
    - Non-absorbable `CostLimitExceeded` / `DepthLimitExceeded` limits + cost metering across concatenation, recursive container `==`, `sets_ext`, `lists_ext`, `transformMap` (`__map_insert__`), `list.join` (1 MiB cap), `string.split`/`replace` (linear-time KMP `find_subchars_kmp`), `string.format` ($O(1)$ incremental 1 MiB cap + exact `>= 2^63` fixed doubles + subnormal `%e`), Base64, quoting, and `cel.bind` DAG bombs.
-   - Depth/node-bounded `Value::display()` and `Value::to_json()`, compiled Thompson NFA regex cache per `EvalState` (with POSIX `[[:...:]]` classes and quantifier overflow `LimitExceeded`), and ~100+ pure-MoonBit IANA POSIX DST zones (incl. 2024–2026 updates for `Asia/Almaty`, `Africa/Cairo`, `Asia/Jerusalem`).
+   - Depth/node-bounded `Value::display()` and `Value::to_json()`, compiled Thompson NFA regex cache per `EvalState` (with POSIX `[[:...:]]` classes and quantifier overflow `LimitExceeded`), and `598` pure-MoonBit IANA TZDB 2026f canonical & backward-link zones (`chrono/tz.mbt` + `chrono/tzdb_generated.mbt`) supporting historical and modern DST transitions without host OS timezone queries.
 6. **Zero-Import WasmGC / Wasm 1.0 String & Handle FFI (`scripts/build_web_demo.py` & `npm/`)**:
    - Compiles dynamic CEL expressions into an in-Wasm `Array[Program]` handle table via a bounds-checked 2 MiB byte staging buffer with **`0` host imports**, powering [docs/index.html](index.html), the zero-dependency `npm/` SDK, `npm/mcp_stdio_guardrail.mjs`, and `examples/cf_worker_guardrail/`.
 
@@ -67,13 +67,13 @@ flowchart LR
 
 | Design Decision | Alternative (`cel-go` / `cel-js`) | Benefit Achieved in `moon-cel` | Honest Trade-Off Disclosed |
 | :--- | :--- | :--- | :--- |
-| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **`473.4 KiB` WasmGC (`177.2 KiB` gz)** with **`0` host imports** (**54.6× smaller raw**), **`35.5 ms`** symmetric cold start (**5.2× faster**), **`53.5 µs`** Wasm compile (**44.2× faster**) | Binary `.proto` wire-reflection (`106` `TestAllTypes` skipped + `808` excluded cases) and `13` non-proto CEL `container` namespace skips are out of scope |
+| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **`977.9 KiB` (`1,001,420 B`) post-TZDB WasmGC** (`473.4 KiB` pre-TZDB) with **`0` host imports** and **`35.5 ms`** pre-TZDB symmetric cold start | Binary `.proto` wire-reflection (`106` `TestAllTypes` skipped + `808` excluded cases) and `13` non-proto CEL `container` namespace skips are out of scope |
 | **Pure-MoonBit Thompson NFA (`regex/`)** | JS `RegExp` backtracking (`@marcbachmann/cel-js`) | Guaranteed $O(n \cdot m)$ linear-time ReDoS immunity (**`7.99 µs`** vs `136.1 ms` at 24 `'a'`s = **17,024× faster**) + full RE2 `(?i)` & POSIX classes | Slightly slower than Go's native C-speed `regexp` on benign `N=200` steady-state loops (`716 µs` vs `413 µs`) |
-| **Modern POSIX DST rules in pure MoonBit (`chrono/tz.mbt`)** | Bundling full historical pre-2007 IANA TZDB binary tables | `0` host OS TZ dependencies and identical `BIT_EXACT` results across browser WasmGC, Wasm 1.0, JS, and Native | Pre-2007 historical regional TZDB law transitions are not embedded |
+| **Embedded IANA TZDB 2026f transitions in pure MoonBit (`chrono/tz.mbt` + `chrono/tzdb_generated.mbt`)** | Host OS TZ queries (fail in 0-import Wasm) or modern-only rules | `0` host OS TZ dependencies, `598` zones with historical & modern transitions (`123,927/123,927` `TZif` CI oracle parity), identical across WasmGC, Wasm 1.0, JS, and Native | Snapshot-bound to IANA TZDB 2026f POSIX main data + links (`backzone` excluded; pre-1970 civil history can be incomplete; future legal changes require snapshot update) |
 | **Exact `Int64`/`UInt64`/`Double` ordering** | Lossy `int64 -> float64` coercion before `<`/`<=`/`>`/`>=` | Preserves mathematical truth ($2^{63}-1 < 2^{63}$ is `true`, matching Python and `cel-spec/doc/langdef.md`) | Intentionally diverges on 4 legacy `big_lossy_double` tests in `comparisons` (476/480) |
 | **Non-absorbable `EvalLimits` + static `CostEstimate` + KMP** | Parse-only limits (`cel-js`) or un-metered built-ins | Stops ReDoS, parser chain bombs, 1 MiB+ string/list bombs, `cel.bind` DAG bombs, and $O(N^2)$ `replace`/`split` | Adds light per-node cost counter increment on evaluation paths |
 
-## Measured Performance (`v0.2.0` / `v0.2.1`)
+## Measured Performance (`v0.2.0` / `v0.2.1` Pre-TZDB Historical Baseline)
 
 Full live-measured external benchmarks against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` are documented in [docs/BENCHMARKS.md](BENCHMARKS.md) and reproduced via `python3 scripts/bench_external.py --write-svg`.
 

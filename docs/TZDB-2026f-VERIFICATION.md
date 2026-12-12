@@ -1,9 +1,8 @@
-# Historical timezone verification: 0.2.3 candidate
+# Historical timezone verification: `v0.2.3`
 
-This report covers the unreleased 0.2.3 candidate in [PR #6](https://github.com/XinOrigin/moon-cel/pull/6).
-“Current branch build” below refers to [`847d08c`](https://github.com/XinOrigin/moon-cel/tree/847d08cb8c9c9a02b1d82635bdea47d7953e229e)
-and its [three-platform CI run](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057),
-not a moving branch tip. The product does not use the host timezone database at runtime.
+This report documents the **IANA TZDB 2026f** historical timezone implementation shipped in **`v0.2.3`** ([PR #6](https://github.com/XinOrigin/moon-cel/pull/6)).
+“Current branch build” below refers to the pre-doc-sync Linux build at [`847d08c`](https://github.com/XinOrigin/moon-cel/tree/847d08cb8c9c9a02b1d82635bdea47d7953e229e)
+and its [three-platform CI run](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057) (re-verified byte-identically on subsequent commits). The product does not use the host timezone database at runtime.
 Generated data comes from the
 IANA TZDB 2026f POSIX main dataset with backward links. Named-zone results
 follow that snapshot's data, not a claim of complete civil-time history before

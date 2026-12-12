@@ -1,13 +1,11 @@
 # Project Proposal: `moon-cel` (`XinOrigin/moon_cel`)
 
-> **Archived v0.2.2 proposal. Do not use for resubmission.** The original text below is retained unchanged. Its timezone scope and Wasm sizes describe the old version. See the [v0.2.3 candidate technical verification](docs/TZDB-2026f-VERIFICATION.md) for current scope, measured artifacts, and pending checks.
+*MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.3`)*
 
-*MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.2`)*
-
-**Try it live:** [WasmGC Playground](https://xinorigin.github.io/moon-cel/) · [Judging Dossier (中文)](docs/JUDGING_DOSSIER.md) · [GitHub](https://github.com/XinOrigin/moon-cel) · [mooncakes.io (`XinOrigin/moon_cel`)](https://mooncakes.io/docs/XinOrigin/moon_cel)  
+**Try it live:** [WasmGC Playground](https://xinorigin.github.io/moon-cel/) · [Judging Dossier (中文)](docs/JUDGING_DOSSIER.md) · [TZDB 2026f Verification](docs/TZDB-2026f-VERIFICATION.md) · [GitHub](https://github.com/XinOrigin/moon-cel) · [mooncakes.io (`XinOrigin/moon_cel`)](https://mooncakes.io/docs/XinOrigin/moon_cel)  
 *Apache-2.0 · Zero third-party deps (`moonbitlang/core` only)*
 
-`moon-cel` is a pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` `21ec6f4e52e8`, v0.26.0) targeting `wasm-gc`, `wasm`, `js`, and `native`. It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests (`.proto` descriptors & `network_ext` out of scope; not an official certification), compiles (`moonc v0.10.22+124d61d05`) to a 473.4 KiB `wasm-gc` module (177.2 KiB macOS `zlib` gzipped, 0 host imports), and ships with a linear-time Thompson NFA regex engine and memoized partial evaluation with single-pass AST pruning.
+`moon-cel` is a pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` `21ec6f4e52e8`, v0.26.0) targeting `wasm-gc`, `wasm`, `js`, and `native`. It passes 1,771 / 1,775 (99.8%) runnable core and standard-extension conformance tests (`.proto` descriptors & `network_ext` out of scope; not an official certification), embeds **IANA TZDB 2026f** historical and modern timezone transitions (`598` zones derived from `tzdata2026f`, verified against `zic`/`TZif` reference data), compiles (`moonc v1.0.0-rc2+ca74ebe6d` on Linux CI) to a `977.9 KiB` (`1,001,420 B`) post-TZDB `wasm-gc` module with `0` host imports (pre-TZDB M4 baseline was `473.4 KiB` / `177.2 KiB` gz), and ships with a linear-time Thompson NFA regex engine and memoized partial evaluation with single-pass AST pruning.
 
 ## 1. Motivation & Ecosystem Context
 
@@ -18,13 +16,13 @@ Kubernetes (`ValidatingAdmissionPolicy`), Envoy/Istio, Firebase, and Google Clou
 
 Because MoonBit compiles algebraic data types directly to WasmGC structs with no heavyweight language runtime, `moon-cel` can run a near-complete CEL engine in WasmGC without Go's Wasm footprint or JS's event-loop ReDoS exposure:
 
-| Metric | `XinOrigin/moon_cel` (`v0.2.2`, M4 bench at `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Metric | `XinOrigin/moon_cel` (`v0.2.3`, M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- |
 | `cel-spec` conformance | 99.8% (1,771/1,775 runnable; excl. proto & `network_ext`) | v0.1 core subset | ~100% (reference, incl. proto & `network_ext`) | Partial (no RE2 `(?i)`) |
-| Wasm size (raw / gzip) | 473.4 / 177.2 KiB (WasmGC, 0 imports; Wasm 1.0: 632.2 KiB) | — (no Wasm SDK) | 25.26 / 4.81 MiB (24 imports + 16.6 KiB `wasm_exec.js`, `-s -w`) | — (JS-only, ~222 KiB unpacked) |
-| Node v26 subprocess boot | 35.5 ms | — | 184.1 ms | — (JS-native) |
-| Compile / partial eval (in-Wasm / JS) | 53.5 µs / 7.29 µs (WasmGC) | — / None | 2.36 ms / 450.6 µs (Go Wasm) | 7.36 µs (JS parse only) / None |
-| Macros, `optionals`, chrono & exts | v1/v2 macros, `optionals`, 6 std exts, modern IANA DST | v1 macros, core strings | Full + K8s `network_ext` | v1, `cel.bind`, opt-in subset |
+| Wasm size (raw / gzip) | `977.9 KiB` (`1,001,420 B`) post-TZDB WasmGC (`0` imports; Wasm 1.0: `1,143.2 KiB`); pre-TZDB `v0.2.1` baseline `473.4 / 177.2 KiB` | — (no Wasm SDK) | 25.26 / 4.81 MiB (24 imports + 16.6 KiB `wasm_exec.js`, `-s -w`) | — (JS-only, ~222 KiB unpacked) |
+| Node v26 subprocess boot | 35.5 ms *(pre-TZDB M4 baseline)* | — | 184.1 ms | — (JS-native) |
+| Compile / partial eval (in-Wasm / JS) | 53.5 µs / 7.29 µs *(pre-TZDB WasmGC M4 baseline)* | — / None | 2.36 ms / 450.6 µs (Go Wasm) | 7.36 µs (JS parse only) / None |
+| Macros, `optionals`, chrono & exts | v1/v2 macros, `optionals`, 6 std exts, IANA TZDB 2026f (`598` zones, historical + modern DST) | v1 macros, core strings | Full + K8s `network_ext` | v1, `cel.bind`, opt-in subset |
 | Regex worst-case (`^(a+)+b$`, 24 `'a'`s + `'!'`) | Linear NFA (7.99 µs WasmGC) | — (bounded subset, no groups) | Linear Go RE2 (19.0 µs Wasm) | Backtracking ReDoS (136.1 ms) |
 | Partial eval & cost bounds | `O(N)`-node residual pruning + static/runtime limits | No partial eval; runtime limits | `ResidualAst` + static/runtime | No partial eval; parse limits |
 
@@ -48,7 +46,7 @@ Because MoonBit compiles algebraic data types directly to WasmGC structs with no
 
 2. **Kubernetes Admission & Sparse JSON Validation**: Policy expressions are type-checked against `ObjectSchema` at compile time, static cost budgeting rejects quadratic comprehensions before execution, and sparse-JSON rules stay concise via `cel.bind` and chained `optionals` (for example, `object.?spec.?securityContext.?runAsNonRoot.orValue(false)`).
 
-3. **Sandboxes for Untrusted Browser & Edge Policies**: Tenant-submitted filters and routing rules execute inside a standalone WasmGC or Wasm 1.0 (632.2 KiB) module with zero host imports and linear-time Thompson NFA regex matching, isolating host capabilities and avoiding event-loop ReDoS stalls.
+3. **Sandboxes for Untrusted Browser & Edge Policies**: Tenant-submitted filters and routing rules execute inside a standalone WasmGC (`977.9 KiB` / `1,001,420 B` post-TZDB) or Wasm 1.0 (`1,143.2 KiB` / `1,170,680 B`) module with zero host imports and linear-time Thompson NFA regex matching, isolating host capabilities and avoiding event-loop ReDoS stalls.
 
 ## 3. Architecture & Scope
 
@@ -58,21 +56,21 @@ Because MoonBit compiles algebraic data types directly to WasmGC structs with no
 
 - **Metered Evaluator & Partial Eval (`runtime/`)**: Evaluates expressions under Kleene 3-valued logic (absorbing non-fatal operand errors such as `1 / 0 == 0 && false -> false`), while propagating `EvalLimits` step-budget exhaustion unmasked so error absorption cannot swallow budget traps. Single-pass `O(N)`-node memoized residual pruning preserves concrete sibling elements inside containers and prints macros back as surface CEL syntax via `pretty()`, verified to round-trip through the parser (4/4 differential residual checks).
 
-- **Built-in Extensions (`regex/`, `chrono/`, `runtime/`)**: Ships a pure-MoonBit linear-time Thompson NFA regex engine (RE2 inline flags, POSIX classes, quantifier overflow caps). Time support covers RFC 3339 timestamps and CEL/Protobuf unit durations with an embedded modern IANA DST timezone table (plus fixed `±HH:MM` and `Etc/GMT±N` offsets; unsupported names return `InvalidTimezone`), alongside all six standard extensions: `bindings_ext` (`cel.bind`), `strings` (incl. `string.format`), `sets_ext`, `lists_ext`, `math_ext`, and `encoders_ext` (`base64`).
+- **Built-in Extensions (`regex/`, `chrono/`, `runtime/`)**: Ships a pure-MoonBit linear-time Thompson NFA regex engine (RE2 inline flags, POSIX classes, quantifier overflow caps). Time support covers RFC 3339 timestamps and CEL/Protobuf unit durations with embedded **IANA TZDB 2026f** historical and modern transition tables (`598` canonical zones and backward links generated from `tzdata2026f`, alongside fixed `±HH:MM` and `Etc/GMT±N` offsets; unsupported names return `InvalidTimezone`), alongside all six standard extensions: `bindings_ext` (`cel.bind`), `strings` (incl. `string.format`), `sets_ext`, `lists_ext`, `math_ext`, and `encoders_ext` (`base64`).
 
-- **Scope Boundaries & Limitations**: To stay dependency-free and under 500 KiB in WasmGC, `moon-cel` targets JSON/`ObjectSchema` activations and the 14 well-known protobuf types rather than arbitrary binary `.proto` descriptor reflection. Optional K8s `network_ext` (IP/CIDR) is out of scope, and embedded IANA DST tables model modern POSIX rules rather than pre-2007 historical transitions.
+- **Scope Boundaries & Limitations**: To remain dependency-free and compact (~`977.9 KiB` in WasmGC with full TZDB 2026f transitions), `moon-cel` targets JSON/`ObjectSchema` activations and the 14 well-known protobuf types rather than arbitrary binary `.proto` descriptor reflection. Optional K8s `network_ext` (IP/CIDR) is out of scope. Historical timezone lookups follow IANA TZDB 2026f POSIX main data and backward links without consulting the host OS timezone database (optional `backzone` non-Joda entries are not included, pre-1970 civil-time history can be incomplete, and future legal changes require a new TZDB snapshot).
 
 ## 4. Verification & Measured Results
 
 - **Official `cel-spec` Conformance**: Passes 1,771 / 1,775 (99.8%) runnable core and standard-extension tests across 22 suites (21 at 100%, incl. 213 expected-error vectors verified by stage without exact error-code string checks) via [scripts/conformance/run_conformance.py](scripts/conformance/run_conformance.py). The 4 remaining cases are intentional exact-arithmetic comparisons against legacy lossy-double expectations (`big_lossy_double`); 5 `list<*>`/`map<*>` type-display normalizations, `0/69` out-of-scope K8s `network_ext`, 119 skipped `TestAllTypes`/container-namespace cases, the 0-case upstream `unknowns.textproto` stub, and 8 `.textproto` files (808 cases) requiring unregistered `.proto` `TestAllTypes` descriptors are itemized in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
 
-- **Cross-Target Test Suite**: 153 MoonBit tests (including 16 adversarial regression tests and 4 executable doc-tests in [README.mbt.md](README.mbt.md)) pass with zero warnings (`--warn-list '@a'`) across `wasm-gc`, `wasm`, `js`, and `native` (`v0.2.2` code/artifact `main` baseline: [3-OS CI Run #48495968537](https://github.com/XinOrigin/moon-cel/actions/runs/48495968537) across Linux, macOS, and Windows).
+- **Cross-Target Test Suite**: 182 MoonBit tests across `wasm-gc`, `wasm`, `js`, and `native` (`728` runs, `--warn-list '@a'`) pass on Linux, macOS, and Windows in 3-OS CI alongside 66/66 local TZDB Wasm oracle controls and 123,927/123,927 598-zone `TZif` Linux CI vectors ([docs/TZDB-2026f-VERIFICATION.md](docs/TZDB-2026f-VERIFICATION.md)).
 
-- **Differential, Parity & Integration Checks**: CLI outputs match byte-for-byte between `native` and `js`, checksums match `BIT_EXACT` across `wasm-gc`, `wasm`, and `js`, and 80/80 differential checks pass against an independent Python oracle (including 4/4 residual re-evaluation equivalences), alongside integration suites for the JS SDK ([npm/test.mjs](npm/test.mjs)) and MCP stdio server ([npm/test_mcp_stdio.mjs](npm/test_mcp_stdio.mjs)).
+- **Differential, Parity & Integration Checks**: CLI outputs match byte-for-byte between `native` and `js`, 80/80 differential checks pass against an independent Python oracle (including 4/4 residual re-evaluation equivalences), 30 `cel-go v0.33.4` reference vectors verify core parity (28 matched, 2 documented exact-arithmetic divergences), and integration suites cover the JS SDK ([npm/test.mjs](npm/test.mjs)), packed npm tarball smoke tests, and the MCP stdio server ([npm/test_mcp_stdio.mjs](npm/test_mcp_stdio.mjs)).
 
 ## 5. Originality, Upstream References & Licenses
 
-- **Originality**: Independent, clean-room, zero-dependency pure-MoonBit implementation authored from scratch across all 11 packages (`ast/`, `lexer/`, `parser/`, `checker/`, `optimize/`, `runtime/`, `regex/`, `chrono/`, root `moon_cel`, `cmd/main/`, and `examples/agent_guardrail/`), with 25+ commits on `main`.
+- **Originality**: Independent, clean-room, zero-dependency pure-MoonBit implementation authored from scratch across all 11 packages (`ast/`, `lexer/`, `parser/`, `checker/`, `optimize/`, `runtime/`, `regex/`, `chrono/`, root `moon_cel`, `cmd/main/`, and `examples/agent_guardrail/`), with 50+ commits on `main`/`v0.2.3`.
 - **Redistributed Compiled Component Notice (Apache-2.0 §4(d))**: Prebuilt browser/edge JS and Wasm artifacts (`docs/moon_cel_web.js`, `docs/moon_cel_arena_gc.wasm`, `docs/moon_cel_arena_wasm.wasm`, `npm/moon_cel_gc.wasm`) link compiled `moonbitlang/core` code (`Apache-2.0`, https://github.com/moonbitlang/core). The full verbatim upstream `NOTICE`—including the International Digital Economy Academy (IDEA) attribution and third-party BSD/MIT/SunPro notices (`The Go Authors`, `V8`, `fdlibm`, `musl`, `SunPro`, `FreeBSD`)—is preserved in [NOTICE](NOTICE), [docs/NOTICE](docs/NOTICE), [npm/NOTICE](npm/NOTICE), and the header of [docs/moon_cel_web.js](docs/moon_cel_web.js), while [docs/index.html](docs/index.html) displays attribution links to [docs/LICENSE](docs/LICENSE) and [docs/NOTICE](docs/NOTICE).
 - **Upstream References & Licenses**:
   - `google/cel-spec` & `cel.dev/expr` (https://github.com/google/cel-spec, `Apache-2.0`): language spec and exported conformance suite ([scripts/conformance/cases.json.gz](scripts/conformance/cases.json.gz)).

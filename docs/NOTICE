@@ -49,7 +49,7 @@ conformance test artifacts, and algorithmic references are acknowledged:
      `docs/moon_cel_arena_gc.wasm`, `docs/moon_cel_arena_wasm.wasm`, and
      `npm/moon_cel_gc.wasm`). In accordance with Apache License 2.0 Section 4(d),
      the complete upstream `moonbitlang/core` NOTICE is reproduced below.
-     Candidate web artifacts: moonc v1.0.0-rc2+ca74ebe6d.
+     Published web artifacts: moonc v1.0.0-rc2+ca74ebe6d.
      Upstream NOTICE SHA-256: ea653d03f1a8528128a650333f6cfb83f41165ce80e7d5689e7459d528714d52
 
 ================================================================================

@@ -2,7 +2,7 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
-## [0.2.3] - Unreleased
+## [0.2.3] - 2026-12-13
 
 - Resolve named timezone selectors with embedded, version-pinned IANA TZDB 2026f
   offsets and aliases instead of applying modern rules to historical timestamps.
