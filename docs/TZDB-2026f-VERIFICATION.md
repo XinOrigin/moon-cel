@@ -20,11 +20,12 @@ Two builds are referenced below and they must not be conflated.
   3,929,747 bytes). Source of the **extended-rule** TZif matrix (233,001) and of the
   headless-Chromium observations only; the standard 123,927 matrix belongs to the current
   artifacts.
-- **Current branch build** (artifacts committed on this branch; 999,909 / 1,168,697 /
-  3,940,778 bytes). Built by the pinned Ubuntu toolchain through GitHub Actions and captured
-  from workflow run 48932171327; it replaces the macOS-built 995,960 / 1,166,283 / 3,914,774
-  bytes committed earlier. Source of the four-target test counts, the CEL conformance gate
-  and the SDK, package and Pages gates.
+- **Current branch build** (artifacts committed on this branch; 1,001,420 / 1,170,680 /
+  3,947,504 bytes). Built by the pinned Ubuntu toolchain through GitHub Actions and captured
+  from workflow run 48954328889 after the partial-evaluation residual fix; it replaces the
+  earlier static 999,909 / 1,168,697 / 3,940,778 bytes (and, before that, the macOS-built
+  995,960 / 1,166,283 / 3,914,774). Source of the four-target test counts, the CEL conformance
+  gate and the SDK, package and Pages gates.
 
 Each claim below says which build it was measured on. No browser, registry or Pages result
 is asserted for the current binary: that replay is **NOT_RUN** here.
@@ -60,10 +61,11 @@ All four rows were re-run against the current branch build through the packed SD
   the Node entry and the Edge entry; the packed-tarball consumer test runs the vectors on the
   **Node** entry only, so it is not evidence for the packaged Edge entry. The two Wasm formats
   have zero host imports. Raw file sizes of the current branch build: WasmGC (also shipped in
-  npm) 999,909 bytes; Wasm 1.0 1,168,697 bytes; JS 3,940,778 bytes. WasmGC is larger than the
-  v0.2.2 baseline (484,793 bytes); its regression ceiling stays 1,100,000 bytes, not the old
-  500,000-byte ceiling. These are the bytes produced by the pinned Linux toolchain, so the
-  rebuild-and-diff step now compares identical files; see *Artifact provenance*.
+  npm) 1,001,420 bytes; Wasm 1.0 1,170,680 bytes; JS 3,947,504 bytes. WasmGC is larger than
+  the v0.2.2 baseline (484,793 bytes) and below the regression ceiling of 1,100,000 bytes
+  (not the old 500,000-byte ceiling). These are the bytes produced by the pinned Linux
+  toolchain, so the rebuild-and-diff step compares identical files; see *Artifact
+  provenance*.
 - Pending before publication: an online GitHub Pages and Mooncakes installation, and edits
   to the entrant's own original application. The branch is pushed and draft PR #6 is open;
   the historical timezone suites pass on Linux, macOS and Windows (timestamps are in the PR
@@ -110,16 +112,16 @@ stale-Wasm fixture. It is not a runtime dependency.
 The three distribution artifacts are byte-identical to a rebuild by the pinned Linux
 toolchain, not to a local macOS build:
 
-- Workflow run 48932171327 (commit `3ef275f`, branch `review/v0.2.3-history-tz`) ran
-  `python scripts/build_web_demo.py` on the Ubuntu runner and uploaded exactly five files
-  plus their SHA-256 list (artifact
-  `review-artifacts-cb80dac4570a8daefa095e300ed76ab8a0f1d6db`, one-day retention). No logs,
+- Workflow run 48954328889 (commit `98f3e57`, branch `review/v0.2.3-history-tz`) ran
+  `python scripts/build_web_demo.py` on the Ubuntu runner after the partial-evaluation
+  residual fix and uploaded exactly five files plus their SHA-256 list (artifact
+  `review-artifacts-9cc48f62c9d23efe459be1efa48c390e4c95e60f`, one-day retention). No logs,
   workspace, configuration, cache or credentials were uploaded, and the temporary upload
   step existed only for that single run.
 - The downloaded files were re-hashed locally before being committed: `docs/index.html`
-  `3152ab15…bb616a`, `docs/moon_cel_web.js` `d425e23a…d3cc19a`, `docs/moon_cel_arena_gc.wasm`
-  and `npm/moon_cel_gc.wasm` (identical) `2a7d89a2…138d49c28`,
-  `docs/moon_cel_arena_wasm.wasm` `004d0e14…79e5220`.
+  `ce35143d…af0d78d9e`, `docs/moon_cel_web.js` `93178acd…8eceffa5`,
+  `docs/moon_cel_arena_gc.wasm` and `npm/moon_cel_gc.wasm` (identical) `07cf31ff…b56ee8e`,
+  `docs/moon_cel_arena_wasm.wasm` `d3b9a230…47445a18`.
 - `docs/index.html` carries the SRI digests of all three files, and the rebuilt WasmGC binary
   still has zero host imports; `scripts/verify_pages_assets.py` and `node npm/test.mjs`
   re-check both against the committed bytes.
