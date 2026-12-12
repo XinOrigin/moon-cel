@@ -1,8 +1,10 @@
 # Historical timezone verification: 0.2.3 candidate
 
-This documents the 0.2.3 candidate on branch `review/v0.2.3-history-tz` (draft PR #6); it is
-not a published release. The host time
-database is not used by the product at runtime. Generated data comes from the
+This report covers the unreleased 0.2.3 candidate in [PR #6](https://github.com/XinOrigin/moon-cel/pull/6).
+“Current branch build” below refers to [`847d08c`](https://github.com/XinOrigin/moon-cel/tree/847d08cb8c9c9a02b1d82635bdea47d7953e229e)
+and its [three-platform CI run](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057),
+not a moving branch tip. The product does not use the host timezone database at runtime.
+Generated data comes from the
 IANA TZDB 2026f POSIX main dataset with backward links. Named-zone results
 follow that snapshot's data, not a claim of complete civil-time history before
 1970 or a prediction of future legal changes. It does not use the optional IANA
@@ -14,7 +16,7 @@ for Amsterdam at that instant, giving `19`.
 
 ## Evidence status
 
-Two builds are referenced below and they must not be conflated.
+The legacy ZIP and the current PR build have separate artifact measurements.
 
 - **Legacy candidate build** (the earlier handoff ZIP; artifacts 998,127 / 1,165,793 /
   3,929,747 bytes). Source of the **extended-rule** TZif matrix (233,001) and of the
@@ -39,38 +41,38 @@ is asserted for the current binary: that replay is **NOT_RUN** here.
 | `timestamp('2021-07-01T12:00:00Z').getHours('America/Mexico_City')` | 6 | 7 |
 | `timestamp('1970-01-01T00:44:00Z').getSeconds('Africa/Monrovia')` | 0 | 30 |
 
-All four rows were re-run against the current branch build through the packed SDK.
+All four rows were checked separately through the packed SDK for this build. The CI
+smoke test uses a different 13-vector set; only the New York row above is in that set.
 
-- Four targets: 176/176 each (Native, JS, Wasm 1.0, WasmGC), on the CI Linux runner and
-  locally on the current branch build.
+- Four targets (Native, JS, Wasm 1.0, WasmGC): **182/182 each** on Ubuntu, macOS and
+  Windows at `847d08c`. The earlier **176/176** result belongs to the
+  [`93deb94` Ubuntu job](https://github.com/XinOrigin/moon-cel/actions/runs/48934793037/job/150505389104),
+  not this build.
 - CEL conformance gate: unchanged 1,771/1,775 in the scored Core + Standard
   Extension subset; timestamp suite 94/94. The four existing numeric divergences
   and corpus exclusions are not counted as passing results.
 - The independent Python TZif oracle uses the actual WasmGC engine and all ten timestamp
   getters. Two matrices exist and are not interchangeable:
   - **standard, unextended TZif export** — **123,927/123,927**, measured on the current
-    branch build by the Ubuntu job 150500232336 (part of the three-OS CI on this branch).
+    branch build for all 598 names in the [Ubuntu job](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057/job/150581845045) only.
   - **extended-rule export (transitions through year 9999)** — **233,001/233,001**, measured
     only on the **legacy** candidate build (0.2.2: 77,036/233,001); it was not re-run against
     the current bytes. Only this extended matrix counts as legacy evidence.
-  Historical vectors are not added to the upstream CEL conformance denominator, and the
-  generated table `chrono/tzdb_generated.mbt` is byte-identical across the builds (enforced by
-  `scripts/verify_package.py`).
-- The browser build replays 13 timezone vectors in JS, Wasm 1.0, and WasmGC
-  (`build_web_demo.py`). In the source-version SDK tests those 13 vectors run through **both**
-  the Node entry and the Edge entry; the packed-tarball consumer test runs the vectors on the
-  **Node** entry only, so it is not evidence for the packaged Edge entry. The two Wasm formats
+  Historical vectors are not added to the upstream CEL conformance denominator.
+  `scripts/verify_package.py` checks that the archived `chrono/tzdb_generated.mbt` matches
+  the file in the same checkout byte for byte.
+- `build_web_demo.py` replays 13 timezone vectors in JS, Wasm 1.0 and WasmGC under
+  Node, not in a browser. The source SDK tests run those vectors through both the Node and
+  Edge entries. The CI tarball smoke test runs the vectors through the packed **Node** entry;
+  it instantiates the packed **Edge** entry and checks imports, not vector results. The two Wasm formats
   have zero host imports. Raw file sizes of the current branch build: WasmGC (also shipped in
   npm) 1,001,420 bytes; Wasm 1.0 1,170,680 bytes; JS 3,947,504 bytes. WasmGC is larger than
   the v0.2.2 baseline (484,793 bytes) and below the regression ceiling of 1,100,000 bytes
   (not the old 500,000-byte ceiling). These are the bytes produced by the pinned Linux
   toolchain, so the rebuild-and-diff step compares identical files; see *Artifact
   provenance*.
-- Pending before publication: an online GitHub Pages and Mooncakes installation, and edits
-  to the entrant's own original application. The branch is pushed and draft PR #6 is open;
-  the historical timezone suites pass on Linux, macOS and Windows (timestamps are in the PR
-  check list). The earlier Ubuntu failure was the post-rebuild artifact diff only, which the
-  provenance section below resolves by committing the Linux-built bytes.
+- Publication is separate from the PR checks: this run did not verify a deployed Pages
+  instance, a public Mooncakes install or the competition application.
 
 ## Browser verification
 
@@ -95,10 +97,11 @@ choosing verified JavaScript explicitly still worked. Supplying a mismatched Jav
 bundle that claimed the right version was also rejected, while verified WasmGC still
 worked.
 
-**NOT_RUN for the current branch build:** no browser was launched against the artifacts
-committed here. `scripts/verify_pages_assets.py` executes the same historical vectors in the
-Node host against `docs/moon_cel_arena_gc.wasm` and checks that the SRI digests in
-`docs/index.html` match the published files; it does not exercise the dropdown, the tamper
+**NOT_RUN for the current branch build:** the CI Pages check is not a browser replay.
+`scripts/verify_pages_assets.py` checks the SRI digests in `docs/index.html` against the
+checked-in files and uses Node to run four WasmGC controls: New York (7, 8) and Shanghai
+(20, 20) on March 20 in 2006 and 2007. These are not the four rejection cases above or
+the five-value browser example. This check does not exercise the dropdown, the tamper
 path or a real page load.
 
 The optional browser regression is `scripts/verify_playground_review.cjs`. With Playwright

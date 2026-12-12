@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Live WasmGC Playground](https://img.shields.io/badge/Live%20Demo-WasmGC%20Playground%20%26%20ReDoS%20Duel-10b981.svg)](https://xinorigin.github.io/moon-cel/)
 
-**Historical timezone verification (0.2.3 candidate):** [Before/after results and reproduction](https://github.com/XinOrigin/moon-cel/blob/main/docs/TZDB-2026f-VERIFICATION.md). The online playground and package registry are separate release channels; this report describes a local candidate.
+**Historical timezone verification (0.2.3 candidate):** [Source at 847d08c](https://github.com/XinOrigin/moon-cel/tree/847d08cb8c9c9a02b1d82635bdea47d7953e229e) · [Before/after examples](https://github.com/XinOrigin/moon-cel/blob/847d08cb8c9c9a02b1d82635bdea47d7953e229e/docs/TZDB-2026f-VERIFICATION.md#reproducible-rejection-cases) · [CI for this build](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057). Use the linked CI for test counts (182/182 per target); the archived examples still show an older 176/176 count below the table. This PR build is not the public playground or registry release.
 
 [Online playground](https://xinorigin.github.io/moon-cel/) · [Original project proposal (0.2.2 archive)](https://github.com/XinOrigin/moon-cel/blob/main/PROJECT_PROPOSAL.md) · [中文评审导览](https://github.com/XinOrigin/moon-cel/blob/main/docs/JUDGING_DOSSIER.md)
 
