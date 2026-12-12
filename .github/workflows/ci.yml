@@ -99,6 +99,12 @@ jobs:
         shell: bash
         run: python scripts/test_tzdb_gate.py
 
+      - name: Release and conformance gate self-tests
+        shell: bash
+        run: |
+          python scripts/test_release_gates.py
+          python scripts/conformance/test_conformance_gate.py
+
       - name: Verify the real Moon package archive and the Pages assets
         if: runner.os == 'Linux'
         shell: bash

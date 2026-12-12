@@ -126,4 +126,8 @@ echo "=== GitHub Pages Asset Gate (tracked, SRI match, WasmGC history vectors) =
 echo "=== cel-go Reference Vectors (recorded fixture, documented divergences pinned) ==="
 "$PY" scripts/verify_reference_vectors.py
 
+echo "=== Release and conformance gate self-tests ==="
+"$PY" scripts/test_release_gates.py
+"$PY" scripts/conformance/test_conformance_gate.py
+
 echo "=== ALL VERIFICATION GATES PASSED ==="
