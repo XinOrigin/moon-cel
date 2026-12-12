@@ -19,9 +19,11 @@ Two builds are referenced below and they must not be conflated.
 - **Legacy candidate build** (the earlier handoff ZIP; artifacts 998,127 / 1,165,793 /
   3,929,747 bytes). Source of the TZif oracle matrices and of the headless-Chromium
   observations recorded on this page.
-- **Current branch build** (artifacts committed on this branch; 995,960 / 1,166,283 /
-  3,914,774 bytes). Source of the four-target test counts, the CEL conformance gate and the
-  SDK, package and Pages gates.
+- **Current branch build** (artifacts committed on this branch; 999,909 / 1,166,697 /
+  3,940,778 bytes). Built by the pinned Ubuntu toolchain through GitHub Actions and captured
+  from workflow run 48932171327; it replaces the macOS-built 995,960 / 1,166,283 / 3,914,774
+  bytes committed earlier. Source of the four-target test counts, the CEL conformance gate
+  and the SDK, package and Pages gates.
 
 Each claim below says which build it was measured on. No browser, registry or Pages result
 is asserted for the current binary: that replay is **NOT_RUN** here.
@@ -56,16 +58,16 @@ All four rows were re-run against the current branch build through the packed SD
   (`build_web_demo.py`); the same vectors run through the SDK Node and Edge entry points.
   The packed npm SDK was installed offline into an isolated consumer and passed its smoke
   test. The two Wasm formats have zero host imports. Raw file sizes of the current branch
-  build: WasmGC (also shipped in npm) 995,960 bytes; Wasm 1.0 1,166,283 bytes; JS 3,914,774
+  build: WasmGC (also shipped in npm) 999,909 bytes; Wasm 1.0 1,166,697 bytes; JS 3,940,778
   bytes. WasmGC is larger than the v0.2.2 baseline (484,793 bytes); its regression ceiling
-  stays 1,100,000 bytes, not the old 500,000-byte ceiling. A Linux rebuild with the pinned
-  toolchain produces 999,909 / 1,166,697 / 3,940,778 bytes, so the committed artifacts are
-  not yet byte-identical to a Linux CI rebuild — see *Blocked* below.
-- Pending before publication: an online GitHub Pages and Mooncakes installation, the
-  Windows CI leg, and edits to the entrant's own original application. The branch is pushed
-  and draft PR #6 is open. CI run 48929717972 passed on macOS, failed on Ubuntu in the
-  post-rebuild artifact diff (see *Blocked*), and Windows was still running when this page
-  was updated.
+  stays 1,100,000 bytes, not the old 500,000-byte ceiling. These are the bytes produced by
+  the pinned Linux toolchain, so the rebuild-and-diff step now compares identical files; see
+  *Artifact provenance*.
+- Pending before publication: an online GitHub Pages and Mooncakes installation, and edits
+  to the entrant's own original application. The branch is pushed and draft PR #6 is open;
+  the historical timezone suites pass on Linux, macOS and Windows (timestamps are in the PR
+  check list). The earlier Ubuntu failure was the post-rebuild artifact diff only, which the
+  provenance section below resolves by committing the Linux-built bytes.
 
 ## Browser verification
 
@@ -102,23 +104,29 @@ available to Node and its Chromium installed, run
 digests from the files in `docs/` at run time; the only pinned digest is the genuine `v0.2.2`
 stale-Wasm fixture. It is not a runtime dependency.
 
-## Blocked: Linux artifact rebuild
+## Artifact provenance
 
-The Ubuntu CI job currently fails only in the step that re-runs
-`python scripts/build_web_demo.py` and requires the checked-in artifacts to stay
-byte-identical (run 48929717972). With the pinned Linux toolchain the rebuild produces
-`docs/moon_cel_arena_gc.wasm` 999,909 bytes (committed 995,960),
-`docs/moon_cel_arena_wasm.wasm` 1,166,697 (1,166,283) and `docs/moon_cel_web.js` 3,940,778
-(3,914,774); the HTML SRI digests, `docs/index.html` and `npm/moon_cel_gc.wasm` change with
-them. Historical timezone behaviour is not the cause: that job completed four targets at
-176/176, 13 TZ vectors in three backends and the 5 arena parity checks before the diff step
-failed.
+The three distribution artifacts are byte-identical to a rebuild by the pinned Linux
+toolchain, not to a local macOS build:
 
-The byte-identity gate is kept strict on purpose. Next step: rebuild `docs/` and `npm/` with
-the pinned Linux toolchain `1.0.0-rc2+ca74ebe6d` in an authorised fixed Linux environment,
-re-run `scripts/verify_pages_assets.py`, `scripts/verify_package.py` and `node npm/test.mjs`
-against those bytes, and update the sizes, digests and this page in one commit. Do not relax
-the gate or edit the numbers without that rebuild.
+- Workflow run 48932171327 (commit `3ef275f`, branch `review/v0.2.3-history-tz`) ran
+  `python scripts/build_web_demo.py` on the Ubuntu runner and uploaded exactly five files
+  plus their SHA-256 list (artifact
+  `review-artifacts-cb80dac4570a8daefa095e300ed76ab8a0f1d6db`, one-day retention). No logs,
+  workspace, configuration, cache or credentials were uploaded, and the temporary upload
+  step existed only for that single run.
+- The downloaded files were re-hashed locally before being committed: `docs/index.html`
+  `3152ab15…bb616a`, `docs/moon_cel_web.js` `d425e23a…d3cc19a`, `docs/moon_cel_arena_gc.wasm`
+  and `npm/moon_cel_gc.wasm` (identical) `2a7d89a2…138d49c28`,
+  `docs/moon_cel_arena_wasm.wasm` `004d0e14…79e5220`.
+- `docs/index.html` carries the SRI digests of all three files, and the rebuilt WasmGC binary
+  still has zero host imports; `scripts/verify_pages_assets.py` and `node npm/test.mjs`
+  re-check both against the committed bytes.
+
+The strict `git diff --stat --exit-code` rebuild check stays in place and was not relaxed
+with `continue-on-error`; with the Linux bytes committed it compares identical files. The
+capture step itself is gone from the workflow, so the branch is reproduced by re-running
+`python scripts/build_web_demo.py` with the pinned toolchain.
 
 
 When a version is publicly released, repeat the check using the public URL

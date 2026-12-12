@@ -5,8 +5,8 @@ import { createCelEngine as createEdgeCelEngine } from './edge.mjs';
 
 const cel = await createCelEngine();
 assert.equal(cel.importsCount, 0, 'WasmGC module must have 0 host imports');
-// v0.2.3 baseline: the pinned IANA dataset takes WasmGC to ~996 kB on this checkout and
-// ~1.0 MB when built with the pinned Linux toolchain, so assert a range, not an exact size.
+// v0.2.3 baseline: the committed WasmGC build is 999,909 bytes (pinned Linux toolchain);
+// a local macOS build is a few kB smaller, so assert a range instead of an exact size.
 assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes <= 1_100_000, 'Unexpected WasmGC size');
 
 const timezoneVectors = JSON.parse(
