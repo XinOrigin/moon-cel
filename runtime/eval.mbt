@@ -3553,6 +3553,84 @@ fn expr_is_definitely_bool(expr : @ast.Expr) -> Bool {
 }
 
 ///|
+/// Bounded type signature of a partial-evaluation value: element *types* for containers, never
+/// sizes or key values. `Value::cel_type` only reports `list<dyn>` / `map<dyn, dyn>`, so a
+/// shallow comparison would treat `[1]` and `["fallback"]` as equal. The signature is built in
+/// one pass per container (sorted and de-duplicated), so no repeated key lookups are needed and
+/// `[1]` vs `[1, 2]` or `{'a': 1}` vs `{'b': 1}` keep the same type.
+fn value_shape_signature(v : Value, depth : Int32) -> String {
+  if depth > 8 {
+    return "!deep"
+  }
+  match v {
+    Value::List(xs) => {
+      let parts : Array[String] = []
+      for item in xs {
+        parts.push(value_shape_signature(item, depth + 1))
+      }
+      "list<" + sorted_unique_join(parts) + ">"
+    }
+    Value::Map(xs) | Value::Object(_, xs) => {
+      let parts : Array[String] = []
+      for pair in xs {
+        let key = match pair.0 {
+          MapKey::Bool(_) => "bool"
+          MapKey::Int(_) => "int"
+          MapKey::Uint(_) => "uint"
+          MapKey::String(_) => "string"
+        }
+        parts.push(key + ":" + value_shape_signature(pair.1, depth + 1))
+      }
+      "map<" + sorted_unique_join(parts) + ">"
+    }
+    Value::Optional(Some(inner)) =>
+      "optional<" + value_shape_signature(inner, depth + 1) + ">"
+    Value::Optional(None) => "optional<>"
+    _ => v.cel_type().display()
+  }
+}
+
+///|
+/// Sorts and de-duplicates type signatures so container order and cardinality do not matter.
+fn sorted_unique_join(parts : Array[String]) -> String {
+  if parts.is_empty() {
+    return ""
+  }
+  let sorted = parts.copy()
+  sorted.sort_by(fn(a, b) { a.lexical_compare(b) })
+  let out : Array[String] = [sorted[0]]
+  for i in 1..<sorted.length() {
+    if sorted[i] != out[out.length() - 1] {
+      out.push(sorted[i])
+    }
+  }
+  out.join(",")
+}
+
+///|
+/// Two residual branches keep the same CEL type when their type signatures match. A signature
+/// truncated by the depth bound never matches, which only costs an extra wrapper.
+fn values_share_cel_shape(a : Value, b : Value) -> Bool {
+  let left = value_shape_signature(a, 0)
+  let right = value_shape_signature(b, 0)
+  if left.contains("!deep") || right.contains("!deep") {
+    return false
+  }
+  left == right
+}
+
+///|
+/// Restores the dynamic type a residual branch needs: the captured value is kept, but wrapped
+/// in `dyn(...)`, which the checker types as `dyn`. A branch that already is a `dyn` call is
+/// left untouched.
+fn residual_dyn_branch(expr : @ast.Expr) -> @ast.Expr {
+  match expr.kind {
+    @ast.Call(None, "dyn", args) if args.length() == 1 => expr
+    _ => @ast.Expr::new(expr.id, @ast.Call(None, "dyn", [expr]), expr.span)
+  }
+}
+
+///|
 /// Single-pass O(N) residual AST pruner powered by memoized partial-evaluation node results.
 /// Never allocates fresh `EvalState` instances, never resets cost budgets, and never swallows errors.
 fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
@@ -3634,16 +3712,31 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
       match self.node_vals.get(c.id) {
         Some(Ok(Value::Bool(true))) => self.prune_from_memo(t)
         Some(Ok(Value::Bool(false))) => self.prune_from_memo(f)
-        _ =>
+        _ => {
+          // The condition is unknown. Branch values are still captured, so the continuation
+          // only has to supply the condition. Inlining them must not change a branch's static
+          // type though (`dyn(1)` -> `1`, or `[1]` vs `["a"]`), which would leave a residual
+          // that no longer compiles. When the two captured values do not share a CEL shape,
+          // keep the values but restore the dynamic type with `dyn(...)`; otherwise keep the
+          // previous simplification.
+          let same_shape = match
+            (self.node_vals.get(t.id), self.node_vals.get(f.id)) {
+            (Some(Ok(tv)), Some(Ok(fv))) => values_share_cel_shape(tv, fv)
+            _ => true
+          }
+          let pt = self.prune_from_memo(t)
+          let pf = self.prune_from_memo(f)
+          let (pt, pf) = if same_shape {
+            (pt, pf)
+          } else {
+            (residual_dyn_branch(pt), residual_dyn_branch(pf))
+          }
           @ast.Expr::new(
             expr.id,
-            @ast.Ternary(
-              self.prune_from_memo(c),
-              self.prune_from_memo(t),
-              self.prune_from_memo(f),
-            ),
+            @ast.Ternary(self.prune_from_memo(c), pt, pf),
             expr.span,
           )
+        }
       }
     @ast.Binary(op, l, r) =>
       @ast.Expr::new(
