@@ -1,0 +1,54 @@
+[
+  {
+    "expression": "timestamp('2006-03-20T12:00:00Z').getHours('America/New_York')",
+    "expected": 7
+  },
+  {
+    "expression": "timestamp('2006-04-02T06:59:59Z').getHours('America/New_York')",
+    "expected": 1
+  },
+  {
+    "expression": "timestamp('2006-04-02T07:00:00Z').getHours('America/New_York')",
+    "expected": 3
+  },
+  {
+    "expression": "timestamp('1990-07-01T12:00:00Z').getHours('Asia/Shanghai')",
+    "expected": 21
+  },
+  {
+    "expression": "timestamp('2023-07-01T12:00:00Z').getHours('Asia/Almaty')",
+    "expected": 18
+  },
+  {
+    "expression": "timestamp('2024-07-01T12:00:00Z').getHours('Asia/Almaty')",
+    "expected": 17
+  },
+  {
+    "expression": "timestamp('2018-07-01T12:00:00Z').getHours('America/Mexico_City')",
+    "expected": 7
+  },
+  {
+    "expression": "timestamp('2024-07-01T12:00:00Z').getHours('America/Mexico_City')",
+    "expected": 6
+  },
+  {
+    "expression": "timestamp('2024-07-01T12:00:00Z').getHours('Etc/GMT-14')",
+    "expected": 2
+  },
+  {
+    "expression": "timestamp('2024-07-01T12:00:00Z').getHours('+14:00')",
+    "expected": 2
+  },
+  {
+    "expression": "timestamp('2024-07-01T12:00:00Z').getHours('Etc/GMT+14')",
+    "expected": null
+  },
+  {
+    "expression": "timestamp('1970-01-01T00:00:00Z').getSeconds('Africa/Monrovia')",
+    "expected": 30
+  },
+  {
+    "expression": "timestamp('2024-07-01T00:00:00Z').getMinutes('Asia/Kathmandu')",
+    "expected": 45
+  }
+]

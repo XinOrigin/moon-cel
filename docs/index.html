@@ -174,7 +174,7 @@
         <h1>moon-cel</h1>
         <span class="pill" id="verPill">loading...</span>
         <span class="pill live" id="activeEnginePill">Initializing WasmGC...</span>
-        <a class="pill spec" id="conformanceBadge" href="https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md" target="_blank" rel="noopener noreferrer">99.8% official google/cel-spec v0.26.0 (21/22 suites 100%)</a>
+        <a class="pill spec" id="conformanceBadge" href="https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md" target="_blank" rel="noopener noreferrer">CEL v0.26.0 scored subset: 1,771 / 1,775</a>
         <a class="pill link" id="githubLink" href="https://github.com/XinOrigin/moon-cel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
       <div class="header-controls">
@@ -200,6 +200,7 @@
     <!-- TAB 1: Interactive CEL Playground (runs LIVE in WasmGC by default!) -->
     <section id="tab-playground" class="panel active">
       <div class="presets" id="pgPresets"></div>
+      <p id="historicalNotice" class="muted">Historical timezone fixture: expected [7, 8, 21, 7, 30] with IANA TZDB 2026f.</p>
       <div class="grid-2">
         <div class="card">
           <h2 id="pgInputTitle">CEL Expression &amp; JSON Activation</h2>
@@ -334,10 +335,14 @@
     <span><a id="footerLicense" href="LICENSE" style="color:var(--accent);">LICENSE</a> · <a id="footerNotice" href="NOTICE" style="color:var(--accent);">NOTICE (Attributions)</a></span>
   </footer>
 
-  <script src="moon_cel_web.js"></script>
+  <script src="moon_cel_web.js" integrity="sha256-kxeKzUqi1L1o9JKqpV3qc0y4/0ruE7oveqRFjI7O/6U=" crossorigin="anonymous"></script>
   <script>
-    const jsApi = window.MoonCelWeb;
-    document.getElementById('verPill').textContent = 'v' + jsApi.libraryVersion();
+    const releaseVersion = '0.2.3';
+    const candidateJsApi = window.MoonCelWeb;
+    const jsApi = candidateJsApi?.libraryVersion() === releaseVersion ? candidateJsApi : null;
+    const wasmGcIntegrity = 'sha256-B88x/0ZRlOvNse5lugR5QQkvu/SEDU1RWgJ/HjtW7o4=';
+    const wasm1Integrity = 'sha256-07miMBJZWZna5C3P0pPVaQegScPxQjtBcp0lfEdEWhg=';
+    document.getElementById('verPill').textContent = 'v' + releaseVersion + ' · TZDB 2026f';
 
     const enc = new TextEncoder();
     const dec = new TextDecoder();
@@ -349,8 +354,9 @@
       if (savedLang === 'zh' || savedLang === 'en') currentLang = savedLang;
     } catch (_e) {}
 
-    let wasmInitState = 'init';
-    let wasmInitError = '';
+    let assetsLoading = true;
+    const assetErrors = new Map();
+    if (!jsApi) assetErrors.set('js', 'JS integrity or version check failed');
     let lastPgTiming = null;
     let lastPgRes = null;
     let lastGrTiming = null;
@@ -361,7 +367,8 @@
     const I18N = {
       en: {
         pageTitle: 'moon-cel — Pure-MoonBit WasmGC Google CEL Playground & 3-Backend Arena',
-        conformanceBadge: '99.8% official google/cel-spec v0.26.0 (21/22 suites 100%)',
+        conformanceBadge: 'CEL v0.26.0 scored subset: 1,771 / 1,775',
+        historicalNotice: 'Historical timezone fixture: expected [7, 8, 21, 7, 30] with IANA TZDB 2026f.',
         githubLink: 'GitHub ↗',
         optWasmGc: 'WasmGC (0 imports, default)',
         optWasm1: 'Wasm 1.0 (0 imports)',
@@ -423,15 +430,16 @@
         errNone: 'None',
         foldFmt: (f, p) => `${f} folded / ${p} pruned`,
         runCostFmt: (c, s) => `${c} (${s} steps)`,
-        engineInit: 'Initializing WasmGC...',
+        engineInit: 'Verifying selected backend…',
         enginePrefix: 'Engine: ',
-        engineFallback: 'Engine: MoonBit JS (Wasm requires HTTP)',
+        notExecuted: 'Not executed',
+        engineUnavailable: (name) => name + ' unavailable (no automatic fallback)',
         backendWasmGc: 'WasmGC (0 imports)',
         backendWasm1: 'Wasm 1.0 (0 imports)',
         backendJs: 'MoonBit JS',
         arenaLoading: 'Loading 0-import WasmGC, 0-import Wasm 1.0, and MoonBit JS...',
         arenaReady: 'Ready: WasmGC (0 imports) + Wasm 1.0 (0 imports) + JS loaded. Auto-running initial arena benchmark...',
-        arenaFallback: (e) => 'Wasm fetch requires HTTP/GitHub Pages (Playground fell back to JS): ' + e,
+        arenaUnavailable: (e) => 'Arena unavailable; choose a verified backend in the Playground. ' + e,
         grSubFmt: (dt, backend) => `Evaluated 4 cached policies in ${dt} ms via ${backend}`,
         grAllowed: 'Tool Call Allowed',
         grPending: 'Paused: Waiting on Human Approval Residual',
@@ -443,7 +451,8 @@
       },
       zh: {
         pageTitle: 'moon-cel — 纯 MoonBit WasmGC Google CEL 演练场与三端性能竞技场',
-        conformanceBadge: '99.8% 官方 google/cel-spec v0.26.0（21/22 套件 100%）',
+        conformanceBadge: 'CEL v0.26.0 所测子集：1,771 / 1,775',
+        historicalNotice: '历史时区回归：按 IANA TZDB 2026f，预期为 [7, 8, 21, 7, 30]。',
         githubLink: 'GitHub 仓库 ↗',
         optWasmGc: 'WasmGC（0 导入，默认）',
         optWasm1: 'Wasm 1.0（0 导入）',
@@ -505,15 +514,16 @@
         errNone: '无',
         foldFmt: (f, p) => `折叠 ${f} / 剪枝 ${p}`,
         runCostFmt: (c, s) => `${c}（${s} 步）`,
-        engineInit: '正在初始化 WasmGC...',
+        engineInit: '正在验证所选后端…',
         enginePrefix: '当前引擎：',
-        engineFallback: '引擎：MoonBit JS（Wasm 需 HTTP 服务）',
+        notExecuted: '未执行',
+        engineUnavailable: (name) => name + ' 不可用（未自动回退）',
         backendWasmGc: 'WasmGC（0 导入）',
         backendWasm1: 'Wasm 1.0（0 导入）',
         backendJs: 'MoonBit JS',
         arenaLoading: '正在加载 0 导入 WasmGC、0 导入 Wasm 1.0 与 MoonBit JS...',
         arenaReady: '就绪：WasmGC（0 导入）+ Wasm 1.0（0 导入）+ JS 已加载，正在自动运行初始基准测试...',
-        arenaFallback: (e) => 'Wasm 加载需要 HTTP/GitHub Pages（演练场已回退至 JS）：' + e,
+        arenaUnavailable: (e) => '竞技场不可用；请在演练场手动选择已验证后端。' + e,
         grSubFmt: (dt, backend) => `通过 ${backend} 在 ${dt} ms 内完成 4 条缓存策略评估`,
         grAllowed: '允许调用工具',
         grPending: '已暂停：等待人工审批残余条件',
@@ -565,9 +575,9 @@
 
     function currentBackend() {
       const sel = document.getElementById('engineSelect').value;
-      if (sel === 'wasm-gc' && gcExports) return { id: 'wasm-gc', name: t('backendWasmGc'), kind: 'wasm', exp: gcExports };
-      if (sel === 'wasm' && w1Exports) return { id: 'wasm', name: t('backendWasm1'), kind: 'wasm', exp: w1Exports };
-      return { id: 'js', name: t('backendJs'), kind: 'js', exp: null };
+      if (sel === 'wasm-gc') return { id: sel, name: t('backendWasmGc'), kind: 'wasm', exp: gcExports, ready: !!gcExports };
+      if (sel === 'wasm') return { id: sel, name: t('backendWasm1'), kind: 'wasm', exp: w1Exports, ready: !!w1Exports };
+      return { id: sel, name: t('backendJs'), kind: 'js', exp: null, ready: !!jsApi };
     }
 
     function backendLabelById(id) {
@@ -589,6 +599,7 @@
     function callPlayground(expr, ctx, unknowns, maxCost) {
       const safeMaxCost = clampMaxCost(maxCost, 100000);
       const b = currentBackend();
+      if (!b.ready) throw new Error(assetErrors.get(b.id) || t('engineUnavailable')(b.name));
       if (b.kind === 'wasm') {
         pushWasmStr(b.exp, JSON.stringify({ expr, ctx, unknowns }));
         b.exp.cel_eval_playground(safeMaxCost | 0);
@@ -599,6 +610,7 @@
 
     function callGuardrail(ctx, unknowns) {
       const b = currentBackend();
+      if (!b.ready) throw new Error(assetErrors.get(b.id) || t('engineUnavailable')(b.name));
       if (b.kind === 'wasm') {
         pushWasmStr(b.exp, JSON.stringify({ ctx, unknowns }));
         b.exp.cel_eval_guardrail();
@@ -625,6 +637,14 @@
 
     // Playground presets
     const PG_PRESETS = [
+      {
+        id: 'historical-tz',
+        nameEn: 'Historical timezones (TZDB 2026f)',
+        nameZh: '历史时区（TZDB 2026f）',
+        expr: "[timestamp('2006-03-20T12:00:00Z').getHours('America/New_York'), timestamp('2007-03-20T12:00:00Z').getHours('America/New_York'), timestamp('1991-07-01T12:00:00Z').getHours('Asia/Shanghai'), timestamp('2021-07-01T12:00:00Z').getHours('America/Mexico_City'), timestamp('1970-01-01T00:44:00Z').getSeconds('Africa/Monrovia')]",
+        ctx: {},
+        unknowns: '',
+      },
       {
         nameEn: 'cel.bind + Optional (.?) + Partial Eval',
         nameZh: 'cel.bind + 可选值 (.?) + 部分求值',
@@ -700,6 +720,7 @@
       const b = document.createElement('button');
       b.className = 'btn';
       b.textContent = p.nameEn;
+      if (p.id) b.dataset.preset = p.id;
       b.addEventListener('click', () => loadPgPreset(p));
       pgPresetsEl.appendChild(b);
       pgPresetButtons.push({ btn: b, preset: p });
@@ -708,7 +729,7 @@
     function renderPlaygroundOutput() {
       if (!lastPgRes || !lastPgTiming) return;
       const res = lastPgRes;
-      document.getElementById('pgTiming').textContent = `${backendLabelById(lastPgTiming.backendId)}: ${lastPgTiming.dt} ms`;
+      document.getElementById('pgTiming').textContent = lastPgTiming.blocked ? t('notExecuted') : `${backendLabelById(lastPgTiming.backendId)}: ${lastPgTiming.dt} ms`;
       document.getElementById('pgStatus').textContent = res.ok ? t('statusOk') : t('statusRejected');
       document.getElementById('pgStatus').style.color = res.ok ? 'var(--ok)' : 'var(--err)';
       document.getElementById('pgType').textContent = res.static_type || '-';
@@ -748,7 +769,7 @@
         };
       }
       const dt = (performance.now() - t0).toFixed(2);
-      lastPgTiming = { backendId, dt };
+      lastPgTiming = { backendId, dt, blocked: !currentBackend().ready };
       lastPgRes = res;
       renderPlaygroundOutput();
     }
@@ -811,7 +832,7 @@
           js: null,
         };
         renderDuelState();
-        redosBtnEl.disabled = false;
+        updateHeaderEnginePill();
         return;
       }
       const celMsStr = perRunMs > 0 ? (perRunMs < 0.01 ? '<0.01' : perRunMs.toFixed(2)) : '<0.02';
@@ -836,7 +857,7 @@
           lastDuelState.js = { ms: jsMs.toFixed(1), hit, ratio: ratioStr };
           renderDuelState();
         } finally {
-          redosBtnEl.disabled = false;
+          updateHeaderEnginePill();
         }
       }, 20);
     });
@@ -904,7 +925,7 @@
       const banner = document.getElementById('grBanner');
       const list = document.getElementById('grList');
       list.replaceChildren();
-      document.getElementById('grBannerSub').textContent = t('grSubFmt')(
+      document.getElementById('grBannerSub').textContent = lastGrTiming.blocked ? t('notExecuted') : t('grSubFmt')(
         lastGrTiming.dt,
         backendLabelById(lastGrTiming.backendId),
       );
@@ -975,7 +996,7 @@
         };
       }
       const dt = (performance.now() - t0).toFixed(2);
-      lastGrTiming = { backendId, dt };
+      lastGrTiming = { backendId, dt, blocked: !currentBackend().ready };
       lastGrRes = res;
       renderGuardrailOutput();
     }
@@ -1072,7 +1093,7 @@
     }
 
     function runArena() {
-      if (!gcExports || !w1Exports) return;
+      if (!gcExports || !w1Exports || !jsApi) return;
       const iters = Math.max(10, parseInt(document.getElementById('arenaIters').value, 10) || 150);
       lastArenaRows = WORKLOADS.map((workload, id) => {
         const rGc = timeBackend((w, n) => gcExports.arena_run(w, n), id, iters);
@@ -1088,24 +1109,23 @@
 
     function updateHeaderEnginePill() {
       const pill = document.getElementById('activeEnginePill');
-      if (wasmInitState === 'init') {
-        pill.textContent = t('engineInit');
-      } else if (wasmInitState === 'fallback') {
-        pill.textContent = t('engineFallback');
-      } else {
-        pill.textContent = t('enginePrefix') + currentBackend().name;
+      const backend = currentBackend();
+      pill.textContent = backend.ready
+        ? t('enginePrefix') + backend.name
+        : assetsLoading ? t('engineInit') : t('engineUnavailable')(backend.name);
+      pill.title = assetErrors.get(backend.id) || '';
+      for (const id of ['pgRunBtn', 'grRunBtn', 'grApproveBtn', 'redosBtn']) {
+        document.getElementById(id).disabled = !backend.ready || (id === 'redosBtn' && lastDuelState.jsRunning === true);
       }
     }
 
     function updateArenaStatus() {
       const status = document.getElementById('arenaStatus');
-      if (wasmInitState === 'init') {
-        status.textContent = t('arenaLoading');
-      } else if (wasmInitState === 'ready') {
-        status.textContent = t('arenaReady');
-      } else {
-        status.textContent = t('arenaFallback')(wasmInitError);
-      }
+      const ready = !!(gcExports && w1Exports && jsApi);
+      document.getElementById('arenaRunBtn').disabled = !ready;
+      status.textContent = assetsLoading ? t('arenaLoading')
+        : ready ? t('arenaReady')
+        : t('arenaUnavailable')([...assetErrors.values()].join('; '));
     }
 
     function applyLanguage(lang) {
@@ -1120,7 +1140,7 @@
       document.getElementById('langZhBtn').classList.toggle('active', currentLang === 'zh');
 
       const textIds = [
-        'conformanceBadge', 'githubLink', 'optWasmGc', 'optWasm1', 'optJs',
+        'conformanceBadge', 'historicalNotice', 'githubLink', 'optWasmGc', 'optWasm1', 'optJs',
         'tabBtnPlayground', 'tabBtnGuardrail', 'tabBtnArena',
         'pgInputTitle', 'lblPgExpr', 'lblPgCtx', 'lblPgUnknowns', 'lblPgMaxCost', 'pgRunBtn',
         'duelTitle', 'duelDescPre', 'duelDescMid', 'duelDescPost', 'redosBtn', 'lblDuelJs', 'lblDuelCel',
@@ -1160,51 +1180,38 @@
     document.getElementById('langEnBtn').addEventListener('click', () => applyLanguage('en'));
     document.getElementById('langZhBtn').addEventListener('click', () => applyLanguage('zh'));
 
+    async function loadWasm(id, file, integrity, sizeId, setExports) {
+      try {
+        const response = await fetch(file, { integrity });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const bytes = await response.arrayBuffer();
+        const mod = await WebAssembly.compile(bytes);
+        if (WebAssembly.Module.imports(mod).length !== 0) throw new Error('Unexpected host imports');
+        setExports((await WebAssembly.instantiate(mod, {})).exports);
+        document.getElementById(sizeId).textContent = (bytes.byteLength / 1024).toFixed(1) + ' KiB';
+      } catch (error) {
+        assetErrors.set(id, file + ': ' + String(error));
+      }
+    }
+
     async function initAll() {
       applyLanguage(currentLang);
-      try {
-        const [gcRes, w1Res, jsRes] = await Promise.all([
-          fetch('moon_cel_arena_gc.wasm'),
-          fetch('moon_cel_arena_wasm.wasm'),
-          fetch('moon_cel_web.js'),
-        ]);
-        for (const [name, res] of [
-          ['moon_cel_arena_gc.wasm', gcRes],
-          ['moon_cel_arena_wasm.wasm', w1Res],
-          ['moon_cel_web.js', jsRes],
-        ]) {
-          if (!res.ok) {
-            throw new Error('HTTP ' + res.status + ' fetching ' + name);
-          }
-        }
-        const [gcBuf, w1Buf, jsBuf] = await Promise.all([
-          gcRes.arrayBuffer(),
-          w1Res.arrayBuffer(),
-          jsRes.arrayBuffer(),
-        ]);
-        document.getElementById('szGc').textContent = (gcBuf.byteLength / 1024).toFixed(1) + ' KiB';
-        document.getElementById('szW1').textContent = (w1Buf.byteLength / 1024).toFixed(1) + ' KiB';
-        document.getElementById('szJs').textContent = (jsBuf.byteLength / 1024).toFixed(1) + ' KiB';
-
-        const gcMod = await WebAssembly.compile(gcBuf);
-        const w1Mod = await WebAssembly.compile(w1Buf);
-        gcExports = (await WebAssembly.instantiate(gcMod, {})).exports;
-        w1Exports = (await WebAssembly.instantiate(w1Mod, {})).exports;
-        wasmInitState = 'ready';
-        updateHeaderEnginePill();
-        updateArenaStatus();
-        loadPgPreset(PG_PRESETS[0]);
-        loadGrPreset(GR_PRESETS[3]);
-        setTimeout(runArena, 30);
-      } catch (e) {
-        wasmInitState = 'fallback';
-        wasmInitError = String(e);
-        document.getElementById('engineSelect').value = 'js';
-        updateHeaderEnginePill();
-        updateArenaStatus();
-        loadPgPreset(PG_PRESETS[0]);
-        loadGrPreset(GR_PRESETS[3]);
+      await Promise.all([
+        loadWasm('wasm-gc', 'moon_cel_arena_gc.wasm', wasmGcIntegrity, 'szGc', (exp) => { gcExports = exp; }),
+        loadWasm('wasm', 'moon_cel_arena_wasm.wasm', wasm1Integrity, 'szW1', (exp) => { w1Exports = exp; }),
+      ]);
+      if (jsApi) {
+        const jsResource = performance.getEntriesByName(new URL('moon_cel_web.js', document.baseURI).href)[0];
+        if (jsResource?.decodedBodySize > 0) document.getElementById('szJs').textContent = (jsResource.decodedBodySize / 1024).toFixed(1) + ' KiB';
       }
+      assetsLoading = false;
+      updateHeaderEnginePill();
+      updateArenaStatus();
+      if (!document.getElementById('pgExpr').value) loadPgPreset(PG_PRESETS[0]);
+      else runPlayground();
+      if (!document.getElementById('grCtx').value) loadGrPreset(GR_PRESETS[3]);
+      else runGuardrail();
+      setTimeout(runArena, 30);
     }
 
     initAll();

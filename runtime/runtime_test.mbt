@@ -212,7 +212,7 @@ test "partial evaluation with UnknownSet, short-circuit absorption, and residual
   let expr = @parser.parse(
     "request.env == 'prod' && (user.role == 'admin' || (user.clearance >= 3 && device.trusted))",
   ).unwrap()
-  // Case 1: non-admin with clearance 4, device.trusted unknown -> residual simplifies strictly to `device.trusted`!
+  // Case 1: non-admin with clearance 4, device.trusted unknown -> residual keeps the bool guard
   let act1 = @runtime.Activation::new()
     .with_json_object(
       "{\"request\": {\"env\": \"prod\"}, \"user\": {\"role\": \"eng\", \"clearance\": 4}, \"device\": {}}",
@@ -222,7 +222,29 @@ test "partial evaluation with UnknownSet, short-circuit absorption, and residual
   let rep1 = @runtime.eval_partial(expr, act1).unwrap()
   assert_eq(rep1.value, @runtime.Value::Unknown(["device.trusted"]))
   match rep1.residual {
-    Some(r) => assert_eq(r.pretty(), "device.trusted")
+    Some(r) => {
+      // The bare `device.trusted` would accept a non-bool value, so the residual keeps
+      // the `&&` guard; a late non-bool binding still fails like the original expression.
+      assert_eq(r.pretty(), "(true && device.trusted)")
+      assert_true(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new()
+          .with_json_object("{\"device\": {\"trusted\": 1}}")
+          .unwrap(),
+        )
+        is Err(@runtime.TypeMismatch(_)),
+      )
+      assert_eq(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new()
+          .with_json_object("{\"device\": {\"trusted\": true}}")
+          .unwrap(),
+        ).unwrap().value,
+        @runtime.Value::Bool(true),
+      )
+    }
     None => fail("expected residual AST")
   }
   // Case 2: admin user absorbs unknown device.trusted -> concrete true, no residual needed!
@@ -306,7 +328,7 @@ test "partial eval soundness: cel.bind residual retention, local var hijack, In 
   ).unwrap()
   assert_eq(bind_strip_rep.value, @runtime.Value::Unknown(["u"]))
   match bind_strip_rep.residual {
-    Some(r) => assert_eq(r.pretty(), "u")
+    Some(r) => assert_eq(r.pretty(), "(true && u)")
     None => fail("expected residual AST")
   }
   // 1d. prune_from_memo value_to_literal_expr node budget (4096) prevents AST literal explosion
@@ -391,10 +413,36 @@ test "partial eval soundness: cel.bind residual retention, local var hijack, In 
     ).unwrap().value,
     @runtime.Value::Unknown(["u"]),
   )
-  assert_eq(
-    @runtime.eval_partial(@parser.parse("u ? 1 : 1").unwrap(), u_act).unwrap().value,
-    @runtime.Value::Int(1L),
-  )
+  // Equal concrete branches no longer collapse: the unknown condition must stay, or a
+  // late non-bool binding would return a value the original expression rejects.
+  let equal_arms = @runtime.eval_partial(
+    @parser.parse("u ? 1 : 1").unwrap(),
+    u_act,
+  ).unwrap()
+  assert_eq(equal_arms.value, @runtime.Value::Unknown(["u"]))
+  match equal_arms.residual {
+    Some(r) => {
+      assert_eq(r.pretty(), "(u ? 1 : 1)")
+      for
+        (bound, expected) in [
+          (@runtime.Value::Bool(true), @runtime.Value::Int(1L)),
+          (@runtime.Value::Bool(false), @runtime.Value::Int(1L)),
+        ] {
+        assert_eq(
+          @runtime.eval(r, @runtime.Activation::new().with_var("u", bound)).unwrap().value,
+          expected,
+        )
+      }
+      assert_true(
+        @runtime.eval(
+          r,
+          @runtime.Activation::new().with_var("u", @runtime.Value::Int(1L)),
+        )
+        is Err(@runtime.TypeMismatch(_)),
+      )
+    }
+    None => fail("expected residual AST for u ? 1 : 1")
+  }
   let uvw_act = @runtime.Activation::new()
     .with_unknown("u")
     .with_unknown("v")
@@ -417,11 +465,13 @@ test "partial eval soundness: cel.bind residual retention, local var hijack, In 
 
 ///|
 test "DAG and O(N^2) hardening: ternary DAG, display/to_json bounds, map_insert, join, split, replace" {
-  // 1. Ternary `u ? dag : dag` MUST hit CostLimitExceeded in both partial and direct Unknown eval
+  // 1. Ternary `u ? dag : dag` must stay linear on a shared DAG (no branch comparison)
   let dag_prefix = "cel.bind(a, [1, 2], cel.bind(b, [a, a], cel.bind(c, [b, b], cel.bind(d, [c, c], cel.bind(e, [d, d], cel.bind(f, [e, e], cel.bind(g, [f, f], cel.bind(h, [g, g], cel.bind(i, [h, h], cel.bind(j, [i, i], cel.bind(k, [j, j], cel.bind(l, [k, k], cel.bind(m, [l, l], cel.bind(n, [m, m], cel.bind(o, [n, n], cel.bind(p, [o, o], cel.bind(q, [p, p], cel.bind(r, [q, q], cel.bind(s, [r, r], cel.bind(t, [s, s], "
   let dag_suffix = "))))))))))))))))))))"
   let dag_ternary = @parser.parse(dag_prefix + "u ? t : t" + dag_suffix).unwrap()
   let dag_limits : @runtime.EvalLimits = { max_cost: 5000L, max_depth: 64, }
+  // Collecting nested unknowns still walks the shared DAG, so the cost guard fires and
+  // the fatal error must survive partial evaluation (it is never absorbed as Unknown).
   assert_true(
     @runtime.eval_partial(
       dag_ternary,
@@ -430,11 +480,25 @@ test "DAG and O(N^2) hardening: ternary DAG, display/to_json bounds, map_insert,
     )
     is Err(@runtime.CostLimitExceeded(_)),
   )
-  assert_true(
+  // Direct (non-partial) evaluation has no nested-unknown scan, so it also stays unknown
+  // instead of comparing the two identical branches.
+  assert_eq(
     @runtime.eval(
       dag_ternary,
       @runtime.Activation::new().with_var("u", @runtime.Value::Unknown(["u"])),
       limits=dag_limits,
+    ).unwrap().value,
+    @runtime.Value::Unknown(["u"]),
+  )
+  let costly_branch = @parser.parse(
+    "u ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].all(x, x > 0) : true",
+  ).unwrap()
+  let tiny : @runtime.EvalLimits = { max_cost: 5L, max_depth: 64, }
+  assert_true(
+    @runtime.eval(
+      costly_branch,
+      @runtime.Activation::new().with_var("u", @runtime.Value::Unknown(["u"])),
+      limits=tiny,
     )
     is Err(@runtime.CostLimitExceeded(_)),
   )
@@ -961,7 +1025,7 @@ test "F03 A03-07: partial-eval double negation soundness and ternary -0.0 preser
   ).unwrap()
   assert_eq(fold_true.value, @runtime.Value::Unknown(["u"]))
   match fold_true.residual {
-    Some(r) => assert_eq(r.pretty(), "u")
+    Some(r) => assert_eq(r.pretty(), "(true && u)")
     None => fail("expected residual AST for !!true && u")
   }
   // 2. Ternary +0.0 vs -0.0 must NOT collapse (top-level & nested containers) and preserves -0.0 across pretty()
@@ -1026,16 +1090,30 @@ test "F03 A03-07: partial-eval double negation soundness and ternary -0.0 preser
     @parser.parse("'%.1f %s'.format([u ? -0.0 : -0.0, v])").unwrap(),
     u_unk.with_unknown("v"),
   ).unwrap()
-  assert_eq(both_neg0.value, @runtime.Value::Unknown(["v"]))
+  assert_eq(both_neg0.value, @runtime.Value::Unknown(["u", "v"]))
   match both_neg0.residual {
     Some(r) => {
       let reparsed = @parser.parse(r.pretty()).unwrap()
-      assert_eq(
+      for bound in [@runtime.Value::Bool(true), @runtime.Value::Bool(false)] {
+        assert_eq(
+          @runtime.eval(
+            reparsed,
+            @runtime.Activation::new()
+            .with_var("u", bound)
+            .with_var("v", @runtime.Value::String("ok")),
+          ).unwrap().value,
+          @runtime.Value::String("-0.0 ok"),
+        )
+      }
+      // A late non-bool condition is rejected by the residual too.
+      assert_true(
         @runtime.eval(
           reparsed,
-          @runtime.Activation::new().with_var("v", @runtime.Value::String("ok")),
-        ).unwrap().value,
-        @runtime.Value::String("-0.0 ok"),
+          @runtime.Activation::new()
+          .with_var("u", @runtime.Value::Int(1L))
+          .with_var("v", @runtime.Value::String("ok")),
+        )
+        is Err(@runtime.TypeMismatch(_)),
       )
     }
     None => fail("expected residual AST for collapsed -0.0 with unknown v")

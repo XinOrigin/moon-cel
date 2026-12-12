@@ -2,22 +2,25 @@
 
 Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to a **zero-import WasmGC** binary.
 
-- **99.8% official `google/cel-spec` conformance** (`1,771 / 1,775` runnable Core & Standard Extension tests; **21/22 suites at 100.0%** — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
+- **99.8% of the scored `google/cel-spec` subset** (`1,771 / 1,775` runnable Core & Standard Extension tests; **21/22 suites at 100.0%** — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
 - **0 host imports**, **0 npm dependencies** — runs in Node.js 22+, Deno, Bun, modern browsers, and Cloudflare Workers
 - **Pre-compiled program handles** (`compile` / `eval` / `evalPartial` / `free`) with static type checking, AST constant folding, and cost budgeting
 - **Partial evaluation** ($O(N)$ memoized residual pruning) for AI Agent MCP guardrails and deferred policy checks
-- **ReDoS-proof Thompson NFA** regex, `cel.bind`, full `optionals` (`.?`, `[?]`), `macros2`, `string.format`, `sets`, `lists`, `math`, `base64`, and IANA DST timestamps
+- **ReDoS-proof Thompson NFA** regex, `cel.bind`, full `optionals` (`.?`, `[?]`), `macros2`, `string.format`, `sets`, `lists`, `math`, `base64`, and named timestamp zones based on IANA TZDB 2026f (POSIX main dataset plus backward links)
 
 ## Install (In-Repo / Local Tarball SDK)
 
 `@xinorigin/moon-cel` is currently distributed inside the GitHub repository (`npm/`, packaged cleanly via `npm pack`; not yet published on `npmjs.org`):
 
 ```bash
-# Directly from a clone of https://github.com/XinOrigin/moon-cel
-import { createCelEngine } from './npm/index.mjs';
-
-# Or pack a local tarball from npm/ (includes LICENSE, NOTICE, and moon_cel_gc.wasm)
+# Pack a local tarball from npm/ (includes LICENSE, NOTICE, and moon_cel_gc.wasm)
 npm pack ./npm
+```
+
+```js
+// Import from a clone of https://github.com/XinOrigin/moon-cel, or from an installed
+// tarball/package (the exports map also exposes @xinorigin/moon-cel/edge).
+import { createCelEngine } from './npm/index.mjs';
 ```
 
 ## Quickstart (Node.js 22+ / Deno / Bun / Browser)
@@ -35,7 +38,9 @@ const pending = policy.evalPartial(
   { env: 'prod', user: { level: 5 } },
   ['user.mfa_verified'],
 );
-// pending.residual === 'user.mfa_verified'
+// pending.residual === '(true && user.mfa_verified)'
+// The residual keeps the `&&` guard, so a non-bool value is still rejected when the
+// field is supplied later; recompile the residual to replay it.
 
 const allowed = policy.eval({
   env: 'prod',
@@ -82,7 +87,7 @@ export default {
 
 ## API
 
-- `createCelEngine(wasmSource?)` — instantiates from bundled `moon_cel_gc.wasm`, `BufferSource`, `WebAssembly.Module`, `Response`, `URL`, or path string.
+- `createCelEngine(wasmSource?)` — instantiates from the bundled `moon_cel_gc.wasm`, raw bytes (`ArrayBuffer`/`ArrayBufferView`), a pre-compiled `WebAssembly.Module`, a `Response`, a `URL`, or a path string. The TypeScript declarations use structural types, so they work without the DOM lib or `@types/node`.
 - `cel.compile(expr)` — compiles once into a `CompiledProgram` handle (`staticType`, `minCost`, `maxCost`, `foldedNodes`, `optimizedExpr`).
   - `prog.eval(ctx?, maxCost?)` — evaluates against a JSON object or JSON string (`maxCost` clamped to `[1, 2_147_483_647]`).
   - `prog.evalPartial(ctx?, unknowns?, maxCost?)` — evaluates with unknown paths and returns `residual`.

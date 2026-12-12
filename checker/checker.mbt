@@ -47,6 +47,7 @@ pub struct TypeEnv {
   priv schemas : Map[String, ObjectSchema]
   priv functions : Map[String, Array[FuncSignature]]
   priv allow_undeclared_vars : Bool
+  priv strict_numeric_equality : Bool
 }
 
 ///|
@@ -57,6 +58,7 @@ pub fn TypeEnv::new(allow_undeclared_vars~ : Bool = false) -> TypeEnv {
     schemas: Map([]),
     functions: Map([]),
     allow_undeclared_vars,
+    strict_numeric_equality: false,
   }
 }
 
@@ -74,6 +76,19 @@ pub fn TypeEnv::with_var(
     schemas: self.schemas.copy(),
     functions: self.functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` that also flags static equality between different numeric types.
+pub fn TypeEnv::with_strict_numeric_equality(self : TypeEnv) -> TypeEnv {
+  {
+    vars: self.vars.copy(),
+    schemas: self.schemas.copy(),
+    functions: self.functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: true,
   }
 }
 
@@ -95,6 +110,7 @@ pub fn TypeEnv::with_schema(
     schemas,
     functions: self.functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
   }
 }
 
@@ -118,6 +134,7 @@ pub fn TypeEnv::with_function(
     schemas: self.schemas.copy(),
     functions,
     allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
   }
 }
 
@@ -480,6 +497,28 @@ fn CheckerState::has_declared_var_prefix(
     sb.write_char(c)
   }
   false
+}
+
+///|
+/// Rejects a struct literal that names the same field twice: a repeated name used to
+/// overwrite the earlier value silently.
+fn CheckerState::check_duplicate_fields(
+  self : CheckerState,
+  type_name : String,
+  names : Array[String],
+  span : @ast.Span,
+) -> Unit {
+  let seen : Map[String, Bool] = Map([])
+  for name in names {
+    if seen.contains(name) {
+      self.error(
+        "TYPE_DUPLICATE_FIELD",
+        "duplicate field '\{name}' in '\{strip_leading_dot(type_name)}'",
+        span,
+      )
+    }
+    seen[name] = true
+  }
 }
 
 ///|
@@ -851,13 +890,18 @@ fn CheckerState::check_expr(
               None => ()
             }
             if !self.env.vars.contains(root) &&
-              !self.has_declared_var_prefix(full_path) &&
-              (
-                well_known_struct_type(full_path) is Some(_) ||
-                full_path == "google.protobuf.NullValue"
-              ) {
-              self.node_types[expr.id] = @ast.Type
-              return @ast.Type
+              !self.has_declared_var_prefix(full_path) {
+              // `google.protobuf.NullValue` and its NULL_VALUE member are null at runtime.
+              let normalized = strip_leading_dot(full_path)
+              if normalized == "google.protobuf.NullValue" ||
+                normalized == "google.protobuf.NullValue.NULL_VALUE" {
+                self.node_types[expr.id] = @ast.Null
+                return @ast.Null
+              }
+              if well_known_struct_type(full_path) is Some(_) {
+                self.node_types[expr.id] = @ast.Type
+                return @ast.Type
+              }
             }
           }
           _ => ()
@@ -1220,6 +1264,11 @@ fn CheckerState::check_expr(
       }
     @ast.Struct(type_name, fields) => {
       let clean_name = strip_leading_dot(type_name)
+      self.check_duplicate_fields(
+        type_name,
+        fields.map(fn(pair) { pair.0 }),
+        expr.span,
+      )
       match well_known_struct_type(clean_name) {
         Some(wkt) => {
           for pair in fields {
@@ -1271,6 +1320,11 @@ fn CheckerState::check_expr(
     }
     @ast.OptStruct(type_name, fields) => {
       let clean_name = strip_leading_dot(type_name)
+      self.check_duplicate_fields(
+        type_name,
+        fields.map(fn(entry) { entry.1 }),
+        expr.span,
+      )
       match well_known_struct_type(clean_name) {
         Some(wkt) => {
           for entry in fields {
@@ -1522,6 +1576,19 @@ fn CheckerState::check_binary(
       @ast.Bool
     }
     @ast.Eq | @ast.Ne => {
+      // Mixing numeric types in a static `==` is accepted for production compatibility;
+      // `strict_numeric_equality` turns it into a diagnostic for callers that want the
+      // narrower reading. Dynamic (dyn) operands keep cross-numeric equality.
+      if self.env.strict_numeric_equality &&
+        lt.is_numeric() &&
+        rt.is_numeric() &&
+        lt != rt {
+        self.error(
+          "TYPE_MIXED_NUMERIC_EQUALITY",
+          "equality between \{lt.display()} and \{rt.display()} is only defined at runtime; convert one side explicitly",
+          span,
+        )
+      }
       let ok_eq = lt == rt ||
         lt == @ast.Dyn ||
         rt == @ast.Dyn ||

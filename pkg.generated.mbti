@@ -78,7 +78,7 @@ pub fn t_type() -> @ast.CelType
 
 pub fn t_uint() -> @ast.CelType
 
-pub fn type_env(allow_undeclared_vars? : Bool) -> @checker.TypeEnv
+pub fn type_env(allow_undeclared_vars? : Bool, strict_numeric_equality? : Bool) -> @checker.TypeEnv
 
 pub fn val_as_bool(@runtime.Value) -> Bool?
 

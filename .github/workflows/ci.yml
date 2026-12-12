@@ -3,8 +3,14 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
+
+# Both official installers honour this version; reproducible artifacts must not
+# follow a moving "latest" compiler or core library.
+env:
+  MOONBIT_INSTALL_VERSION: '1.0.0-rc2+ca74ebe6d'
 
 jobs:
   verify:
@@ -42,6 +48,11 @@ jobs:
           irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
           echo "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Reproduce checked-in timezone tables from pinned IANA sources
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python scripts/generate_tzdb.py --check --oracle-dir "$RUNNER_TEMP/moon-cel-tzref"
+
       - name: Format check & interface freshness
         shell: bash
         run: |
@@ -56,6 +67,149 @@ jobs:
         run: |
           moon check --warn-list '@a' --target all
           moon test --warn-list '@a' --target all
+
+      - name: Rebuild web and npm distributions and reject stale checked-in artifacts
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python - <<'PYCORE'
+          import hashlib, os, pathlib, re
+          home = pathlib.Path(os.getenv("MOON_HOME") or pathlib.Path.home() / ".moon")
+          raw = (home / "lib/core/NOTICE").read_bytes()
+          notice = pathlib.Path("NOTICE").read_text(encoding="utf8")
+          digest = hashlib.sha256(raw).hexdigest()
+          block = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE[^\n]*\n=+\n(.*?)\n=+\nEND UPSTREAM", notice, re.S)
+          assert "Upstream NOTICE SHA-256: " + digest in notice, f"unmatched installed core NOTICE: {digest}"
+          assert block and block.group(1).rstrip("\n") == raw.decode("utf8").rstrip("\n"), "embedded core notice differs from actual build input"
+          PYCORE
+          python scripts/build_web_demo.py
+          git diff --stat --exit-code -- docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_gc.wasm docs/moon_cel_arena_wasm.wasm npm/moon_cel_gc.wasm
+          cmp docs/moon_cel_arena_gc.wasm npm/moon_cel_gc.wasm
+          sha256sum docs/moon_cel_web.js docs/moon_cel_arena_{gc,wasm}.wasm npm/moon_cel_gc.wasm
+
+      - name: Compare all 598 timezone names in the SDK Wasm against Python zoneinfo
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ref="$RUNNER_TEMP/moon-cel-tzref"
+          python scripts/verify_tzdb_wasm.py --tzdir "$ref/zones" --version-file "$ref/version" --expect-zone-count 598
+
+      - name: Reject false passes in the timezone verifier summary gate
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python scripts/test_tzdb_gate.py
+
+      - name: Release and conformance gate self-tests
+        shell: bash
+        run: |
+          python scripts/test_release_gates.py
+          python scripts/conformance/test_conformance_gate.py
+
+      - name: Verify the real Moon package archive and the Pages assets
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python scripts/verify_package.py
+          python scripts/verify_pages_assets.py
+          python scripts/verify_reference_vectors.py
+
+      - name: Smoke-test the actual npm tarball as an installed package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          work=$(mktemp -d)
+          package_name=$(cd npm && npm pack --offline --ignore-scripts --silent --pack-destination "$work")
+          mkdir -p "$work/node_modules/@xinorigin/moon-cel"
+          tar -xzf "$work/$package_name" -C "$work/node_modules/@xinorigin/moon-cel" --strip-components=1
+          cp scripts/tz_artifact_vectors.json "$work/"
+          cd "$work"
+          REPO="$GITHUB_WORKSPACE" node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+          import { dirname, join } from 'node:path';
+          import { tmpdir } from 'node:os';
+          import { fileURLToPath } from 'node:url';
+          // Import through the package name so the exports map is exercised, not a file path.
+          import { createCelEngine } from '@xinorigin/moon-cel';
+          import { createCelEngine as createEdgeCelEngine } from '@xinorigin/moon-cel/edge';
+
+          const repo = process.env.REPO;
+          assert.ok(repo, 'REPO must point at the checkout');
+          const vectors = JSON.parse(readFileSync('tz_artifact_vectors.json', 'utf8'));
+          assert.equal(vectors.length, 13, 'the fixture must keep its 13 timezone vectors');
+
+          // The packaged bytes must equal the committed ones byte for byte, not just in size.
+          const wasmPath = fileURLToPath(import.meta.resolve('@xinorigin/moon-cel/moon_cel_gc.wasm'));
+          const packageRoot = dirname(wasmPath);
+          const packedWasm = readFileSync(wasmPath);
+          for (const rel of ['npm/moon_cel_gc.wasm', 'docs/moon_cel_arena_gc.wasm']) {
+            assert.deepEqual(packedWasm, readFileSync(join(repo, rel)), `${rel} differs from the packaged wasm`);
+          }
+          for (const name of ['LICENSE', 'NOTICE']) {
+            assert.deepEqual(
+              readFileSync(join(packageRoot, name)),
+              readFileSync(join(repo, name)),
+              `packaged ${name} differs from the checkout`,
+            );
+          }
+
+          function checkVectors(engine, label, list) {
+            const failures = [];
+            for (const { expression, expected } of list) {
+              const result = engine.evalPlayground(expression);
+              if (expected === null) {
+                // Negative cases carry an expected error kind; "some failure" is not a pass.
+                if (result.ok || !/InvalidTimezone/.test(result.error ?? '')) {
+                  failures.push(`${label}: ${expression} -> ${result.ok ? 'accepted' : result.error}`);
+                }
+              } else if (!result.ok || result.value_json !== expected) {
+                failures.push(`${label}: ${expression} -> ${JSON.stringify(result)} (expected ${expected})`);
+              }
+            }
+            return failures;
+          }
+
+          const nodeEngine = await createCelEngine();
+          // The edge entry is runtime-agnostic: give it the packaged bytes explicitly.
+          const edgeEngine = await createEdgeCelEngine(new Uint8Array(packedWasm));
+          assert.equal(nodeEngine.importsCount, 0, 'node entry must have 0 host imports');
+          assert.equal(edgeEngine.importsCount, 0, 'edge entry must have 0 host imports');
+
+          const failures = [
+            ...checkVectors(nodeEngine, 'node', vectors),
+            ...checkVectors(edgeEngine, 'edge', vectors),
+          ];
+          assert.deepEqual(failures, [], `timezone vectors failed:\n${failures.join('\n')}`);
+
+          // Negative controls, in temporary copies only; the checkout is never modified.
+          const scratch = mkdtempSync(join(tmpdir(), 'moon-cel-neg-'));
+          const flip = (buf) => {
+            const copy = Buffer.from(buf);
+            copy[0] ^= 0xff;
+            return copy;
+          };
+          for (const rel of ['LICENSE', 'NOTICE', 'npm/moon_cel_gc.wasm']) {
+            const tampered = join(scratch, rel.replaceAll('/', '_'));
+            writeFileSync(tampered, flip(readFileSync(join(repo, rel))));
+            assert.throws(
+              () => assert.deepEqual(readFileSync(tampered), readFileSync(join(repo, rel))),
+              `${rel}: a one-byte change must fail the byte comparison`,
+            );
+          }
+          const wrongFirst = vectors.map((entry, index) =>
+            index === 0 ? { ...entry, expected: entry.expected + 1 } : entry,
+          );
+          assert.equal(
+            checkVectors(edgeEngine, 'edge-neg', wrongFirst).length,
+            1,
+            'a wrong Edge expectation must be reported',
+          );
+
+          console.log(
+            `packed npm: ${vectors.length} vectors on node+edge; imports=0; `
+            + 'byte-identical wasm/licences; negative controls ok',
+          );
+          JS
 
       - name: Run CLI, guardrail example, npm WasmGC SDK, MCP E2E, conformance gate, and differential oracle
         shell: bash
@@ -105,7 +259,7 @@ jobs:
           root_lic = pathlib.Path("LICENSE").read_bytes()
           for lic_path in ("docs/LICENSE", "npm/LICENSE"):
               assert pathlib.Path(lic_path).read_bytes() == root_lic, f"{lic_path} differs from root LICENSE"
-          js_head = "\n".join(pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").splitlines()[:220])
+          js_head = pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").partition("*/")[0]
           for line in core_block.splitlines():
               expected = (" * " + line.replace("*/", "* /")) if line else " *"
               assert expected in js_head, f"JS bundle header missing verbatim notice line: {expected!r}"

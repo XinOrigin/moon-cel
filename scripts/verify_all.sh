@@ -59,6 +59,9 @@ moon run examples/agent_guardrail --target js
 echo "=== Independent Python Differential Oracle ==="
 "$PY" scripts/verify_oracle.py
 
+echo "=== TZDB Verifier Gate Controls (false-pass rejection) ==="
+"$PY" scripts/test_tzdb_gate.py
+
 echo "=== Standalone Zero-Dep npm WasmGC SDK Test ==="
 for req in npm/test.mjs npm/test_mcp_stdio.mjs npm/moon_cel_gc.wasm scripts/conformance/run_conformance.py scripts/conformance/cases.json.gz; do
   if [ ! -f "$req" ]; then
@@ -76,11 +79,12 @@ echo "=== Official google/cel-spec Conformance Gate (1,771/1,775) ==="
 
 echo "=== Apache-2.0 4(d) Verbatim Notice & 0-Import Wasm Check ==="
 "$PY" -c '
-import pathlib, re
+import hashlib, pathlib, re
 root_notice = pathlib.Path("NOTICE").read_text(encoding="utf-8")
 m = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE.*?={10,}\n(.*?)\n={10,}\nEND UPSTREAM", root_notice, re.S)
 assert m, "Missing upstream core NOTICE block in NOTICE"
-core_block = m.group(1).strip()
+core_block = m.group(1)
+assert hashlib.sha256((core_block + "\n").encode("utf-8")).hexdigest() == "ea653d03f1a8528128a650333f6cfb83f41165ce80e7d5689e7459d528714d52", "Unexpected upstream core NOTICE digest"
 for req in ("International Digital Economy Academy", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
     assert req in core_block, f"Missing {req}"
 for copy_path in ("docs/NOTICE", "npm/NOTICE"):
@@ -88,10 +92,9 @@ for copy_path in ("docs/NOTICE", "npm/NOTICE"):
 root_lic = pathlib.Path("LICENSE").read_bytes()
 for lic_path in ("docs/LICENSE", "npm/LICENSE"):
     assert pathlib.Path(lic_path).read_bytes() == root_lic, f"{lic_path} differs from root LICENSE"
-js_head = "\n".join(pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").splitlines()[:220])
-for line in core_block.splitlines():
-    expected = (" * " + line.replace("*/", "* /")) if line else " *"
-    assert expected in js_head, f"JS bundle header missing verbatim notice line: {expected!r}"
+js_header = pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").split("*/", 1)[0]
+expected = "\n".join((" * " + line.replace("*/", "* /")) if line else " *" for line in core_block.splitlines())
+assert expected in js_header, "JS bundle header does not carry the complete core NOTICE in order"
 '
 node -e '
 const fs = require("fs");
@@ -113,5 +116,18 @@ if grep -E '^(scripts/|_build/|target/|\.github/|docs/|npm/|examples/cf_worker_g
 fi
 rm -f "$PKG_LIST"
 trap - EXIT
+
+echo "=== Moon Package Archive Gate (members, licences, generated table, self-check) ==="
+"$PY" scripts/verify_package.py
+
+echo "=== GitHub Pages Asset Gate (tracked, SRI match, WasmGC history vectors) ==="
+"$PY" scripts/verify_pages_assets.py
+
+echo "=== cel-go Reference Vectors (recorded fixture, documented divergences pinned) ==="
+"$PY" scripts/verify_reference_vectors.py
+
+echo "=== Release and conformance gate self-tests ==="
+"$PY" scripts/test_release_gates.py
+"$PY" scripts/conformance/test_conformance_gate.py
 
 echo "=== ALL VERIFICATION GATES PASSED ==="

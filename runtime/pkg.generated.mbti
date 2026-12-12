@@ -17,6 +17,8 @@ pub fn cel_compare(Value, Value) -> Result[Int32?, RuntimeError]
 
 pub fn cel_eq(Value, Value) -> Bool
 
+pub fn cel_string_compare(String, String) -> Int32
+
 pub fn collect_value_unknowns(Value) -> Array[String]?
 
 pub fn compare_i64_double(Int64, Double) -> Int32?

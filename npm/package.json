@@ -1,7 +1,7 @@
 {
   "name": "@xinorigin/moon-cel",
-  "version": "0.2.2",
-  "description": "Zero-dependency Google CEL (Common Expression Language) engine (99.8% google/cel-spec v0.26.0 conformance across 22 core & extension suites) compiled from pure MoonBit to 0-import WasmGC with pre-compiled handles, cel.bind, full optionals, sets, lists, macros2, string.format, IANA DST, partial evaluation, and ReDoS-proof Thompson NFA regex.",
+  "version": "0.2.3",
+  "description": "Pure-MoonBit CEL engine compiled to WasmGC, with embedded IANA TZDB 2026f historical offsets, optionals, static cost bounds, and partial evaluation.",
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",
