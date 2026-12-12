@@ -68,6 +68,32 @@ jobs:
           moon check --warn-list '@a' --target all
           moon test --warn-list '@a' --target all
 
+      # TEMP (PR #6 review round 1): capture the artifacts built by the pinned Ubuntu
+      # toolchain so the committed bytes can be replaced with exactly those. Removed again
+      # in the same review round; the strict diff check below stays untouched.
+      - name: TEMP capture Ubuntu-built artifacts
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python scripts/build_web_demo.py
+          sha256sum docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_gc.wasm docs/moon_cel_arena_wasm.wasm npm/moon_cel_gc.wasm > _build/review-artifacts.sha256
+          cat _build/review-artifacts.sha256
+
+      - name: TEMP upload Ubuntu-built artifacts
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-artifacts-${{ github.sha }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            docs/index.html
+            docs/moon_cel_web.js
+            docs/moon_cel_arena_gc.wasm
+            docs/moon_cel_arena_wasm.wasm
+            npm/moon_cel_gc.wasm
+            _build/review-artifacts.sha256
+
       - name: Rebuild web and npm distributions and reject stale checked-in artifacts
         if: runner.os == 'Linux'
         shell: bash
