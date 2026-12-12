@@ -63,8 +63,10 @@ smoke test uses a different 13-vector set; only the New York row above is in tha
   the file in the same checkout byte for byte.
 - `build_web_demo.py` replays 13 timezone vectors in JS, Wasm 1.0 and WasmGC under
   Node, not in a browser. The source SDK tests run those vectors through both the Node and
-  Edge entries. The CI tarball smoke test runs the vectors through the packed **Node** entry;
-  it instantiates the packed **Edge** entry and checks imports, not vector results. The two Wasm formats
+  Edge entries. The CI tarball smoke test unpacks the real `npm pack` output, imports it by
+  package name, and runs the same 13 vectors through both the packaged **Node** and **Edge**
+  entries, asserting the fixture's expected values and its expected error kind; it also
+  compares the packaged Wasm and licence files with the checkout byte for byte. The two Wasm formats
   have zero host imports. Raw file sizes of the current branch build: WasmGC (also shipped in
   npm) 1,001,420 bytes; Wasm 1.0 1,170,680 bytes; JS 3,947,504 bytes. WasmGC is larger than
   the v0.2.2 baseline (484,793 bytes) and below the regression ceiling of 1,100,000 bytes

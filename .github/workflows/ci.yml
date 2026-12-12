@@ -123,31 +123,92 @@ jobs:
           tar -xzf "$work/$package_name" -C "$work/node_modules/@xinorigin/moon-cel" --strip-components=1
           cp scripts/tz_artifact_vectors.json "$work/"
           cd "$work"
-          node --input-type=module <<'JS'
+          REPO="$GITHUB_WORKSPACE" node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import { readFileSync } from 'node:fs';
+          import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+          import { dirname, join } from 'node:path';
+          import { tmpdir } from 'node:os';
           import { fileURLToPath } from 'node:url';
           // Import through the package name so the exports map is exercised, not a file path.
           import { createCelEngine } from '@xinorigin/moon-cel';
           import { createCelEngine as createEdgeCelEngine } from '@xinorigin/moon-cel/edge';
-          const engine = await createCelEngine();
-          assert.equal(engine.importsCount, 0);
-          // The edge entry is runtime-agnostic: give it the packaged bytes explicitly
-          // (in a browser/worker it can also fetch a URL).
-          const wasmUrl = import.meta.resolve('@xinorigin/moon-cel/moon_cel_gc.wasm');
-          const packed = readFileSync(fileURLToPath(wasmUrl));
-          const edge = await createEdgeCelEngine(new Uint8Array(packed));
-          assert.equal(edge.importsCount, 0);
-          // The wasm subpath export must resolve to the exact bytes the package ships.
-          assert.equal(packed.length, engine.wasmBytes);
+
+          const repo = process.env.REPO;
+          assert.ok(repo, 'REPO must point at the checkout');
           const vectors = JSON.parse(readFileSync('tz_artifact_vectors.json', 'utf8'));
-          assert(vectors.length);
-          for (const { expression, expected } of vectors) {
-            const result = engine.evalPlayground(expression);
-            assert.equal(result.ok, expected !== null, expression);
-            if (expected !== null) assert.equal(result.value_json, expected, expression);
+          assert.equal(vectors.length, 13, 'the fixture must keep its 13 timezone vectors');
+
+          // The packaged bytes must equal the committed ones byte for byte, not just in size.
+          const wasmPath = fileURLToPath(import.meta.resolve('@xinorigin/moon-cel/moon_cel_gc.wasm'));
+          const packageRoot = dirname(wasmPath);
+          const packedWasm = readFileSync(wasmPath);
+          for (const rel of ['npm/moon_cel_gc.wasm', 'docs/moon_cel_arena_gc.wasm']) {
+            assert.deepEqual(packedWasm, readFileSync(join(repo, rel)), `${rel} differs from the packaged wasm`);
           }
-          console.log(`packed npm: ${vectors.length} timezone vectors; imports=0; exports=ok`);
+          for (const name of ['LICENSE', 'NOTICE']) {
+            assert.deepEqual(
+              readFileSync(join(packageRoot, name)),
+              readFileSync(join(repo, name)),
+              `packaged ${name} differs from the checkout`,
+            );
+          }
+
+          function checkVectors(engine, label, list) {
+            const failures = [];
+            for (const { expression, expected } of list) {
+              const result = engine.evalPlayground(expression);
+              if (expected === null) {
+                // Negative cases carry an expected error kind; "some failure" is not a pass.
+                if (result.ok || !/InvalidTimezone/.test(result.error ?? '')) {
+                  failures.push(`${label}: ${expression} -> ${result.ok ? 'accepted' : result.error}`);
+                }
+              } else if (!result.ok || result.value_json !== expected) {
+                failures.push(`${label}: ${expression} -> ${JSON.stringify(result)} (expected ${expected})`);
+              }
+            }
+            return failures;
+          }
+
+          const nodeEngine = await createCelEngine();
+          // The edge entry is runtime-agnostic: give it the packaged bytes explicitly.
+          const edgeEngine = await createEdgeCelEngine(new Uint8Array(packedWasm));
+          assert.equal(nodeEngine.importsCount, 0, 'node entry must have 0 host imports');
+          assert.equal(edgeEngine.importsCount, 0, 'edge entry must have 0 host imports');
+
+          const failures = [
+            ...checkVectors(nodeEngine, 'node', vectors),
+            ...checkVectors(edgeEngine, 'edge', vectors),
+          ];
+          assert.deepEqual(failures, [], `timezone vectors failed:\n${failures.join('\n')}`);
+
+          // Negative controls, in temporary copies only; the checkout is never modified.
+          const scratch = mkdtempSync(join(tmpdir(), 'moon-cel-neg-'));
+          const flip = (buf) => {
+            const copy = Buffer.from(buf);
+            copy[0] ^= 0xff;
+            return copy;
+          };
+          for (const rel of ['LICENSE', 'NOTICE', 'npm/moon_cel_gc.wasm']) {
+            const tampered = join(scratch, rel.replaceAll('/', '_'));
+            writeFileSync(tampered, flip(readFileSync(join(repo, rel))));
+            assert.throws(
+              () => assert.deepEqual(readFileSync(tampered), readFileSync(join(repo, rel))),
+              `${rel}: a one-byte change must fail the byte comparison`,
+            );
+          }
+          const wrongFirst = vectors.map((entry, index) =>
+            index === 0 ? { ...entry, expected: entry.expected + 1 } : entry,
+          );
+          assert.equal(
+            checkVectors(edgeEngine, 'edge-neg', wrongFirst).length,
+            1,
+            'a wrong Edge expectation must be reported',
+          );
+
+          console.log(
+            `packed npm: ${vectors.length} vectors on node+edge; imports=0; `
+            + 'byte-identical wasm/licences; negative controls ok',
+          );
           JS
 
       - name: Run CLI, guardrail example, npm WasmGC SDK, MCP E2E, conformance gate, and differential oracle
