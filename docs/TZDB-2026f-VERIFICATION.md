@@ -17,9 +17,10 @@ for Amsterdam at that instant, giving `19`.
 Two builds are referenced below and they must not be conflated.
 
 - **Legacy candidate build** (the earlier handoff ZIP; artifacts 998,127 / 1,165,793 /
-  3,929,747 bytes). Source of the TZif oracle matrices and of the headless-Chromium
-  observations recorded on this page.
-- **Current branch build** (artifacts committed on this branch; 999,909 / 1,166,697 /
+  3,929,747 bytes). Source of the **extended-rule** TZif matrix (233,001) and of the
+  headless-Chromium observations only; the standard 123,927 matrix belongs to the current
+  artifacts.
+- **Current branch build** (artifacts committed on this branch; 999,909 / 1,168,697 /
   3,940,778 bytes). Built by the pinned Ubuntu toolchain through GitHub Actions and captured
   from workflow run 48932171327; it replaces the macOS-built 995,960 / 1,166,283 / 3,914,774
   bytes committed earlier. Source of the four-target test counts, the CEL conformance gate
@@ -59,7 +60,7 @@ All four rows were re-run against the current branch build through the packed SD
   the Node entry and the Edge entry; the packed-tarball consumer test runs the vectors on the
   **Node** entry only, so it is not evidence for the packaged Edge entry. The two Wasm formats
   have zero host imports. Raw file sizes of the current branch build: WasmGC (also shipped in
-  npm) 999,909 bytes; Wasm 1.0 1,166,697 bytes; JS 3,940,778 bytes. WasmGC is larger than the
+  npm) 999,909 bytes; Wasm 1.0 1,168,697 bytes; JS 3,940,778 bytes. WasmGC is larger than the
   v0.2.2 baseline (484,793 bytes); its regression ceiling stays 1,100,000 bytes, not the old
   500,000-byte ceiling. These are the bytes produced by the pinned Linux toolchain, so the
   rebuild-and-diff step now compares identical files; see *Artifact provenance*.
