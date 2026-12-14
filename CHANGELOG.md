@@ -2,6 +2,22 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [0.2.5] - 2026-12-14
+
+### Spec Conformance, Audit Hardening & License Attributions
+- **All-32-File `cel-spec v0.26.0` Conformance (`2,049 / 2,053 = 99.8%` across all 25 Core + Standard Extension suites; `24/25` at 100%)**:
+  - Updated `scripts/conformance/export_cases.go` to register `proto2` & `proto3` descriptors so all 32 `.textproto` files export cleanly (`0` excluded files, `2,771` parsed = `2,147` runnable + `579` protobuf skips + `45` `type_deductions` matchers; `block_ext` `0/25` & `network_ext` `0/69` reported honestly as unimplemented).
+  - Implemented `container` namespace resolution (`TypeEnv::with_container`, `Activation::with_container`, leading-dot `.ident` disambiguation -> `namespace 14/14`, `bindings_ext 8/8`).
+  - Added `CelType::runtime_display()` (`"list"`, `"map"`, `"optional_type"`) eliminating all runner type-display normalizations (`0` normalizations).
+- **Language, WKT, Regex & Security Fixes (`lexer/`, `parser/`, `checker/`, `runtime/`, `regex/`, `chrono/`)**:
+  - Switched line comments from `#` to CEL-standard `//` (newline/EOF terminated) and permitted all 17 CEL reserved identifiers after `.` and in struct fields (`parse 199/199`, `dynamic 54/54`, `proto2 12/12`).
+  - Enforced `FloatValue` f32 narrowing (`Float::from_double`), single-field `Value` oneof & `null_value`/`Struct` checks, `EvalLimits` charging before `@regex.Regex::compile`, container-mask partial-eval soundness, whitespace-free RFC 3339 timestamps/durations, and lossy UTF-8 coalescing in `%s` formatting.
+  - Added RE2 `\p{Assigned}`, `\p{ASCII}`, `\p{^...}`/`\P{^...}`, category long aliases, `(?<name>...)`, and rejections for stacked quantifiers & `(?i-)` (`98 / 98` reproducible Go 1.27.4 `regexp` oracle via `scripts/re2_oracle.go` + `scripts/verify_re2_oracle.py`).
+- **Attributions & Edge SDK (`NOTICE`, `npm/`, `examples/cf_worker_guardrail/`, `docs/`)**:
+  - Added full verbatim `UNICODE LICENSE V3` & Go `BSD-3-Clause` attributions to `NOTICE`, `docs/NOTICE`, `npm/NOTICE`, `scripts/generate_re2_unicode.py`, and `docs/moon_cel_web.js`.
+  - Fixed `npm/edge.mjs`, `npm/index.mjs`, `scripts/build_web_demo.py`, and `worker.mjs` so invalid/`<= 0` `maxCost` fails closed (even on `1 + 1`), non-plain `Map`/`Set`/`Date` objects reject cleanly, relative Wasm paths resolve from `process.cwd()`, added Cloudflare Worker fetch tests (`npm/test_worker.mjs`), and added the RE2 Unicode Playground preset.
+  - Linux `moonc v1.0.0-rc2+ca74ebe6d` release artifacts: `docs/index.html` (`57,086 B`, `sha256:91531ade...90839ddd5`), `docs/moon_cel_web.js` (`4,279,865 B`, `sha256:4b5452fa...82c5b3bda`), `docs/moon_cel_arena_gc.wasm` & `npm/moon_cel_gc.wasm` (`1,144,353 B` / `1,117.5 KiB`, `sha256:ffd7ace9...dc26a0e6a`), `docs/moon_cel_arena_wasm.wasm` (`1,459,847 B` / `1,425.6 KiB`, `sha256:4024ab25...52bcb409f`).
+
 ## [0.2.4] - 2026-12-14
 
 ### Full RE2 Regular Expression Conformance (`regex/`)

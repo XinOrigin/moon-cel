@@ -4,9 +4,9 @@
 Reads the compressed conformance corpus (`cases.json.gz`), compiles a temporary
 MoonBit JS foreign-library probe against the workspace `XinOrigin/moon_cel`,
 executes all runnable test vectors through Node.js, and reports:
-  1. Core + Standard Extension suites (22 suites, 1,775 cases; regression gate >= 1,771)
-  2. Optional K8s `network_ext` suite (69 cases, Out of Scope / Not Implemented)
-  3. Transparent corpus accounting (parsed, skipped, and excluded descriptor files)
+  1. Core + Standard Extension suites (25 suites, 2,053 cases; regression gate >= 2,049)
+  2. Optional / Unimplemented Extension suites: K8s `network_ext` (69 cases) & compiled-plan `block_ext` (25 cases)
+  3. Transparent corpus accounting across all 32 upstream `.textproto` files (0 files excluded)
 """
 
 from __future__ import annotations
@@ -35,9 +35,9 @@ CASES_GZ_PATH = SCRIPT_DIR / "cases.json.gz"
 TMP_PKG = "_conf_probe_tmp"
 
 # Upstream fixture commit: google/cel-spec v0.26.0 (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7)
-# Exported with cel.dev/expr Go types (proto2/proto3 TestAllTypes descriptor files excluded).
-CORPUS_SHA256 = "c5d56e6219acfb6d066d20eaabeb1814e979e5a9e0f5aa5fa14cd773d7fccadf"
-CORE_STD_MIN_PASS = 1771
+# Exported across all 32 .textproto files with proto2/proto3 descriptors registered (0 files excluded wholesale).
+CORPUS_SHA256 = "59bb2951dcd9ed44aa0ad2c87ee6f65466078693b90d4175bed99ce63d1db94d"
+CORE_STD_MIN_PASS = 2049
 # Only these successful evaluation values, not all failures under these IDs,
 # are the documented exact-vs-lossy numeric comparison divergences.
 KNOWN_DIVERGENCE_BOOLS = {
@@ -47,25 +47,30 @@ KNOWN_DIVERGENCE_BOOLS = {
     "comparisons/gte_literal/gte_dyn_int_big_lossy_double": False,
 }
 KNOWN_DIVERGENCE_IDS = frozenset(KNOWN_DIVERGENCE_BOOLS)
-OPTIONAL_SUITES = frozenset({"network_ext"})
+OPTIONAL_SUITES = frozenset({"network_ext", "block_ext"})
 VALID_ERROR_STAGES = frozenset({"parse", "check", "eval"})
 
 # Upstream google/cel-spec tests/simple/testdata accounting (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7):
 UPSTREAM_TEXTPROTO_FILES = 32
-PARSED_TEXTPROTO_FILES = 24
+PARSED_TEXTPROTO_FILES = 32
 EMPTY_STUB_TEXTPROTO_FILES = 1  # unknowns.textproto (0 sections/cases upstream)
-EXCLUDED_DESCRIPTOR_FILES = 8
-EXCLUDED_DESCRIPTOR_CASES = 808
+EXCLUDED_DESCRIPTOR_FILES = 0
+EXCLUDED_DESCRIPTOR_CASES = 0
 
 
-def is_proto_skip(reason: object) -> bool:
-    """Distinguish protobuf TestAllTypes skips from non-proto CEL container namespace skips."""
-    if not isinstance(reason, str):
-        return True
-    if reason.startswith(("proto_container:", "container:")):
-        container = reason.split(":", 1)[1]
-        return container.startswith("cel.expr.conformance.proto")
-    return True
+def classify_skip_reason(reason: object) -> str:
+    """Classify skipped conformance cases cleanly into proto, matcher, or container."""
+    if not isinstance(reason, str) or not reason:
+        return "proto"
+    kind = reason.split(":", 1)[0]
+    if kind == "unsupported_matcher":
+        return "unsupported_matcher"
+    if kind in {"proto_container", "binding_proto_object", "proto_type_env", "proto_any", "expect_proto_object"}:
+        return "proto"
+    if kind == "container":
+        container = reason.split(":", 1)[1] if ":" in reason else ""
+        return "proto" if container.startswith("cel.expr.conformance.proto") else "container"
+    return "proto"
 
 MOON_PKG = """import {
   "moonbitlang/core/double",
@@ -331,7 +336,7 @@ fn encode_tagged(v : @runtime.Value) -> Json {
       Json::object(
         Map([
           ("kind", Json::string("type")),
-          ("val", Json::string(t.display())),
+          ("val", Json::string(t.runtime_display())),
         ]),
       )
     @runtime.Value::List(xs) =>
@@ -397,6 +402,48 @@ fn encode_tagged(v : @runtime.Value) -> Json {
 }
 
 ///|
+fn decode_type_spec(j : Json) -> @ast.CelType {
+  match j {
+    Object(obj) =>
+      match obj.get("kind") {
+        Some(String("bool")) => @ast.CelType::Bool
+        Some(String("int")) => @ast.CelType::Int
+        Some(String("uint")) => @ast.CelType::Uint
+        Some(String("double")) => @ast.CelType::Double
+        Some(String("string")) => @ast.CelType::String
+        Some(String("bytes")) => @ast.CelType::Bytes
+        Some(String("timestamp")) => @ast.CelType::Timestamp
+        Some(String("duration")) => @ast.CelType::Duration
+        Some(String("null")) => @ast.CelType::Null
+        Some(String("type")) => @ast.CelType::Type
+        Some(String("list")) =>
+          match obj.get("elem") {
+            Some(el) => @ast.CelType::List(decode_type_spec(el))
+            None => @ast.CelType::List(@ast.CelType::Dyn)
+          }
+        Some(String("map")) => {
+          let kt = match obj.get("key") {
+            Some(k) => decode_type_spec(k)
+            None => @ast.CelType::Dyn
+          }
+          let vt = match obj.get("val") {
+            Some(v) => decode_type_spec(v)
+            None => @ast.CelType::Dyn
+          }
+          @ast.CelType::Map(kt, vt)
+        }
+        Some(String("optional")) =>
+          match obj.get("elem") {
+            Some(el) => @ast.CelType::Optional(decode_type_spec(el))
+            None => @ast.CelType::Optional(@ast.CelType::Dyn)
+          }
+        _ => @ast.CelType::Dyn
+      }
+    _ => @ast.CelType::Dyn
+  }
+}
+
+///|
 #export_name("runConformanceCase")
 pub fn run_conformance_case(req_json : String) -> String {
   let parsed = @json.parse(req_json) catch {
@@ -409,7 +456,7 @@ pub fn run_conformance_case(req_json : String) -> String {
         ]),
       ).stringify()
   }
-  let (expr_src, disable_check, bindings) = match parsed {
+  let (expr_src, disable_check, container_str, has_func_decl, type_decls, bindings) = match parsed {
     Object(obj) => {
       let e = match obj.get("expr") {
         Some(String(s)) => s
@@ -418,6 +465,35 @@ pub fn run_conformance_case(req_json : String) -> String {
       let dc = match obj.get("disable_check") {
         Some(True) => true
         _ => false
+      }
+      let cont = match obj.get("container") {
+        Some(String(s)) => s
+        _ => ""
+      }
+      let hfd = match obj.get("has_func_decl") {
+        Some(True) => true
+        _ => false
+      }
+      let tdecls : Array[(String, @ast.CelType)] = []
+      match obj.get("type_env") {
+        Some(Array(arr)) =>
+          for item in arr {
+            match item {
+              Object(tobj) => {
+                let tname = match tobj.get("name") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                let ty = match tobj.get("type_spec") {
+                  Some(spec) => decode_type_spec(spec)
+                  None => @ast.CelType::Dyn
+                }
+                tdecls.push((tname, ty))
+              }
+              _ => ()
+            }
+          }
+        _ => ()
       }
       let bs : Array[(String, @runtime.Value)] = []
       match obj.get("bindings") {
@@ -450,15 +526,24 @@ pub fn run_conformance_case(req_json : String) -> String {
           }
         _ => ()
       }
-      (e, dc, bs)
+      (e, dc, cont, hfd, tdecls, bs)
     }
-    _ => ("", false, [])
+    _ => ("", false, "", false, [], [])
   }
-  let mut act = @cel.activation()
-  let mut env = @cel.type_env(allow_undeclared_vars=true)
+  let mut act = @cel.activation().with_container(container_str)
+  let use_strict_type_env = !type_decls.is_empty() && !has_func_decl
+  let mut env = @cel.type_env(
+    allow_undeclared_vars=!use_strict_type_env,
+    container=container_str,
+  )
   for pair in bindings {
     act = act.with_var(pair.0, pair.1)
-    env = env.with_var(pair.0, pair.1.cel_type())
+    if !use_strict_type_env {
+      env = env.with_var(pair.0, pair.1.cel_type())
+    }
+  }
+  for tpair in type_decls {
+    env = env.with_var(tpair.0, tpair.1)
   }
   let ast = match @cel.parse(expr_src) {
     Ok(a) => a
@@ -515,6 +600,9 @@ for (const c of cases) {
     const raw = mod.runConformanceCase(JSON.stringify({
       expr: c.expr,
       disable_check: !!c.disable_check,
+      container: c.container || '',
+      has_func_decl: !!c.has_func_decl,
+      type_env: c.type_env || [],
       bindings: c.bindings || []
     }));
     const parsed = JSON.parse(raw);
@@ -587,17 +675,7 @@ def values_equal(
     if gk == "type":
         gv = got.get("val", "")
         ev = exp.get("val", "")
-        if gv == ev:
-            return True
-        if ev == "list" and gv.startswith("list<"):
-            if normalized_type_displays is not None:
-                normalized_type_displays.append((gv, ev))
-            return True
-        if ev == "map" and gv.startswith("map<"):
-            if normalized_type_displays is not None:
-                normalized_type_displays.append((gv, ev))
-            return True
-        return False
+        return gv == ev
     if gk == "double":
         gv, ev = got.get("val", ""), exp.get("val", "")
         if gv == ev:
@@ -749,9 +827,16 @@ def main(argv: list[str] | None = None) -> int:
 
     total_parsed = len(cases)
     skipped_cases = [c for c in cases if c.get("skipped")]
-    proto_skipped = [c for c in skipped_cases if is_proto_skip(c.get("skipped", ""))]
-    container_skipped = [c for c in skipped_cases if not is_proto_skip(c.get("skipped", ""))]
-    container_skipped_by_suite: Counter[str] = Counter(c["suite"] for c in container_skipped)
+    skip_buckets: Counter[str] = Counter()
+    container_skipped_by_suite: Counter[str] = Counter()
+    for c in skipped_cases:
+        bucket = classify_skip_reason(c.get("skipped", ""))
+        skip_buckets[bucket] += 1
+        if bucket == "container":
+            container_skipped_by_suite[c["suite"]] += 1
+    proto_skipped_count = skip_buckets["proto"]
+    matcher_skipped_count = skip_buckets["unsupported_matcher"]
+    container_skipped_count = skip_buckets["container"]
     runnable = [c for c in cases if not c.get("skipped")]
     for c in runnable:
         c["id"] = f"{c['suite']}/{c['section']}/{c['name']}"
@@ -895,15 +980,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {s:16s} {p:4d}/{t:<4d} ({p * 100.0 / t:5.1f}%){note}")
 
     if optional_total_by_suite:
-        print("\nOptional Extension Suites (Out of Scope / Not Implemented):")
+        print("\nOptional / Unimplemented Extension Suites (Not Counted as Passes):")
         for s in sorted(optional_total_by_suite):
             t = optional_total_by_suite[s]
             undecl = optional_undeclared_by_suite[s]
             other = optional_other_by_suite[s]
+            desc = "K8s net.IP/net.CIDR" if s == "network_ext" else "Compiled-plan cel.block/cel.index/cel.iterVar"
             print(
-                f"  {s:16s}  0/{t:<4d} — Out of Scope / Not Implemented "
-                f"(K8s net.IP/net.CIDR; {undecl} undeclared-function errors not counted as passes"
-                + (f", {other} other" if other else "")
+                f"  {s:16s}  0/{t:<4d} — Not Implemented "
+                f"({desc}; {undecl} undeclared-function errors"
+                + (f", {other} parse/other" if other else "")
                 + ")"
             )
 
@@ -914,29 +1000,30 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    {fail['reason']}")
 
     non_empty_suites = len(core_suites) + len(optional_total_by_suite)
-    container_suite_summary = ", ".join(
-        f"{s}: {container_skipped_by_suite[s]}" for s in sorted(container_skipped_by_suite)
-    )
+    skip_parts = [f"{proto_skipped_count} protobuf message/Any/type_env"]
+    if matcher_skipped_count:
+        skip_parts.append(f"{matcher_skipped_count} type_deductions result_matcher")
+    if container_skipped_count:
+        container_suite_summary = ", ".join(
+            f"{s}: {container_skipped_by_suite[s]}" for s in sorted(container_skipped_by_suite)
+        )
+        skip_parts.append(f"{container_skipped_count} non-proto container [{container_suite_summary}]")
     print("\nCorpus accounting (google/cel-spec tests/simple/testdata):")
     print(
         f"  Upstream .textproto files  : {UPSTREAM_TEXTPROTO_FILES} total "
         f"({PARSED_TEXTPROTO_FILES} parsed -> {non_empty_suites} non-empty suites + "
         f"{EMPTY_STUB_TEXTPROTO_FILES} empty upstream stub [unknowns.textproto: 0 cases], "
-        f"{EXCLUDED_DESCRIPTOR_FILES} proto-descriptor excluded)"
+        f"{EXCLUDED_DESCRIPTOR_FILES} excluded files)"
     )
     print(
         f"  Parsed cases ({PARSED_TEXTPROTO_FILES:2d} files)     : {total_parsed} total "
         f"({len(runnable)} runnable + {len(skipped_cases)} skipped: "
-        f"{len(proto_skipped)} proto2/proto3 TestAllTypes + "
-        f"{len(container_skipped)} non-proto CEL container namespace [{container_suite_summary}])"
-    )
-    print(
-        f"  Excluded ({EXCLUDED_DESCRIPTOR_FILES:2d} files)         : {EXCLUDED_DESCRIPTOR_CASES} cases "
-        "(excluded by export_cases.go: unregistered TestAllTypes Any descriptors)"
+        + " + ".join(skip_parts)
+        + ")"
     )
     print(
         f"  Runnable suite split       : {core_total} Core + Standard Extension ({len(core_suites)} suites) "
-        f"+ {optional_total} Optional K8s network_ext ({len(optional_total_by_suite)} suite)"
+        f"+ {optional_total} Optional/Unimplemented ({len(optional_total_by_suite)} suites: network_ext, block_ext)"
     )
     print(
         f"  Type-display normalizations: {len(normalized_type_cases)} passing cases "

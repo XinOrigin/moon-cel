@@ -44,6 +44,7 @@ pub struct Activation {
   // private fields
 }
 pub fn Activation::new() -> Self
+pub fn Activation::with_container(Self, String) -> Self
 pub fn Activation::with_function(Self, String, (Array[Value]) -> Result[Value, RuntimeError]) -> Self
 pub fn Activation::with_json_object(Self, String) -> Result[Self, RuntimeError]
 pub fn Activation::with_unknown(Self, String) -> Self

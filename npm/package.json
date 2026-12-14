@@ -1,6 +1,6 @@
 {
   "name": "@xinorigin/moon-cel",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Pure-MoonBit CEL engine compiled to WasmGC, with RE2 Unicode regex, embedded IANA TZDB 2026f historical offsets, optionals, static cost bounds, and partial evaluation.",
   "type": "module",
   "main": "./index.mjs",

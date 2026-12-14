@@ -60,7 +60,6 @@ priv struct Parser {
   mut case_insensitive : Bool
   mut dotall : Bool
   mut multiline : Bool
-  mut ungreedy : Bool
 }
 
 ///|
@@ -200,7 +199,7 @@ fn Parser::parse_unicode_property(
   self : Parser,
   neg~ : Bool,
 ) -> Result[(Int32?, Array[(Int32, Int32)]?, Bool), RegexError] {
-  let name = match self.peek() {
+  let raw = match self.peek() {
     Some(123) => {
       self.pos = self.pos + 1
       let sb = StringBuilder()
@@ -229,9 +228,17 @@ fn Parser::parse_unicode_property(
     }
     _ => return Err(InvalidSyntax("invalid Unicode property escape '\\p'"))
   }
-  match re2_unicode_class_ranges(name) {
-    Some(ranges) => Ok((None, Some(ranges), neg))
-    None => Err(InvalidSyntax("unsupported Unicode property '\\p{\{name}}'"))
+  let (raw_name, neg_override) = match raw.strip_prefix("^") {
+    Some(rest) => (rest.to_owned(), true)
+    None => (raw, false)
+  }
+  if raw_name.is_empty() {
+    return Err(InvalidSyntax("empty Unicode property '\\p{\{raw}}'"))
+  }
+  let eff_neg = if neg_override { !neg } else { neg }
+  match re2_unicode_class_ranges(raw_name) {
+    Some(ranges) => Ok((None, Some(ranges), eff_neg))
+    None => Err(InvalidSyntax("unsupported Unicode property '\\p{\{raw}}'"))
   }
 }
 
@@ -683,101 +690,120 @@ fn Parser::parse_concat(self : Parser) -> Result[AstNode, RegexError] {
 }
 
 ///|
+fn Parser::try_apply_one_quantifier(
+  self : Parser,
+  node : AstNode,
+  repeatable : Bool,
+) -> Result[(AstNode, Bool), RegexError] {
+  match self.peek() {
+    Some(42) => {
+      if !repeatable {
+        return Err(InvalidSyntax("nothing to repeat in regex"))
+      }
+      self.pos = self.pos + 1
+      if self.peek() == Some(63) {
+        self.pos = self.pos + 1
+      }
+      Ok((Repeat(node, 0, None), true))
+    }
+    Some(43) => {
+      if !repeatable {
+        return Err(InvalidSyntax("nothing to repeat in regex"))
+      }
+      self.pos = self.pos + 1
+      if self.peek() == Some(63) {
+        self.pos = self.pos + 1
+      }
+      Ok((Repeat(node, 1, None), true))
+    }
+    Some(63) => {
+      if !repeatable {
+        return Err(InvalidSyntax("nothing to repeat in regex"))
+      }
+      self.pos = self.pos + 1
+      if self.peek() == Some(63) {
+        self.pos = self.pos + 1
+      }
+      Ok((Repeat(node, 0, Some(1)), true))
+    }
+    Some(123) => {
+      let saved = self.pos
+      self.pos = self.pos + 1
+      match self.parse_int_opt() {
+        None => {
+          self.pos = saved
+          Ok((node, false))
+        }
+        Some(min_rep) => {
+          let max_rep : Int32? = if self.peek() == Some(44) {
+            self.pos = self.pos + 1
+            if self.peek() == Some(125) {
+              None
+            } else {
+              match self.parse_int_opt() {
+                Some(m) => Some(m)
+                None => {
+                  self.pos = saved
+                  return Ok((node, false))
+                }
+              }
+            }
+          } else {
+            Some(min_rep)
+          }
+          if self.peek() != Some(125) {
+            self.pos = saved
+            return Ok((node, false))
+          }
+          if !repeatable {
+            return Err(InvalidSyntax("nothing to repeat in regex"))
+          }
+          self.pos = self.pos + 1
+          if self.peek() == Some(63) {
+            self.pos = self.pos + 1
+          }
+          if min_rep > 1000 {
+            return Err(LimitExceeded("regex repetition count exceeds 1000"))
+          }
+          match max_rep {
+            Some(mx) => {
+              if mx > 1000 {
+                return Err(
+                  LimitExceeded("regex max repetition count exceeds 1000"),
+                )
+              }
+              if mx < min_rep {
+                return Err(InvalidSyntax("regex repetition max < min"))
+              }
+            }
+            None => ()
+          }
+          Ok((Repeat(node, min_rep, max_rep), true))
+        }
+      }
+    }
+    _ => Ok((node, false))
+  }
+}
+
+///|
 fn Parser::apply_quantifiers(
   self : Parser,
   initial : AstNode,
   repeatable : Bool,
 ) -> Result[AstNode, RegexError] {
-  let mut node = initial
-  while true {
-    match self.peek() {
-      Some(42) => {
-        if !repeatable {
-          return Err(InvalidSyntax("nothing to repeat in regex"))
-        }
-        self.pos = self.pos + 1
-        if self.peek() == Some(63) {
-          self.pos = self.pos + 1
-        }
-        node = Repeat(node, 0, None)
-      }
-      Some(43) => {
-        if !repeatable {
-          return Err(InvalidSyntax("nothing to repeat in regex"))
-        }
-        self.pos = self.pos + 1
-        if self.peek() == Some(63) {
-          self.pos = self.pos + 1
-        }
-        node = Repeat(node, 1, None)
-      }
-      Some(63) => {
-        if !repeatable {
-          return Err(InvalidSyntax("nothing to repeat in regex"))
-        }
-        self.pos = self.pos + 1
-        if self.peek() == Some(63) {
-          self.pos = self.pos + 1
-        }
-        node = Repeat(node, 0, Some(1))
-      }
-      Some(123) => {
-        let saved = self.pos
-        self.pos = self.pos + 1
-        match self.parse_int_opt() {
-          None => {
-            self.pos = saved
-            break
-          }
-          Some(min_rep) => {
-            let max_rep : Int32? = if self.peek() == Some(44) {
-              self.pos = self.pos + 1
-              if self.peek() == Some(125) {
-                None
-              } else {
-                match self.parse_int_opt() {
-                  Some(m) => Some(m)
-                  None => {
-                    self.pos = saved
-                    break
-                  }
-                }
-              }
-            } else {
-              Some(min_rep)
-            }
-            if self.peek() != Some(125) {
-              self.pos = saved
-              break
-            }
-            if !repeatable {
-              return Err(InvalidSyntax("nothing to repeat in regex"))
-            }
-            self.pos = self.pos + 1
-            if self.peek() == Some(63) {
-              self.pos = self.pos + 1
-            }
-            if min_rep > 1000 {
-              return Err(LimitExceeded("regex repetition count exceeds 1000"))
-            }
-            match max_rep {
-              Some(mx) => {
-                if mx > 1000 {
-                  return Err(
-                    LimitExceeded("regex max repetition count exceeds 1000"),
-                  )
-                }
-                if mx < min_rep {
-                  return Err(InvalidSyntax("regex repetition max < min"))
-                }
-              }
-              None => ()
-            }
-            node = Repeat(node, min_rep, max_rep)
-          }
-        }
-      }
-      _ => break
+  let (node, applied) = match
+    self.try_apply_one_quantifier(initial, repeatable) {
+    Ok(pair) => pair
+    Err(e) => return Err(e)
+  }
+  if applied {
+    match self.try_apply_one_quantifier(node, true) {
+      Ok((_, true)) =>
+        return Err(InvalidSyntax("invalid nested repetition operator in regex"))
+      Ok((_, false)) => ()
+      Err(LimitExceeded(_)) | Err(InvalidSyntax(_)) =>
+        return Err(InvalidSyntax("invalid nested repetition operator in regex"))
     }
   }
   Ok(node)
@@ -841,19 +867,22 @@ fn Parser::parse_atom(self : Parser) -> Result[(AstNode, Bool), RegexError] {
           }
       }
     Some(40) => {
-      // '(' — capturing, non-capturing (?:...), (?P<name>...), or inline flags (?imsU-imsU:...)
+      // '(' — capturing, non-capturing (?:...), (?P<name>...), (?<name>...), or inline flags (?imsU-imsU:...)
       let prev_ci = self.case_insensitive
       let prev_ds = self.dotall
       let prev_ml = self.multiline
-      let prev_ug = self.ungreedy
       if self.peek() == Some(63) {
         self.pos = self.pos + 1
         if self.peek() == Some(58) {
           self.pos = self.pos + 1
-        } else if self.peek() == Some(80) {
-          self.pos = self.pos + 1
-          if self.next() != Some(60) {
-            return Err(InvalidSyntax("invalid named capture group"))
+        } else if self.peek() == Some(80) || self.peek() == Some(60) {
+          if self.peek() == Some(80) {
+            self.pos = self.pos + 1
+            if self.next() != Some(60) {
+              return Err(InvalidSyntax("invalid named capture group"))
+            }
+          } else {
+            self.pos = self.pos + 1
           }
           let mut name_len = 0
           let mut closed = false
@@ -875,38 +904,55 @@ fn Parser::parse_atom(self : Parser) -> Result[(AstNode, Bool), RegexError] {
         } else {
           let mut enable = true
           let mut saw_flag = false
+          let mut saw_neg = false
+          let mut saw_flag_after_neg = false
           while true {
             match self.peek() {
               Some(105) => {
                 self.case_insensitive = enable
                 saw_flag = true
+                if saw_neg {
+                  saw_flag_after_neg = true
+                }
                 self.pos = self.pos + 1
               }
               Some(115) => {
                 self.dotall = enable
                 saw_flag = true
+                if saw_neg {
+                  saw_flag_after_neg = true
+                }
                 self.pos = self.pos + 1
               }
               Some(109) => {
                 self.multiline = enable
                 saw_flag = true
+                if saw_neg {
+                  saw_flag_after_neg = true
+                }
                 self.pos = self.pos + 1
               }
               Some(85) => {
-                self.ungreedy = enable
                 saw_flag = true
+                if saw_neg {
+                  saw_flag_after_neg = true
+                }
                 self.pos = self.pos + 1
               }
               Some(45) => {
+                if saw_neg {
+                  return Err(InvalidSyntax("duplicate '-' in regex flags"))
+                }
+                saw_neg = true
                 enable = false
                 self.pos = self.pos + 1
               }
-              Some(41) if saw_flag => {
+              Some(41) if saw_flag && (!saw_neg || saw_flag_after_neg) => {
                 self.pos = self.pos + 1
                 // Standalone flag modifier (?i) stays active for enclosing group
                 return Ok((Empty, false))
               }
-              Some(58) if saw_flag => {
+              Some(58) if saw_flag && (!saw_neg || saw_flag_after_neg) => {
                 self.pos = self.pos + 1
                 break
               }
@@ -925,7 +971,6 @@ fn Parser::parse_atom(self : Parser) -> Result[(AstNode, Bool), RegexError] {
       self.case_insensitive = prev_ci
       self.dotall = prev_ds
       self.multiline = prev_ml
-      self.ungreedy = prev_ug
       Ok((inner, true))
     }
     Some(c) => Ok((Atom(Literal(c, self.case_insensitive)), true))
@@ -1104,7 +1149,6 @@ pub fn Regex::compile(
     case_insensitive: false,
     dotall: false,
     multiline: false,
-    ungreedy: false,
   }
   let ast = match parser.parse_expr() {
     Ok(n) => n

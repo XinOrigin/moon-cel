@@ -292,3 +292,146 @@ test "hardening: red-team audit regressions (regex DoS/ci-class, chrono, base64,
     is Err(@runtime.TypeMismatch(_)),
   )
 }
+
+///|
+test "v0.2.5: comments, reserved selectors, container resolution, WKT validation, checker, format, chrono, PE" {
+  // 1. '//' comments (to \n, not \r alone) and '#' rejection
+  assert_eq(
+    @moon_cel.eval_expr("// c1\rstill comment\n1 + 2 // c2").unwrap(),
+    @runtime.Value::Int(3L),
+  )
+  assert_true(@moon_cel.parse("# not comment\n1") is Err(_))
+
+  // 2. All 17 reserved words valid as selectors, receiver calls, and struct fields
+  for
+    kw in [
+      "as", "break", "const", "continue", "else", "for", "function", "if", "import",
+      "let", "loop", "package", "namespace", "return", "var", "void", "while",
+    ] {
+    assert_eq(
+      @moon_cel.eval_expr("{'\{kw}': 7}.\{kw}").unwrap(),
+      @runtime.Value::Int(7L),
+    )
+    assert_true(@moon_cel.parse("a.\{kw}()") is Ok(_))
+    assert_true(@moon_cel.parse("Msg{\{kw}: 1}") is Ok(_))
+    assert_true(@moon_cel.parse("\{kw}") is Err(_))
+    assert_true(@moon_cel.parse(".\{kw}") is Err(_))
+  }
+
+  // 3. Container namespace & leading-dot disambiguation (checked and unchecked)
+  let c_env = @moon_cel.type_env(container="com.example")
+    .with_var("com.example.y", @ast.CelType::String)
+    .with_var("y", @ast.CelType::String)
+  let c_act = @moon_cel.activation()
+    .with_container("com.example")
+    .with_var("com.example.y", @moon_cel.val_string("scoped"))
+    .with_var("y", @moon_cel.val_string("root"))
+  let p_scoped = @moon_cel.compile("y == 'scoped' && .y == 'root'", env=c_env).unwrap()
+  assert_eq(p_scoped.eval(c_act).unwrap().value, @moon_cel.val_bool(true))
+  let p_shadow = @moon_cel.compile(
+    "['compre'].exists(y, y == 'compre' && .y == 'root')",
+    env=c_env,
+  ).unwrap()
+  assert_eq(p_shadow.eval(c_act).unwrap().value, @moon_cel.val_bool(true))
+  let p_unchecked = @moon_cel.parse("y == 'scoped' && .y == 'root'").unwrap()
+  assert_eq(
+    @runtime.eval(p_unchecked, c_act).unwrap().value,
+    @moon_cel.val_bool(true),
+  )
+
+  // 4. WKT FloatValue 32-bit narrowing & Value/Struct/ListValue/Empty validation
+  assert_eq(
+    @moon_cel.eval_expr("google.protobuf.FloatValue{value: 1.333} == 1.333").unwrap(),
+    @runtime.Value::Bool(false),
+  )
+  assert_true(
+    @moon_cel.compile(
+      "google.protobuf.Value{string_value: 'a', bool_value: true}",
+    )
+    is Err(_),
+  )
+  assert_true(
+    @moon_cel.eval_expr("google.protobuf.Value{null_value: 'bad'}") is Err(_),
+  )
+  assert_true(
+    @moon_cel.eval_expr("google.protobuf.Struct{fields: {1: 'x'}}") is Err(_),
+  )
+  assert_true(
+    @moon_cel.eval_expr("google.protobuf.ListValue{extra: 1}") is Err(_),
+  )
+  assert_true(@moon_cel.eval_expr("google.protobuf.Empty{extra: 1}") is Err(_))
+
+  // 5. Type checker soundness, unparameterized type() display, and receiver custom methods
+  assert_true(@moon_cel.compile("[1] == ['a']") is Err(_))
+  assert_true(@moon_cel.compile("{1: 'a'} == {'x': true}") is Err(_))
+  assert_true(@moon_cel.compile("optional.of(1) == optional.of('a')") is Err(_))
+  let strict_env = @moon_cel.type_env(strict_numeric_equality=true)
+  assert_true(@moon_cel.compile("1 < 1.0", env=strict_env) is Err(_))
+  assert_true(@moon_cel.compile("strings.quote(1)") is Err(_))
+  assert_true(
+    @moon_cel.compile("optional.of(1).optMap(1, bad_ident + 1)") is Err(_),
+  )
+  assert_eq(@moon_cel.eval_expr("type([1])").unwrap().display(), "list")
+  assert_eq(@moon_cel.eval_expr("type({'a': 1})").unwrap().display(), "map")
+  let m_env = @moon_cel.type_env().with_function(
+    "double_len",
+    [@ast.CelType::String],
+    @ast.CelType::Int,
+  )
+  let m_act = @moon_cel.activation().with_function("double_len", fn(args) {
+    match args[0] {
+      @runtime.Value::String(s) =>
+        Ok(@runtime.Value::Int((s.length() * 2).to_int64()))
+      _ => Err(@runtime.NoSuchOverload("expected string"))
+    }
+  })
+  assert_eq(
+    @moon_cel.compile("'abc'.double_len()", env=m_env)
+    .unwrap()
+    .eval(m_act)
+    .unwrap().value,
+    @runtime.Value::Int(6L),
+  )
+
+  // 6. string.format("%s", [bytes]) lossy UTF-8 replacement coalescing
+  assert_eq(
+    @moon_cel.eval_expr("'%s'.format([b'a\\xff\\xfeb'])").unwrap(),
+    @runtime.Value::String("a\u{fffd}b"),
+  )
+
+  // 7. Strict chrono whitespace & trailing-dot duration rejection
+  assert_true(@chrono.Timestamp::parse(" 2026-01-01T00:00:00Z ") is Err(_))
+  assert_true(@chrono.Duration::parse(" 1s ") is Err(_))
+  assert_true(@chrono.Duration::parse("1.s") is Err(_))
+  assert_true(@chrono.resolve_timezone_offset(" UTC ", 0L) is Err(_))
+
+  // 8. Partial-eval container mask soundness & regex compile budget charging
+  let pe_act = @moon_cel.activation()
+    .with_json_object("{\"user\": {\"tier\": \"pro\"}}")
+    .unwrap()
+    .with_unknown("user.mfa")
+  assert_eq(
+    @moon_cel.compile("user.tier == 'pro' && has(user.tier)")
+    .unwrap()
+    .eval_partial(pe_act)
+    .unwrap().value,
+    @runtime.Value::Bool(true),
+  )
+  let pe_whole = @moon_cel.compile("user.mfa && (user == {})")
+    .unwrap()
+    .eval_partial(pe_act)
+    .unwrap()
+  assert_true(pe_whole.value is @runtime.Value::Unknown(_))
+  let pe_res = pe_whole.residual.unwrap().pretty()
+  assert_true(
+    pe_res.contains("user == {}"),
+    msg="residual must keep user == {}: \{pe_res}",
+  )
+  let tiny_limits = @moon_cel.eval_limits(3L, 64)
+  assert_true(
+    @moon_cel.compile("'abc'.matches('^(a+)+$')")
+    .unwrap()
+    .eval(@moon_cel.activation(), limits=tiny_limits)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+}

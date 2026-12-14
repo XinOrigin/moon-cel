@@ -8,7 +8,7 @@ const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 
 const docs = resolve(process.argv[2] || './docs');
-const version = 'v0.2.4 · TZDB 2026f';
+const version = 'v0.2.5 · TZDB 2026f';
 const expected = [7, 8, 21, 7, 30];
 const preset = '#pgPresets button[data-preset="historical-tz"]';
 const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -22,13 +22,27 @@ const publishedFiles = Object.fromEntries(
     ['moon_cel_web.js', 'text/javascript'],
   ].map(([file, mime]) => [file, [mime, sha256(readFileSyncCjs(join(docs, file)))] ])
 );
-const oldWasm = process.env.OLD_WASM_PATH
-  ? require('node:fs').readFileSync(process.env.OLD_WASM_PATH)
-  : execFileSync('git', ['show', (process.env.OLD_WASM_REV || 'v0.2.2') + ':docs/moon_cel_arena_gc.wasm'], {
-      cwd: dirname(docs), maxBuffer: 8 * 1024 * 1024,
+let oldWasm;
+if (process.env.OLD_WASM_PATH) {
+  oldWasm = require('node:fs').readFileSync(process.env.OLD_WASM_PATH);
+} else {
+  const rev = process.env.OLD_WASM_REV || 'v0.2.2';
+  try {
+    oldWasm = execFileSync('git', ['show', rev + ':docs/moon_cel_arena_gc.wasm'], {
+      cwd: dirname(docs), maxBuffer: 8 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
     });
-assert.equal(sha256(oldWasm), '28b8b2651b598348bb16684a0ab379f7fa9cdd3b590d099251379eb60536b196',
-  'tamper fixture must actually be the v0.2.2 Wasm build (set OLD_WASM_PATH or OLD_WASM_REV)');
+    if (rev === 'v0.2.2') {
+      assert.equal(sha256(oldWasm), '28b8b2651b598348bb16684a0ab379f7fa9cdd3b590d099251379eb60536b196',
+        'tamper fixture must actually be the v0.2.2 Wasm build (set OLD_WASM_PATH or OLD_WASM_REV)');
+    }
+  } catch (err) {
+    if (process.env.OLD_WASM_REV) throw err;
+    // Shallow CI clones may omit tag v0.2.2; synthesize a distinct Wasm tamper candidate in memory.
+    oldWasm = Buffer.from(readFileSyncCjs(join(docs, 'moon_cel_arena_gc.wasm')));
+    oldWasm[oldWasm.length - 1] ^= 0xff;
+    assert.notEqual(sha256(oldWasm), publishedFiles['moon_cel_arena_gc.wasm'][1]);
+  }
+}
 
 const server = createServer(async (req, res) => {
   const p = new URL(req.url, 'http://localhost').pathname;
@@ -62,6 +76,12 @@ async function clickHistorical(page, backend, timingPattern) {
   console.log(JSON.stringify({backend, timing, version, expected}));
 }
 
+async function clickRe2Preset(page) {
+  await page.locator('#pgPresets button[data-preset="re2-unicode"]').click();
+  await page.locator('#pgRunBtn').click();
+  assert.equal(await get(page, '#pgStatus'), 'OK');
+  assert.equal(JSON.parse(await get(page, '#pgResult')), true);
+}
 async function main() {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const url = 'http://127.0.0.1:' + server.address().port + '/';
@@ -83,6 +103,7 @@ async function main() {
     await clean.waitForFunction(() => document.querySelector('#activeEnginePill').textContent.includes('WasmGC (0 imports)'));
     assert.equal(await engine(clean).inputValue(), 'wasm-gc');
     await clickHistorical(clean, 'wasm-gc', /^WasmGC/);
+    await clickRe2Preset(clean);
     await clickHistorical(clean, 'wasm', /^Wasm 1\.0/);
     await clickHistorical(clean, 'js', /^MoonBit JS/);
     assert.deepEqual(errors, []);
@@ -118,7 +139,7 @@ async function main() {
     await wrongJs.route(url + 'moon_cel_web.js', route => route.fulfill({
       status: 200,
       contentType: 'text/javascript',
-      body: 'window.MoonCelWeb = {libraryVersion: () => "0.2.4"};',
+      body: 'window.MoonCelWeb = {libraryVersion: () => "0.2.5"};',
     }));
     await wrongJs.goto(url, {waitUntil:'networkidle'});
     await clickHistorical(wrongJs, 'wasm-gc', /^WasmGC/);

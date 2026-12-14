@@ -40,14 +40,16 @@ export async function createCelEngine(wasmSource) {
       return createEdgeCelEngine(wasmSource);
     }
     if (typeof wasmSource === 'string' && !/^https?:\/\//i.test(wasmSource)) {
+      if (wasmSource === '') {
+        throw new TypeError('wasmSource path cannot be empty');
+      }
+      const { readFile } = await import('node:fs/promises');
       if (wasmSource.startsWith('file:')) {
-        const { readFile } = await import('node:fs/promises');
         const bytes = await readFile(new URL(wasmSource));
         return createEdgeCelEngine(bytes);
       }
-      const { isAbsolute } = await import('node:path');
-      const target = isAbsolute(wasmSource) ? wasmSource : new URL(wasmSource, import.meta.url);
-      const { readFile } = await import('node:fs/promises');
+      const { resolve } = await import('node:path');
+      const target = resolve(process.cwd(), wasmSource);
       const bytes = await readFile(target);
       return createEdgeCelEngine(bytes);
     }

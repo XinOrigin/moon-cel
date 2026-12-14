@@ -304,6 +304,20 @@ fn find_struct_field(fields : Array[(String, Value)], name : String) -> Value? {
 }
 
 ///|
+fn check_string_map_keys(
+  entries : Array[(MapKey, Value)],
+  ctx : String,
+) -> Result[Unit, RuntimeError] {
+  for p in entries {
+    match p.0 {
+      MapKey::String(_) => ()
+      _ => return Err(TypeMismatch("\{ctx} map keys must be string"))
+    }
+  }
+  Ok(())
+}
+
+///|
 fn eval_well_known_struct(
   raw_type_name : String,
   fields : Array[(String, Value)],
@@ -405,7 +419,25 @@ fn eval_well_known_struct(
           )
       }
     }
-    "google.protobuf.FloatValue" | "google.protobuf.DoubleValue" => {
+    "google.protobuf.FloatValue" => {
+      for p in fields {
+        if p.0 != "value" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "value") {
+        None => Ok(Some(Value::Double(0.0)))
+        Some(Value::Double(d)) =>
+          Ok(Some(Value::Double(Float::from_double(d).to_double())))
+        Some(other) =>
+          Err(
+            TypeMismatch(
+              "\{type_name}.value expects double, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
+    "google.protobuf.DoubleValue" => {
       for p in fields {
         if p.0 != "value" {
           return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
@@ -460,9 +492,21 @@ fn eval_well_known_struct(
       if fields.is_empty() {
         return Ok(Some(Value::Null))
       }
-      let p = fields[fields.length() - 1]
+      if fields.length() > 1 {
+        return Err(
+          InvalidArgument(
+            "google.protobuf.Value allows at most one oneof field",
+          ),
+        )
+      }
+      let p = fields[0]
       match p.0 {
-        "null_value" => Ok(Some(Value::Null))
+        "null_value" =>
+          match p.1 {
+            Value::Null | Value::Int(0L) => Ok(Some(Value::Null))
+            _ =>
+              Err(TypeMismatch("Value.null_value expects null or NullValue(0)"))
+          }
         "number_value" =>
           match p.1 {
             Value::Double(d) => Ok(Some(Value::Double(d)))
@@ -481,7 +525,11 @@ fn eval_well_known_struct(
           }
         "struct_value" =>
           match p.1 {
-            Value::Map(m) => Ok(Some(Value::Map(m)))
+            Value::Map(m) =>
+              match check_string_map_keys(m, "Value.struct_value") {
+                Ok(_) => Ok(Some(Value::Map(m)))
+                Err(e) => Err(e)
+              }
             _ => Err(TypeMismatch("Value.struct_value expects map"))
           }
         "list_value" =>
@@ -492,19 +540,42 @@ fn eval_well_known_struct(
         other => Err(NoSuchField("unknown field '\{other}' on \{type_name}"))
       }
     }
-    "google.protobuf.ListValue" =>
+    "google.protobuf.ListValue" => {
+      for p in fields {
+        if p.0 != "values" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
       match find_struct_field(fields, "values") {
         None => Ok(Some(Value::List([])))
         Some(Value::List(xs)) => Ok(Some(Value::List(xs)))
         Some(_) => Err(TypeMismatch("ListValue.values expects list"))
       }
-    "google.protobuf.Struct" =>
+    }
+    "google.protobuf.Struct" => {
+      for p in fields {
+        if p.0 != "fields" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
       match find_struct_field(fields, "fields") {
         None => Ok(Some(Value::Map([])))
-        Some(Value::Map(m)) => Ok(Some(Value::Map(m)))
+        Some(Value::Map(m)) =>
+          match check_string_map_keys(m, "Struct.fields") {
+            Ok(_) => Ok(Some(Value::Map(m)))
+            Err(e) => Err(e)
+          }
         Some(_) => Err(TypeMismatch("Struct.fields expects map"))
       }
-    "google.protobuf.Empty" => Ok(Some(Value::Map([])))
+    }
+    "google.protobuf.Empty" => {
+      if !fields.is_empty() {
+        return Err(
+          NoSuchField("unknown field '\{fields[0].0}' on \{type_name}"),
+        )
+      }
+      Ok(Some(Value::Map([])))
+    }
     "google.protobuf.Timestamp" => {
       let mut secs = 0L
       let mut nanos = 0

@@ -1,6 +1,6 @@
-# Historical timezone verification: `v0.2.3`
+# Historical timezone verification (`v0.2.3` TZDB 2026f baseline & `v0.2.5` re-verification)
 
-This report documents the **IANA TZDB 2026f** historical timezone implementation shipped in **`v0.2.3`** ([PR #6](https://github.com/XinOrigin/moon-cel/pull/6)).
+This report documents the **IANA TZDB 2026f** historical timezone implementation originally shipped in **`v0.2.3`** ([PR #6](https://github.com/XinOrigin/moon-cel/pull/6)) and continuously re-verified through **`v0.2.5`** (where `183/183` four-target tests, `2,049/2,053` `cel-spec v0.26.0` conformance across all 25 suites, `98/98` Go `regexp` RE2 checks, `13` WasmGC SDK vectors, `6` Pages WasmGC/Wasm/JS vectors, and the `123,927`-vector 598-zone Linux CI `TZif` matrix continue to pass).
 “Current branch build” below refers to the pre-doc-sync Linux build at [`847d08c`](https://github.com/XinOrigin/moon-cel/tree/847d08cb8c9c9a02b1d82635bdea47d7953e229e)
 and its [three-platform CI run](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057) (re-verified byte-identically on subsequent commits). The product does not use the host timezone database at runtime.
 Generated data comes from the

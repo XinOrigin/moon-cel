@@ -15,7 +15,7 @@ This report presents **100% live-measured, reproducible external benchmarks** co
 
 - **WebAssembly Footprint (`moon-cel` WasmGC vs `cel-go` Go Wasm `-s -w`)**:
   - **54.6× smaller raw `.wasm` binary**: **`473.4 KiB`** (`484,793 B`) vs **`25.26 MiB`** (`26,491,094 B`, or `26.23 MiB` unstripped).
-  - **27.8× smaller gzip (`-9`) transfer vs Go Wasm (`177.2 KiB` vs `4.81 MiB` under Python `zlib` / macOS `gzip -9`)**: **`181,442 B`** vs **`5,041,586 B`** (against `moon-cel` JS `234,015 B`, WasmGC is `4.76×` smaller uncompressed and `1.29×` smaller gzipped under macOS `zlib`, or `182,610 B` vs `234,415 B` = `1.284×` under GNU `gzip 1.13`).
+  - **27.8× smaller gzip (`-9`) transfer vs Go Wasm (`177.2 KiB` vs `4.81 MiB` under Python `zlib` / macOS `gzip -9`)**: **`181,442 B`** vs **`5,041,586 B`** (against uncompressed `moon-cel` pre-TZDB JS `234,015 B` gzipped / `2,308,244 B` raw, gzipped WasmGC is `1.29×` smaller under macOS `zlib`, or `182,610 B` vs `234,415 B` = `1.284×` under GNU `gzip 1.13`).
   - **Zero host import surface**: **`0` WebAssembly imports** and **`0 B` required runtime glue** vs **`24` `gojs.*` imports** and **`16.6 KiB` required `wasm_exec.js`**.
   - **5.2× faster cold start in Node.js v26** (symmetric 1-env + 1-policy + 1-JSON-parse + 1-eval boot, median across 5 fresh subprocesses): **`35.5 ms`** (`min 34.1 ms`) vs **`184.1 ms`** (`min 149.2 ms`).
 - **WebAssembly Execution Latency in Node.js v26 (`moon-cel` WasmGC vs `cel-go` Go Wasm)**:
@@ -159,7 +159,7 @@ All competitor claims below are strictly verified from live registry API metadat
 | **Language / Policy Model** | Google CEL (`cel-spec v0.26.0`) | Google CEL (`v0.25.3` bounded subset) | AWS Cedar RBAC/ABAC (`permit`/`forbid`) | Google CEL (official reference) | Google CEL (JS implementation) |
 | **Implementation Language** | Pure MoonBit (`0` external deps) | Pure MoonBit | MoonBit (depends on `moonbitlang/x@0.4.45`) | Go (+ Protobuf + ANTLR4) | JavaScript (`0` npm deps) |
 | **Targets** | `wasm-gc`, `wasm`, `js`, `native` | Core all targets; CLI `native`-only | `preferred_target: "native"` | Go native, `GOOS=js GOARCH=wasm` | JS / Node / Browser / Edge |
-| **Official `cel-spec` Conformance** | **1,771 / 1,775 (99.8%)** across 22 core & std ext suites (21/22 at 100%) | Not claimed ("intentionally bounded v0.1 subset") | N/A (Cedar, not CEL; 494 tests) | Reference ~100% (incl. `.proto` reflection) | Partial (no `(?i)` RE2 flags, no official report) |
+| **Official `cel-spec` Conformance** | **2,049 / 2,053 (99.8%)** at `v0.2.5` across all 25 core & std ext suites (24/25 at 100%; historical `v0.2.1` timings below) | Not claimed ("intentionally bounded v0.1 subset") | N/A (Cedar, not CEL; 494 tests) | Reference ~100% (incl. `.proto` reflection) | Partial (no `(?i)` RE2 flags, no official report) |
 | **Wasm Binary Size (Gzip) & Imports** | **`473.4 KiB`** (`177.2 KiB` gz), **`0` imports** | Not published as Wasm SDK | Not published as Wasm SDK | `25.26 MiB` (`4.81 MiB` gz), `24` imports + `wasm_exec.js` | N/A (pure JS, ~`222 KiB` unpacked) |
 | **Macros (`v1` + `macros2` + `cel.bind`)** | Full v1 + v2 2-var comprehensions + `cel.bind` | v1 (`has`, `all`, `exists`, `exists_one`, `map`, `filter`) | N/A (Cedar `in` / hierarchy BFS) | Full v1 + v2 + `cel.bind` | v1 + `cel.bind` |
 | **Optionals (`.?`, `[?]`, `optMap`, `optFlatMap`)** | Full (`optionals`: 89/89 = 100%) | Explicitly unsupported in v0.1 | N/A | Full | Opt-in (`enableOptionalTypes: true`) |
@@ -174,7 +174,7 @@ All competitor claims below are strictly verified from live registry API metadat
 
 ## 6. Methodology, Fairness & Reproducibility
 
-1. **Identical Expressions & Verified Outputs**: Every benchmarked engine executes identical CEL expressions and verifies identical return values (`true`, residual `device.trusted && user.mfa_verified`, or `BIT_EXACT` 32-bit checksums) before recording timings. Where `@marcbachmann/cel-js` failed to parse RE2 `(?i)` inline flags (`Invalid regular expression`), the exact error was recorded and a documented no-flag variant was measured so its eval speed could still be reported fairly.
+1. **Identical Expressions & Verified Outputs**: Every benchmarked engine executes identical CEL expressions and verifies identical return values (`true`, residual `((true && device.trusted) && user.mfa_verified)`, or `BIT_EXACT` 32-bit checksums) before recording timings. Where `@marcbachmann/cel-js` failed to parse RE2 `(?i)` inline flags (`Invalid regular expression`), the exact error was recorded and a documented no-flag variant was measured so its eval speed could still be reported fairly.
 2. **Fair Compiler & Optimizer Settings**:
    - `moon-cel` uses `--release` across Native, WasmGC, Wasm 1.0, and JS.
    - `cel-go` uses `-ldflags="-s -w"` for production-stripped binaries and `cel.EvalOptions(cel.OptOptimize)` so regex patterns are pre-compiled once at program creation (matching `moon-cel`).

@@ -97,6 +97,17 @@ pub fn CelType::display(self : CelType) -> String {
 }
 
 ///|
+/// Returns the unparameterized runtime type name returned by CEL `type()` and `%s` formatting.
+pub fn CelType::runtime_display(self : CelType) -> String {
+  match self {
+    List(_) => "list"
+    Map(_, _) => "map"
+    Optional(_) => "optional_type"
+    _ => self.display()
+  }
+}
+
+///|
 /// Reports whether `self` is one of CEL's numeric types (`int`, `uint`, `double`).
 pub fn CelType::is_numeric(self : CelType) -> Bool {
   match self {

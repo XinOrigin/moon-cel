@@ -5,6 +5,7 @@ pub(all) enum TokenKind {
   Eof
   Ident(String)
   EscapedIdent(String)
+  ReservedIdent(String)
   Int(Int64)
   IntMinMagnitude // 9223372036854775808 (valid only immediately after unary '-')
   Uint(UInt64)
@@ -141,14 +142,17 @@ fn Lexer::skip_ws_and_comments(self : Lexer) -> Unit {
     match self.peek() {
       Some(32) | Some(9) | Some(10) | Some(12) | Some(13) =>
         ignore(self.advance())
-      Some(35) =>
-        // '#' line comment
+      Some(47) if self.peek(offset=1) == Some(47) => {
+        // CEL '//' line comment terminated only by '\n' or EOF (carriage return alone does not terminate)
+        ignore(self.advance())
+        ignore(self.advance())
         while true {
           match self.peek() {
             None | Some(10) => break
             _ => ignore(self.advance())
           }
         }
+      }
       _ => break
     }
   }
@@ -793,13 +797,7 @@ pub fn tokenize(src : StringView) -> Result[Array[Token], @ast.Diagnostic] {
           "in" => In
           _ =>
             if is_cel_reserved_word(ident) {
-              return Err(
-                @ast.Diagnostic::new(
-                  "LEX_RESERVED_WORD",
-                  "reserved word '\{ident}' cannot be used as an identifier",
-                  span,
-                ),
-              )
+              ReservedIdent(ident)
             } else {
               Ident(ident)
             }

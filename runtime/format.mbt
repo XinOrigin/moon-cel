@@ -474,6 +474,91 @@ fn format_consume_budget(
 }
 
 ///|
+fn decode_bytes_lossy_utf8(b : Bytes) -> String {
+  let sb = StringBuilder()
+  let n = b.length()
+  let mut i = 0
+  let mut in_err = false
+  let emit_err = fn() -> Unit {
+    if !in_err {
+      sb.write_char('\u{fffd}')
+      in_err = true
+    }
+  }
+  while i < n {
+    let b0 = b[i].to_int()
+    if b0 < 0x80 {
+      sb.write_char(b0.to_char().unwrap())
+      i = i + 1
+      in_err = false
+    } else if b0 >= 0xc2 && b0 <= 0xdf {
+      if i + 1 < n {
+        let b1 = b[i + 1].to_int()
+        if (b1 & 0xc0) == 0x80 {
+          let cp = ((b0 & 0x1f) << 6) | (b1 & 0x3f)
+          sb.write_char(cp.to_char().unwrap())
+          i = i + 2
+          in_err = false
+          continue
+        }
+      }
+      emit_err()
+      i = i + 1
+    } else if b0 >= 0xe0 && b0 <= 0xef {
+      if i + 2 < n {
+        let b1 = b[i + 1].to_int()
+        let b2 = b[i + 2].to_int()
+        let ok_b1 = if b0 == 0xe0 {
+          b1 >= 0xa0 && b1 <= 0xbf
+        } else if b0 == 0xed {
+          b1 >= 0x80 && b1 <= 0x9f
+        } else {
+          (b1 & 0xc0) == 0x80
+        }
+        if ok_b1 && (b2 & 0xc0) == 0x80 {
+          let cp = ((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f)
+          sb.write_char(cp.to_char().unwrap())
+          i = i + 3
+          in_err = false
+          continue
+        }
+      }
+      emit_err()
+      i = i + 1
+    } else if b0 >= 0xf0 && b0 <= 0xf4 {
+      if i + 3 < n {
+        let b1 = b[i + 1].to_int()
+        let b2 = b[i + 2].to_int()
+        let b3 = b[i + 3].to_int()
+        let ok_b1 = if b0 == 0xf0 {
+          b1 >= 0x90 && b1 <= 0xbf
+        } else if b0 == 0xf4 {
+          b1 >= 0x80 && b1 <= 0x8f
+        } else {
+          (b1 & 0xc0) == 0x80
+        }
+        if ok_b1 && (b2 & 0xc0) == 0x80 && (b3 & 0xc0) == 0x80 {
+          let cp = ((b0 & 0x07) << 18) |
+            ((b1 & 0x3f) << 12) |
+            ((b2 & 0x3f) << 6) |
+            (b3 & 0x3f)
+          sb.write_char(cp.to_char().unwrap())
+          i = i + 4
+          in_err = false
+          continue
+        }
+      }
+      emit_err()
+      i = i + 1
+    } else {
+      emit_err()
+      i = i + 1
+    }
+  }
+  sb.to_string()
+}
+
+///|
 fn format_value_as_string_inner(
   v : Value,
   rem : Ref[Int32],
@@ -499,21 +584,10 @@ fn format_value_as_string_inner(
         None => Ok(d.to_string())
       }
     String(s) => Ok(s)
-    Bytes(b) => {
-      let decoded = @utf8.decode(b[:]) catch {
-        _ => return Err(InvalidArgument("bytes are not valid UTF-8"))
-      }
-      Ok(decoded)
-    }
+    Bytes(b) => Ok(decode_bytes_lossy_utf8(b))
     Timestamp(ts) => Ok(ts.format())
     Duration(d) => Ok(d.format())
-    Type(t) =>
-      match t {
-        @ast.CelType::List(_) => Ok("list")
-        @ast.CelType::Map(_, _) => Ok("map")
-        @ast.CelType::Optional(_) => Ok("optional_type")
-        _ => Ok(t.display())
-      }
+    Type(t) => Ok(t.runtime_display())
     List(xs) => {
       let sb = StringBuilder()
       sb.write_char('[')

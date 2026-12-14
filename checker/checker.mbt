@@ -48,6 +48,7 @@ pub struct TypeEnv {
   priv functions : Map[String, Array[FuncSignature]]
   priv allow_undeclared_vars : Bool
   priv strict_numeric_equality : Bool
+  priv container : String
 }
 
 ///|
@@ -59,6 +60,7 @@ pub fn TypeEnv::new(allow_undeclared_vars~ : Bool = false) -> TypeEnv {
     functions: Map([]),
     allow_undeclared_vars,
     strict_numeric_equality: false,
+    container: "",
   }
 }
 
@@ -77,6 +79,7 @@ pub fn TypeEnv::with_var(
     functions: self.functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
   }
 }
 
@@ -89,6 +92,20 @@ pub fn TypeEnv::with_strict_numeric_equality(self : TypeEnv) -> TypeEnv {
     functions: self.functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: true,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with a CEL package/namespace container prefix for resolution.
+pub fn TypeEnv::with_container(self : TypeEnv, container : String) -> TypeEnv {
+  {
+    vars: self.vars.copy(),
+    schemas: self.schemas.copy(),
+    functions: self.functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: strip_leading_dot(container),
   }
 }
 
@@ -111,6 +128,7 @@ pub fn TypeEnv::with_schema(
     functions: self.functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
   }
 }
 
@@ -135,6 +153,7 @@ pub fn TypeEnv::with_function(
     functions,
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
   }
 }
 
@@ -202,6 +221,57 @@ fn types_compatible(a : @ast.CelType, b : @ast.CelType) -> Bool {
     (@ast.Optional(ia), @ast.Optional(ib)) => types_compatible(ia, ib)
     _ => false
   }
+}
+
+///|
+fn types_eq_compatible(
+  a : @ast.CelType,
+  b : @ast.CelType,
+  allow_mixed_numeric : Bool,
+) -> Bool {
+  if a == @ast.Dyn || b == @ast.Dyn || a == b {
+    return true
+  }
+  if a.is_numeric() && b.is_numeric() {
+    return allow_mixed_numeric
+  }
+  match (a, b) {
+    (@ast.List(ea), @ast.List(eb)) =>
+      types_eq_compatible(ea, eb, allow_mixed_numeric)
+    (@ast.Map(ka, va), @ast.Map(kb, vb)) =>
+      types_eq_compatible(ka, kb, allow_mixed_numeric) &&
+      types_eq_compatible(va, vb, allow_mixed_numeric)
+    (@ast.Optional(ia), @ast.Optional(ib)) =>
+      types_eq_compatible(ia, ib, allow_mixed_numeric)
+    _ => false
+  }
+}
+
+///|
+fn container_candidates(container : String, name : String) -> Array[String] {
+  let clean = strip_leading_dot(name)
+  let c = strip_leading_dot(container)
+  if c.is_empty() {
+    return [clean]
+  }
+  let parts : Array[String] = c.split(".").map(fn(s) { s.to_owned() }).collect()
+  let out : Array[String] = []
+  let mut k = parts.length()
+  while k > 0 {
+    let prefix = StringBuilder()
+    for i in 0..<k {
+      if i > 0 {
+        prefix.write_char('.')
+      }
+      prefix.write_string(parts[i])
+    }
+    prefix.write_char('.')
+    prefix.write_string(clean)
+    out.push(prefix.to_string())
+    k = k - 1
+  }
+  out.push(clean)
+  out
 }
 
 ///|
@@ -470,15 +540,59 @@ fn CheckerState::is_nullable_inner_expr(
 }
 
 ///|
+fn CheckerState::lookup_schema_resolved(
+  self : CheckerState,
+  type_name : String,
+) -> (String, ObjectSchema?) {
+  let root_qualified = type_name.has_prefix(".")
+  let clean = strip_leading_dot(type_name)
+  if root_qualified {
+    match self.env.schemas.get(clean) {
+      Some(schema) => return (clean, Some(schema))
+      None =>
+        match self.env.schemas.get(type_name) {
+          Some(schema) => return (clean, Some(schema))
+          None => return (clean, None)
+        }
+    }
+  }
+  for cand in container_candidates(self.env.container, clean) {
+    match self.env.schemas.get(cand) {
+      Some(schema) => return (cand, Some(schema))
+      None => ()
+    }
+  }
+  (clean, None)
+}
+
+///|
 fn CheckerState::lookup_schema(
   self : CheckerState,
   type_name : String,
 ) -> ObjectSchema? {
+  self.lookup_schema_resolved(type_name).1
+}
+
+///|
+fn CheckerState::resolve_wkt_name(
+  self : CheckerState,
+  type_name : String,
+) -> (String, @ast.CelType)? {
+  let root_qualified = type_name.has_prefix(".")
   let clean = strip_leading_dot(type_name)
-  match self.env.schemas.get(clean) {
-    Some(schema) => Some(schema)
-    None => self.env.schemas.get(type_name)
+  if root_qualified {
+    return match well_known_struct_type(clean) {
+      Some(t) => Some((clean, t))
+      None => None
+    }
   }
+  for cand in container_candidates(self.env.container, clean) {
+    match well_known_struct_type(cand) {
+      Some(t) => return Some((cand, t))
+      None => ()
+    }
+  }
+  None
 }
 
 ///|
@@ -497,6 +611,25 @@ fn CheckerState::has_declared_var_prefix(
     sb.write_char(c)
   }
   false
+}
+
+///|
+fn CheckerState::resolve_container_var(
+  self : CheckerState,
+  name : String,
+  root_qualified : Bool,
+) -> @ast.CelType? {
+  let clean = strip_leading_dot(name)
+  if root_qualified {
+    return self.env.vars.get(clean)
+  }
+  for cand in container_candidates(self.env.container, clean) {
+    match self.env.vars.get(cand) {
+      Some(t) => return Some(t)
+      None => ()
+    }
+  }
+  None
 }
 
 ///|
@@ -750,7 +883,7 @@ fn CheckerState::lookup_var(
       None => i = i - 1
     }
   }
-  self.env.vars.get(name)
+  self.resolve_container_var(name, false)
 }
 
 ///|
@@ -882,25 +1015,46 @@ fn CheckerState::check_expr(
         match checker_dotted_path(expr) {
           Some((root, full_path, root_qualified)) if root_qualified ||
             !self.has_local(root) => {
-            match self.env.vars.get(full_path) {
-              Some(vty) => {
-                self.node_types[expr.id] = vty
-                return vty
+            if root_qualified {
+              match self.env.vars.get(full_path) {
+                Some(vty) => {
+                  self.node_types[expr.id] = vty
+                  return vty
+                }
+                None => ()
               }
-              None => ()
+            } else {
+              for cand in container_candidates(self.env.container, full_path) {
+                match self.env.vars.get(cand) {
+                  Some(vty) => {
+                    self.node_types[expr.id] = vty
+                    return vty
+                  }
+                  None => ()
+                }
+                if self.has_declared_var_prefix(cand) {
+                  break
+                }
+              }
             }
             if !self.env.vars.contains(root) &&
-              !self.has_declared_var_prefix(full_path) {
-              // `google.protobuf.NullValue` and its NULL_VALUE member are null at runtime.
-              let normalized = strip_leading_dot(full_path)
-              if normalized == "google.protobuf.NullValue" ||
-                normalized == "google.protobuf.NullValue.NULL_VALUE" {
-                self.node_types[expr.id] = @ast.Null
-                return @ast.Null
+              !self.has_declared_var_prefix(full_path) &&
+              self.resolve_container_var(root, root_qualified) is None {
+              let cands = if root_qualified {
+                [full_path]
+              } else {
+                container_candidates(self.env.container, full_path)
               }
-              if well_known_struct_type(full_path) is Some(_) {
-                self.node_types[expr.id] = @ast.Type
-                return @ast.Type
+              for cand in cands {
+                if cand == "google.protobuf.NullValue" ||
+                  cand == "google.protobuf.NullValue.NULL_VALUE" {
+                  self.node_types[expr.id] = @ast.Null
+                  return @ast.Null
+                }
+                if well_known_struct_type(cand) is Some(_) {
+                  self.node_types[expr.id] = @ast.Type
+                  return @ast.Type
+                }
               }
             }
           }
@@ -1059,13 +1213,10 @@ fn CheckerState::check_expr(
       let it = self.check_expr(idx)
       match tt {
         @ast.List(elem) => {
-          if it != @ast.Int &&
-            it != @ast.Uint &&
-            it != @ast.Double &&
-            it != @ast.Dyn {
+          if it != @ast.Int && it != @ast.Uint && it != @ast.Dyn {
             self.error(
               "TYPE_MISMATCH",
-              "list index must be numeric, got \{it.display()}",
+              "list index must be int or uint, got \{it.display()}",
               idx.span,
             )
           }
@@ -1115,13 +1266,10 @@ fn CheckerState::check_expr(
       let it = self.check_expr(idx)
       match tt {
         @ast.List(elem) => {
-          if it != @ast.Int &&
-            it != @ast.Uint &&
-            it != @ast.Double &&
-            it != @ast.Dyn {
+          if it != @ast.Int && it != @ast.Uint && it != @ast.Dyn {
             self.error(
               "TYPE_MISMATCH",
-              "optional list index must be numeric, got \{it.display()}",
+              "optional list index must be int or uint, got \{it.display()}",
               idx.span,
             )
           }
@@ -1269,17 +1417,27 @@ fn CheckerState::check_expr(
         fields.map(fn(pair) { pair.0 }),
         expr.span,
       )
-      match well_known_struct_type(clean_name) {
-        Some(wkt) => {
+      match self.resolve_wkt_name(type_name) {
+        Some((wkt_name, wkt)) => {
+          if wkt_name == "google.protobuf.Value" && fields.length() > 1 {
+            self.error(
+              "TYPE_INVALID_ONEOF",
+              "google.protobuf.Value allows at most one oneof field",
+              expr.span,
+            )
+          }
           for pair in fields {
             let v_ty = self.check_expr(pair.1)
-            self.check_wkt_field(clean_name, pair.0, v_ty, pair.1.span)
+            self.check_wkt_field(wkt_name, pair.0, v_ty, pair.1.span)
           }
           self.nullable_nodes[expr.id] = true
           wkt
         }
-        None =>
-          match self.lookup_schema(type_name) {
+        None => {
+          let (resolved_name, schema_opt) = self.lookup_schema_resolved(
+            type_name,
+          )
+          match schema_opt {
             Some(schema) => {
               for pair in fields {
                 let v_ty = self.check_expr(pair.1)
@@ -1288,19 +1446,19 @@ fn CheckerState::check_expr(
                     if !is_assignable(v_ty, expected) {
                       self.error(
                         "TYPE_MISMATCH",
-                        "field '\{pair.0}' of '\{clean_name}' expects \{expected.display()}, got \{v_ty.display()}",
+                        "field '\{pair.0}' of '\{resolved_name}' expects \{expected.display()}, got \{v_ty.display()}",
                         pair.1.span,
                       )
                     }
                   None =>
                     self.error(
                       "TYPE_UNKNOWN_FIELD",
-                      "type '\{clean_name}' has no field '\{pair.0}'",
+                      "type '\{resolved_name}' has no field '\{pair.0}'",
                       pair.1.span,
                     )
                 }
               }
-              @ast.Object(clean_name)
+              @ast.Object(resolved_name)
             }
             None => {
               if !self.env.allow_undeclared_vars {
@@ -1313,9 +1471,10 @@ fn CheckerState::check_expr(
               for pair in fields {
                 ignore(self.check_expr(pair.1))
               }
-              @ast.Object(clean_name)
+              @ast.Object(resolved_name)
             }
           }
+        }
       }
     }
     @ast.OptStruct(type_name, fields) => {
@@ -1325,8 +1484,8 @@ fn CheckerState::check_expr(
         fields.map(fn(entry) { entry.1 }),
         expr.span,
       )
-      match well_known_struct_type(clean_name) {
-        Some(wkt) => {
+      match self.resolve_wkt_name(type_name) {
+        Some((wkt_name, wkt)) => {
           for entry in fields {
             let raw_v = self.check_expr(entry.2)
             let eff_ty = if entry.0 {
@@ -1345,13 +1504,15 @@ fn CheckerState::check_expr(
             } else {
               raw_v
             }
-            self.check_wkt_field(clean_name, entry.1, eff_ty, entry.2.span)
+            self.check_wkt_field(wkt_name, entry.1, eff_ty, entry.2.span)
           }
           self.nullable_nodes[expr.id] = true
           wkt
         }
         None => {
-          let schema_opt = self.lookup_schema(type_name)
+          let (resolved_name, schema_opt) = self.lookup_schema_resolved(
+            type_name,
+          )
           if schema_opt is None && !self.env.allow_undeclared_vars {
             self.error(
               "TYPE_UNKNOWN_SCHEMA",
@@ -1384,21 +1545,21 @@ fn CheckerState::check_expr(
                     if !is_assignable(eff_ty, expected) {
                       self.error(
                         "TYPE_MISMATCH",
-                        "field '\{entry.1}' of '\{clean_name}' expects \{expected.display()}, got \{eff_ty.display()}",
+                        "field '\{entry.1}' of '\{resolved_name}' expects \{expected.display()}, got \{eff_ty.display()}",
                         entry.2.span,
                       )
                     }
                   None =>
                     self.error(
                       "TYPE_UNKNOWN_FIELD",
-                      "type '\{clean_name}' has no field '\{entry.1}'",
+                      "type '\{resolved_name}' has no field '\{entry.1}'",
                       entry.2.span,
                     )
                 }
               None => ()
             }
           }
-          @ast.Object(clean_name)
+          @ast.Object(resolved_name)
         }
       }
     }
@@ -1579,25 +1740,17 @@ fn CheckerState::check_binary(
       // Mixing numeric types in a static `==` is accepted for production compatibility;
       // `strict_numeric_equality` turns it into a diagnostic for callers that want the
       // narrower reading. Dynamic (dyn) operands keep cross-numeric equality.
-      if self.env.strict_numeric_equality &&
-        lt.is_numeric() &&
-        rt.is_numeric() &&
-        lt != rt {
+      let allow_mixed_num = !self.env.strict_numeric_equality
+      if !allow_mixed_num && lt.is_numeric() && rt.is_numeric() && lt != rt {
         self.error(
           "TYPE_MIXED_NUMERIC_EQUALITY",
           "equality between \{lt.display()} and \{rt.display()} is only defined at runtime; convert one side explicitly",
           span,
         )
       }
-      let ok_eq = lt == rt ||
-        lt == @ast.Dyn ||
-        rt == @ast.Dyn ||
-        (lt.is_numeric() && rt.is_numeric()) ||
-        (lt == @ast.Null && self.is_nullable_expr(rhs, rt)) ||
+      let ok_eq = (lt == @ast.Null && self.is_nullable_expr(rhs, rt)) ||
         (rt == @ast.Null && self.is_nullable_expr(lhs, lt)) ||
-        (lt is @ast.List(_) && rt is @ast.List(_)) ||
-        (lt is @ast.Map(_, _) && rt is @ast.Map(_, _)) ||
-        (lt is @ast.Optional(_) && rt is @ast.Optional(_))
+        types_eq_compatible(lt, rt, allow_mixed_num)
       if !ok_eq {
         self.error(
           "TYPE_MISMATCH",
@@ -1617,7 +1770,10 @@ fn CheckerState::check_binary(
       } else if lt != @ast.Dyn &&
         rt != @ast.Dyn &&
         lt != rt &&
-        !(lt.is_numeric() && rt.is_numeric()) {
+        (
+          !(lt.is_numeric() && rt.is_numeric()) ||
+          self.env.strict_numeric_equality
+        ) {
         self.error(
           "TYPE_MISMATCH",
           "operator '\{op.symbol()}' cannot compare \{lt.display()} with \{rt.display()}",
@@ -1768,6 +1924,7 @@ fn CheckerState::check_call(
             "optMap() first argument must be a simple identifier",
             args[0].span,
           )
+          ignore(self.check_expr(args[1]))
           return @ast.Optional(@ast.Dyn)
         }
       }
@@ -1807,6 +1964,7 @@ fn CheckerState::check_call(
             "optFlatMap() first argument must be a simple identifier",
             args[0].span,
           )
+          ignore(self.check_expr(args[1]))
           return @ast.Optional(@ast.Dyn)
         }
       }
@@ -2368,14 +2526,43 @@ fn CheckerState::check_call(
             }
           }
         }
-        _ => {
-          self.error(
-            "TYPE_UNKNOWN_FUNCTION",
-            "unknown method '\{name}' on type \{rt.display()}",
-            span,
-          )
-          @ast.Dyn
-        }
+        _ =>
+          match self.env.functions.get(name) {
+            Some(sigs) => {
+              let full_args : Array[@ast.CelType] = [rt]
+              for t in arg_types {
+                full_args.push(t)
+              }
+              for sig in sigs {
+                if sig.params.length() == full_args.length() {
+                  let mut all_ok = true
+                  for i in 0..<full_args.length() {
+                    if !is_assignable(full_args[i], sig.params[i]) {
+                      all_ok = false
+                      break
+                    }
+                  }
+                  if all_ok {
+                    return sig.result
+                  }
+                }
+              }
+              self.error(
+                "TYPE_NO_OVERLOAD",
+                "no matching overload for custom method '\{name}' on type \{rt.display()}",
+                span,
+              )
+              @ast.Dyn
+            }
+            None => {
+              self.error(
+                "TYPE_UNKNOWN_FUNCTION",
+                "unknown method '\{name}' on type \{rt.display()}",
+                span,
+              )
+              @ast.Dyn
+            }
+          }
       }
     }
     None =>
@@ -2535,7 +2722,14 @@ fn CheckerState::check_call(
         }
         "type" if arg_types.length() == 1 => @ast.Type
         "dyn" if arg_types.length() == 1 => @ast.Dyn
-        "strings.quote" if arg_types.length() == 1 => @ast.String
+        "strings.quote" if arg_types.length() == 1 => {
+          if !is_assignable(arg_types[0], @ast.String) {
+            self.error(
+              "TYPE_NO_OVERLOAD", "strings.quote() expects string", span,
+            )
+          }
+          @ast.String
+        }
         _ =>
           match self.env.functions.get(name) {
             Some(sigs) => {

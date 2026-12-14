@@ -287,6 +287,7 @@ test "v0.2.0: WKT wrappers, backtick selectors, qualified idents, IANA DST, trim
     ),
     @moon_cel.val_bool(true),
   )
+  assert_true(@moon_cel.compile("[7, 8, 9][0.0]") is Err(_))
   // int(-2^63 as double) out of range per cel-spec
   assert_true(
     @moon_cel.compile("int(-9223372036854775808.0)")

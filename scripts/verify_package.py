@@ -105,17 +105,29 @@ def check_contents(zip_path: Path, prefix: str) -> str:
                     f"({len(packed)} vs {len(checkout)} bytes)"
                 )
         manifest = archive.read(prefix + "moon.mod").decode("utf-8")
-    for expected in ('name = "XinOrigin/moon_cel"', "license = \"Apache-2.0\""):
+    for expected in ('name = "XinOrigin/moon_cel"', 'license = "Apache-2.0"'):
         if expected not in manifest:
             raise GateError(f"moon.mod is missing {expected!r}")
-        versions = re.findall(
-            r'^[ \t]*version[ \t]*=[ \t]*"([^"\r\n]+)"[ \t]*$',
-            manifest.replace("\r\n", "\n"),
-            re.MULTILINE,
-        )
-        if len(versions) != 1:
-            raise GateError("expected exactly one module version in moon.mod")
-        return versions[0]
+    versions = re.findall(
+        r'^[ \t]*version[ \t]*=[ \t]*"([^"\r\n]+)"[ \t]*$',
+        manifest.replace("\r\n", "\n"),
+        re.MULTILINE,
+    )
+    if len(versions) != 1:
+        raise GateError("expected exactly one module version in moon.mod")
+    notice_text = (ROOT / "NOTICE").read_text(encoding="utf-8")
+    for req_notice in (
+        "UNICODE LICENSE V3",
+        "Copyright © 1991-2026 Unicode, Inc.",
+        "Copyright 2009 The Go Authors.",
+    ):
+        if req_notice not in notice_text:
+            raise GateError(f"NOTICE is missing required third-party attribution: {req_notice!r}")
+    re2_gen = (ROOT / "regex/re2_unicode_generated.mbt").read_text(encoding="utf-8")
+    for req_header in ("UNICODE LICENSE V3", "Copyright 2009 The Go Authors"):
+        if req_header not in re2_gen:
+            raise GateError(f"regex/re2_unicode_generated.mbt header missing attribution: {req_header!r}")
+    return versions[0]
 
 
 def check_self_contained(zip_path: Path, moon: str) -> None:

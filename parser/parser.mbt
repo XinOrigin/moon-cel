@@ -1178,7 +1178,7 @@ fn Parser::parse_member_postfix_loop(
         }
         let field_tok = self.peek()
         let (field, is_escaped) = match field_tok.kind {
-          @lexer.Ident(name) => {
+          @lexer.Ident(name) | @lexer.ReservedIdent(name) => {
             ignore(self.advance())
             (name, false)
           }
@@ -1288,7 +1288,9 @@ fn Parser::parse_member_postfix_loop(
                   }
                   let k_tok = self.peek()
                   let k_name = match k_tok.kind {
-                    @lexer.Ident(s) | @lexer.EscapedIdent(s) => {
+                    @lexer.Ident(s)
+                    | @lexer.ReservedIdent(s)
+                    | @lexer.EscapedIdent(s) => {
                       ignore(self.advance())
                       s
                     }
@@ -1551,6 +1553,14 @@ fn Parser::parse_primary(self : Parser) -> Result[@ast.Expr, @ast.Diagnostic] {
       }
       self.check_height(node, span)
     }
+    @lexer.ReservedIdent(w) =>
+      Err(
+        @ast.Diagnostic::new(
+          "PARSE_RESERVED_WORD",
+          "reserved word '\{w}' cannot be used as an identifier",
+          tok.span,
+        ),
+      )
     _ =>
       Err(
         @ast.Diagnostic::new(

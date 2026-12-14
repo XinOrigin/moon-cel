@@ -1,0 +1,720 @@
+{
+  "source": "go1.27.4 stdlib regexp (RE2)",
+  "total": 98,
+  "vectors": [
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^é$",
+      "input": "É",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^É$",
+      "input": "é",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^é$",
+      "input": "e",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[é]$",
+      "input": "É",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[^é]$",
+      "input": "É",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[^é]$",
+      "input": "é",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[^é]$",
+      "input": "a",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^Σ$",
+      "input": "σ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^Σ$",
+      "input": "ς",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[σ]$",
+      "input": "ς",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[^σ]$",
+      "input": "Σ",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[^σ]$",
+      "input": "ς",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[^σ]$",
+      "input": "α",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^k$",
+      "input": "K",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^s$",
+      "input": "ſ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^ß$",
+      "input": "ß",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^ß$",
+      "input": "SS",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^[α-γ]$",
+      "input": "Β",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^à$",
+      "input": "À",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^ü$",
+      "input": "Ü",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "simple_fold",
+      "pattern": "(?i)^д$",
+      "input": "Д",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "flags",
+      "pattern": "^(?i:é)a$",
+      "input": "Éa",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "flags",
+      "pattern": "^(?i:é)a$",
+      "input": "ÉA",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "flags",
+      "pattern": "^(?i)a(?-i)b$",
+      "input": "Ab",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "flags",
+      "pattern": "^(?i)a(?-i)b$",
+      "input": "AB",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "flags",
+      "pattern": "^(?m)^b$",
+      "input": "a\nb\nc",
+      "partial": true,
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "flags",
+      "pattern": "^(?s)a.b$",
+      "input": "a\nb",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "flags",
+      "pattern": "^a.b$",
+      "input": "a\nb",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "flags",
+      "pattern": "(?i)é",
+      "input": "hello É world",
+      "partial": true,
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{L}+$",
+      "input": "éΣ你д",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\P{L}+$",
+      "input": "123!",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "(?i)^\\P{Greek}$",
+      "input": "μ",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Lu}+$",
+      "input": "ÉΣД",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Ll}+$",
+      "input": "éσςд",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Nd}+$",
+      "input": "0123",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{P}+$",
+      "input": ".,!?",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{S}+$",
+      "input": "$+=",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Zs}+$",
+      "input": "  ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Assigned}+$",
+      "input": "ÉΣ你😀",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\P{Assigned}+$",
+      "input": "É",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{ASCII}+$",
+      "input": "abc123!?",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{ASCII}+$",
+      "input": "abcé",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{^Nd}+$",
+      "input": "abc",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{^Nd}+$",
+      "input": "123",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\P{^Nd}+$",
+      "input": "456",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\P{^Nd}+$",
+      "input": "abc",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Letter}+$",
+      "input": "abÉ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Lowercase_Letter}+$",
+      "input": "éσ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Uppercase_Letter}+$",
+      "input": "ÉΣ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{Decimal_Number}+$",
+      "input": "789",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{greek}+$",
+      "input": "Σσς",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_prop",
+      "pattern": "^\\p{LATIN}+$",
+      "input": "abcéÉ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Greek}+$",
+      "input": "Σσςαβγ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Han}+$",
+      "input": "汉字测试",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Latin}+$",
+      "input": "abcÉñ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Cyrillic}+$",
+      "input": "Привет",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Hiragana}+$",
+      "input": "あいう",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Katakana}+$",
+      "input": "アイウ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Arabic}+$",
+      "input": "مرحبا",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{Hebrew}+$",
+      "input": "שלום",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\P{Han}+$",
+      "input": "abcΣ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "unicode_script",
+      "pattern": "^\\p{^Han}+$",
+      "input": "abc",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^\\Qa.b+*[()]$\\E$",
+      "input": "a.b+*[()]$",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^\\Qa.b\\E\\d+$",
+      "input": "a.b42",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^\\101\\102\\103$",
+      "input": "ABC",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^\\07$",
+      "input": "\u0007",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^\\x{1F600}$",
+      "input": "😀",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^[[:alpha:]]+$",
+      "input": "abcXYZ",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^[[:word:]]+$",
+      "input": "aZ_09",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^[[:xdigit:]]+$",
+      "input": "09afAF",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^[[:^digit:]]+$",
+      "input": "abc!",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "escapes_posix",
+      "pattern": "^[[:^digit:]]+$",
+      "input": "123",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "^(?P\u003ctok\u003e[a-z]+)-\\d+$",
+      "input": "cel-42",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "^(?\u003ctok\u003e[a-z]+)-\\d+$",
+      "input": "cel-42",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "^\\Aabc\\z$",
+      "input": "abc",
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "^\\Aabc\\z$",
+      "input": "abc\n",
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "\\bword\\b",
+      "input": "a word here",
+      "partial": true,
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "\\bword\\b",
+      "input": "awordhere",
+      "partial": true,
+      "compile_ok": true,
+      "match": false
+    },
+    {
+      "category": "groups_anchors",
+      "pattern": "\\Bword\\B",
+      "input": "swordfish",
+      "partial": true,
+      "compile_ok": true,
+      "match": true
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(a)\\1",
+      "input": "aa",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid escape sequence: `\\1`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "\\u0041",
+      "input": "A",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid escape sequence: `\\u`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(?\u003c=a)b",
+      "input": "ab",
+      "partial": true,
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid named capture: `(?\u003c=a)b`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(?\u003c!a)b",
+      "input": "cb",
+      "partial": true,
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid named capture: `(?\u003c!a)b`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a(?=b)",
+      "input": "ab",
+      "partial": true,
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid or unsupported Perl syntax: `(?=`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a(?!b)",
+      "input": "ac",
+      "partial": true,
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid or unsupported Perl syntax: `(?!`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a**",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid nested repetition operator: `**`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a++",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid nested repetition operator: `++`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a*+",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid nested repetition operator: `*+`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a{1,2}*",
+      "input": "aa",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid nested repetition operator: `{1,2}*`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a{1,2}{2,3}",
+      "input": "aa",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid nested repetition operator: `{1,2}{2,3}`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a???",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid nested repetition operator: `???`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(?i-)a",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid or unsupported Perl syntax: `(?i-)`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(?--i)a",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid or unsupported Perl syntax: `(?--`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(?-)a",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid or unsupported Perl syntax: `(?-)`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "\\p{NoSuchScript}",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid character class range: `\\p{NoSuchScript}`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "[z-a]",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid character class range: `z-a`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "a{1001}",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: invalid repeat count: `{1001}`"
+    },
+    {
+      "category": "invalid_re2",
+      "pattern": "(unclosed",
+      "input": "a",
+      "compile_ok": false,
+      "match": false,
+      "error": "error parsing regexp: missing closing ): `(unclosed`"
+    }
+  ]
+}

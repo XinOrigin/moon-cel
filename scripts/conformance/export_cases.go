@@ -19,6 +19,8 @@ import (
 	"strings"
 
 	exprpb "cel.dev/expr"
+	_ "cel.dev/expr/conformance/proto2"
+	_ "cel.dev/expr/conformance/proto3"
 	testpb "cel.dev/expr/conformance/test"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -43,16 +45,120 @@ type BindingItem struct {
 	Value TaggedVal `json:"value"`
 }
 
+type TypeEnvItem struct {
+	Name string   `json:"name"`
+	Type string   `json:"type"`
+	Elem *TypeEnvType `json:"type_spec,omitempty"`
+}
+
+type TypeEnvType struct {
+	Kind string       `json:"kind"`
+	Elem *TypeEnvType `json:"elem,omitempty"`
+	Key  *TypeEnvType `json:"key,omitempty"`
+	Val  *TypeEnvType `json:"val,omitempty"`
+}
+
 type CaseOut struct {
-	Suite        string        `json:"suite"`
-	Section      string        `json:"section"`
-	Name         string        `json:"name"`
-	Expr         string        `json:"expr"`
-	DisableCheck bool          `json:"disable_check"`
-	Bindings     []BindingItem `json:"bindings,omitempty"`
-	ExpectKind   string        `json:"expect_kind"` // "value" | "error" | "unknown"
-	ExpectVal    *TaggedVal    `json:"expect_val,omitempty"`
-	Skipped      string        `json:"skipped,omitempty"`
+	Suite         string        `json:"suite"`
+	Section       string        `json:"section"`
+	Name          string        `json:"name"`
+	Expr          string        `json:"expr"`
+	DisableCheck  bool          `json:"disable_check"`
+	Container     string        `json:"container,omitempty"`
+	TypeEnv       []TypeEnvItem `json:"type_env,omitempty"`
+	HasFuncDecl   bool          `json:"has_func_decl,omitempty"`
+	Bindings      []BindingItem `json:"bindings,omitempty"`
+	ExpectKind    string        `json:"expect_kind"` // "value" | "error" | "unknown"
+	ExpectVal     *TaggedVal    `json:"expect_val,omitempty"`
+	Skipped       string        `json:"skipped,omitempty"`
+}
+
+func convertType(t *exprpb.Type) (*TypeEnvType, string) {
+	if t == nil {
+		return &TypeEnvType{Kind: "dyn"}, ""
+	}
+	switch k := t.TypeKind.(type) {
+	case *exprpb.Type_Dyn:
+		return &TypeEnvType{Kind: "dyn"}, ""
+	case *exprpb.Type_Null:
+		return &TypeEnvType{Kind: "null"}, ""
+	case *exprpb.Type_Primitive:
+		switch k.Primitive {
+		case exprpb.Type_BOOL:
+			return &TypeEnvType{Kind: "bool"}, ""
+		case exprpb.Type_INT64:
+			return &TypeEnvType{Kind: "int"}, ""
+		case exprpb.Type_UINT64:
+			return &TypeEnvType{Kind: "uint"}, ""
+		case exprpb.Type_DOUBLE:
+			return &TypeEnvType{Kind: "double"}, ""
+		case exprpb.Type_STRING:
+			return &TypeEnvType{Kind: "string"}, ""
+		case exprpb.Type_BYTES:
+			return &TypeEnvType{Kind: "bytes"}, ""
+		}
+	case *exprpb.Type_Wrapper:
+		switch k.Wrapper {
+		case exprpb.Type_BOOL:
+			return &TypeEnvType{Kind: "bool"}, ""
+		case exprpb.Type_INT64:
+			return &TypeEnvType{Kind: "int"}, ""
+		case exprpb.Type_UINT64:
+			return &TypeEnvType{Kind: "uint"}, ""
+		case exprpb.Type_DOUBLE:
+			return &TypeEnvType{Kind: "double"}, ""
+		case exprpb.Type_STRING:
+			return &TypeEnvType{Kind: "string"}, ""
+		case exprpb.Type_BYTES:
+			return &TypeEnvType{Kind: "bytes"}, ""
+		}
+	case *exprpb.Type_WellKnown:
+		switch k.WellKnown {
+		case exprpb.Type_ANY:
+			return nil, "proto_any"
+		case exprpb.Type_TIMESTAMP:
+			return &TypeEnvType{Kind: "timestamp"}, ""
+		case exprpb.Type_DURATION:
+			return &TypeEnvType{Kind: "duration"}, ""
+		}
+	case *exprpb.Type_MessageType:
+		switch k.MessageType {
+		case "google.protobuf.Timestamp":
+			return &TypeEnvType{Kind: "timestamp"}, ""
+		case "google.protobuf.Duration":
+			return &TypeEnvType{Kind: "duration"}, ""
+		default:
+			return nil, "proto_type_env:" + k.MessageType
+		}
+	case *exprpb.Type_ListType_:
+		el, skip := convertType(k.ListType.ElemType)
+		if skip != "" {
+			return nil, skip
+		}
+		return &TypeEnvType{Kind: "list", Elem: el}, ""
+	case *exprpb.Type_MapType_:
+		kt, skip1 := convertType(k.MapType.KeyType)
+		if skip1 != "" {
+			return nil, skip1
+		}
+		vt, skip2 := convertType(k.MapType.ValueType)
+		if skip2 != "" {
+			return nil, skip2
+		}
+		return &TypeEnvType{Kind: "map", Key: kt, Val: vt}, ""
+	case *exprpb.Type_Type:
+		return &TypeEnvType{Kind: "type"}, ""
+	case *exprpb.Type_AbstractType_:
+		if k.AbstractType != nil && k.AbstractType.Name == "optional_type" && len(k.AbstractType.ParameterTypes) == 1 {
+			el, skip := convertType(k.AbstractType.ParameterTypes[0])
+			if skip != "" {
+				return nil, skip
+			}
+			return &TypeEnvType{Kind: "optional", Elem: el}, ""
+		}
+		return &TypeEnvType{Kind: "dyn"}, ""
+	}
+	return &TypeEnvType{Kind: "dyn"}, ""
 }
 
 func convertValue(v *exprpb.Value) (TaggedVal, string) {
@@ -171,9 +277,12 @@ func main() {
 					Name:         tc.Name,
 					Expr:         tc.Expr,
 					DisableCheck: tc.DisableCheck,
+					Container:    tc.Container,
 				}
-				if tc.Container != "" {
+				if strings.HasPrefix(tc.Container, "cel.expr.conformance.proto") {
 					c.Skipped = "proto_container:" + tc.Container
+				} else if strings.Contains(tc.Expr, "google.protobuf.Any") {
+					c.Skipped = "proto_any:google.protobuf.Any"
 				}
 				// Check bindings
 				if c.Skipped == "" && len(tc.Bindings) > 0 {
@@ -197,16 +306,24 @@ func main() {
 						}
 					}
 				}
-				// Check type_env for proto message types
+				// Check and export type_env declarations
 				if c.Skipped == "" && len(tc.TypeEnv) > 0 {
 					for _, decl := range tc.TypeEnv {
+						if decl.GetFunction() != nil {
+							c.HasFuncDecl = true
+							continue
+						}
 						if ident := decl.GetIdent(); ident != nil && ident.Type != nil {
-							if mt := ident.Type.GetMessageType(); mt != "" &&
-								mt != "google.protobuf.Timestamp" &&
-								mt != "google.protobuf.Duration" {
-								c.Skipped = "proto_type_env:" + mt
+							ts, skip := convertType(ident.Type)
+							if skip != "" {
+								c.Skipped = skip
 								break
 							}
+							c.TypeEnv = append(c.TypeEnv, TypeEnvItem{
+								Name: decl.Name,
+								Type: ts.Kind,
+								Elem: ts,
+							})
 						}
 					}
 				}

@@ -6,7 +6,7 @@ pub fn resolve_timezone_offset(
   tz : StringView,
   utc_secs : Int64,
 ) -> Result[Int64, ChronoError] {
-  let s = tz.trim().to_owned()
+  let s = tz.to_owned()
   match parse_timezone_offset(s) {
     Ok(off) => Ok(off)
     Err(_) => {

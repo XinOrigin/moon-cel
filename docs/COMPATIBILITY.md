@@ -49,16 +49,18 @@ Verified against cel-go for both historical and sub-second cases:
 
 ## Score denominators
 
-- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 pinned in the runner):
-  1,775 Core + Standard Extension cases, baseline 1,771/1,775.
+- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 `59bb2951dcd9ed44aa0ad2c87ee6f65466078693b90d4175bed99ce63d1db94d`, pinned in the runner):
+  2,053 Core + Standard Extension cases across all 25 suites (`0` excluded `.textproto` files), gate 2,049/2,053.
 - The gate now compares the **failure ID set** with the four registered lossy-double
   comparisons; a new failing ID fails the run even if the total does not drop, and a
   registered ID that starts passing is reported as XPASS and must be de-registered
   explicitly.
-- 213 vectors are expected-error cases whose stage is checked as "parse, check, or eval";
+- 230 vectors are expected-error cases whose stage is checked as "parse, check, or eval";
   the corpus records the expectation, not the exact stage, so the stage is not pinned per
-  ID. Cases excluded upstream (protobuf `TestAllTypes` descriptors, K8s `network_ext`) are
-  reported separately and never counted as passes.
+  ID. Optional/unimplemented suites (`network_ext` 0/69, `block_ext` 0/25) and skipped cases
+  (579 protobuf `TestAllTypes`/descriptor/Any/type_env + 45 `type_deductions` `result_matcher`) are
+  reported separately and never counted as passes. `CelType::runtime_display()` matches runtime
+  `list`/`map`/`optional_type` names directly (`0` runner type-display normalizations).
 - Published sizes and benchmark numbers belong to the version that produced them; the
   README states the artifact hashes for this release rather than a historical figure.
 
@@ -80,7 +82,7 @@ Verified against cel-go for both historical and sub-second cases:
 (`O(states * input_len)`). Non-ASCII case-insensitive matching and standard RE2 constructs
 are part of the supported engine rather than excluded from scope.
 
-### Verified in `v0.2.4` (against Go 1.27.4 `regexp` / `cel-go v0.33.4`)
+### Verified in `v0.2.5` (against Go 1.27.4 `regexp` / `cel-go v0.33.4`)
 
 - **Unicode simple case folding (`(?i)`)**: uses Unicode 17.0.0 `SimpleFold` equivalence
   classes (identical to Go `regexp` / RE2) across literals, character classes, negated
@@ -88,9 +90,11 @@ are part of the supported engine rather than excluded from scope.
   (`(?i)é` matching `É`, `(?i)[é]` matching `É`, `(?i)[^é]` rejecting `É`), 3-way cycles
   (`(?i)Σ` matching `σ` and `ς`, `(?i)[^σ]` rejecting `ς`), and multi-script cycles
   (`k`/`K`/`K`, `s`/`S`/`ſ`);
-- **Unicode properties (`\p{...}`, `\P{...}`, `\pX`, `\PX`)**: supports all 38 Unicode
-  General Categories (`L`, `Lu`, `Ll`, `Nd`, `Cn`, `LC`, ...), all 174 Unicode Scripts
-  (`Latin`, `Greek`, `Han`, `Common`, ...), and `Any`, both outside and inside `[...]`;
+- **Unicode properties (`\p{...}`, `\P{...}`, `\pX`, `\PX`, `\p{^...}`, `\P{^...}`)**: supports
+  all General Categories (`L`, `Lu`, `Ll`, `Nd`, `Cn`, `LC`, ...), Scripts
+  (`Latin`, `Greek`, `Han`, `Common`, ...), `Any`, `Assigned`, `ASCII`, Unicode category
+  long aliases (such as `Letter`, `Lowercase_Letter`, `Decimal_Number`), and
+  case/underscore-insensitive property names, both outside and inside `[...]`;
 - **RE2 escapes & quoting**: literal quoting `\Q...\E` (including trailing quantifiers on
   the last quoted character and `(?i)` folding; rejects `[\Q...\E]` and bare `\E`), RE2
   octal escapes `\0`..`\777` outside and inside `[...]`, variable-length hex `\x{...}`, and
@@ -99,15 +103,17 @@ are part of the supported engine rather than excluded from scope.
   `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`, `upper`, `word`,
   `xdigit`, plus `[:^...:]` negated forms), folding positive sets before negation under
   `(?i)` (`(?i)[^a]` rejects `A`, `(?i)[[:^ascii:]]` rejects `K`);
-- **Groups, inline flags & anchors**: named capturing groups `(?P<name>...)`, inline flags
-  `(?imsU-imsU:...)` / standalone `(?i)`/`(?m)`/`(?s)`/`(?U)`, and `^`, `$`, `\A`, `\z`,
-  `\b`, `\B`;
-- **Non-RE2 rejections**: PCRE-only backreferences `(a)\1`, single-digit `\1`..`\7`,
-  lookarounds `(?<=...)`, `\u0041`, `\C`, and `[\b]` are rejected cleanly with
-  `InvalidSyntax` per RE2 rather than reinterpreted as literals;
-- **Differential & SDK verification**: 79-case differential oracle against Go 1.27.4
-  `regexp` (61 positive + 18 negative, `0` mismatches across `native` and `wasm-gc`) plus 14
-  RE2 vectors in `scripts/reference_vectors.json` against `cel-go v0.33.4`.
+- **Groups, inline flags & anchors**: named capturing groups `(?P<name>...)` and `(?<name>...)`,
+  inline flags `(?imsU-imsU:...)` / standalone `(?i)`/`(?m)`/`(?s)`/`(?U)` (rejecting
+  malformed flag groups `(?i-)`, `(?--i)`, `(?-)`), and `^`, `$`, `\A`, `\z`, `\b`, `\B`;
+- **Non-RE2 & invalid-syntax rejections**: PCRE-only backreferences `(a)\1`, single-digit
+  `\1`..`\7`, lookarounds `(?<=...)`, `\u0041`, `\C`, `[\b]`, and stacked quantifiers
+  (`a**`, `a++`, `a*+`, `a{1,2}*`, `a{1,2}{2,3}`) are rejected cleanly with `InvalidSyntax`
+  per RE2 rather than reinterpreted;
+- **Differential & SDK verification**: **98 / 98** reproducible oracle against Go 1.27.4
+  `regexp` via `scripts/verify_re2_oracle.py` (79 positive + 19 syntax rejections, checked
+  across `@regex`, CEL `matches()`, and WasmGC SDK) plus 14 RE2 vectors in
+  `scripts/reference_vectors.json` against `cel-go v0.33.4`.
 
 ### Remaining implementation notes (non-semantic / resource bounds)
 
@@ -149,7 +155,7 @@ Where a Wasm source may come from:
 | `ArrayBuffer` / `ArrayBufferView` | used as-is (no copy semantics required) |
 | `WebAssembly.Module` | instantiated directly (Cloudflare `CompiledWasm` path); the declaration resolves to the real `WebAssembly.Module` type when the consumer's lib exposes it, otherwise `never` |
 | `{ arrayBuffer() }` (duck-typed) | `arrayBuffer()` is awaited and must resolve to bytes; other values throw `TypeError: arrayBuffer() must resolve to Wasm bytes` |
-| `string` path (Node) | relative paths resolve against `npm/index.mjs`; absolute paths and `file:` URLs are read from disk |
+| `string` path (Node) | relative paths resolve against `process.cwd()` (empty string `""` rejected); absolute paths and `file:` URLs are read from disk |
 | `http(s)` URL / `Response` | fetched; the same 2 MiB request cap applies to raw JSON context text |
 
 The `@xinorigin/moon-cel/edge` entry is runtime-agnostic and uses `fetch` when given a URL,

@@ -44,6 +44,8 @@ EXPECTED_VECTORS = (
     ("timestamp('2007-03-20T12:00:00Z').getHours('America/New_York')", 8),
     ("timestamp('2006-03-20T12:00:00Z').getHours('Asia/Shanghai')", 20),
     ("timestamp('2007-03-20T12:00:00Z').getHours('Asia/Shanghai')", 20),
+    ("'É'.matches('(?i)é') && 'σ'.matches('(?i)^Σ$') && 'éΣ'.matches('^\\\\p{L}+$') && !'É'.matches('(?i)^[^é]$')", True),
+    ("google.protobuf.FloatValue{value: 1.5} == 1.5 && // comment\n{'type': 42}.type == 42", True),
 )
 
 NODE_RUNNER = r"""
@@ -158,9 +160,38 @@ def run_vectors(wasm: Path, node: str) -> None:
     if result.returncode != 0:
         raise GateError("the Node host could not run the WasmGC vectors:\n" + result.stderr[-4000:])
     for (_, expected), row in zip(EXPECTED_VECTORS, parse_rows(result.stdout, expressions)):
-        if row["ok"] is not True or type(row.get("value")) is not int or row["value"] != expected:
+        val = row.get("value")
+        if row["ok"] is not True or type(val) is not type(expected) or val != expected:
             raise GateError(
-                f"vector failed for {row['expr']}: expected integer {expected}, got {row}"
+                f"vector failed for {row['expr']}: expected {expected!r}, got {row}"
+            )
+
+
+def run_js_vectors(js_bundle: Path, node: str) -> None:
+    expressions = [expr for expr, _ in EXPECTED_VECTORS]
+    js_runner = r"""
+const [jsPath, vectorsJson] = process.argv.slice(1);
+const api = require(jsPath);
+const rows = JSON.parse(vectorsJson).map(({ expression }) => {
+  const res = JSON.parse(api.evalPlayground(expression, '{}', '', 100000));
+  return { expr: expression, ok: res.ok, value: res.value_json, error: res.error };
+});
+console.log(JSON.stringify(rows));
+"""
+    result = subprocess.run(
+        [node, "-e", js_runner, str(js_bundle), json.dumps([{"expression": e} for e in expressions])],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if result.returncode != 0:
+        raise GateError("Node host could not run the JS bundle vectors:\n" + result.stderr[-4000:])
+    for (_, expected), row in zip(EXPECTED_VECTORS, parse_rows(result.stdout, expressions)):
+        val = row.get("value")
+        if row["ok"] is not True or type(val) is not type(expected) or val != expected:
+            raise GateError(
+                f"JS vector failed for {row['expr']}: expected {expected!r}, got {row}"
             )
 
 
@@ -174,6 +205,8 @@ def main() -> int:
         digests = check_sri()
         if not args.skip_vectors:
             run_vectors(DOCS / "moon_cel_arena_gc.wasm", args.node)
+            run_vectors(DOCS / "moon_cel_arena_wasm.wasm", args.node)
+            run_js_vectors(DOCS / "moon_cel_web.js", args.node)
     except (GateError, ReplayError, OSError) as exc:
         print(f"PAGES_GATE_FAILED: {exc}", file=sys.stderr)
         return 1
@@ -181,7 +214,7 @@ def main() -> int:
     print(
         f"PAGES_GATE_OK assets={len(ASSETS)} tracked=yes sri=matched "
         f"vectors={0 if args.skip_vectors else len(EXPECTED_VECTORS)} "
-        f"backend={'NOT_RUN' if args.skip_vectors else 'wasm-gc'} {detail} "
+        f"backend={'NOT_RUN' if args.skip_vectors else 'wasm-gc,wasm,js'} {detail} "
         f"browser_backend_check=NOT_RUN"
     )
     return 0

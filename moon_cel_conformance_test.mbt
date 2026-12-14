@@ -85,7 +85,7 @@ test "spec/basic: bytes literals and raw bytes" {
 
 ///|
 test "spec/basic: line comments and whitespace" {
-  spec_ok("# header comment\n1 + # inline\n2", @moon_cel.val_int(3L))
+  spec_ok("// header comment\n1 + // inline\n2", @moon_cel.val_int(3L))
 }
 
 ///|

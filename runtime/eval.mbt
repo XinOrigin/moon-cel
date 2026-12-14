@@ -23,12 +23,13 @@ pub struct Activation {
   priv vars : Map[String, Value]
   priv unknowns : Array[String]
   priv functions : Map[String, HostFn]
+  priv container : String
 }
 
 ///|
 /// Creates an empty `Activation`.
 pub fn Activation::new() -> Activation {
-  { vars: Map([]), unknowns: [], functions: Map([]), }
+  { vars: Map([]), unknowns: [], functions: Map([]), container: "", }
 }
 
 ///|
@@ -40,7 +41,12 @@ pub fn Activation::with_var(
 ) -> Activation {
   let vars = self.vars.copy()
   vars[name] = val
-  { vars, unknowns: self.unknowns.copy(), functions: self.functions.copy(), }
+  {
+    vars,
+    unknowns: self.unknowns.copy(),
+    functions: self.functions.copy(),
+    container: self.container,
+  }
 }
 
 ///|
@@ -62,6 +68,7 @@ pub fn Activation::with_json_object(
         vars,
         unknowns: self.unknowns.copy(),
         functions: self.functions.copy(),
+        container: self.container,
       })
     }
     _ => Err(InvalidArgument("JSON activation root must be a JSON object"))
@@ -76,7 +83,12 @@ pub fn Activation::with_unknown(self : Activation, path : String) -> Activation 
   if !unknowns.contains(path) {
     unknowns.push(path)
   }
-  { vars: self.vars.copy(), unknowns, functions: self.functions.copy(), }
+  {
+    vars: self.vars.copy(),
+    unknowns,
+    functions: self.functions.copy(),
+    container: self.container,
+  }
 }
 
 ///|
@@ -88,7 +100,26 @@ pub fn Activation::with_function(
 ) -> Activation {
   let functions = self.functions.copy()
   functions[name] = HostFn(func)
-  { vars: self.vars.copy(), unknowns: self.unknowns.copy(), functions, }
+  {
+    vars: self.vars.copy(),
+    unknowns: self.unknowns.copy(),
+    functions,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `Activation` with a CEL package/namespace container prefix for resolution.
+pub fn Activation::with_container(
+  self : Activation,
+  container : String,
+) -> Activation {
+  {
+    vars: self.vars.copy(),
+    unknowns: self.unknowns.copy(),
+    functions: self.functions.copy(),
+    container: strip_leading_dot(container),
+  }
 }
 
 ///|
@@ -116,6 +147,33 @@ fn strip_leading_dot(name : String) -> String {
     Some(rest) => rest.to_owned()
     None => name
   }
+}
+
+///|
+fn container_candidates(container : String, name : String) -> Array[String] {
+  let clean = strip_leading_dot(name)
+  let c = strip_leading_dot(container)
+  if c.is_empty() {
+    return [clean]
+  }
+  let parts : Array[String] = c.split(".").map(fn(s) { s.to_owned() }).collect()
+  let out : Array[String] = []
+  let mut k = parts.length()
+  while k > 0 {
+    let prefix = StringBuilder()
+    for i in 0..<k {
+      if i > 0 {
+        prefix.write_char('.')
+      }
+      prefix.write_string(parts[i])
+    }
+    prefix.write_char('.')
+    prefix.write_string(clean)
+    out.push(prefix.to_string())
+    k = k - 1
+  }
+  out.push(clean)
+  out
 }
 
 ///|
@@ -287,6 +345,11 @@ fn EvalState::match_regex_cached(
   pat : String,
   text : String,
 ) -> Result[Value, RuntimeError] {
+  let base_extra = (text.length() / 4 + pat.length() / 4 + 4).to_int64()
+  match self.charge(base_extra) {
+    Ok(_) => ()
+    Err(e) => return Err(e)
+  }
   let re = match self.regex_cache.get(pat) {
     Some(r) => r
     None =>
@@ -303,10 +366,16 @@ fn EvalState::match_regex_cached(
           )
       }
   }
-  let extra = (text.length() / 4 + pat.length() / 4 + 4).to_int64()
-  match self.charge(extra) {
-    Ok(_) => ()
-    Err(e) => return Err(e)
+  let nfa_extra = if re.state_count() > 64 {
+    re.state_count().to_int64() * (text.length().to_int64() / 32L + 1L) / 64L
+  } else {
+    0L
+  }
+  if nfa_extra > 0L {
+    match self.charge(nfa_extra) {
+      Ok(_) => ()
+      Err(e) => return Err(e)
+    }
   }
   Ok(Value::Bool(re.is_match(text)))
 }
@@ -597,6 +666,81 @@ fn EvalState::mask_extends(self : EvalState, path : AttrPath) -> Bool {
 }
 
 ///|
+fn EvalState::extending_unknowns(
+  self : EvalState,
+  path : AttrPath,
+) -> Array[String] {
+  let out : Array[String] = []
+  for mask in self.activation.unknowns {
+    let parts : Array[String] = strip_leading_dot(mask)
+      .split(".")
+      .map(fn(part) { part.to_owned() })
+      .collect()
+    let mut usable = parts.length() > 0
+    for part in parts {
+      if part.is_empty() {
+        usable = false
+      }
+    }
+    if !usable ||
+      parts.length() <= 1 + path.segments.length() ||
+      parts[0] != path.root {
+      continue
+    }
+    let mut matched = true
+    let stop = path.segments.length() + 1
+    for i in 1..<stop {
+      if parts[i] != path.segments[i - 1] {
+        matched = false
+        break
+      }
+    }
+    if matched && !out.contains(mask) {
+      out.push(mask)
+    }
+  }
+  if out.is_empty() {
+    [path.display()]
+  } else {
+    out
+  }
+}
+
+///|
+fn EvalState::has_var_prefix(self : EvalState, full_path : String) -> Bool {
+  let chars = full_path.to_array()
+  let sb = StringBuilder()
+  for c in chars {
+    if c == '.' {
+      if self.activation.vars.contains(sb.to_string()) {
+        return true
+      }
+    }
+    sb.write_char(c)
+  }
+  false
+}
+
+///|
+fn EvalState::resolve_container_var(
+  self : EvalState,
+  name : String,
+  root_qualified : Bool,
+) -> Value? {
+  let clean = strip_leading_dot(name)
+  if root_qualified {
+    return self.activation.vars.get(clean)
+  }
+  for cand in container_candidates(self.activation.container, clean) {
+    match self.activation.vars.get(cand) {
+      Some(v) => return Some(v)
+      None => ()
+    }
+  }
+  None
+}
+
+///|
 /// True when an unknown mask covers the given structural path. Masks are dotted paths and
 /// are compared segment by segment: a mask matches when it names the path itself or one of
 /// its ancestors. Masks are never compared against a concatenated access string, so a key
@@ -756,12 +900,13 @@ fn EvalState::eval_math_ext_metered(
 fn EvalState::eval_expr(
   self : EvalState,
   expr : @ast.Expr,
+  allow_partial_container~ : Bool = false,
 ) -> Result[Value, RuntimeError] {
   match self.enter() {
     Ok(_) => ()
     Err(e) => return Err(e)
   }
-  let res = self.eval_expr_inner(expr)
+  let res = self.eval_expr_inner(expr, allow_partial_container)
   self.leave()
   if self.partial && self.loop_depth == 0 {
     self.node_vals[expr.id] = res
@@ -773,6 +918,7 @@ fn EvalState::eval_expr(
 fn EvalState::eval_expr_inner(
   self : EvalState,
   expr : @ast.Expr,
+  allow_partial_container : Bool,
 ) -> Result[Value, RuntimeError] {
   match self.charge(1L) {
     Ok(_) => ()
@@ -798,14 +944,18 @@ fn EvalState::eval_expr_inner(
           None => ()
         }
       }
-      if self.matches_unknown_attr({
-          root: name,
-          segments: [],
-          absolute: root_qualified,
-        }) {
+      let path : AttrPath = {
+        root: name,
+        segments: [],
+        absolute: root_qualified,
+      }
+      if self.matches_unknown_attr(path) {
         return Ok(Value::Unknown([name]))
       }
-      match self.activation.vars.get(name) {
+      if !allow_partial_container && self.mask_extends(path) {
+        return Ok(Value::Unknown(self.extending_unknowns(path)))
+      }
+      match self.resolve_container_var(name, root_qualified) {
         Some(v) => Ok(v)
         None =>
           match builtin_type_ident(name) {
@@ -948,10 +1098,14 @@ fn EvalState::eval_expr_inner(
       // `has(m.x)` share one rule and a literal key with a dot stays one segment.
       if self.partial && !self.activation.unknowns.is_empty() {
         match attr_path_of(expr) {
-          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+          Some(path) if path.absolute || self.lookup_local(path.root) is None => {
             if self.matches_unknown_attr(path) {
               return Ok(Value::Unknown([path.display()]))
             }
+            if !allow_partial_container && !test_only && self.mask_extends(path) {
+              return Ok(Value::Unknown(self.extending_unknowns(path)))
+            }
+          }
           _ => ()
         }
       }
@@ -961,37 +1115,59 @@ fn EvalState::eval_expr_inner(
         match expr_root_and_dotted_path(expr) {
           Some((root, full_path, root_qualified)) if root_qualified ||
             self.lookup_local(root) is None => {
-            match self.activation.vars.get(full_path) {
-              Some(v) => return Ok(v)
-              None => ()
-            }
-            if !self.activation.vars.contains(root) {
-              // `google.protobuf.NullValue` is the protobuf enum NULL_VALUE (int 0), which
-              // CEL surfaces as null; other members of that enum are not valid.
-              let normalized = strip_leading_dot(full_path)
-              if normalized == "google.protobuf.NullValue.NULL_VALUE" {
-                return Ok(Value::Null)
-              }
-              if normalized == "google.protobuf.NullValue" {
-                return Ok(Value::Null)
-              }
-              if normalized.has_prefix("google.protobuf.NullValue.") {
-                return Err(
-                  NoSuchField(
-                    "google.protobuf.NullValue has no member '\{normalized.strip_prefix("google.protobuf.NullValue.").unwrap_or("")}'",
-                  ),
-                )
-              }
-              match well_known_type_ident(full_path) {
-                Some(ty) => return Ok(Value::Type(ty))
+            if root_qualified {
+              match self.activation.vars.get(full_path) {
+                Some(v) => return Ok(v)
                 None => ()
+              }
+            } else {
+              for
+                cand in container_candidates(
+                  self.activation.container,
+                  full_path,
+                ) {
+                match self.activation.vars.get(cand) {
+                  Some(v) => return Ok(v)
+                  None => ()
+                }
+                if self.has_var_prefix(cand) {
+                  break
+                }
+              }
+            }
+            if !self.activation.vars.contains(root) &&
+              !self.has_var_prefix(full_path) &&
+              self.resolve_container_var(root, root_qualified) is None {
+              let cands = if root_qualified {
+                [full_path]
+              } else {
+                container_candidates(self.activation.container, full_path)
+              }
+              for normalized in cands {
+                if normalized == "google.protobuf.NullValue.NULL_VALUE" {
+                  return Ok(Value::Null)
+                }
+                if normalized == "google.protobuf.NullValue" {
+                  return Ok(Value::Null)
+                }
+                if normalized.has_prefix("google.protobuf.NullValue.") {
+                  return Err(
+                    NoSuchField(
+                      "google.protobuf.NullValue has no member '\{normalized.strip_prefix("google.protobuf.NullValue.").unwrap_or("")}'",
+                    ),
+                  )
+                }
+                match well_known_type_ident(normalized) {
+                  Some(ty) => return Ok(Value::Type(ty))
+                  None => ()
+                }
               }
             }
           }
           _ => ()
         }
       }
-      let tv = match self.eval_expr(target) {
+      let tv = match self.eval_expr(target, allow_partial_container=true) {
         Ok(v) => v
         Err(e) => return Err(e)
       }
@@ -1049,14 +1225,18 @@ fn EvalState::eval_expr_inner(
     @ast.SelectOpt(target, field) => {
       if self.partial && !self.activation.unknowns.is_empty() {
         match attr_path_of(expr) {
-          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+          Some(path) if path.absolute || self.lookup_local(path.root) is None => {
             if self.matches_unknown_attr(path) {
               return Ok(Value::Unknown([path.display()]))
             }
+            if !allow_partial_container && self.mask_extends(path) {
+              return Ok(Value::Unknown(self.extending_unknowns(path)))
+            }
+          }
           _ => ()
         }
       }
-      let tv = match self.eval_expr(target) {
+      let tv = match self.eval_expr(target, allow_partial_container=true) {
         Ok(v) => v
         Err(e) => return Err(e)
       }
@@ -1082,22 +1262,48 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.Index(target, idx) => {
+      let idx_path = attr_path_of(expr)
       if self.partial && !self.activation.unknowns.is_empty() {
-        match attr_path_of(expr) {
-          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+        match idx_path {
+          Some(path) if path.absolute || self.lookup_local(path.root) is None => {
             if self.matches_unknown_attr(path) {
               return Ok(Value::Unknown([path.display()]))
             }
+            if !allow_partial_container && self.mask_extends(path) {
+              return Ok(Value::Unknown(self.extending_unknowns(path)))
+            }
+          }
           _ => ()
         }
       }
-      let tv = match self.eval_expr(target) {
+      let tv = match self.eval_expr(target, allow_partial_container=true) {
         Ok(v) => v
         Err(e) => return Err(e)
       }
       let iv = match self.eval_expr(idx) {
         Ok(v) => v
         Err(e) => return Err(e)
+      }
+      if idx_path is None &&
+        self.partial &&
+        !self.activation.unknowns.is_empty() {
+        match (attr_path_of(target), iv) {
+          (Some(tpath), Value::String(k_str)) if tpath.absolute ||
+            self.lookup_local(tpath.root) is None => {
+            let dyn_path : AttrPath = {
+              root: tpath.root,
+              segments: tpath.segments + [k_str],
+              absolute: tpath.absolute,
+            }
+            if self.matches_unknown_attr(dyn_path) {
+              return Ok(Value::Unknown([dyn_path.display()]))
+            }
+            if !allow_partial_container && self.mask_extends(dyn_path) {
+              return Ok(Value::Unknown(self.extending_unknowns(dyn_path)))
+            }
+          }
+          _ => ()
+        }
       }
       match (tv, iv) {
         (Value::Unknown(a), Value::Unknown(b)) =>
@@ -1182,22 +1388,48 @@ fn EvalState::eval_expr_inner(
       }
     }
     @ast.IndexOpt(target, idx) => {
+      let idx_path = attr_path_of(expr)
       if self.partial && !self.activation.unknowns.is_empty() {
-        match attr_path_of(expr) {
-          Some(path) if path.absolute || self.lookup_local(path.root) is None =>
+        match idx_path {
+          Some(path) if path.absolute || self.lookup_local(path.root) is None => {
             if self.matches_unknown_attr(path) {
               return Ok(Value::Unknown([path.display()]))
             }
+            if !allow_partial_container && self.mask_extends(path) {
+              return Ok(Value::Unknown(self.extending_unknowns(path)))
+            }
+          }
           _ => ()
         }
       }
-      let tv = match self.eval_expr(target) {
+      let tv = match self.eval_expr(target, allow_partial_container=true) {
         Ok(v) => v
         Err(e) => return Err(e)
       }
       let iv = match self.eval_expr(idx) {
         Ok(v) => v
         Err(e) => return Err(e)
+      }
+      if idx_path is None &&
+        self.partial &&
+        !self.activation.unknowns.is_empty() {
+        match (attr_path_of(target), iv) {
+          (Some(tpath), Value::String(k_str)) if tpath.absolute ||
+            self.lookup_local(tpath.root) is None => {
+            let dyn_path : AttrPath = {
+              root: tpath.root,
+              segments: tpath.segments + [k_str],
+              absolute: tpath.absolute,
+            }
+            if self.matches_unknown_attr(dyn_path) {
+              return Ok(Value::Unknown([dyn_path.display()]))
+            }
+            if !allow_partial_container && self.mask_extends(dyn_path) {
+              return Ok(Value::Unknown(self.extending_unknowns(dyn_path)))
+            }
+          }
+          _ => ()
+        }
       }
       match (tv, iv) {
         (Value::Unknown(a), Value::Unknown(b)) =>
@@ -1496,12 +1728,21 @@ fn EvalState::eval_expr_inner(
       }
       match unknowns {
         Some(ps) => Ok(Value::Unknown(ps))
-        None =>
-          match eval_well_known_struct(type_name, raw_fields) {
-            Ok(Some(v)) => Ok(v)
-            Ok(None) => Ok(Value::Object(type_name, out))
-            Err(e) => Err(e)
+        None => {
+          let cands = if type_name.has_prefix(".") {
+            [strip_leading_dot(type_name)]
+          } else {
+            container_candidates(self.activation.container, type_name)
           }
+          for cand in cands {
+            match eval_well_known_struct(cand, raw_fields) {
+              Ok(Some(v)) => return Ok(v)
+              Ok(None) => ()
+              Err(e) => return Err(e)
+            }
+          }
+          Ok(Value::Object(type_name, out))
+        }
       }
     }
     @ast.OptStruct(type_name, fields) => {
@@ -1560,12 +1801,21 @@ fn EvalState::eval_expr_inner(
       }
       match unknowns {
         Some(ps) => Ok(Value::Unknown(ps))
-        None =>
-          match eval_well_known_struct(type_name, raw_fields) {
-            Ok(Some(v)) => Ok(v)
-            Ok(None) => Ok(Value::Object(type_name, out))
-            Err(e) => Err(e)
+        None => {
+          let cands = if type_name.has_prefix(".") {
+            [strip_leading_dot(type_name)]
+          } else {
+            container_candidates(self.activation.container, type_name)
           }
+          for cand in cands {
+            match eval_well_known_struct(cand, raw_fields) {
+              Ok(Some(v)) => return Ok(v)
+              Ok(None) => ()
+              Err(e) => return Err(e)
+            }
+          }
+          Ok(Value::Object(type_name, out))
+        }
       }
     }
     @ast.Call(recv_opt, name, args) => self.eval_call(recv_opt, name, args)
@@ -2962,7 +3212,21 @@ fn EvalState::eval_call(
           }
         _ => ()
       }
-      eval_method_builtin(rv, name, vals)
+      let builtin_res = eval_method_builtin(rv, name, vals)
+      match builtin_res {
+        Err(NoSuchOverload(_)) =>
+          match self.activation.functions.get(name) {
+            Some(HostFn(f)) => {
+              let full_args : Array[Value] = [rv]
+              for v in vals {
+                full_args.push(v)
+              }
+              f(full_args)
+            }
+            None => builtin_res
+          }
+        _ => builtin_res
+      }
     }
     None => {
       let (vals, arg_unk) = match self.eval_args(args) {

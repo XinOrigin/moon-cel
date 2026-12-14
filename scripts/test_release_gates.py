@@ -49,26 +49,48 @@ class ReplayGateTests(unittest.TestCase):
 
 class PackageGateTests(unittest.TestCase):
     def test_manifest_must_match_checkout(self) -> None:
-        manifest = b'name = "XinOrigin/moon_cel"\nversion = "0.2.4"\nlicense = "Apache-2.0"\n'
+        manifest = b'name = "XinOrigin/moon_cel"\nversion = "0.2.5"\nlicense = "Apache-2.0"\n'
+        notice_fixture = (
+            b"UNICODE LICENSE V3\nCopyright \xc2\xa9 1991-2026 Unicode, Inc.\n"
+            b"Copyright 2009 The Go Authors.\n"
+        )
+        re2_fixture = (
+            "// UNICODE LICENSE V3\n// Copyright 2009 The Go Authors.\n".encode("utf-8")
+        )
         with tempfile.TemporaryDirectory() as tmp, patch.object(verify_package, "ROOT", Path(tmp)):
             root = Path(tmp)
             for path in verify_package.IDENTICAL_TO_CHECKOUT:
                 full = root / path
                 full.parent.mkdir(parents=True, exist_ok=True)
-                full.write_bytes(manifest if path == "moon.mod" else b"fixture")
+                if path == "moon.mod":
+                    full.write_bytes(manifest)
+                elif path == "NOTICE":
+                    full.write_bytes(notice_fixture)
+                elif path == "regex/re2_unicode_generated.mbt":
+                    full.write_bytes(re2_fixture)
+                else:
+                    full.write_bytes(b"fixture")
             archive = root / "module.zip"
             for old in (False, True):
                 with zipfile.ZipFile(archive, "w") as packed:
                     for path in verify_package.IDENTICAL_TO_CHECKOUT:
                         data = (root / path).read_bytes()
                         if old and path == "moon.mod":
-                            data = data.replace(b'0.2.4', b'0.2.3')
+                            data = data.replace(b'0.2.5', b'0.2.4')
                         packed.writestr(path, data)
                 if old:
                     with self.assertRaisesRegex(verify_package.GateError, "moon.mod differs"):
                         verify_package.check_contents(archive, "")
                 else:
-                    self.assertEqual(verify_package.check_contents(archive, ""), "0.2.4")
+                    self.assertEqual(verify_package.check_contents(archive, ""), "0.2.5")
+
+            # Missing Unicode-3.0 attribution in NOTICE must fail closed.
+            (root / "NOTICE").write_bytes(b"Apache-2.0 only")
+            with zipfile.ZipFile(archive, "w") as packed:
+                for path in verify_package.IDENTICAL_TO_CHECKOUT:
+                    packed.writestr(path, (root / path).read_bytes())
+            with self.assertRaisesRegex(verify_package.GateError, "missing required third-party attribution"):
+                verify_package.check_contents(archive, "")
 
 
 if __name__ == "__main__":
