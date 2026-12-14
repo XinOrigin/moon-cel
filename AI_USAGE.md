@@ -2,6 +2,15 @@
 
 In accordance with MoonBit 2026 Open-Source Hackathon transparency guidelines, this project was developed with AI-assisted coding and verification workflows under direct human architectural direction. Every claim, edge case, and security boundary was gated by deterministic compilers, black-box conformance harnesses, differential oracles, and adversarial red-team regression suites.
 
+## 0.2.4: Full RE2 Regular Expression Conformance (Unicode 17.0.0)
+
+AI-assisted agents audited RE2 gaps flagged in review and implemented Unicode
+`SimpleFold` case folding, all 38 Unicode General Categories and 174 Scripts
+(`\p{...}`/`\P{...}`), `\Q...\E` quoting, RE2 octal escapes, `\x{...}`, `\a`,
+all 14 POSIX classes, `(?P<name>...)`, and `(?U)` inside `regex/` (`scripts/generate_re2_unicode.py`).
+All behaviors were checked differentially against Go 1.27.4 `regexp` (RE2) and
+`cel.dev/cel-go v0.33.4` (`scripts/reference_vectors.json`).
+
 ## 0.2.3: Historical Timezone Correction (IANA TZDB 2026f)
 
 AI-assisted agents independently audited the IANA/CEL behavior and worked on the

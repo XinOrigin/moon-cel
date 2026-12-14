@@ -10,7 +10,7 @@ pub(all) enum RegexError {
 priv enum CharMatcher {
   AnyChar(Bool) // dotall
   Literal(Int32, Bool) // codepoint, case_insensitive
-  Class(Bool, Array[(Int32, Int32)], Bool) // negated, ranges, case_insensitive
+  Class(Bool, Array[(Int32, Int32)]) // negated, sorted folded ranges
 }
 
 ///|
@@ -60,6 +60,7 @@ priv struct Parser {
   mut case_insensitive : Bool
   mut dotall : Bool
   mut multiline : Bool
+  mut ungreedy : Bool
 }
 
 ///|
@@ -71,12 +72,27 @@ fn is_ascii_word(c : Int32) -> Bool {
 }
 
 ///|
-fn ascii_lower(c : Int32) -> Int32 {
-  if c >= 65 && c <= 90 {
-    c + 32
-  } else {
-    c
+fn re2_fold_canonical(c : Int32) -> Int32 {
+  if c < 128 {
+    if c >= 97 && c <= 122 {
+      return c - 32
+    }
+    return c
   }
+  let mut lo = 0
+  let mut hi = re2_fold_canon_cp.length() - 1
+  while lo <= hi {
+    let mid = lo + (hi - lo) / 2
+    let k = re2_fold_canon_cp[mid]
+    if k == c {
+      return re2_fold_canon_val[mid]
+    } else if k < c {
+      lo = mid + 1
+    } else {
+      hi = mid - 1
+    }
+  }
+  c
 }
 
 ///|
@@ -142,6 +158,84 @@ fn Parser::parse_hex_digits(
 }
 
 ///|
+fn Parser::parse_hex_braced(self : Parser) -> Result[Int32, RegexError] {
+  // '{' not yet consumed
+  if self.next() != Some(123) {
+    return Err(InvalidSyntax("expected '{' in hex escape"))
+  }
+  let mut acc = 0
+  let mut digits = 0
+  while true {
+    match self.next() {
+      None => return Err(InvalidSyntax("unterminated \\x{...} hex escape"))
+      Some(125) =>
+        if digits == 0 {
+          return Err(InvalidSyntax("empty \\x{} hex escape"))
+        } else {
+          return Ok(acc)
+        }
+      Some(c) => {
+        let d = if c >= 48 && c <= 57 {
+          c - 48
+        } else if c >= 65 && c <= 70 {
+          c - 65 + 10
+        } else if c >= 97 && c <= 102 {
+          c - 97 + 10
+        } else {
+          return Err(InvalidSyntax("invalid hex digit in \\x{...} escape"))
+        }
+        acc = (acc << 4) | d
+        digits = digits + 1
+        if acc > 0x10ffff {
+          return Err(InvalidSyntax("\\x{...} codepoint out of Unicode range"))
+        }
+      }
+    }
+  }
+  Err(InvalidSyntax("unterminated \\x{...} hex escape"))
+}
+
+///|
+fn Parser::parse_unicode_property(
+  self : Parser,
+  neg~ : Bool,
+) -> Result[(Int32?, Array[(Int32, Int32)]?, Bool), RegexError] {
+  let name = match self.peek() {
+    Some(123) => {
+      self.pos = self.pos + 1
+      let sb = StringBuilder()
+      let mut closed = false
+      while self.pos < self.chars.length() {
+        let ch = self.chars[self.pos]
+        self.pos = self.pos + 1
+        if ch.to_int() == 125 {
+          closed = true
+          break
+        }
+        sb.write_char(ch)
+      }
+      if !closed {
+        return Err(InvalidSyntax("unterminated Unicode property '\\p{'"))
+      }
+      let s = sb.to_string()
+      if s.is_empty() {
+        return Err(InvalidSyntax("empty Unicode property '\\p{}'"))
+      }
+      s
+    }
+    Some(ch) if (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) => {
+      self.pos = self.pos + 1
+      ch.to_char().unwrap().to_string()
+    }
+    _ => return Err(InvalidSyntax("invalid Unicode property escape '\\p'"))
+  }
+  match re2_unicode_class_ranges(name) {
+    Some(ranges) => Ok((None, Some(ranges), neg))
+    None => Err(InvalidSyntax("unsupported Unicode property '\\p{\{name}}'"))
+  }
+}
+
+///|
 fn Parser::parse_escape_char_or_class(
   self : Parser,
   in_class~ : Bool,
@@ -149,6 +243,7 @@ fn Parser::parse_escape_char_or_class(
   // Returns (single_char?, class_ranges?, negated_shorthand)
   match self.next() {
     None => Err(InvalidSyntax("trailing backslash in regex"))
+    Some(97) => Ok((Some(7), None, false)) // \a
     Some(110) => Ok((Some(10), None, false)) // \n
     Some(114) => Ok((Some(13), None, false)) // \r
     Some(116) => Ok((Some(9), None, false)) // \t
@@ -160,11 +255,52 @@ fn Parser::parse_escape_char_or_class(
     Some(87) => Ok((None, Some(word_ranges()), true)) // \W
     Some(115) => Ok((None, Some(space_ranges()), false)) // \s
     Some(83) => Ok((None, Some(space_ranges()), true)) // \S
-    Some(120) => // \xHH
-      match self.parse_hex_digits(2) {
-        Ok(v) => Ok((Some(v), None, false))
-        Err(e) => Err(e)
+    Some(120) => // \xHH or \x{H...}
+      if self.peek() == Some(123) {
+        match self.parse_hex_braced() {
+          Ok(v) => Ok((Some(v), None, false))
+          Err(e) => Err(e)
+        }
+      } else {
+        match self.parse_hex_digits(2) {
+          Ok(v) => Ok((Some(v), None, false))
+          Err(e) => Err(e)
+        }
       }
+    Some(112) => self.parse_unicode_property(neg=false) // \p{...} / \pX
+    Some(80) => self.parse_unicode_property(neg=true) // \P{...} / \PX
+    Some(c) if c >= 48 && c <= 55 => {
+      // RE2 octal escapes: \0, \0d, \0dd, or 2-3 octal digits \10..\777.
+      // Single-digit \1..\7 remains invalid (RE2 rejects backreferences).
+      let d2 = match self.peek() {
+        Some(n) if n >= 48 && n <= 55 => Some(n - 48)
+        _ => None
+      }
+      if c != 48 && d2 is None {
+        let ch = c.to_char().unwrap().to_string()
+        return Err(
+          InvalidSyntax(
+            "RE2 does not support backreferences or single-digit '\\\{ch}'",
+          ),
+        )
+      }
+      let mut val = c - 48
+      match d2 {
+        Some(v2) => {
+          self.pos = self.pos + 1
+          val = val * 8 + v2
+          match self.peek() {
+            Some(n3) if n3 >= 48 && n3 <= 55 => {
+              self.pos = self.pos + 1
+              val = val * 8 + (n3 - 48)
+            }
+            _ => ()
+          }
+        }
+        None => ()
+      }
+      Ok((Some(val), None, false))
+    }
     Some(c) => {
       if !in_class && c >= 49 && c <= 57 {
         return Err(
@@ -220,15 +356,21 @@ fn Parser::parse_posix_class(
     "upper" => [(65, 90)]
     "xdigit" => [(48, 57), (65, 70), (97, 102)]
     "ascii" => [(0, 127)]
+    "word" => word_ranges()
+    "blank" => [(9, 9), (32, 32)]
+    "cntrl" => [(0, 31), (127, 127)]
+    "graph" => [(33, 126)]
+    "print" => [(32, 126)]
+    "punct" => [(33, 47), (58, 64), (91, 96), (123, 126)]
     _ =>
       return Err(
         InvalidSyntax("unsupported POSIX character class '[:\{name}:]'"),
       )
   }
   let effective_ranges = if self.case_insensitive {
-    fold_ascii_case_ranges(base_ranges)
+    re2_fold_ranges(base_ranges)
   } else {
-    base_ranges
+    merge_ranges(base_ranges)
   }
   if neg_posix {
     Ok(invert_ranges(effective_ranges))
@@ -252,7 +394,12 @@ fn Parser::parse_char_class(self : Parser) -> Result[AstNode, RegexError] {
       None => return Err(InvalidSyntax("unterminated character class '['"))
       Some(93) if !first => {
         self.pos = self.pos + 1
-        return Ok(Atom(Class(negated, ranges, self.case_insensitive)))
+        let final_ranges = if self.case_insensitive {
+          re2_fold_ranges(ranges)
+        } else {
+          merge_ranges(ranges)
+        }
+        return Ok(Atom(Class(negated, final_ranges)))
       }
       _ => ()
     }
@@ -277,9 +424,12 @@ fn Parser::parse_char_class(self : Parser) -> Result[AstNode, RegexError] {
           None
         }
         Ok((None, Some(shorthand), true)) => {
-          // Negated shorthand inside class: expand complement over ASCII + Unicode
-          let inv = invert_ranges(shorthand)
-          append_ranges(ranges, inv)
+          let base = if self.case_insensitive {
+            re2_fold_ranges(shorthand)
+          } else {
+            merge_ranges(shorthand)
+          }
+          append_ranges(ranges, invert_ranges(base))
           None
         }
         _ => None
@@ -320,8 +470,7 @@ fn Parser::parse_char_class(self : Parser) -> Result[AstNode, RegexError] {
 
 ///|
 fn invert_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
-  let sorted = src.copy()
-  sorted.sort_by(fn(a, b) { a.0.compare(b.0) })
+  let sorted = merge_ranges(src)
   let out : Array[(Int32, Int32)] = []
   let mut cur = 0
   for r in sorted {
@@ -339,25 +488,11 @@ fn invert_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
 }
 
 ///|
-fn fold_ascii_case_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
-  let expanded : Array[(Int32, Int32)] = []
-  for r in src {
-    let (lo, hi) = r
-    expanded.push((lo, hi))
-    let u_lo = if lo > 65 { lo } else { 65 }
-    let u_hi = if hi < 90 { hi } else { 90 }
-    if u_lo <= u_hi {
-      expanded.push((u_lo + 32, u_hi + 32))
-    }
-    let l_lo = if lo > 97 { lo } else { 97 }
-    let l_hi = if hi < 122 { hi } else { 122 }
-    if l_lo <= l_hi {
-      expanded.push((l_lo - 32, l_hi - 32))
-    }
+fn merge_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
+  if src.is_empty() {
+    return []
   }
-  if expanded.is_empty() {
-    return expanded
-  }
+  let expanded = src.copy()
   expanded.sort_by(fn(a, b) {
     let c = a.0.compare(b.0)
     if c != 0 {
@@ -379,6 +514,62 @@ fn fold_ascii_case_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] 
     }
   }
   merged
+}
+
+///|
+fn re2_fold_ranges(src : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
+  let merged = merge_ranges(src)
+  if merged.is_empty() {
+    return merged
+  }
+  let n_cycles = re2_fold_cycle_starts.length() - 1
+  let active = FixedArray::make(n_cycles, false)
+  let mut i = 0
+  let mut j = 0
+  let m_len = merged.length()
+  let f_len = re2_fold_map_cp.length()
+  while i < m_len && j < f_len {
+    let (lo, hi) = merged[i]
+    let cp = re2_fold_map_cp[j]
+    if cp < lo {
+      j = j + 1
+    } else if cp > hi {
+      i = i + 1
+    } else {
+      active[re2_fold_map_cid[j]] = true
+      j = j + 1
+    }
+  }
+  let out = merged.copy()
+  for cid in 0..<n_cycles {
+    if active[cid] {
+      let s = re2_fold_cycle_starts[cid]
+      let e = re2_fold_cycle_starts[cid + 1]
+      for k in s..<e {
+        let fold_cp = re2_fold_cycle_data[k]
+        out.push((fold_cp, fold_cp))
+      }
+    }
+  }
+  merge_ranges(out)
+}
+
+///|
+fn in_sorted_ranges(ranges : Array[(Int32, Int32)], code : Int32) -> Bool {
+  let mut lo = 0
+  let mut hi = ranges.length() - 1
+  while lo <= hi {
+    let mid = lo + (hi - lo) / 2
+    let r = ranges[mid]
+    if code < r.0 {
+      hi = mid - 1
+    } else if code > r.1 {
+      lo = mid + 1
+    } else {
+      return true
+    }
+  }
+  false
 }
 
 ///|
@@ -442,6 +633,38 @@ fn Parser::parse_concat(self : Parser) -> Result[AstNode, RegexError] {
   while true {
     match self.peek() {
       None | Some(124) | Some(41) => break
+      Some(92) if self.pos + 1 < self.chars.length() &&
+        self.chars[self.pos + 1].to_int() == 81 => {
+        // \Q...\E literal quoting (outside character classes)
+        self.pos = self.pos + 2
+        let quoted : Array[Int32] = []
+        while self.pos < self.chars.length() {
+          if self.chars[self.pos].to_int() == 92 &&
+            self.pos + 1 < self.chars.length() &&
+            self.chars[self.pos + 1].to_int() == 69 {
+            self.pos = self.pos + 2
+            break
+          }
+          quoted.push(self.chars[self.pos].to_int())
+          self.pos = self.pos + 1
+        }
+        if quoted.is_empty() {
+          match self.apply_quantifiers(Empty, false) {
+            Ok(_) => ()
+            Err(e) => return Err(e)
+          }
+        } else {
+          let last_idx = quoted.length() - 1
+          for i in 0..<last_idx {
+            parts.push(Atom(Literal(quoted[i], self.case_insensitive)))
+          }
+          let last_atom = Atom(Literal(quoted[last_idx], self.case_insensitive))
+          match self.apply_quantifiers(last_atom, true) {
+            Ok(n) => parts.push(n)
+            Err(e) => return Err(e)
+          }
+        }
+      }
       _ =>
         match self.parse_quantified() {
           Ok(Empty) => ()
@@ -460,14 +683,18 @@ fn Parser::parse_concat(self : Parser) -> Result[AstNode, RegexError] {
 }
 
 ///|
-fn Parser::parse_quantified(self : Parser) -> Result[AstNode, RegexError] {
-  let mut node = match self.parse_atom() {
-    Ok(n) => n
-    Err(e) => return Err(e)
-  }
+fn Parser::apply_quantifiers(
+  self : Parser,
+  initial : AstNode,
+  repeatable : Bool,
+) -> Result[AstNode, RegexError] {
+  let mut node = initial
   while true {
     match self.peek() {
       Some(42) => {
+        if !repeatable {
+          return Err(InvalidSyntax("nothing to repeat in regex"))
+        }
         self.pos = self.pos + 1
         if self.peek() == Some(63) {
           self.pos = self.pos + 1
@@ -475,6 +702,9 @@ fn Parser::parse_quantified(self : Parser) -> Result[AstNode, RegexError] {
         node = Repeat(node, 0, None)
       }
       Some(43) => {
+        if !repeatable {
+          return Err(InvalidSyntax("nothing to repeat in regex"))
+        }
         self.pos = self.pos + 1
         if self.peek() == Some(63) {
           self.pos = self.pos + 1
@@ -482,6 +712,9 @@ fn Parser::parse_quantified(self : Parser) -> Result[AstNode, RegexError] {
         node = Repeat(node, 1, None)
       }
       Some(63) => {
+        if !repeatable {
+          return Err(InvalidSyntax("nothing to repeat in regex"))
+        }
         self.pos = self.pos + 1
         if self.peek() == Some(63) {
           self.pos = self.pos + 1
@@ -517,6 +750,9 @@ fn Parser::parse_quantified(self : Parser) -> Result[AstNode, RegexError] {
               self.pos = saved
               break
             }
+            if !repeatable {
+              return Err(InvalidSyntax("nothing to repeat in regex"))
+            }
             self.pos = self.pos + 1
             if self.peek() == Some(63) {
               self.pos = self.pos + 1
@@ -548,52 +784,94 @@ fn Parser::parse_quantified(self : Parser) -> Result[AstNode, RegexError] {
 }
 
 ///|
-fn Parser::parse_atom(self : Parser) -> Result[AstNode, RegexError] {
+fn Parser::parse_quantified(self : Parser) -> Result[AstNode, RegexError] {
+  let (node, repeatable) = match self.parse_atom() {
+    Ok(pair) => pair
+    Err(e) => return Err(e)
+  }
+  self.apply_quantifiers(node, repeatable)
+}
+
+///|
+fn Parser::parse_atom(self : Parser) -> Result[(AstNode, Bool), RegexError] {
   match self.next() {
     None => Err(InvalidSyntax("unexpected end of regex"))
-    Some(46) => Ok(Atom(AnyChar(self.dotall))) // '.'
-    Some(94) => Ok(Assert(if self.multiline { 1 } else { 0 })) // '^'
-    Some(36) => Ok(Assert(if self.multiline { 3 } else { 2 })) // '$'
-    Some(91) => self.parse_char_class() // '['
+    Some(46) => Ok((Atom(AnyChar(self.dotall)), true)) // '.'
+    Some(94) => Ok((Assert(if self.multiline { 1 } else { 0 }), true)) // '^'
+    Some(36) => Ok((Assert(if self.multiline { 3 } else { 2 }), true)) // '$'
+    Some(91) =>
+      match self.parse_char_class() {
+        Ok(n) => Ok((n, true))
+        Err(e) => Err(e)
+      }
     Some(42) | Some(43) | Some(63) =>
       Err(InvalidSyntax("nothing to repeat in regex"))
     Some(92) =>
       match self.peek() {
         Some(65) => {
           self.pos = self.pos + 1
-          Ok(Assert(0)) // \A
+          Ok((Assert(0), true)) // \A
         }
         Some(122) => {
           self.pos = self.pos + 1
-          Ok(Assert(2)) // \z
+          Ok((Assert(2), true)) // \z
         }
         Some(98) => {
           self.pos = self.pos + 1
-          Ok(Assert(4)) // \b
+          Ok((Assert(4), true)) // \b
         }
         Some(66) => {
           self.pos = self.pos + 1
-          Ok(Assert(5)) // \B
+          Ok((Assert(5), true)) // \B
         }
         _ =>
           match self.parse_escape_char_or_class(in_class=false) {
             Err(e) => Err(e)
             Ok((Some(c), None, _)) =>
-              Ok(Atom(Literal(c, self.case_insensitive)))
-            Ok((None, Some(ranges), neg)) =>
-              Ok(Atom(Class(neg, ranges, self.case_insensitive)))
+              Ok((Atom(Literal(c, self.case_insensitive)), true))
+            Ok((None, Some(ranges), neg)) => {
+              let effective = if self.case_insensitive {
+                re2_fold_ranges(ranges)
+              } else {
+                merge_ranges(ranges)
+              }
+              Ok((Atom(Class(neg, effective)), true))
+            }
             _ => Err(InvalidSyntax("invalid escape sequence"))
           }
       }
     Some(40) => {
-      // '(' — capturing, non-capturing (?:...), or inline flags (?ims-ims:...) / (?i)
+      // '(' — capturing, non-capturing (?:...), (?P<name>...), or inline flags (?imsU-imsU:...)
       let prev_ci = self.case_insensitive
       let prev_ds = self.dotall
       let prev_ml = self.multiline
+      let prev_ug = self.ungreedy
       if self.peek() == Some(63) {
         self.pos = self.pos + 1
         if self.peek() == Some(58) {
           self.pos = self.pos + 1
+        } else if self.peek() == Some(80) {
+          self.pos = self.pos + 1
+          if self.next() != Some(60) {
+            return Err(InvalidSyntax("invalid named capture group"))
+          }
+          let mut name_len = 0
+          let mut closed = false
+          while self.pos < self.chars.length() {
+            let ch = self.chars[self.pos].to_int()
+            self.pos = self.pos + 1
+            if ch == 62 {
+              closed = true
+              break
+            }
+            if !is_ascii_word(ch) {
+              return Err(InvalidSyntax("invalid character in named capture"))
+            }
+            name_len = name_len + 1
+          }
+          if !closed || name_len == 0 {
+            return Err(InvalidSyntax("invalid named capture group"))
+          }
         } else {
           let mut enable = true
           let mut saw_flag = false
@@ -614,6 +892,11 @@ fn Parser::parse_atom(self : Parser) -> Result[AstNode, RegexError] {
                 saw_flag = true
                 self.pos = self.pos + 1
               }
+              Some(85) => {
+                self.ungreedy = enable
+                saw_flag = true
+                self.pos = self.pos + 1
+              }
               Some(45) => {
                 enable = false
                 self.pos = self.pos + 1
@@ -621,7 +904,7 @@ fn Parser::parse_atom(self : Parser) -> Result[AstNode, RegexError] {
               Some(41) if saw_flag => {
                 self.pos = self.pos + 1
                 // Standalone flag modifier (?i) stays active for enclosing group
-                return Ok(Empty)
+                return Ok((Empty, false))
               }
               Some(58) if saw_flag => {
                 self.pos = self.pos + 1
@@ -642,9 +925,10 @@ fn Parser::parse_atom(self : Parser) -> Result[AstNode, RegexError] {
       self.case_insensitive = prev_ci
       self.dotall = prev_ds
       self.multiline = prev_ml
-      Ok(inner)
+      self.ungreedy = prev_ug
+      Ok((inner, true))
     }
-    Some(c) => Ok(Atom(Literal(c, self.case_insensitive)))
+    Some(c) => Ok((Atom(Literal(c, self.case_insensitive)), true))
   }
 }
 
@@ -820,6 +1104,7 @@ pub fn Regex::compile(
     case_insensitive: false,
     dotall: false,
     multiline: false,
+    ungreedy: false,
   }
   let ast = match parser.parse_expr() {
     Ok(n) => n
@@ -848,30 +1133,12 @@ fn matches_char(m : CharMatcher, code : Int32) -> Bool {
     AnyChar(dotall) => dotall || code != 10
     Literal(target, ci) =>
       if ci {
-        ascii_lower(code) == ascii_lower(target)
+        re2_fold_canonical(code) == re2_fold_canonical(target)
       } else {
         code == target
       }
-    Class(negated, ranges, ci) => {
-      let alt_code = if ci {
-        if code >= 65 && code <= 90 {
-          code + 32
-        } else if code >= 97 && code <= 122 {
-          code - 32
-        } else {
-          code
-        }
-      } else {
-        code
-      }
-      let mut hit = false
-      for r in ranges {
-        if (code >= r.0 && code <= r.1) ||
-          (ci && alt_code >= r.0 && alt_code <= r.1) {
-          hit = true
-          break
-        }
-      }
+    Class(negated, ranges) => {
+      let hit = in_sorted_ranges(ranges, code)
       if negated {
         !hit
       } else {

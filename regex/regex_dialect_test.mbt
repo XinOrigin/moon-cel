@@ -1,40 +1,100 @@
 ///|
-/// Regex dialect boundaries (CEL-02).
+/// RE2 dialect compliance tests (CEL-02).
 ///
-/// The engine implements a bounded RE2 subset. Two kinds of gaps are pinned here so they
-/// can never regress silently:
-///
-/// * constructs the engine does not implement must be *rejected*, not reinterpreted as
-///   literals (`\p{...}`, `\Q...\E`, octal escapes);
-/// * case-insensitive matching folds ASCII only, so non-ASCII folding is documented as a
-///   boundary instead of half-working, and a negated class evaluates its positive set
-///   first (`(?i)[^a]` must not accept `A`).
-test "CEL-02: unsupported RE2 constructs are rejected instead of reinterpreted" {
-  for pattern in ["\\p{L}", "\\p{Greek}", "\\Qa.b\\E", "\\101"] {
-    assert_true(
-      @regex.Regex::compile(pattern) is Err(_),
-      msg="pattern should be rejected: \{pattern}",
-    )
-  }
-}
+/// CEL `matches()` specifies Google RE2 syntax (`cel-spec/doc/langdef.md#matches`):
+/// * Unicode simple case folding under `(?i)` (literals, char classes, negated classes, `\p{...}`/`\P{...}`)
+/// * Unicode General Categories & Scripts (`\p{...}`, `\P{...}`, `\pL`, `\p{Greek}`, etc.)
+/// * Literal quoting (`\Q...\E`), RE2 octal escapes (`\0`..`\777`), `\x{...}`, `\a`
+/// * Full 14 RE2 POSIX bracket classes (`[[:word:]]`, `[[:blank:]]`, `[[:punct:]]`, etc.)
+/// * Named capturing groups `(?P<name>...)` and ungreedy flag `(?U)`
+/// * Non-RE2 PCRE constructs (backreferences `(a)\1`, lookarounds, unknown escapes) are rejected cleanly.
+test "CEL-02: Unicode simple case folding matches RE2 across literals and classes" {
+  // Non-ASCII 2-way fold
+  assert_eq(@regex.is_match("(?i)é", "É"), Ok(true))
+  assert_eq(@regex.is_match("(?i)É", "é"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[é]$", "É"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[^é]$", "É"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[^é]$", "a"), Ok(true))
 
-///|
-test "CEL-02: unsupported POSIX and backreference forms are rejected" {
-  for pattern in ["[[:word:]]", "(a)\\1"] {
-    assert_true(
-      @regex.Regex::compile(pattern) is Err(_),
-      msg="pattern should be rejected: \{pattern}",
-    )
-  }
-}
+  // Greek Sigma 3-way SimpleFold cycle (Σ U+03A3, σ U+03C3, ς U+03C2)
+  assert_eq(@regex.is_match("(?i)^Σ$", "σ"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^Σ$", "ς"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[σ]$", "ς"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[σ]$", "Σ"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[^σ]$", "ς"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[^σ]$", "Σ"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^[^σ]$", "α"), Ok(true))
 
-///|
-test "CEL-02: ASCII case folding is the documented boundary" {
-  // ASCII folding works.
-  assert_eq(@regex.is_match("(?i)bearer", "BEARER"), Ok(true))
-  // Non-ASCII folding is out of scope: the boundary is pinned, not half-implemented.
-  assert_eq(@regex.is_match("(?i)é", "É"), Ok(false))
-  // A negated class folds its positive set first, so the folded letter is excluded.
+  // Multi-script ASCII <-> non-ASCII SimpleFold cycles (k/K/K, s/S/ſ)
+  assert_eq(@regex.is_match("(?i)^k$", "K"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[k]$", "K"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^s$", "ſ"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:ascii:]]$", "K"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^[[:^ascii:]]$", "K"), Ok(false))
+
+  // Negated bracket folds positive set first: (?i)[^a] excludes A
   assert_eq(@regex.is_match("(?i)[^a]", "A"), Ok(false))
   assert_eq(@regex.is_match("(?i)[^a]", "B"), Ok(true))
+}
+
+///|
+test "CEL-02: RE2 Unicode properties, \\Q..\\E, octal, POSIX, and named groups" {
+  // Unicode General Categories and Scripts (outside and inside [...])
+  assert_eq(@regex.is_match("^\\p{L}+$", "éΣ你"), Ok(true))
+  assert_eq(@regex.is_match("^\\pL+$", "éΣ你"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{Greek}+$", "Σσς"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{Greek}+$", "a"), Ok(false))
+  assert_eq(@regex.is_match("^[\\p{Nd}\\p{Han}]+$", "7七"), Ok(true))
+  assert_eq(@regex.is_match("^[^\\p{Greek}]$", "a"), Ok(true))
+  assert_eq(@regex.is_match("^[^\\p{Greek}]$", "Σ"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^\\p{Lu}$", "a"), Ok(true))
+  assert_eq(@regex.is_match("(?i)^\\P{Lu}$", "a"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^\\P{Greek}$", "μ"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^\\P{Greek}$", "µ"), Ok(false))
+
+  // \Q...\E literal quoting (with quantifier on last quoted char and (?i))
+  assert_eq(@regex.is_match("^\\Qa.b+*\\E$", "a.b+*"), Ok(true))
+  assert_eq(@regex.is_match("^\\Qa.b+*\\E$", "axb"), Ok(false))
+  assert_eq(@regex.is_match("^\\Qabc", "abc"), Ok(true))
+  assert_eq(@regex.is_match("^\\Qabc\\E+$", "abccc"), Ok(true))
+  assert_eq(@regex.is_match("^\\Qabc\\E+$", "ab"), Ok(false))
+  assert_eq(@regex.is_match("(?i)^\\QÉ+\\E$", "é+"), Ok(true))
+
+  // RE2 octal escapes (\0..\777) and braced hex (\x{...})
+  assert_eq(@regex.is_match("^\\101$", "A"), Ok(true))
+  assert_eq(@regex.is_match("^\\0$", "\u0000"), Ok(true))
+  assert_eq(@regex.is_match("^\\07$", "\u0007"), Ok(true))
+  assert_eq(@regex.is_match("^\\377$", "ÿ"), Ok(true))
+  assert_eq(@regex.is_match("^\\400$", "Ā"), Ok(true))
+  assert_eq(@regex.is_match("^[\\101]$", "A"), Ok(true))
+  assert_eq(@regex.is_match("^\\x{1F600}$", "😀"), Ok(true))
+
+  // Remaining RE2 POSIX classes (word, blank, cntrl, graph, print, punct)
+  assert_eq(@regex.is_match("^[[:word:]]+$", "aZ_09"), Ok(true))
+  assert_eq(@regex.is_match("^[[:blank:]]+$", "\t "), Ok(true))
+  assert_eq(@regex.is_match("^[[:blank:]]+$", "\n"), Ok(false))
+  assert_eq(@regex.is_match("^[[:cntrl:]]+$", "\u0007\u001f\u007f"), Ok(true))
+  assert_eq(@regex.is_match("^[[:graph:]]+$", "!~az"), Ok(true))
+  assert_eq(@regex.is_match("^[[:graph:]]+$", " "), Ok(false))
+  assert_eq(@regex.is_match("^[[:print:]]+$", " !~"), Ok(true))
+  assert_eq(@regex.is_match("^[[:punct:]]+$", "!.,;?:"), Ok(true))
+
+  // Named capturing groups and ungreedy flag
+  assert_eq(@regex.is_match("^(?P<tok>[a-z]+)$", "abc"), Ok(true))
+  assert_eq(@regex.is_match("^(?U)a+$", "aaa"), Ok(true))
+}
+
+///|
+test "CEL-02: non-RE2 backreferences, lookarounds, and invalid escapes are rejected" {
+  for
+    pattern in [
+      "(a)\\1", "\\1", "\\7", "\\8", "\\u0041", "\\C", "\\E", "[\\b]", "[\\Qab\\E]",
+      "\\p", "\\p{}", "\\p{Unknown_Script}", "[[:unknown:]]", "(?P<>a)", "(?P<a-b>a)",
+      "(?<=a)b", "(?i)+", "\\Q\\E+",
+    ] {
+    assert_true(
+      @regex.Regex::compile(pattern) is Err(@regex.InvalidSyntax(_)),
+      msg="non-RE2/invalid pattern should be rejected: \{pattern}",
+    )
+  }
 }

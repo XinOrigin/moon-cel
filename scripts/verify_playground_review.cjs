@@ -8,7 +8,7 @@ const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 
 const docs = resolve(process.argv[2] || './docs');
-const version = 'v0.2.3 · TZDB 2026f';
+const version = 'v0.2.4 · TZDB 2026f';
 const expected = [7, 8, 21, 7, 30];
 const preset = '#pgPresets button[data-preset="historical-tz"]';
 const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -118,7 +118,7 @@ async function main() {
     await wrongJs.route(url + 'moon_cel_web.js', route => route.fulfill({
       status: 200,
       contentType: 'text/javascript',
-      body: 'window.MoonCelWeb = {libraryVersion: () => "0.2.3"};',
+      body: 'window.MoonCelWeb = {libraryVersion: () => "0.2.4"};',
     }));
     await wrongJs.goto(url, {waitUntil:'networkidle'});
     await clickHistorical(wrongJs, 'wasm-gc', /^WasmGC/);

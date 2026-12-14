@@ -632,15 +632,18 @@ test "v0.2.1: C3-C5 checker, partial-eval soundness, format, math, chrono, and r
     @moon_cel.val_bool(true),
   )
 
-  // C5: regex \p{L} rejected at compile time, runtime, and direct regex_is_match
-  assert_true(@moon_cel.regex_is_match("\\p{L}", "a") is Err(_))
+  // C5: regex \p{L} works per RE2; unsupported property \p{Invalid_Prop} rejected at compile time, runtime, and direct regex_is_match
+  assert_eq(@moon_cel.regex_is_match("\\p{L}", "é"), Ok(true))
+  assert_eq(eval_v02("'é'.matches('^\\\\p{L}$')"), @moon_cel.val_bool(true))
+  assert_true(@moon_cel.regex_is_match("\\p{Invalid_Prop}", "a") is Err(_))
   assert_true(
-    @moon_cel.compile("'a'.matches('\\\\p{L}')") is Err(@moon_cel.TypeErrors(_)),
+    @moon_cel.compile("'a'.matches('\\\\p{Invalid_Prop}')")
+    is Err(@moon_cel.TypeErrors(_)),
   )
   assert_true(
     @moon_cel.compile("s.matches(p)")
     .unwrap()
-    .eval_json("{\"s\": \"a\", \"p\": \"\\\\p{L}\"}")
+    .eval_json("{\"s\": \"a\", \"p\": \"\\\\p{Invalid_Prop}\"}")
     is Err(_),
   )
 }

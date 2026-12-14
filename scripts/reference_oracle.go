@@ -64,6 +64,22 @@ var vectors = []string{
 	`timestamp('2006-03-20T00:00:00.999999999Z').getHours('+01:00')`,
 	`duration('1h0.5s').getMilliseconds()`,
 	`timestamp('2006-03-20T12:00:00Z').getHours('Not/A_Zone')`,
+
+	// RE2 regular expression conformance (Unicode SimpleFold, classes, escapes, POSIX).
+	`'É'.matches('(?i)é')`,
+	`'σ'.matches('(?i)^Σ$')`,
+	`'ς'.matches('(?i)^[σ]$')`,
+	`'É'.matches('(?i)^[^é]$')`,
+	`'a'.matches('(?i)^[^é]$')`,
+	`'K'.matches('(?i)^k$')`,
+	`'éΣ你'.matches('^\\p{L}+$')`,
+	`'Σσς'.matches('^\\p{Greek}+$')`,
+	`'μ'.matches('(?i)^\\P{Greek}$')`,
+	`'a.b+*'.matches('^\\Qa.b+*\\E$')`,
+	`'A'.matches('^\\101$')`,
+	`'😀'.matches('^\\x{1F600}$')`,
+	`'aZ_09'.matches('^[[:word:]]+$')`,
+	`'abc'.matches('^(?P<tok>[a-z]+)$')`,
 }
 
 func describe(val ref.Val) any {

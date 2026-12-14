@@ -48,10 +48,12 @@ jobs:
           irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
           echo "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Reproduce checked-in timezone tables from pinned IANA sources
+      - name: Reproduce checked-in timezone and RE2 Unicode tables from pinned sources
         if: runner.os == 'Linux'
         shell: bash
-        run: python scripts/generate_tzdb.py --check --oracle-dir "$RUNNER_TEMP/moon-cel-tzref"
+        run: |
+          python scripts/generate_tzdb.py --check --oracle-dir "$RUNNER_TEMP/moon-cel-tzref"
+          python scripts/generate_re2_unicode.py --check
 
       - name: Format check & interface freshness
         shell: bash

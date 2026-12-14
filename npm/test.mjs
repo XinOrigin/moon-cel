@@ -5,9 +5,9 @@ import { createCelEngine as createEdgeCelEngine } from './edge.mjs';
 
 const cel = await createCelEngine();
 assert.equal(cel.importsCount, 0, 'WasmGC module must have 0 host imports');
-// v0.2.3 baseline: the committed WasmGC build is 1,001,420 bytes (pinned Linux toolchain);
-// a local macOS build differs by a few kB, so assert a range instead of an exact size.
-assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes <= 1_100_000, 'Unexpected WasmGC size');
+// v0.2.4 baseline: embeds RE2 Unicode 17.0.0 tables alongside IANA TZDB 2026f;
+// assert a bounded ceiling rather than exact byte size across macOS/Linux builds.
+assert.ok(cel.wasmBytes > 50_000 && cel.wasmBytes <= 1_250_000, 'Unexpected WasmGC size');
 
 const timezoneVectors = JSON.parse(
   await readFile(new URL('../scripts/tz_artifact_vectors.json', import.meta.url), 'utf8'),
@@ -300,6 +300,39 @@ for (const bad of [[], 0, true]) {
     assert.equal(readRaw().ok, false, `cel_eval_playground must fail closed for max_cost=${badCost}`);
   }
   assert.equal(rawExp.cel_free_handle(hLoop), 1);
+}
+
+// 4. RE2 Unicode SimpleFold, Unicode properties, quoting, octal, POSIX, and PCRE rejection
+{
+  const re2Pass = [
+    ["'É'.matches('(?i)é')", true],
+    ["'σ'.matches('(?i)^Σ$')", true],
+    ["'ς'.matches('(?i)^[σ]$')", true],
+    ["'É'.matches('(?i)^[^é]$')", false],
+    ["'a'.matches('(?i)^[^é]$')", true],
+    ["'K'.matches('(?i)^k$')", true],
+    ["'éΣ你'.matches('^\\\\p{L}+$')", true],
+    ["'Σσς'.matches('^\\\\p{Greek}+$')", true],
+    ["'μ'.matches('(?i)^\\\\P{Greek}$')", false],
+    ["'a.b+*'.matches('^\\\\Qa.b+*\\\\E$')", true],
+    ["'A'.matches('^\\\\101$')", true],
+    ["'😀'.matches('^\\\\x{1F600}$')", true],
+    ["'aZ_09'.matches('^[[:word:]]+$')", true],
+    ["'abc'.matches('^(?P<tok>[a-z]+)$')", true],
+  ];
+  for (const [expr, expected] of re2Pass) {
+    const res = cel.evalPlayground(expr);
+    assert.equal(res.ok, true, expr);
+    assert.equal(res.value_json, expected, expr);
+  }
+  for (const badExpr of [
+    "'a'.matches('(a)\\\\1')",
+    "'a'.matches('\\\\u0041')",
+    "'a'.matches('(?<=a)b')",
+  ]) {
+    const res = cel.evalPlayground(badExpr);
+    assert.equal(res.ok, false, `non-RE2 pattern must be rejected: ${badExpr}`);
+  }
 }
 
 console.log(`NPM_WASMG_SDK_OK wasm_bytes=${cel.wasmBytes} imports=${cel.importsCount} tests=ALL_PASSED`);

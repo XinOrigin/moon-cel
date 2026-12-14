@@ -19,12 +19,14 @@ conformance test artifacts, and algorithmic references are acknowledged:
    - Usage: Design reference for static worst-case `CostEstimate` / comprehension depth
      budgeting (`checker/`) and `ValidatingAdmissionPolicy`-style runtime `EvalLimits`.
 
-3. Thompson NFA & Russ Cox RE2 Regular Expression Semantics
+3. Thompson NFA & Russ Cox RE2 Regular Expression Semantics & Unicode Character Data
    - Reference: Ken Thompson (1968), "Regular Expression Search Algorithm";
-     Russ Cox, "Regular Expression Matching Can Be Simple And Fast" & Google RE2
-     (https://github.com/google/re2, BSD-3-Clause)
-   - Usage: Clean-room pure-MoonBit linear-time O(n * m) Thompson NFA engine
-     and RE2-compatible inline `(?i)` / POSIX class / anchor semantics (`regex/`).
+     Russ Cox, "Regular Expression Matching Can Be Simple And Fast", Google RE2
+     (https://github.com/google/re2, BSD-3-Clause), and Unicode Character Database
+     17.0.0 (`SimpleFold` and General Categories / Scripts, Unicode-3.0).
+   - Usage: Clean-room pure-MoonBit linear-time O(n * m) Thompson NFA engine with
+     full RE2 syntax, Unicode simple case folding, `\p{...}`/`\P{...}` classes,
+     `\Q...\E`, octal escapes, and all 14 POSIX bracket classes (`regex/`).
 
 4. Howard Hinnant Civil-From-Days & Days-From-Civil Calendar Algorithms
    - License: Public Domain

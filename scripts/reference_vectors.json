@@ -260,6 +260,118 @@
         "error": "unknown time zone Not/A_Zone"
       },
       "match": true
+    },
+    {
+      "expr": "'É'.matches('(?i)é')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'σ'.matches('(?i)^Σ$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'ς'.matches('(?i)^[σ]$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'É'.matches('(?i)^[^é]$')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "'a'.matches('(?i)^[^é]$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'K'.matches('(?i)^k$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'éΣ你'.matches('^\\\\p{L}+$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'Σσς'.matches('^\\\\p{Greek}+$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'μ'.matches('(?i)^\\\\P{Greek}$')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "'a.b+*'.matches('^\\\\Qa.b+*\\\\E$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'A'.matches('^\\\\101$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'😀'.matches('^\\\\x{1F600}$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'aZ_09'.matches('^[[:word:]]+$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "'abc'.matches('^(?P<tok>[a-z]+)$')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
     }
   ]
 }
