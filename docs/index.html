@@ -335,13 +335,13 @@
     <span><a id="footerLicense" href="LICENSE" style="color:var(--accent);">LICENSE</a> · <a id="footerNotice" href="NOTICE" style="color:var(--accent);">NOTICE (Attributions)</a></span>
   </footer>
 
-  <script src="moon_cel_web.js" integrity="sha256-FwIV0hS55mjhKtk88+hMezcNK41nIlvNIG3V2SGbUHs=" crossorigin="anonymous"></script>
+  <script src="moon_cel_web.js" integrity="sha256-S1RS+g/EMYXJ0ZDtPip+x6THha6qIANv2Rr/GCxbO9o=" crossorigin="anonymous"></script>
   <script>
     const releaseVersion = '0.2.5';
     const candidateJsApi = window.MoonCelWeb;
     const jsApi = typeof candidateJsApi?.libraryVersion === 'function' && candidateJsApi.libraryVersion() === releaseVersion ? candidateJsApi : null;
-    const wasmGcIntegrity = 'sha256-XnUxBYa+6cnkWlO6C3jZ9Lljg2nZrujdVq4uUP0EEoI=';
-    const wasm1Integrity = 'sha256-j65qvIc3m9GEqPKRTj95KP0SN1KSlL9lXT+d69vvaNs=';
+    const wasmGcIntegrity = 'sha256-/9es6a0OYO1v2zc19/0F3IdIA+WZoYw3xChYvcJqDmo=';
+    const wasm1Integrity = 'sha256-QCSrJXb0cUsTnNNkRmzzz9aLbpqzUUO/LviGJSvLQJ8=';
     document.getElementById('verPill').textContent = 'v' + releaseVersion + ' · TZDB 2026f';
 
     const enc = new TextEncoder();

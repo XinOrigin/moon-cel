@@ -16,6 +16,7 @@ All notable changes to `XinOrigin/moon_cel` are documented in this file.
 - **Attributions & Edge SDK (`NOTICE`, `npm/`, `examples/cf_worker_guardrail/`, `docs/`)**:
   - Added full verbatim `UNICODE LICENSE V3` & Go `BSD-3-Clause` attributions to `NOTICE`, `docs/NOTICE`, `npm/NOTICE`, `scripts/generate_re2_unicode.py`, and `docs/moon_cel_web.js`.
   - Fixed `npm/edge.mjs`, `npm/index.mjs`, `scripts/build_web_demo.py`, and `worker.mjs` so invalid/`<= 0` `maxCost` fails closed (even on `1 + 1`), non-plain `Map`/`Set`/`Date` objects reject cleanly, relative Wasm paths resolve from `process.cwd()`, added Cloudflare Worker fetch tests (`npm/test_worker.mjs`), and added the RE2 Unicode Playground preset.
+  - Linux `moonc v1.0.0-rc2+ca74ebe6d` release artifacts: `docs/index.html` (`57,086 B`, `sha256:91531ade...90839ddd5`), `docs/moon_cel_web.js` (`4,279,865 B`, `sha256:4b5452fa...82c5b3bda`), `docs/moon_cel_arena_gc.wasm` & `npm/moon_cel_gc.wasm` (`1,144,353 B` / `1,117.5 KiB`, `sha256:ffd7ace9...dc26a0e6a`), `docs/moon_cel_arena_wasm.wasm` (`1,459,847 B` / `1,425.6 KiB`, `sha256:4024ab25...52bcb409f`).
 
 ## [0.2.4] - 2026-12-14
 

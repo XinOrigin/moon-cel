@@ -10,7 +10,7 @@ All **11 MoonBit packages** form a strict acyclic dependency graph depending exc
 flowchart TD
   CMD["cmd/main (CLI Showcase)"] --> ROOT["moon_cel (Single-Import Root Facade)"]
   EX["examples/agent_guardrail (Agent Policy Demo)"] --> ROOT
-  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (1,095.5 KiB)" .-> ROOT
+  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (1,117.5 KiB)" .-> ROOT
 
   ROOT --> CHECKER["checker (TypeEnv / ObjectSchema / 14 WKT / Static CostEstimate)"]
   ROOT --> OPT["optimize (Sound Folding, 1 MiB Cap, Kleene Dead-Branch Pruning)"]
@@ -67,7 +67,7 @@ flowchart LR
 
 | Design Decision | Alternative (`cel-go` / `cel-js`) | Benefit Achieved in `moon-cel` | Honest Trade-Off Disclosed |
 | :--- | :--- | :--- | :--- |
-| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **Compact 0-import WasmGC** (`v0.2.4` baseline: `1,095.5 KiB` / `1,121,799 B`; pre-TZDB: `473.4 KiB`) with **`35.5 ms`** pre-TZDB symmetric cold start | Binary `.proto` wire-reflection (`579` skipped cases across 32 parsed `.textproto` files; `0` excluded files) is out of scope |
+| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **`1,117.5 KiB` (`1,144,353 B`) 0-import WasmGC** (pre-TZDB: `473.4 KiB`) with **`35.5 ms`** pre-TZDB symmetric cold start | Binary `.proto` wire-reflection (`579` skipped cases across 32 parsed `.textproto` files; `0` excluded files) is out of scope |
 | **Pure-MoonBit Thompson NFA (`regex/`)** | JS `RegExp` backtracking (`@marcbachmann/cel-js`) | Guaranteed $O(n \cdot m)$ linear-time ReDoS immunity (**`7.99 µs`** vs `136.1 ms` at 24 `'a'`s = **17,024× faster**) + full RE2 Unicode `SimpleFold`, `\p{...}`, `\Q...\E`, octals, and 14 POSIX classes | `matches()` returns `Bool` without capture offsets; resource caps (`4096` states, `128` depth, `1000` repeat) bound pathological patterns |
 | **Embedded IANA TZDB 2026f transitions in pure MoonBit (`chrono/tz.mbt` + `chrono/tzdb_generated.mbt`)** | Host OS TZ queries (fail in 0-import Wasm) or modern-only rules | `0` host OS TZ dependencies, `598` zones with historical & modern transitions (`123,927/123,927` `TZif` CI oracle parity), identical across WasmGC, Wasm 1.0, JS, and Native | Snapshot-bound to IANA TZDB 2026f POSIX main data + links (`backzone` excluded; pre-1970 civil history can be incomplete; future legal changes require snapshot update) |
 | **Exact `Int64`/`UInt64`/`Double` ordering** | Lossy `int64 -> float64` coercion before `<`/`<=`/`>`/`>=` | Preserves mathematical truth ($2^{63}-1 < 2^{63}$ is `true`, matching Python and `cel-spec/doc/langdef.md`) | Intentionally diverges on 4 legacy `big_lossy_double` tests in `comparisons` (476/480) |
