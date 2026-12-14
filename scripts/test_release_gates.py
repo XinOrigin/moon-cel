@@ -49,7 +49,7 @@ class ReplayGateTests(unittest.TestCase):
 
 class PackageGateTests(unittest.TestCase):
     def test_manifest_must_match_checkout(self) -> None:
-        manifest = b'name = "XinOrigin/moon_cel"\nversion = "0.2.3"\nlicense = "Apache-2.0"\n'
+        manifest = b'name = "XinOrigin/moon_cel"\nversion = "0.2.4"\nlicense = "Apache-2.0"\n'
         with tempfile.TemporaryDirectory() as tmp, patch.object(verify_package, "ROOT", Path(tmp)):
             root = Path(tmp)
             for path in verify_package.IDENTICAL_TO_CHECKOUT:
@@ -62,13 +62,13 @@ class PackageGateTests(unittest.TestCase):
                     for path in verify_package.IDENTICAL_TO_CHECKOUT:
                         data = (root / path).read_bytes()
                         if old and path == "moon.mod":
-                            data = data.replace(b'0.2.3', b'0.2.2')
+                            data = data.replace(b'0.2.4', b'0.2.3')
                         packed.writestr(path, data)
                 if old:
                     with self.assertRaisesRegex(verify_package.GateError, "moon.mod differs"):
                         verify_package.check_contents(archive, "")
                 else:
-                    self.assertEqual(verify_package.check_contents(archive, ""), "0.2.3")
+                    self.assertEqual(verify_package.check_contents(archive, ""), "0.2.4")
 
 
 if __name__ == "__main__":

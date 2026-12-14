@@ -33,6 +33,9 @@ REQUIRED_MEMBERS = (
     "chrono/moon.pkg",
     "chrono/tz.mbt",
     "chrono/tzdb_generated.mbt",
+    "regex/moon.pkg",
+    "regex/regex.mbt",
+    "regex/re2_unicode_generated.mbt",
     "runtime/moon.pkg",
     "runtime/eval.mbt",
 )
@@ -48,7 +51,13 @@ FORBIDDEN_PREFIXES = (
 FORBIDDEN_NAMES = frozenset(
     {"PROJECT_PROPOSAL.md", "AI_USAGE.md", "README.md", "pkg-list.txt", ".DS_Store"}
 )
-IDENTICAL_TO_CHECKOUT = ("moon.mod", "LICENSE", "NOTICE", "chrono/tzdb_generated.mbt")
+IDENTICAL_TO_CHECKOUT = (
+    "moon.mod",
+    "LICENSE",
+    "NOTICE",
+    "chrono/tzdb_generated.mbt",
+    "regex/re2_unicode_generated.mbt",
+)
 
 
 class GateError(Exception):

@@ -26,8 +26,9 @@ fi
 echo "=== Toolchain ==="
 moon version --all
 
-echo "=== Format Check ==="
+echo "=== Format & Generated Table Check ==="
 moon fmt --check
+"$PY" scripts/generate_re2_unicode.py --check
 
 echo "=== Interface Freshness (moon info) ==="
 moon info

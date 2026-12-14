@@ -75,23 +75,25 @@ test "regex: exact (?i) character class ranges without inversion or expansion" {
 }
 
 ///|
-test "regex: reject unknown RE2 letter/digit escapes and keep standard escapes" {
-  // Unknown ASCII letter and digit escapes must return InvalidSyntax
+test "regex: reject non-RE2 escapes and keep RE2 escapes" {
+  // Non-RE2 / invalid escapes must return InvalidSyntax
   let bad_escapes = [
-    "\\p", "\\P", "\\u0041", "\\Qabc\\E", "\\E", "\\a", "\\0", "[\\b]", "[\\0]",
-    "\\1",
+    "\\p", "\\P", "\\u0041", "\\E", "[\\b]", "\\1", "\\7", "\\8", "\\C",
   ]
   for pat in bad_escapes {
     assert_true(@regex.Regex::compile(pat) is Err(@regex.InvalidSyntax(_)))
   }
-  // Standard RE2 escapes and punctuation escapes continue to work
+  // Standard RE2 escapes, octal, hex, \a, \Q..\E, and punctuation escapes work
   assert_eq(@regex.is_match("^\\d+\\s+\\w+$", "42  abc_1"), Ok(true))
   assert_eq(@regex.is_match("^\\D\\W\\S$", "a-x"), Ok(true))
   assert_eq(
-    @regex.is_match("^\\n\\r\\t\\f\\v$", "\n\r\t\u000c\u000b"),
+    @regex.is_match("^\\a\\n\\r\\t\\f\\v$", "\u0007\n\r\t\u000c\u000b"),
     Ok(true),
   )
-  assert_eq(@regex.is_match("^\\x41\\x5a$", "AZ"), Ok(true))
+  assert_eq(@regex.is_match("^\\x41\\x{5a}$", "AZ"), Ok(true))
+  assert_eq(@regex.is_match("^\\0\\101$", "\u0000A"), Ok(true))
+  assert_eq(@regex.is_match("^[\\0]$", "\u0000"), Ok(true))
+  assert_eq(@regex.is_match("^\\Qabc+*\\E$", "abc+*"), Ok(true))
   assert_eq(@regex.is_match("^\\.\\\\\\[\\]\\-\\{\\}$", ".\\[]-{}"), Ok(true))
   assert_eq(@regex.is_match("^\\Afoo\\Bbar\\z$", "foobar"), Ok(true))
 }

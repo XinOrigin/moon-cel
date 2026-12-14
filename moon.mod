@@ -1,6 +1,6 @@
 name = "XinOrigin/moon_cel"
 
-version = "0.2.3"
+version = "0.2.4"
 
 supported_targets = [ "wasm", "wasm-gc", "js", "native" ]
 
@@ -21,4 +21,4 @@ keywords = [
   "compiler",
 ]
 
-description = "Pure-MoonBit CEL engine for native, JS, and Wasm, with embedded IANA TZDB 2026f historical offsets, optionals, static cost bounds, and partial evaluation."
+description = "Pure-MoonBit CEL engine for native, JS, and Wasm, with RE2 Unicode regex, embedded IANA TZDB 2026f historical offsets, optionals, static cost bounds, and partial evaluation."

@@ -13,7 +13,7 @@ rejected it. `scripts/verify_reference_vectors.py` replays those vectors against
 WasmGC SDK in CI:
 
 ```
-REFERENCE_VECTORS_OK vectors=30 matched=28 documented_divergences=2
+REFERENCE_VECTORS_OK vectors=44 matched=42 documented_divergences=2
 ```
 
 Rows marked `"match": false` are the divergences listed on this page; they must keep
@@ -73,18 +73,55 @@ Verified against cel-go for both historical and sub-second cases:
 
 ## Regular expression dialect (CEL-02)
 
-The engine implements a bounded RE2 subset, and unsupported syntax is rejected rather than
-reinterpreted as literals:
+### Target specification
 
-- rejected: `\p{...}`, `\Q...\E`, octal escapes such as `\101`, POSIX classes such as
-  `[[:word:]]`, backreferences such as `(a)\1`;
-- `(?i)` folds ASCII only. Non-ASCII case-insensitive matching is out of scope and pinned as
-  a boundary (`(?i)é` does not match `É`), so it is never half-implemented;
-- a negated class folds its positive set first: `(?i)[^a]` does not match `A`;
-- matching is linear-time (Thompson NFA) with a state and step budget, so pattern length and
-  input size are the resource limits rather than backtracking depth.
+`matches()` targets full Google RE2 syntax and semantics as specified by `google/cel-spec`
+(`doc/langdef.md#matches`), executed inside a pure-MoonBit linear-time Thompson NFA
+(`O(states * input_len)`). Non-ASCII case-insensitive matching and standard RE2 constructs
+are part of the supported engine rather than excluded from scope.
 
-`regex/regex_dialect_test.mbt` pins all of the above.
+### Verified in `v0.2.4` (against Go 1.27.4 `regexp` / `cel-go v0.33.4`)
+
+- **Unicode simple case folding (`(?i)`)**: uses Unicode 17.0.0 `SimpleFold` equivalence
+  classes (identical to Go `regexp` / RE2) across literals, character classes, negated
+  classes, `\p{...}` / `\P{...}`, `\Q...\E`, and POSIX classes — including non-ASCII pairs
+  (`(?i)é` matching `É`, `(?i)[é]` matching `É`, `(?i)[^é]` rejecting `É`), 3-way cycles
+  (`(?i)Σ` matching `σ` and `ς`, `(?i)[^σ]` rejecting `ς`), and multi-script cycles
+  (`k`/`K`/`K`, `s`/`S`/`ſ`);
+- **Unicode properties (`\p{...}`, `\P{...}`, `\pX`, `\PX`)**: supports all 38 Unicode
+  General Categories (`L`, `Lu`, `Ll`, `Nd`, `Cn`, `LC`, ...), all 174 Unicode Scripts
+  (`Latin`, `Greek`, `Han`, `Common`, ...), and `Any`, both outside and inside `[...]`;
+- **RE2 escapes & quoting**: literal quoting `\Q...\E` (including trailing quantifiers on
+  the last quoted character and `(?i)` folding; rejects `[\Q...\E]` and bare `\E`), RE2
+  octal escapes `\0`..`\777` outside and inside `[...]`, variable-length hex `\x{...}`, and
+  bell `\a`;
+- **Full RE2 POSIX character classes**: all 14 POSIX classes (`alnum`, `alpha`, `ascii`,
+  `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`, `upper`, `word`,
+  `xdigit`, plus `[:^...:]` negated forms), folding positive sets before negation under
+  `(?i)` (`(?i)[^a]` rejects `A`, `(?i)[[:^ascii:]]` rejects `K`);
+- **Groups, inline flags & anchors**: named capturing groups `(?P<name>...)`, inline flags
+  `(?imsU-imsU:...)` / standalone `(?i)`/`(?m)`/`(?s)`/`(?U)`, and `^`, `$`, `\A`, `\z`,
+  `\b`, `\B`;
+- **Non-RE2 rejections**: PCRE-only backreferences `(a)\1`, single-digit `\1`..`\7`,
+  lookarounds `(?<=...)`, `\u0041`, `\C`, and `[\b]` are rejected cleanly with
+  `InvalidSyntax` per RE2 rather than reinterpreted as literals;
+- **Differential & SDK verification**: 79-case differential oracle against Go 1.27.4
+  `regexp` (61 positive + 18 negative, `0` mismatches across `native` and `wasm-gc`) plus 14
+  RE2 vectors in `scripts/reference_vectors.json` against `cel-go v0.33.4`.
+
+### Remaining implementation notes (non-semantic / resource bounds)
+
+- **Boolean-only matching (`matches()`)**: CEL `matches()` returns `Bool` without capture
+  group offsets, so `(?P<name>...)` and `(?U)` validate RE2 syntax and preserve exact match
+  truth without allocating submatch index arrays.
+- **Resource & safety budgets**: compiled NFAs enforce `max_states=4096`, compile-step cap
+  `max_states * 4`, nesting depth `128`, and bounded `{m,n}` max repetition `1000` so
+  pathological patterns cannot exhaust host memory or stack.
+- **Compile-time validation**: constant invalid regex literals (such as `'a'.matches('(a)\\1')`)
+  are rejected eagerly by `TypeChecker`, whereas `cel-go`'s default unoptimized environment
+  defers regex compilation errors to `eval`.
+
+`regex/regex_dialect_test.mbt` and `regex/regex_test.mbt` pin all of the above.
 
 ## Extension surfaces (CEL-07)
 

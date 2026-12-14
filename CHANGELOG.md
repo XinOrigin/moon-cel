@@ -2,6 +2,26 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [0.2.4] - 2026-12-14
+
+### Full RE2 Regular Expression Conformance (`regex/`)
+- **Unicode Simple Case Folding (`SimpleFold`, Unicode 17.0.0)**: Replaced ASCII-only
+  `(?i)` folding with full Unicode `SimpleFold` equivalence classes (`regex/re2_unicode_generated.mbt`
+  via `scripts/generate_re2_unicode.py`) across literals, bracket classes, negated classes,
+  `\p{...}`/`\P{...}`, `\Q...\E`, and POSIX classes (`é`/`É`, Greek `Σ`/`σ`/`ς`, `k`/`K`/`K`, `s`/`S`/`ſ`).
+- **Full RE2 Escapes, Properties & POSIX Classes**:
+  - Added `\p{Name}` / `\P{Name}` / `\pX` / `\PX` for all 38 Unicode General Categories,
+    all 174 Unicode Scripts, and `Any` (both outside and inside `[...]`).
+  - Added `\Q...\E` literal quoting (preserving `(?i)` and trailing quantifiers on the last
+    quoted char), RE2 octal escapes (`\0`..`\777`), braced hex `\x{...}`, and bell `\a`.
+  - Completed all 14 RE2 POSIX classes (`word`, `blank`, `cntrl`, `graph`, `print`, `punct`),
+    named capturing groups `(?P<name>...)`, and the ungreedy flag `(?U)`, while keeping
+    non-RE2 PCRE syntax (`(a)\1`, single-digit `\1`..`\7`, lookarounds, `\u0041`, `\C`) rejected.
+- **Verification & Reference Vectors**: Verified 0 mismatches across 79 Go 1.27.4 `regexp`
+  differential vectors (`native` & `wasm-gc`), expanded `scripts/reference_vectors.json`
+  against `cel-go v0.33.4` (`44` vectors, `42` matched, `2` existing non-regex divergences),
+  and updated [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) to state full RE2 conformance.
+
 ## [0.2.3] - 2026-12-13
 
 - Resolve named timezone selectors with embedded, version-pinned IANA TZDB 2026f
