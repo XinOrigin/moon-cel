@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -329,23 +332,40 @@ def render() -> str:
     return "\n".join(parts)
 
 
-def normalize_ws(text: str) -> str:
-    return "".join(text.split())
+def resolve_moonfmt() -> str:
+    exe_name = "moonfmt.exe" if os.name == "nt" else "moonfmt"
+    found = shutil.which(exe_name) or shutil.which("moonfmt")
+    if found:
+        return found
+    for home in (os.environ.get("MOON_HOME"), str(Path.home() / ".moon")):
+        if not home:
+            continue
+        cand = Path(home) / "bin" / exe_name
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    raise FileNotFoundError("Could not locate 'moonfmt' executable.")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    expected = render()
+    raw = render()
+    moonfmt = resolve_moonfmt()
+    expected = subprocess.run(
+        [moonfmt, "-"],
+        input=raw.encode("utf-8"),
+        stdout=subprocess.PIPE,
+        check=True,
+    ).stdout
     if args.check:
-        actual = OUT_PATH.read_text(encoding="utf-8") if OUT_PATH.exists() else ""
-        if normalize_ws(actual) != normalize_ws(expected):
+        actual = OUT_PATH.read_bytes() if OUT_PATH.exists() else b""
+        if actual != expected:
             print(f"OUT_OF_SYNC: {OUT_PATH}", file=sys.stderr)
             return 1
         print(f"RE2_UNICODE_TABLE_OK path={OUT_PATH.name} bytes={len(actual)}")
         return 0
-    OUT_PATH.write_text(expected, encoding="utf-8")
+    OUT_PATH.write_bytes(expected)
     print(f"GENERATED: {OUT_PATH} ({len(expected)} bytes)")
     return 0
 
