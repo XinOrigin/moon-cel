@@ -14,7 +14,7 @@
 ### 项目定位
 **`moon-cel` 是一个零外部依赖的纯 MoonBit Google CEL（Common Expression Language）表达式与策略引擎**，面向本地、`wasm-gc`、`wasm` 与 `js` 四个目标平台。
 
-引擎实现了 `cel-spec v0.26.0` 词法/语法解析、v1/v2 宏与 `cel.bind`、静态类型检查与静态代价预算、单遍 `O(N)` 记忆化部分求值（可重解析残差策略）、符合 Google RE2 规范的线性时间 Thompson NFA 正则（Unicode 17.0.0 `SimpleFold` 大小写折叠、`\p{...}`/`\P{...}`、`\Q...\E`、八进制、14 种 POSIX 字符类）及嵌入式 **IANA TZDB 2026f**（`598` 时区历史与现代转换规则，不依赖宿主系统时区库）；`v0.2.4` 编译为零宿主导入 WasmGC 模块（`~1.05 MiB`），适用于 AI Agent MCP 工具调用护栏、Kubernetes 准入校验与边缘策略沙箱。
+引擎实现了 `cel-spec v0.26.0` 词法/语法解析、v1/v2 宏与 `cel.bind`、静态类型检查与静态代价预算、单遍 `O(N)` 记忆化部分求值（可重解析残差策略）、符合 Google RE2 规范的线性时间 Thompson NFA 正则（Unicode 17.0.0 `SimpleFold` 大小写折叠、`\p{...}`/`\P{...}`、`\Q...\E`、八进制、14 种 POSIX 字符类）及嵌入式 **IANA TZDB 2026f**（`598` 时区历史与现代转换规则，不依赖宿主系统时区库）；`v0.2.4` 编译为零宿主导入 WasmGC 模块（`1,095.5 KiB` / `1,121,799 B`），适用于 AI Agent MCP 工具调用护栏、Kubernetes 准入校验与边缘策略沙箱。
 
 ### 生态定位与跨语言实测对比
 
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- | --- |
 | 语言 / 模型与依赖 | Google CEL (`cel-spec v0.26.0`)，纯 MoonBit 0 外部依赖 | Google CEL (`v0.25.3` 有界 v0.1 子集)，纯 MoonBit | 官方 Go 参考实现 (+ Protobuf + ANTLR4) | 纯 JS CEL (0 npm 依赖) |
 | 官方 `cel-spec` 一致性 | 1,771 / 1,775 (99.8%，22 核心+扩展套件，21/22 达 100%) | 未宣称（有界 v0.1 子集） | 参考基准 ~100%（含 `.proto` 与 `network_ext`） | 部分支持（不支持 RE2 `(?i)`） |
-| Wasm 体积与宿主导入 | 含全量 TZDB+RE2 Unicode 后 `~1.05 MiB` 0 导入（`v0.2.3`: `977.9 KiB`；`v0.2.1` 基线 `473.4 KiB`） | —（未发布 Wasm SDK） | 25.26 MiB（gz 4.81 MiB），24 导入 + 16.6 KiB `wasm_exec.js` | —（纯 JS ~222 KiB） |
+| Wasm 体积与宿主导入 | 含全量 TZDB+RE2 Unicode 后 `1,095.5 KiB`（`1,121,799 B`）0 导入（`v0.2.3`: `977.9 KiB`；`v0.2.1` 基线 `473.4 KiB`） | —（未发布 Wasm SDK） | 25.26 MiB（gz 4.81 MiB），24 导入 + 16.6 KiB `wasm_exec.js` | —（纯 JS ~222 KiB） |
 | Node v26 子进程冷启动 | 35.5 ms *（TZDB 前 `v0.2.1` M4 基线）* | — | 184.1 ms | —（纯 JS） |
 | Wasm 编译 / 部分求值 | 编译 53.5 µs / 部分求值 7.29 µs *（FFI 16.7 µs，TZDB 前基线）* | 不支持部分求值 | 编译 2.36 ms / 部分求值 450.6 µs（FFI 368.2 µs） | 仅解析 7.36 µs（无编译/部分求值） |
 | 宏、`optionals` 与扩展 | v1 + `macros2`、`cel.bind`、`optionals` (89/89)、6 套标准扩展、IANA TZDB 2026f（598 时区）+ 完整 RE2 | v1 宏 + 基础字符串（无 `optionals`/时区） | 全量 + K8s `network_ext` | v1、`cel.bind`、可选子集 |
@@ -72,7 +72,7 @@
 | --- | :-: | --- |
 | **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 与生成器 `--check` 零漂移、182 项四端单测与三平台 CI 通过。 |
 | **2. 规范完整度与核心机制** | 25% | `cel-spec v0.26.0` 核心+标准扩展 1,771/1,775（99.8%，21/22 套件 100%）+ 完整 RE2（Unicode 17.0.0 `SimpleFold`、`79/79` Go `regexp` 差分）+ 598 时区 `IANA TZDB 2026f`（123,927/123,927 `TZif` CI 对拍）；具备局部作用域隔离的单遍 `O(N)` 记忆化部分求值（可重解析残差 AST）、零导入 WasmGC 句柄缓存及 MCP Stdio `-32002` 审批拦截流。 |
-| **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 在历史基线同机对拍 `cel-go v0.33.4`（Wasm `473.4 KiB` vs `25.26 MiB`；含全量 TZDB+RE2 Unicode 后 `v0.2.4` 为 `~1.05 MiB`，仍 `23×+` 小于 `cel-go` Wasm）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；`run_conformance.py`、`verify_reference_vectors.py` 与 `verify_tzdb_wasm.py` 可直接复现。 |
+| **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 在历史基线同机对拍 `cel-go v0.33.4`（Wasm `473.4 KiB` vs `25.26 MiB`；含全量 TZDB+RE2 Unicode 后 `v0.2.4` 为 `1,095.5 KiB` / `1,121,799 B`，仍 `23×` 小于 `cel-go` Wasm）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；`run_conformance.py`、`verify_reference_vectors.py` 与 `verify_tzdb_wasm.py` 可直接复现。 |
 | **4. 生态边界与工程披露** | 25% | 明确列出未实现项与语料分母：4 项有意精确比较 `big_lossy_double`、5 项 `list<*>`/`map<*>` 类型显示归一化、K8s `network_ext` `0/69`（Out of Scope）、8 个依赖未注册 `.proto` 描述符的 `.textproto` 文件（808 用例）、119 项跳过用例（106 项 proto2/proto3 + 13 项非 proto `container` 命名空间）及 `unknowns.textproto` 0 用例空桩；[`AI_USAGE.md`](../AI_USAGE.md) 公开 12 项规范缺陷与 16 项红队缺陷修复记录。 |
 
 ---
@@ -96,7 +96,7 @@
    ```
 
 ### 第 3 分钟：Tab 3 `3-Backend Arena`（WasmGC vs Wasm 1.0 vs MoonBit JS）
-1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (977.9 KiB / 1,001,420 B, 0 imports)`、`Wasm 1.0 (1,143.2 KiB / 1,170,680 B, 0 imports)` 与 `MoonBit JS (3,947,504 B)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
+1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (1,095.5 KiB / 1,121,799 B, 0 imports)`、`Wasm 1.0 (1,397.4 KiB / 1,430,937 B, 0 imports)` 与 `MoonBit JS (4,205,577 B)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
 2. **观察结果**：页面会对所选后端做 build-pinned SHA-256 完整性核验（防旧版/篡改回落），界面列出三端在 5 项负载下的耗时对比，且 `Parity` 列均显示 `BIT_EXACT`（三后端输出结果的 32 位校验和一致）。
 
 ---
@@ -122,7 +122,7 @@ node npm/test_mcp_stdio.mjs                      # MCP JSON-RPC 2.0 Stdio 护栏
 ### 6.1 飞书项目精简简介（严格 ≤ 200 字）
 
 ```text
-moon-cel(v0.2.4)是纯MoonBit零依赖CEL引擎，覆盖v1/v2宏、cel.bind、optionals、O(N)部分求值、完整RE2 Unicode正则及TZDB 2026f 598时区历史规则，cel-spec核心+扩展1771/1775(99.8%)；WasmGC约1.05MiB零导入(cel-go 25.26MiB)，线性NFA防ReDoS，182项单测覆盖四端。
+moon-cel(v0.2.4)是纯MoonBit零依赖CEL引擎，覆盖v1/v2宏、cel.bind、optionals、O(N)部分求值、完整RE2 Unicode正则及TZDB 2026f 598时区历史规则，cel-spec核心+扩展1771/1775(99.8%)；WasmGC 1095.5KiB零导入(cel-go 25.26MiB)，线性NFA防ReDoS，182项单测覆盖四端。
 ```
 
 ### 6.2 飞书技术亮点与创新说明（严格 ≤ 500 字）
@@ -130,7 +130,7 @@ moon-cel(v0.2.4)是纯MoonBit零依赖CEL引擎，覆盖v1/v2宏、cel.bind、op
 ```text
 moon-cel(v0.2.4)为纯MoonBit零依赖Google CEL引擎：
 1）规范、RE2与历史时区：cel-spec核心+扩展1771/1775(99.8%，21/22套件100%，未含.proto与network_ext)；补齐RE2 Unicode SimpleFold(\p{...}/\Q...\E/八进制/14种POSIX，79项Go regexp零差)；嵌入TZDB 2026f 598时区历史/现代规则(CI 123927向量零差)。
-2）零导入WasmGC：含全量TZDB与Unicode表仅约1.05MiB零宿主导入(cel-go达25.26MiB/24导入)。
+2）零导入WasmGC：含全量TZDB与Unicode表仅1095.5KiB零宿主导入(cel-go达25.26MiB/24导入)。
 3）部分求值与护栏：O(N)残差剪枝，支持元素级Unknown、作用域隔离与可重解析AST；附离线MCP网关与CF Worker示例。
 4）抗DoS与验证：Thompson NFA防回溯；182项四端单测(728运行)、80向量差分与44条cel-go向量，三系统CI通过。
 ```
