@@ -158,7 +158,7 @@ pub fn Timestamp::new(
 ///|
 /// Parses an RFC 3339 timestamp string (`YYYY-MM-DDTHH:MM:SS[.frac](Z|+HH:MM|-HH:MM)`).
 pub fn Timestamp::parse(raw : StringView) -> Result[Timestamp, ChronoError] {
-  let s = raw.trim().to_owned()
+  let s = raw.to_owned()
   let len = s.length()
   if len < 20 {
     return Err(InvalidTimestamp("timestamp too short: \{s}"))
@@ -257,9 +257,9 @@ pub fn Timestamp::parse(raw : StringView) -> Result[Timestamp, ChronoError] {
 }
 
 ///|
-/// Parses a CEL fixed timezone offset specifier (`"UTC"`, `"Z"`, `"+HH:MM"`, `"-HH:MM"`, or `"HH:MM"`).
+/// Parses a CEL fixed timezone offset specifier (`"UTC"`, `"Z"`, `"+HH:MM"`, `"-HH:MM"`, or `"HH:MM"` per `cel-spec`).
 pub fn parse_timezone_offset(tz : StringView) -> Result[Int64, ChronoError] {
-  let s = tz.trim().to_owned()
+  let s = tz.to_owned()
   if s == "Z" || s == "z" || s == "UTC" || s == "GMT" || s == "Etc/UTC" {
     return Ok(0L)
   }
@@ -547,7 +547,7 @@ pub fn Duration::new(
 ///|
 /// Parses a CEL/Go duration string (e.g. `"1h30m"`, `"-2.5s"`, `"500ms"`, `"100us"`, `"42ns"`).
 pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
-  let s = raw.trim().to_owned()
+  let s = raw.to_owned()
   let len = s.length()
   if len == 0 {
     return Err(InvalidDuration("empty duration string"))
@@ -591,7 +591,9 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
     let mut frac_val = 0L
     let mut frac_scale = 1L
     let mut has_frac = false
+    let mut saw_dot = false
     if pos < len && s[pos].to_int() == 46 {
+      saw_dot = true
       pos = pos + 1
       let frac_start = pos
       while pos < len {
@@ -607,7 +609,7 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
       }
       has_frac = pos > frac_start
     }
-    if !has_int && !has_frac {
+    if (!has_int && !has_frac) || (saw_dot && !has_frac) {
       return Err(InvalidDuration("expected number in duration: \{s}"))
     }
     // Parse unit

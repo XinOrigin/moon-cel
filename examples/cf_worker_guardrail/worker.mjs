@@ -12,7 +12,7 @@
 import wasmMod from './moon_cel_gc.wasm';
 import { createCelEngine } from '../../npm/edge.mjs';
 
-const SERVER_VERSION = '0.2.4';
+const SERVER_VERSION = '0.2.5';
 const MAX_BODY_BYTES = 2_097_152;
 const PLAYGROUND_DEFAULT_MAX_COST = 1_000_000;
 const PLAYGROUND_MAX_COST_CAP = 1_000_000;
@@ -199,8 +199,8 @@ function normalizeGuardrailRequest(body, nowIso) {
   let tool;
   if (isPlainObject(body.tool)) {
     tool = { ...body.tool };
-    if (typeof tool.name !== 'string' && typeof body.name === 'string') {
-      tool.name = body.name;
+    if (typeof tool.name !== 'string') {
+      tool.name = typeof body.name === 'string' ? body.name : '';
     }
   } else {
     const args = isPlainObject(body.arguments) ? body.arguments : {};
@@ -590,10 +590,15 @@ export default {
 
     if (typeof body.expr === 'string') {
       const rawCost = body.max_cost ?? PLAYGROUND_DEFAULT_MAX_COST;
-      if (typeof rawCost === 'boolean' || rawCost === '' || !Number.isFinite(Number(rawCost))) {
-        return jsonResponse({ ok: false, error: 'Invalid max_cost: must be a finite number' }, 400);
+      if (
+        typeof rawCost === 'boolean' ||
+        rawCost === '' ||
+        !Number.isFinite(Number(rawCost)) ||
+        Math.trunc(Number(rawCost)) < 1
+      ) {
+        return jsonResponse({ ok: false, error: 'Invalid max_cost: must be a positive integer' }, 400);
       }
-      const maxCost = Math.min(Math.max(1, Math.trunc(Number(rawCost))), PLAYGROUND_MAX_COST_CAP);
+      const maxCost = Math.min(Math.trunc(Number(rawCost)), PLAYGROUND_MAX_COST_CAP);
       try {
         const res = runtime.cel.evalPlayground(
           body.expr,

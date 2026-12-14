@@ -1,7 +1,7 @@
 ///|
 /// Returns the current `moon-cel` library version string.
 pub fn library_version() -> String {
-  "0.2.4"
+  "0.2.5"
 }
 
 ///|
@@ -195,12 +195,18 @@ pub fn Program::eval_json_partial(
 pub fn type_env(
   allow_undeclared_vars~ : Bool = false,
   strict_numeric_equality~ : Bool = false,
+  container~ : String = "",
 ) -> @checker.TypeEnv {
   let env = @checker.TypeEnv::new(allow_undeclared_vars~)
-  if strict_numeric_equality {
+  let env = if strict_numeric_equality {
     env.with_strict_numeric_equality()
   } else {
     env
+  }
+  if container.is_empty() {
+    env
+  } else {
+    env.with_container(container)
   }
 }
 

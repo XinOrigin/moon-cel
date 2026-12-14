@@ -1,6 +1,6 @@
 # `moon-cel` Architecture
 
-> **`v0.2.4` architecture (`Full RE2 Unicode regex` + `IANA TZDB 2026f`).** The benchmark timing section at the bottom records pre-TZDB (`v0.2.1` / `473.4 KiB`) M4 measurements; `v0.2.4` adds Unicode 17.0.0 `SimpleFold`, General Categories & Scripts (`regex/re2_unicode_generated.mbt`) on top of `598` IANA TZDB 2026f historical zones while keeping `0` host imports ([compatibility ledger](COMPATIBILITY.md#regular-expression-dialect-cel-02)).
+> **`v0.2.5` architecture (`All-32-File cel-spec` + `Full RE2 Unicode regex` + `IANA TZDB 2026f`).** The benchmark timing section at the bottom records pre-TZDB (`v0.2.1` / `473.4 KiB`) M4 measurements; `v0.2.5` adds `container` namespace resolution, `CelType::runtime_display()`, full `Value`/`FloatValue`/`Struct` well-known-type enforcement, Unicode 17.0.0 `SimpleFold`/category/script tables (`regex/re2_unicode_generated.mbt`), and `598` IANA TZDB 2026f historical zones while keeping `0` host imports ([compatibility ledger](COMPATIBILITY.md#regular-expression-dialect-cel-02)).
 
 ## Package Dependency DAG
 
@@ -67,7 +67,7 @@ flowchart LR
 
 | Design Decision | Alternative (`cel-go` / `cel-js`) | Benefit Achieved in `moon-cel` | Honest Trade-Off Disclosed |
 | :--- | :--- | :--- | :--- |
-| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **`1,095.5 KiB` (`1,121,799 B`) post-RE2/TZDB WasmGC** (`977.9 KiB` pre-RE2; `473.4 KiB` pre-TZDB) with **`0` host imports** and **`35.5 ms`** pre-TZDB symmetric cold start | Binary `.proto` wire-reflection (`106` `TestAllTypes` skipped + `808` excluded cases) and `13` non-proto CEL `container` namespace skips are out of scope |
+| **JSON / `ObjectSchema` + 14 WKT instead of `.proto` descriptor reflection** | `cel-go` bundles `google.golang.org/protobuf` + `cel.dev/expr` descriptors (`25.26 MiB` Wasm, `24` `gojs.*` imports) | **Compact 0-import WasmGC** (`v0.2.4` baseline: `1,095.5 KiB` / `1,121,799 B`; pre-TZDB: `473.4 KiB`) with **`35.5 ms`** pre-TZDB symmetric cold start | Binary `.proto` wire-reflection (`579` skipped cases across 32 parsed `.textproto` files; `0` excluded files) is out of scope |
 | **Pure-MoonBit Thompson NFA (`regex/`)** | JS `RegExp` backtracking (`@marcbachmann/cel-js`) | Guaranteed $O(n \cdot m)$ linear-time ReDoS immunity (**`7.99 µs`** vs `136.1 ms` at 24 `'a'`s = **17,024× faster**) + full RE2 Unicode `SimpleFold`, `\p{...}`, `\Q...\E`, octals, and 14 POSIX classes | `matches()` returns `Bool` without capture offsets; resource caps (`4096` states, `128` depth, `1000` repeat) bound pathological patterns |
 | **Embedded IANA TZDB 2026f transitions in pure MoonBit (`chrono/tz.mbt` + `chrono/tzdb_generated.mbt`)** | Host OS TZ queries (fail in 0-import Wasm) or modern-only rules | `0` host OS TZ dependencies, `598` zones with historical & modern transitions (`123,927/123,927` `TZif` CI oracle parity), identical across WasmGC, Wasm 1.0, JS, and Native | Snapshot-bound to IANA TZDB 2026f POSIX main data + links (`backzone` excluded; pre-1970 civil history can be incomplete; future legal changes require snapshot update) |
 | **Exact `Int64`/`UInt64`/`Double` ordering** | Lossy `int64 -> float64` coercion before `<`/`<=`/`>`/`>=` | Preserves mathematical truth ($2^{63}-1 < 2^{63}$ is `true`, matching Python and `cel-spec/doc/langdef.md`) | Intentionally diverges on 4 legacy `big_lossy_double` tests in `comparisons` (476/480) |
@@ -82,7 +82,7 @@ Full live-measured external benchmarks against Google `cel.dev/cel-go v0.33.4` a
 | Metric | `moon-cel` WasmGC | `cel-go` Go Wasm | Ratio |
 | :--- | ---: | ---: | :--- |
 | **Raw / Gzip Binary Size** | **`473.4 KiB`** / **`177.2 KiB`** | `25.26 MiB` / `4.81 MiB` | **54.6× / 27.8× smaller** |
-| **Host Imports / JS Glue** | **`0` imports / `0 B`** *(optional SDK: `npm/index.mjs` `2.4 KiB` + `npm/edge.mjs` `6.5 KiB`)* | `24` (`gojs.*`) / `16.6 KiB` `wasm_exec.js` | **Zero-import sandbox** |
+| **Host Imports / JS Glue** | **`0` imports / `0 B`** *(optional SDK: `npm/index.mjs` `2.4 KiB` + `npm/edge.mjs` `8.9 KiB`)* | `24` (`gojs.*`) / `16.6 KiB` `wasm_exec.js` | **Zero-import sandbox** |
 | **Symmetric Cold Start (5 fresh procs, 1 env + 1 policy)** | **`35.5 ms`** *(min `34.1 ms`)* | `184.1 ms` *(min `149.2 ms`)* | **5.2× faster** |
 | **W0: Full Compile Pipeline** | **`53.5 µs`** | `2,363.8 µs` *(2.36 ms)* | **44.2× faster** |
 | **W1: AI Agent MCP Guardrail** | **`11.6 µs`** *(FFI: `30.9 µs`)* | `31.4 µs` *(FFI: `97.9 µs`)* | **2.70×** *(FFI: **3.17×**)* |

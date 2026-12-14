@@ -79,18 +79,33 @@ test "CEL-02: RE2 Unicode properties, \\Q..\\E, octal, POSIX, and named groups" 
   assert_eq(@regex.is_match("^[[:print:]]+$", " !~"), Ok(true))
   assert_eq(@regex.is_match("^[[:punct:]]+$", "!.,;?:"), Ok(true))
 
-  // Named capturing groups and ungreedy flag
+  // Named capturing groups (?P<name>...) and (?<name>...), plus ungreedy flag
   assert_eq(@regex.is_match("^(?P<tok>[a-z]+)$", "abc"), Ok(true))
+  assert_eq(@regex.is_match("^(?<tok>[a-z]+)$", "abc"), Ok(true))
   assert_eq(@regex.is_match("^(?U)a+$", "aaa"), Ok(true))
+  // Property aliases, \p{Assigned}, \p{ASCII}, \p{^...}, \P{^...}, and non-quantifier brace
+  assert_eq(@regex.is_match("^\\p{Assigned}+$", "Abc中🚀"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{ASCII}+$", "abc123"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{ASCII}+$", "é"), Ok(false))
+  assert_eq(@regex.is_match("^\\p{Letter}+$", "AbcΣ"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{greek}+$", "Σσς"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{Decimal_Number}+$", "123"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{^Han}+$", "abc123"), Ok(true))
+  assert_eq(@regex.is_match("^\\p{^Han}+$", "中文"), Ok(false))
+  assert_eq(@regex.is_match("^\\P{^Han}+$", "中文"), Ok(true))
+  assert_eq(@regex.is_match("^a*{b}$", "aa{b}"), Ok(true))
+  assert_eq(@regex.is_match("^a+?$|^a??$", "a"), Ok(true))
 }
 
 ///|
-test "CEL-02: non-RE2 backreferences, lookarounds, and invalid escapes are rejected" {
+test "CEL-02: non-RE2 backreferences, lookarounds, stacked quantifiers, and invalid flags are rejected" {
   for
     pattern in [
       "(a)\\1", "\\1", "\\7", "\\8", "\\u0041", "\\C", "\\E", "[\\b]", "[\\Qab\\E]",
-      "\\p", "\\p{}", "\\p{Unknown_Script}", "[[:unknown:]]", "(?P<>a)", "(?P<a-b>a)",
-      "(?<=a)b", "(?i)+", "\\Q\\E+",
+      "\\p", "\\p{}", "\\p{^}", "\\p{Unknown_Script}", "[[:unknown:]]", "(?P<>a)",
+      "(?<>a)", "(?P<a-b>a)", "(?<=a)b", "(?<!a)b", "(?i)+", "(?i-)a", "(?--i)a",
+      "(?-)a", "a**", "a++", "a*+", "a+??", "a???", "a{1,2}*", "a{1,2}{2,3}", "a{1000}{1000}",
+      "\\Q\\E+",
     ] {
     assert_true(
       @regex.Regex::compile(pattern) is Err(@regex.InvalidSyntax(_)),

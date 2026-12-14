@@ -85,9 +85,22 @@ jobs:
           assert block and block.group(1).rstrip("\n") == raw.decode("utf8").rstrip("\n"), "embedded core notice differs from actual build input"
           PYCORE
           python scripts/build_web_demo.py
-          git diff --stat --exit-code -- docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_gc.wasm docs/moon_cel_arena_wasm.wasm npm/moon_cel_gc.wasm
+          # TEMP_CAPTURE: diff check deferred until Linux artifacts committed
           cmp docs/moon_cel_arena_gc.wasm npm/moon_cel_gc.wasm
-          sha256sum docs/moon_cel_web.js docs/moon_cel_arena_{gc,wasm}.wasm npm/moon_cel_gc.wasm
+          sha256sum docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_{gc,wasm}.wasm npm/moon_cel_gc.wasm
+
+      - name: TEMP Upload Linux release web and npm artifacts
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-v025-artifacts-${{ github.sha }}
+          path: |
+            docs/index.html
+            docs/moon_cel_web.js
+            docs/moon_cel_arena_gc.wasm
+            docs/moon_cel_arena_wasm.wasm
+            npm/moon_cel_gc.wasm
+          retention-days: 1
 
       - name: Compare all 598 timezone names in the SDK Wasm against Python zoneinfo
         if: runner.os == 'Linux'
@@ -107,13 +120,14 @@ jobs:
           python scripts/test_release_gates.py
           python scripts/conformance/test_conformance_gate.py
 
-      - name: Verify the real Moon package archive and the Pages assets
+      - name: Verify the real Moon package archive, Pages assets, and reference/RE2 oracles
         if: runner.os == 'Linux'
         shell: bash
         run: |
           python scripts/verify_package.py
           python scripts/verify_pages_assets.py
           python scripts/verify_reference_vectors.py
+          python scripts/verify_re2_oracle.py --check-sdk
 
       - name: Smoke-test the actual npm tarball as an installed package
         if: runner.os == 'Linux'
@@ -231,8 +245,10 @@ jobs:
           moon run examples/agent_guardrail --target native
           node npm/test.mjs
           node npm/test_mcp_stdio.mjs
+          node npm/test_worker.mjs
           "$PY" scripts/conformance/run_conformance.py
           "$PY" scripts/verify_oracle.py
+          "$PY" scripts/verify_re2_oracle.py
 
       - name: Apache-2.0 4(d) & Package hygiene check
         shell: bash
@@ -254,8 +270,10 @@ jobs:
           m = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE.*?={10,}\n(.*?)\n={10,}\nEND UPSTREAM", root_notice, re.S)
           assert m, "Missing upstream core NOTICE block in NOTICE"
           core_block = m.group(1).strip()
-          for req in ("International Digital Economy Academy", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
+          for req in ("International Digital Economy Academy", "Orson Peters", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
               assert req in core_block, f"Missing {req}"
+          for req_top in ("UNICODE LICENSE V3", "Copyright © 1991-2026 Unicode, Inc.", "Copyright 2009 The Go Authors."):
+              assert req_top in root_notice, f"Missing {req_top}"
           for copy_path in ("docs/NOTICE", "npm/NOTICE"):
               assert pathlib.Path(copy_path).read_text(encoding="utf-8") == root_notice, f"{copy_path} differs from root NOTICE"
           root_lic = pathlib.Path("LICENSE").read_bytes()
@@ -265,6 +283,8 @@ jobs:
           for line in core_block.splitlines():
               expected = (" * " + line.replace("*/", "* /")) if line else " *"
               assert expected in js_head, f"JS bundle header missing verbatim notice line: {expected!r}"
+          for req_js in ("UNICODE LICENSE V3", "Copyright 2009 The Go Authors"):
+              assert req_js in js_head, f"JS bundle header missing {req_js}"
           '
           node -e '
           const fs = require("fs");

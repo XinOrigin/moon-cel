@@ -2,6 +2,13 @@
 
 In accordance with MoonBit 2026 Open-Source Hackathon transparency guidelines, this project was developed with AI-assisted coding and verification workflows under direct human architectural direction. Every claim, edge case, and security boundary was gated by deterministic compilers, black-box conformance harnesses, differential oracles, and adversarial red-team regression suites.
 
+## 0.2.5: Spec Audit Hardening, All-32-File `cel-spec` Corpus & License Attribution (`v0.2.4 -> v0.2.5`)
+
+AI-assisted agents audited the `v0.2.4` release across specification conformance, license compliance, Wasm/Edge ABI safety, and documentation accuracy (with false-positive claims checked against `google/cel-spec` and rejected before merging). Key fixes verified in `v0.2.5`:
+- Exported **all 32 `.textproto` files** (`0` excluded files, up from 24) with `container` namespace resolution (`namespace` 14/14, `bindings_ext` 8/8), reaching **2,049 / 2,053 (99.8%)** across **25 Core + Standard Extension suites** (`24/25` at 100%, `0` type-display normalizations via `CelType::runtime_display()`).
+- Fixed CEL `//` line comments, reserved identifiers after `.` selectors, `FloatValue` f32 narrowing + `Value`/`Struct` validation, regex `\p{Assigned}`/`\p{ASCII}`/aliases/negated `\p{^...}`/stacked quantifier/`(?<name>)`/`(?i-)` rejections (`98/98` Go 1.27.4 `regexp` oracle via `scripts/verify_re2_oracle.py`), strict whitespace-free timestamp/duration parsing, partial-eval container-mask soundness, and pre-compile regex budget charging.
+- Added full verbatim `UNICODE LICENSE V3` & `Go BSD-3-Clause` attributions to `NOTICE`, `docs/NOTICE`, `npm/NOTICE`, `scripts/re2_unicode_data.json`, `scripts/generate_re2_unicode.py`, and `docs/moon_cel_web.js`, plus fail-closed `maxCost <= 0`, plain-object checks, and Worker guardrail tests (`npm/test_worker.mjs`).
+
 ## 0.2.4: Full RE2 Regular Expression Conformance (Unicode 17.0.0)
 
 AI-assisted agents audited RE2 gaps flagged in review and implemented Unicode
@@ -67,9 +74,9 @@ See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md) §5–§6 for the f
 
 All code, specifications, and claims were verified through deterministic automated gates:
 1. `moon fmt --check`, `moon info` (`.mbti` interface freshness), and `moon check --warn-list '@a' --target all` (0 errors / 0 warnings; both `ci.yml` and `verify_all.sh` enforce `--warn-list '@a'`).
-2. **182** MoonBit tests (including `README.mbt.md` doc-tests) verified across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 728 runs, `--warn-list '@a'`), plus `66`-vector Wasm TZDB gate controls locally and `123,927`-vector `598`-zone `TZif` oracle parity in Linux CI (`v0.2.2` prior baseline: [Run `#48495968537`](https://github.com/XinOrigin/moon-cel/actions/runs/48495968537)).
-3. `python3 scripts/conformance/run_conformance.py` passing **1,771 / 1,775 (99.8%)** on exported Core + Standard Extension suites (**21/22 suites at 100.0%**, incl. `213` expected-error vectors verified by stage with result-count/ID-sequence/known-divergence assertions) with strict `VALID_ERROR_STAGES = {"parse", "check", "eval"}`, `106` proto + `13` non-proto container skip split, `unknowns.textproto` empty-stub accounting, and `5` disclosed type-display normalizations.
+2. **183** MoonBit tests (including `README.mbt.md` doc-tests) verified across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 732 runs, `--warn-list '@a'`), plus `98/98` Go 1.27.4 `regexp` RE2 differential cases (`scripts/verify_re2_oracle.py`), `13` WasmGC SDK + `6` Pages TZDB/RE2 vectors + `123,927`-vector `598`-zone `TZif` oracle parity in Linux CI (`test_tzdb_gate.py` runs `11` negative + `1` positive + `4` pin self-tests).
+3. `python3 scripts/conformance/run_conformance.py` passing **2,049 / 2,053 (99.8%)** across all **25** exported Core + Standard Extension suites (**24/25 suites at 100.0%**, incl. `230` expected-error vectors verified by stage with result-count/ID-sequence/known-divergence assertions) with strict `VALID_ERROR_STAGES = {"parse", "check", "eval"}`, `0` excluded `.textproto` files, `579` protobuf + `45` `type_deductions` `result_matcher` skips, `unknowns.textproto` empty-stub accounting, and `0` type-display normalizations.
 4. `python3 scripts/verify_oracle.py` validating byte-identical `native == js` CLI/example parity and **80 / 80** differential vectors (4/4 residual re-evaluation equivalences).
-5. `node npm/test.mjs` & `node npm/test_mcp_stdio.mjs` validating zero-import `977.9 KiB` (`1,001,420 B`) post-TZDB WasmGC instantiation (`npm/index.mjs` + `npm/edge.mjs`) and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
+5. `node npm/test.mjs`, `node npm/test_worker.mjs`, & `node npm/test_mcp_stdio.mjs` validating zero-import WasmGC instantiation (`npm/index.mjs` + `npm/edge.mjs`), fail-closed budgets/plain-object validation, Cloudflare Worker fetch handlers, and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
 6. `python3 scripts/bench_external.py --write-svg` measuring real head-to-head baselines (with symmetric 1-env / 1-policy lazy `cel-go` Wasm cold start) against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)).
 7. `moon package --list` confirming clean publish archive hygiene with zero external `[deps]`.

@@ -23,6 +23,7 @@ pub(all) enum TokenKind {
   Eof
   Ident(String)
   EscapedIdent(String)
+  ReservedIdent(String)
   Int(Int64)
   IntMinMagnitude
   Uint(UInt64)

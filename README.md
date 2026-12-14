@@ -8,7 +8,7 @@
 
 A pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` v0.26.0) with no external runtime dependencies, targeting `wasm-gc`, `wasm`, `js`, and `native`. It supports `cel.bind`, optionals, two-variable comprehensions, six standard extensions, and $O(N)$ partial evaluation with re-parseable CEL residuals.
 
-**`v0.2.4` (`Full RE2 Unicode regex` + `IANA TZDB 2026f`):** Targets full Google RE2 syntax (`cel-spec`) with Unicode 17.0.0 `SimpleFold` case folding (`(?i)é` matching `É`, `Σ`/`σ`/`ς`, `[é]`, `[^é]`), `\p{...}`/`\P{...}` (38 General Categories + 174 Scripts), `\Q...\E`, RE2 octals (`\0`..`\777`), `\x{...}`, `\a`, all 14 POSIX classes, `(?P<name>...)`, and `(?U)` ([compatibility ledger](docs/COMPATIBILITY.md#regular-expression-dialect-cel-02)). Also embeds **IANA TZDB 2026f** (`598` zones, POSIX main data + backward links) for historical named-zone offsets without consulting the host timezone database ([TZDB verification](docs/TZDB-2026f-VERIFICATION.md)). Historical benchmark tables below predate both the TZDB and RE2 Unicode tables (`v0.2.1` M4 timings).
+**`v0.2.5` (`cel-spec v0.26.0` All-32-File Conformance + RE2 Unicode + `IANA TZDB 2026f`):** Passes **2,049 / 2,053 (99.8%)** across all 25 runnable Core + Standard Extension suites (`24/25` at 100%, `0` excluded `.textproto` files). Targets full Google RE2 syntax (`cel-spec`) with Unicode 17.0.0 `SimpleFold` case folding (`(?i)é` matching `É`, `Σ`/`σ`/`ς`, `[é]`, `[^é]`), `\p{...}`/`\P{...}` (categories, scripts, `Assigned`, `ASCII`, `\p{^...}`, aliases), `\Q...\E`, RE2 octals (`\0`..`\777`), `\x{...}`, `\a`, all 14 POSIX classes, `(?P<name>...)`/`(?<name>...)`, and `(?U)` ([compatibility ledger](docs/COMPATIBILITY.md#regular-expression-dialect-cel-02); `98/98` matched against Go 1.27.4 `regexp`). Also embeds **IANA TZDB 2026f** (`598` zones, POSIX main data + backward links) for historical named-zone offsets without consulting the host timezone database ([TZDB verification](docs/TZDB-2026f-VERIFICATION.md)). Historical benchmark tables below predate both the TZDB and RE2 Unicode tables (`v0.2.1` M4 timings).
 
 Built for embedded policy evaluation in offline MCP tool-call guardrails ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs)), deploy-time `CompiledWasm` edge workers ([example](examples/cf_worker_guardrail/README.md)), Kubernetes admission checks, and feature flags.
 
@@ -30,7 +30,7 @@ let rep = prog.eval_json_partial(
   "{\"env\":\"prod\",\"user\":{\"clearance\":4}}",
   ["user.mfa_verified"],
 ).unwrap()
-// rep.residual.unwrap().pretty() == "user.mfa_verified"
+// rep.residual.unwrap().pretty() == "(true && user.mfa_verified)"
 ```
 
 See [README.mbt.md](README.mbt.md) for additional executable doc-tests.
@@ -53,7 +53,7 @@ const res = policy.evalPartial(
   },
   ['agent.human_approved'],
 );
-// res.residual === "agent.human_approved"
+// res.residual === "(false || agent.human_approved)"
 ```
 
 Run the included MCP stdio guardrail server ([npm/mcp_stdio_guardrail.mjs](npm/mcp_stdio_guardrail.mjs)) or its end-to-end test:
@@ -83,12 +83,12 @@ Historical benchmark results below predate the TZDB update. Measurements were ca
 
 *Related MoonBit policy engines*: `aloyscc/moon_cel` (`0.1.0`) targets a bounded v0.1 CEL subset; `jaredzhou/mooncedar` (`0.1.5`) implements AWS Cedar (`permit`/`forbid`) rather than Google CEL and is omitted from the CEL matrix below.
 
-| Capability | `XinOrigin/moon_cel` (`v0.2.4`; M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Capability | `XinOrigin/moon_cel` (`v0.2.5`; M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- |
 | Language / Model | Google CEL (`cel-spec v0.26.0`) | Google CEL (`v0.25.3`, bounded v0.1 subset) | Google CEL (official reference) | Google CEL (pure JS) |
 | Deps & Targets | 0 deps; `wasm-gc`, `wasm`, `js`, `native` | 0 deps; core all, CLI `native`-only | Go + Protobuf + ANTLR4; Native & Go Wasm | 0 npm deps; JS / Edge |
-| Official `cel-spec` | 1,771 / 1,775 (99.8% of scored subset; 21/22 suites at 100% within that subset) | Not claimed (bounded v0.1 subset) | Reference implementation; not scored here | Partial (rejects RE2 `(?i)`) |
-| Wasm Size & Imports | `1,095.5 KiB` (`1,121,799 B`) post-RE2/TZDB WasmGC (`0` imports; `v0.2.3`: `977.9 KiB`; pre-TZDB M4 baseline: `473.4 KiB` / `177.2 KiB` gz) | — (no Wasm SDK) | 25.26 MiB (4.81 MiB gz), 24 imports + 16.6 KiB `wasm_exec.js` | — (JS-only, ~222 KiB unpacked) |
+| Official `cel-spec` | 2,049 / 2,053 (99.8% across all 25 Core + Std Ext suites; 24/25 at 100%) | Not claimed (bounded v0.1 subset) | Reference implementation; not scored here | Partial (rejects RE2 `(?i)`) |
+| Wasm Size & Imports | Post-RE2/TZDB WasmGC `0` imports (Linux `v0.2.5` size pinned at release; `v0.2.4`: `1,095.5 KiB` / `1,121,799 B`; pre-TZDB M4 baseline: `473.4 KiB` / `177.2 KiB` gz) | — (no Wasm SDK) | 25.26 MiB (4.81 MiB gz), 24 imports + 16.6 KiB `wasm_exec.js` | — (JS-only, ~222 KiB unpacked) |
 | Macros, Chrono & Extensions | v1 + `macros2`, `cel.bind`, `optionals` (89/89), IANA TZDB 2026f (`598` zones, historical + modern DST), all 6 std exts | v1 macros + core strings (no `optionals` or chrono) | Full + K8s `network_ext` | v1, `cel.bind`, opt-in subset |
 | Regex ReDoS Safety | Linear Thompson NFA + full RE2 (`SimpleFold`, `\p{...}`, `\Q...\E`, octal, 14 POSIX) | Bounded subset (no groups/classes/alternation) | Linear Go RE2 | JS `RegExp` backtracking on nested quantifiers |
 | Partial Eval & Cost | `O(N)`-node residual pruning + re-parseable `pretty()`; static + runtime `EvalLimits` | No partial eval; runtime `EvalLimits` only | `OptTrackState` + `ResidualAst`; static + runtime cost | No partial eval; parse-time limits only |
@@ -112,10 +112,10 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 
 ## Verification & Scope
 
-- **`google/cel-spec` v0.26.0 scored subset**: 1,771 / 1,775 (99.8%) of the scored runnable core and standard-extension subset, not the full upstream corpus or official certification. Within that subset, 21/22 suites reached 100%. Re-run the harness with `python3 scripts/conformance/run_conformance.py`.
-  - **Known divergences & normalizations**: 4 intentional exact-arithmetic comparisons against legacy `comparisons` `big_lossy_double` expectations, and 5 `list<*>`/`map<*>` type-display normalizations.
-  - **Out of scope / excluded**: Optional K8s `network_ext` (0 / 69, not implemented); 8 `.textproto` files (808 cases, including non-proto cases) excluded wholesale because the exporter could not resolve some `TestAllTypes` descriptors; 119 skipped cases inside parsed suites (106 `TestAllTypes` container cases + 13 non-proto CEL `container` namespace cases); and the empty upstream `unknowns.textproto` stub (0 cases). Details in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
-- **`v0.2.4` Test Suites & CI**: **182** MoonBit tests across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 728 runs under `--warn-list '@a'`), 79-case Go 1.27.4 RE2 differential oracle (`0` mismatches), 80 / 80 Python differential oracle vectors (4/4 residual re-evaluation equivalences), 66 / 66 local & 123,927 / 123,927 598-zone `TZif` Linux CI vectors ([docs/TZDB-2026f-VERIFICATION.md](docs/TZDB-2026f-VERIFICATION.md)), `44` `cel-go v0.33.4` reference vectors (`42` matched incl. 14 RE2 Unicode/POSIX/escape vectors, `2` exact-arithmetic/getter divergences), `node npm/test.mjs` + `node npm/test_mcp_stdio.mjs` + packed npm tarball smoke test, verified across `ubuntu-latest`, `macos-latest`, and `windows-latest`.
+- **`google/cel-spec` v0.26.0 conformance (`0` excluded files)**: **2,049 / 2,053 (99.8%)** across all **25** runnable Core and Standard Extension suites (`24/25` suites at 100%, including `container` resolution `14/14` in `namespace` & `8/8` in `bindings_ext`, `parse 199/199`, `dynamic 54/54`, `proto2 12/12`), not an official Google/K8s certification. Re-run with `python3 scripts/conformance/run_conformance.py`.
+  - **Known divergences & normalizations**: 4 intentional exact-arithmetic comparisons against legacy `comparisons` `big_lossy_double` expectations; **0** type-display normalizations.
+  - **Out of scope / unimplemented**: Optional K8s `network_ext` (0 / 69, not implemented) and compiled-plan `block_ext` (0 / 25, not implemented); 624 skipped cases across all 32 parsed `.textproto` files (579 protobuf `TestAllTypes`/descriptor/Any/type_env cases + 45 `type_deductions` `result_matcher` assertions) plus the empty upstream `unknowns.textproto` stub (0 cases). Details in [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md).
+- **`v0.2.5` Test Suites & CI**: **183** MoonBit tests across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 732 runs under `--warn-list '@a'`), reproducible **98 / 98** Go 1.27.4 `regexp` RE2 differential oracle (`scripts/verify_re2_oracle.py`: 79 positive + 19 syntax rejections across `@regex`, CEL `matches()`, and WasmGC SDK), **80 / 80** Python differential oracle vectors (4/4 residual re-evaluation equivalences), **13** WasmGC SDK + **6** Pages TZDB/RE2 vectors + **123,927 / 123,927** 598-zone `TZif` Linux CI vectors ([docs/TZDB-2026f-VERIFICATION.md](docs/TZDB-2026f-VERIFICATION.md)), `44` `cel-go v0.33.4` reference vectors (`42` matched, `2` exact-arithmetic/getter divergences), `node npm/test.mjs` + `node npm/test_worker.mjs` + `node npm/test_mcp_stdio.mjs` + packed npm tarball smoke test, verified across `ubuntu-latest`, `macos-latest`, and `windows-latest`.
 
 ## Documentation
 
@@ -125,4 +125,4 @@ On native `arm64`, `moon-cel` compiles in 33.4 µs (vs. 251.8 µs for native `ce
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA attributions for redistributed compiled bundles in [docs/NOTICE](docs/NOTICE) and [npm/NOTICE](npm/NOTICE)).
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (including retained upstream `moonbitlang/core` / IDEA / Orson Peters Zlib attributions and Unicode-3.0 / Go BSD-3-Clause notices for redistributed compiled bundles in [docs/NOTICE](docs/NOTICE) and [npm/NOTICE](npm/NOTICE)).

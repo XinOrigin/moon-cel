@@ -142,7 +142,7 @@ pub fn Value::as_lookup_map_key(self : Value) -> MapKey? {
 }
 
 ///|
-/// Converts a CEL numeric list index (`int`, `uint`, or whole-number `double`) to `Int64`.
+/// Converts a CEL numeric list index (`int`, `uint`, or whole-number dynamic `double` per `cel-spec`) to `Int64`.
 pub fn Value::as_list_index(self : Value) -> Result[Int64, RuntimeError] {
   match self {
     Int(i) => Ok(i)
@@ -618,7 +618,7 @@ fn value_display_bounded(
     }
     Timestamp(t) => write_str_bounded(t.format(), sb, rem_chars)
     Duration(d) => write_str_bounded(d.format(), sb, rem_chars)
-    Type(t) => write_str_bounded(t.display(), sb, rem_chars)
+    Type(t) => write_str_bounded(t.runtime_display(), sb, rem_chars)
     Optional(Some(inner)) => {
       write_str_bounded("optional.of(", sb, rem_chars)
       if rem_chars.val > 0L {
@@ -836,7 +836,7 @@ fn value_to_json_bounded(
       }
     }
     Type(t) => {
-      let s = t.display()
+      let s = t.runtime_display()
       let cost = s.length().to_int64() + 2L
       if cost > rem_chars.val {
         rem_chars.val = 0L

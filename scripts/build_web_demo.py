@@ -153,12 +153,34 @@ fn get_compiled_guardrails() -> Array[(String, String, String, @cel.Program)] {
 }
 
 ///|
-fn eval_playground_impl(
+fn parse_unknowns_csv(unknowns_csv : String) -> Array[String] {
+  let unknowns : Array[String] = []
+  if !unknowns_csv.trim().is_empty() {
+    for part in unknowns_csv.split(",") {
+      let t = part.trim().to_owned()
+      if !t.is_empty() {
+        unknowns.push(t)
+      }
+    }
+  }
+  unknowns
+}
+
+///|
+fn eval_playground_list(
   expr_src : String,
   context_json : String,
-  unknowns_csv : String,
+  unknowns : Array[String],
   max_cost : Int64,
 ) -> String {
+  if max_cost <= 0L {
+    return Json::object(
+      Map([
+        ("ok", Json::boolean(false)),
+        ("error", Json::string("max_cost must be positive")),
+      ]),
+    ).stringify()
+  }
   let prog = match @cel.compile(expr_src) {
     Ok(p) => p
     Err(e) =>
@@ -171,19 +193,7 @@ fn eval_playground_impl(
   }
   let est = prog.cost_estimate()
   let stats = prog.optimize_stats()
-  let unknowns : Array[String] = []
-  if !unknowns_csv.trim().is_empty() {
-    for part in unknowns_csv.split(",") {
-      let t = part.trim().to_owned()
-      if !t.is_empty() {
-        unknowns.push(t)
-      }
-    }
-  }
-  let lim = @cel.eval_limits(
-    if max_cost > 0L { max_cost } else { 1L },
-    128,
-  )
+  let lim = @cel.eval_limits(max_cost, 128)
   let eval_res = if unknowns.is_empty() {
     if context_json.trim().is_empty() {
       prog.eval(@cel.activation(), limits=lim)
@@ -239,6 +249,20 @@ fn eval_playground_impl(
   }
 }
 
+///|
+fn eval_playground_impl(
+  expr_src : String,
+  context_json : String,
+  unknowns_csv : String,
+  max_cost : Int64,
+) -> String {
+  eval_playground_list(
+    expr_src,
+    context_json,
+    parse_unknowns_csv(unknowns_csv),
+    max_cost,
+  )
+}
 ///|
 fn eval_guardrail_impl(context_json : String, unknowns_csv : String) -> String {
   let base_act = match @cel.activation_from_json(context_json) {
@@ -579,6 +603,9 @@ fn set_out_str(s : String) -> Int32 {
 ///|
 fn get_in_str() -> Result[String, String] {
   let bytes = Bytes::from_array(ws.in_buf[:ws.in_pos])
+  ws.in_buf = FixedArray::make(0, b'\x00')
+  ws.in_cap = 0
+  ws.in_pos = 0
   let s = @utf8.decode(bytes[:]) catch {
     _ => return Err("input buffer is not valid UTF-8")
   }
@@ -843,10 +870,17 @@ pub fn cel_eval_handle(handle_id : Int32, max_cost : Int32) -> Int32 {
     }
     _ => ("{}", [])
   }
-  let lim = @cel.eval_limits(
-    if max_cost > 0 { max_cost.to_int64() } else { 1L },
-    128,
-  )
+  if max_cost <= 0 {
+    return set_out_str(
+      Json::object(
+        Map([
+          ("ok", Json::boolean(false)),
+          ("error", Json::string("max_cost must be positive")),
+        ]),
+      ).stringify(),
+    )
+  }
+  let lim = @cel.eval_limits(max_cost.to_int64(), 128)
   let res = if unknowns.is_empty() {
     prog.eval_json(ctx_json, limits=lim)
   } else {
@@ -918,11 +952,21 @@ pub fn cel_eval_playground(max_cost : Int32) -> Int32 {
         Some(other) => other.stringify()
         None => "{}"
       }
-      let unks = match obj.get("unknowns") {
-        Some(String(s)) => s
-        _ => ""
+      let unks : Array[String] = match obj.get("unknowns") {
+        Some(Array(arr)) => {
+          let out : Array[String] = []
+          for u in arr {
+            match u {
+              String(s) => out.push(s)
+              _ => ()
+            }
+          }
+          out
+        }
+        Some(String(s)) => parse_unknowns_csv(s)
+        _ => []
       }
-      set_out_str(eval_playground_impl(expr, ctx, unks, max_cost.to_int64()))
+      set_out_str(eval_playground_list(expr, ctx, unks, max_cost.to_int64()))
     }
     _ =>
       set_out_str(
@@ -1011,14 +1055,32 @@ def read_upstream_core_notice_comment() -> str:
     ):
         if required not in core_notice:
             raise ValueError(f"Upstream NOTICE block missing required clause: {required!r}")
+    unicode_m = re.search(
+        r"BEGIN UPSTREAM Unicode, Inc\. Data Files Notice.*?={10,}\n(.*?)\n={10,}\nEND UPSTREAM",
+        notice_text,
+        re.S,
+    )
+    if not unicode_m:
+        raise ValueError(f"Missing verbatim Unicode-3.0 NOTICE block in {REPO_ROOT / 'NOTICE'}")
+    unicode_notice = unicode_m.group(1).strip()
+    for required in ("UNICODE LICENSE V3", "Copyright © 1991-2026 Unicode, Inc."):
+        if required not in unicode_notice:
+            raise ValueError(f"Unicode NOTICE block missing required clause: {required!r}")
     safe_lines = [line.replace("*/", "* /") for line in core_notice.splitlines()]
     comment_body = "\n".join(f" * {line}" if line else " *" for line in safe_lines)
+    unicode_lines = [line.replace("*/", "* /") for line in unicode_notice.splitlines()]
+    unicode_body = "\n".join(f" * {line}" if line else " *" for line in unicode_lines)
     return (
         "/* Built from XinOrigin/moon_cel via MoonBit --target js --release (Apache-2.0).\n"
         " * Includes IANA TZDB transition data (public domain); see the accompanying NOTICE.\n"
+        " * Includes Unicode 17.0.0 character tables derived from Go stdlib `unicode`\n"
+        " * (Copyright 2009 The Go Authors, BSD-3-Clause, reproduced below) under Unicode-3.0:\n"
+        " *\n"
+        + unicode_body
+        + "\n *\n"
         " * Includes compiled code from moonbitlang/core (https://github.com/moonbitlang/core),\n"
         " * licensed under Apache License 2.0 with the following verbatim upstream NOTICE\n"
-        " * and third-party BSD/MIT/SunPro attributions retained under Apache-2.0 §4(d):\n"
+        " * and third-party BSD/MIT/SunPro/Zlib attributions retained under Apache-2.0 §4(d):\n"
         " *\n"
         + comment_body
         + "\n */\n"
@@ -1259,36 +1321,46 @@ function readOutStr(exp) {
       throw new Error(label + ' failed to free reused handle');
     }
     // 1c) Fail-closed max_cost <= 0 (0, -5, int32-overflowed 3000000000 | 0) on handle & playground
-    pushStr(exp, "lists.range(5).all(x, x >= 0)");
-    const hLoop = exp.cel_compile_handle();
-    if (hLoop < 0) throw new Error(label + ' failed to compile hLoop');
-    for (const badCost of [0, -5, 3000000000 | 0]) {
-      pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
-      exp.cel_eval_handle(hLoop, badCost);
-      const fcHandle = JSON.parse(readOutStr(exp));
-      if (fcHandle.ok !== false) {
-        throw new Error(label + ' cel_eval_handle failed open on max_cost=' + badCost + ': ' + JSON.stringify(fcHandle));
+    for (const cheapOrLoop of ["lists.range(5).all(x, x >= 0)", "1 + 1"]) {
+      pushStr(exp, cheapOrLoop);
+      const hCost = exp.cel_compile_handle();
+      if (hCost < 0) throw new Error(label + ' failed to compile handle for ' + cheapOrLoop);
+      for (const badCost of [0, -5, 3000000000 | 0]) {
+        pushStr(exp, JSON.stringify({ ctx: {}, unknowns: [] }));
+        exp.cel_eval_handle(hCost, badCost);
+        const fcHandle = JSON.parse(readOutStr(exp));
+        if (fcHandle.ok !== false) {
+          throw new Error(label + ' cel_eval_handle failed open on max_cost=' + badCost + ' expr=' + cheapOrLoop + ': ' + JSON.stringify(fcHandle));
+        }
+        pushStr(exp, JSON.stringify({ expr: cheapOrLoop, ctx: "{}", unknowns: "" }));
+        exp.cel_eval_playground(badCost);
+        const fcPg = JSON.parse(readOutStr(exp));
+        if (fcPg.ok !== false) {
+          throw new Error(label + ' cel_eval_playground failed open on max_cost=' + badCost + ' expr=' + cheapOrLoop + ': ' + JSON.stringify(fcPg));
+        }
       }
-      pushStr(exp, JSON.stringify({ expr: "lists.range(5).all(x, x >= 0)", ctx: "{}", unknowns: "" }));
-      exp.cel_eval_playground(badCost);
-      const fcPg = JSON.parse(readOutStr(exp));
-      if (fcPg.ok !== false) {
-        throw new Error(label + ' cel_eval_playground failed open on max_cost=' + badCost + ': ' + JSON.stringify(fcPg));
+      if (exp.cel_free_handle(hCost) !== 1) {
+        throw new Error(label + ' failed to free hCost for ' + cheapOrLoop);
       }
     }
-    if (exp.cel_free_handle(hLoop) !== 1) {
-      throw new Error(label + ' failed to free hLoop');
-    }
-    // 2) Dynamic playground call
-    pushStr(exp, JSON.stringify({
-      expr: "size('🚀🔥中文字') == 5 && !'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$')",
-      ctx: "{}",
-      unknowns: ""
-    }));
-    exp.cel_eval_playground(100000);
-    const pgRes = JSON.parse(readOutStr(exp));
-    if (!pgRes.ok || pgRes.value_json !== true) {
-      throw new Error(label + ' playground failed: ' + JSON.stringify(pgRes));
+    // 2) Dynamic playground call (RE2 Unicode + WKT FloatValue + // comment + reserved select)
+    const specParityExprs = [
+      ["size('🚀🔥中文字') == 5 && !'aaaaaaaaaaaaaaaaaaaaaaaaaaaa!'.matches('^(a+)+b$')", true],
+      ["'É'.matches('(?i)é') && 'σ'.matches('(?i)^Σ$') && 'éΣ'.matches('^\\\\p{L}+$') && !'É'.matches('(?i)^[^é]$')", true],
+      ["google.protobuf.FloatValue{value: 1.5} == 1.5 && type([1]) == list && type({'a': 1}) == map", true],
+      ["// line comment\n{'type': 42}.type == 42", true],
+    ];
+    for (const [expr, expVal] of specParityExprs) {
+      pushStr(exp, JSON.stringify({ expr, ctx: "{}", unknowns: [] }));
+      exp.cel_eval_playground(100000);
+      const pgRes = JSON.parse(readOutStr(exp));
+      if (!pgRes.ok || pgRes.value_json !== expVal) {
+        throw new Error(label + ' playground failed on ' + expr + ': ' + JSON.stringify(pgRes));
+      }
+      const jsSpec = JSON.parse(api.evalPlayground(expr, "{}", "", 100000));
+      if (!jsSpec.ok || jsSpec.value_json !== expVal) {
+        throw new Error('js playground failed on ' + expr + ': ' + JSON.stringify(jsSpec));
+      }
     }
     // 3) Cached AI Agent guardrail suite (all 4 policies must compile + hardened negative cases)
     pushStr(exp, JSON.stringify({
@@ -1341,9 +1413,11 @@ function readOutStr(exp) {
   console.log('TZ_ARTIFACT_PARITY_OK', 'vectors=' + timezoneVectors.length, 'backends=wasm-gc,wasm,js');
   // Verify JS backend also fails closed on max_cost <= 0
   for (const badCost of [0, -5, 3000000000 | 0]) {
-    const jsFc = JSON.parse(api.evalPlayground("lists.range(5).all(x, x >= 0)", "{}", "", badCost));
-    if (jsFc.ok !== false) {
-      throw new Error('js evalPlayground failed open on max_cost=' + badCost + ': ' + JSON.stringify(jsFc));
+    for (const expr of ["lists.range(5).all(x, x >= 0)", "1 + 1"]) {
+      const jsFc = JSON.parse(api.evalPlayground(expr, "{}", "", badCost));
+      if (jsFc.ok !== false) {
+        throw new Error('js evalPlayground failed open on max_cost=' + badCost + ' expr=' + expr + ': ' + JSON.stringify(jsFc));
+      }
     }
   }
 

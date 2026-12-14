@@ -1,7 +1,7 @@
 ///|
 test "lexer tokenizes CEL literals, raw/triple/bytes strings, comments, and operators" {
   let src =
-    #|# CEL policy header comment
+    #|// CEL policy header comment
     #|req.size <= 0x10u && r"\d+" != "a\nb\u0041" || b"\x00\xff" == rb"hi"
   let toks = @lexer.tokenize(src).unwrap()
   assert_eq(toks[0].kind, @lexer.Ident("req"))
@@ -33,10 +33,18 @@ test "lexer handles triple-quoted strings, Int64::MIN magnitude, floats, and res
   assert_eq(t1[3].kind, @lexer.Minus)
   assert_eq(t1[4].kind, @lexer.IntMinMagnitude)
 
-  // Reserved words rejected per cel-spec
-  assert_true(@lexer.tokenize("for") is Err(_))
-  assert_true(@lexer.tokenize("if") is Err(_))
-  assert_true(@lexer.tokenize("let") is Err(_))
+  // Reserved words tokenize as ReservedIdent (disallowed as roots, allowed after '.')
+  assert_eq(
+    @lexer.tokenize("for").unwrap()[0].kind,
+    @lexer.ReservedIdent("for"),
+  )
+  assert_eq(@lexer.tokenize("if").unwrap()[0].kind, @lexer.ReservedIdent("if"))
+  assert_eq(
+    @lexer.tokenize("let").unwrap()[0].kind,
+    @lexer.ReservedIdent("let"),
+  )
+  // '#' is not a CEL comment
+  assert_true(@lexer.tokenize("# not a comment\ntrue") is Err(_))
   assert_true(@lexer.tokenize("b\"\\u0041\"") is Err(_))
   assert_true(@lexer.tokenize("\"unterminated") is Err(_))
   assert_true(@lexer.tokenize("a = b") is Err(_))

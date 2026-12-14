@@ -50,6 +50,7 @@ pub(all) enum CelType {
 pub fn CelType::display(Self) -> String
 pub fn CelType::is_map_key(Self) -> Bool
 pub fn CelType::is_numeric(Self) -> Bool
+pub fn CelType::runtime_display(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Comprehension2Expr {

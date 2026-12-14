@@ -45,11 +45,17 @@ function readUtf8(exp) {
 
 function clampMaxCost(maxCost) {
   if (maxCost === undefined || maxCost === null) return 1_000_000;
+  if (typeof maxCost === 'boolean' || maxCost === '') return 0;
   const n = Number(maxCost);
-  if (Number.isNaN(n)) return 1_000_000;
+  if (!Number.isFinite(n) || n < 1) return 0;
   if (n >= MAX_INT32) return MAX_INT32;
-  if (n <= 1) return 1;
   return Math.trunc(n);
+}
+
+function isPlainObject(v) {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  return proto === Object.prototype || proto === null;
 }
 
 function prepareCtx(ctx) {
@@ -73,7 +79,7 @@ function prepareCtx(ctx) {
     // number literals reach the engine exactly as the caller wrote them.
     return { ok: true, text: ctx };
   }
-  if (typeof ctx !== 'object' || Array.isArray(ctx)) {
+  if (!isPlainObject(ctx)) {
     return {
       ok: false,
       error: 'context must be a plain JSON object or a JSON object string',
@@ -143,7 +149,10 @@ export async function createCelEngine(wasmSource) {
      * Compiles a CEL expression once into an in-Wasm handle for fast repeated evaluations.
      */
     compile(expr) {
-      pushUtf8(exp, String(expr));
+      if (typeof expr !== 'string') {
+        throw new TypeError('expr must be a string');
+      }
+      pushUtf8(exp, expr);
       const handle = exp.cel_compile_handle();
       const meta = JSON.parse(readUtf8(exp));
       if (handle < 0 || !meta.ok) {
@@ -162,12 +171,16 @@ export async function createCelEngine(wasmSource) {
           if (freed) {
             return { ok: false, error: 'program handle has been freed' };
           }
+          const budget = clampMaxCost(maxCost);
+          if (budget <= 0) {
+            return { ok: false, error: 'maxCost must be a positive integer' };
+          }
           const norm = prepareCtx(ctx);
           if (!norm.ok) {
             return { ok: false, error: norm.error };
           }
           pushUtf8(exp, JSON.stringify({ ctx: norm.text, unknowns: [] }));
-          exp.cel_eval_handle(handle, clampMaxCost(maxCost));
+          exp.cel_eval_handle(handle, budget);
           return JSON.parse(readUtf8(exp));
         },
 
@@ -175,13 +188,17 @@ export async function createCelEngine(wasmSource) {
           if (freed) {
             return { ok: false, error: 'program handle has been freed' };
           }
+          const budget = clampMaxCost(maxCost);
+          if (budget <= 0) {
+            return { ok: false, error: 'maxCost must be a positive integer' };
+          }
           const norm = prepareCtx(ctx);
           if (!norm.ok) {
             return { ok: false, error: norm.error };
           }
           const unks = Array.isArray(unknowns) ? unknowns : typeof unknowns === 'string' ? unknowns : [];
           pushUtf8(exp, JSON.stringify({ ctx: norm.text, unknowns: unks }));
-          exp.cel_eval_handle(handle, clampMaxCost(maxCost));
+          exp.cel_eval_handle(handle, budget);
           return JSON.parse(readUtf8(exp));
         },
 
@@ -199,6 +216,13 @@ export async function createCelEngine(wasmSource) {
 
     /** One-shot compile + evaluate + static/optimization inspection. */
     evalPlayground(expr, ctx = {}, unknownsCsv = '', maxCost = 1_000_000) {
+      if (typeof expr !== 'string') {
+        return { ok: false, error: 'expr must be a string' };
+      }
+      const budget = clampMaxCost(maxCost);
+      if (budget <= 0) {
+        return { ok: false, error: 'maxCost must be a positive integer' };
+      }
       const norm = prepareCtx(ctx);
       if (!norm.ok) {
         return { ok: false, error: norm.error };
@@ -206,12 +230,16 @@ export async function createCelEngine(wasmSource) {
       pushUtf8(
         exp,
         JSON.stringify({
-          expr: String(expr),
+          expr,
           ctx: norm.text,
-          unknowns: Array.isArray(unknownsCsv) ? unknownsCsv.join(',') : String(unknownsCsv || ''),
+          unknowns: Array.isArray(unknownsCsv)
+            ? unknownsCsv.filter((u) => typeof u === 'string')
+            : typeof unknownsCsv === 'string'
+              ? unknownsCsv
+              : '',
         }),
       );
-      exp.cel_eval_playground(clampMaxCost(maxCost));
+      exp.cel_eval_playground(budget);
       return JSON.parse(readUtf8(exp));
     },
 

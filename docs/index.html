@@ -174,7 +174,7 @@
         <h1>moon-cel</h1>
         <span class="pill" id="verPill">loading...</span>
         <span class="pill live" id="activeEnginePill">Initializing WasmGC...</span>
-        <a class="pill spec" id="conformanceBadge" href="https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md" target="_blank" rel="noopener noreferrer">CEL v0.26.0 scored subset: 1,771 / 1,775</a>
+        <a class="pill spec" id="conformanceBadge" href="https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md" target="_blank" rel="noopener noreferrer">CEL v0.26.0 Core+Std: 2,049 / 2,053 (99.8%)</a>
         <a class="pill link" id="githubLink" href="https://github.com/XinOrigin/moon-cel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
       <div class="header-controls">
@@ -331,17 +331,17 @@
     </section>
   </main>
   <footer class="wrap muted" style="padding-top:4px;padding-bottom:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-    <span id="footerAttribution">Apache-2.0 · Includes compiled <code>moonbitlang/core</code> (International Digital Economy Academy / IDEA &amp; third-party BSD/MIT notices)</span>
+    <span id="footerAttribution">Apache-2.0 · Includes compiled <code>moonbitlang/core</code> (IDEA, Orson Peters Zlib &amp; BSD/MIT) and Unicode-3.0 / Go stdlib tables</span>
     <span><a id="footerLicense" href="LICENSE" style="color:var(--accent);">LICENSE</a> · <a id="footerNotice" href="NOTICE" style="color:var(--accent);">NOTICE (Attributions)</a></span>
   </footer>
 
-  <script src="moon_cel_web.js" integrity="sha256-nU0HkQPkbjfXoermuFbQkN4UYR//+Rsnde8uOlI1Gm8=" crossorigin="anonymous"></script>
+  <script src="moon_cel_web.js" integrity="sha256-FwIV0hS55mjhKtk88+hMezcNK41nIlvNIG3V2SGbUHs=" crossorigin="anonymous"></script>
   <script>
-    const releaseVersion = '0.2.4';
+    const releaseVersion = '0.2.5';
     const candidateJsApi = window.MoonCelWeb;
-    const jsApi = candidateJsApi?.libraryVersion() === releaseVersion ? candidateJsApi : null;
-    const wasmGcIntegrity = 'sha256-TNdhNDAWfxyqD/yJcKispNnKCCDffNkWAEDTJvXUC6Q=';
-    const wasm1Integrity = 'sha256-YS34Ua+Sm/QeycIjcDUBWS4SLpCNNohhDpToJwu3Prc=';
+    const jsApi = typeof candidateJsApi?.libraryVersion === 'function' && candidateJsApi.libraryVersion() === releaseVersion ? candidateJsApi : null;
+    const wasmGcIntegrity = 'sha256-XnUxBYa+6cnkWlO6C3jZ9Lljg2nZrujdVq4uUP0EEoI=';
+    const wasm1Integrity = 'sha256-j65qvIc3m9GEqPKRTj95KP0SN1KSlL9lXT+d69vvaNs=';
     document.getElementById('verPill').textContent = 'v' + releaseVersion + ' · TZDB 2026f';
 
     const enc = new TextEncoder();
@@ -367,7 +367,7 @@
     const I18N = {
       en: {
         pageTitle: 'moon-cel — Pure-MoonBit WasmGC Google CEL Playground & 3-Backend Arena',
-        conformanceBadge: 'CEL v0.26.0 scored subset: 1,771 / 1,775',
+        conformanceBadge: 'CEL v0.26.0 Core+Std: 2,049 / 2,053 (99.8%)',
         historicalNotice: 'Historical timezone fixture: expected [7, 8, 21, 7, 30] with IANA TZDB 2026f.',
         githubLink: 'GitHub ↗',
         optWasmGc: 'WasmGC (0 imports, default)',
@@ -420,7 +420,7 @@
         thJs: 'JS (µs/op)',
         thVsJs: 'vs JS',
         thParity: 'Parity',
-        footerAttribution: 'Apache-2.0 · Includes compiled moonbitlang/core (International Digital Economy Academy / IDEA & third-party BSD/MIT notices)',
+        footerAttribution: 'Apache-2.0 · Includes compiled moonbitlang/core (IDEA, Orson Peters Zlib & BSD/MIT) and Unicode-3.0 / Go stdlib tables',
         footerLicense: 'LICENSE',
         footerNotice: 'NOTICE (Attributions)',
         statusOk: 'OK',
@@ -451,7 +451,7 @@
       },
       zh: {
         pageTitle: 'moon-cel — 纯 MoonBit WasmGC Google CEL 演练场与三端性能竞技场',
-        conformanceBadge: 'CEL v0.26.0 所测子集：1,771 / 1,775',
+        conformanceBadge: 'CEL v0.26.0 核心与标准扩展：2,049 / 2,053 (99.8%)',
         historicalNotice: '历史时区回归：按 IANA TZDB 2026f，预期为 [7, 8, 21, 7, 30]。',
         githubLink: 'GitHub 仓库 ↗',
         optWasmGc: 'WasmGC（0 导入，默认）',
@@ -504,7 +504,7 @@
         thJs: 'JS (µs/次)',
         thVsJs: '对比 JS 加速',
         thParity: '一致性',
-        footerAttribution: 'Apache-2.0 · 含 moonbitlang/core 编译产物（保留 IDEA 归属与 Go/v8/fdlibm/musl 等第三方声明）',
+        footerAttribution: 'Apache-2.0 · 含 moonbitlang/core（IDEA / Orson Peters Zlib / Go 等声明）及 Unicode-3.0 / Go 字符表',
         footerLicense: 'LICENSE',
         footerNotice: 'NOTICE（第三方声明全文）',
         statusOk: '通过',
@@ -642,6 +642,14 @@
         nameEn: 'Historical timezones (TZDB 2026f)',
         nameZh: '历史时区（TZDB 2026f）',
         expr: "[timestamp('2006-03-20T12:00:00Z').getHours('America/New_York'), timestamp('2007-03-20T12:00:00Z').getHours('America/New_York'), timestamp('1991-07-01T12:00:00Z').getHours('Asia/Shanghai'), timestamp('2021-07-01T12:00:00Z').getHours('America/Mexico_City'), timestamp('1970-01-01T00:44:00Z').getSeconds('Africa/Monrovia')]",
+        ctx: {},
+        unknowns: '',
+      },
+      {
+        id: 're2-unicode',
+        nameEn: 'RE2 Unicode Folding & Properties',
+        nameZh: 'RE2 Unicode 折叠与属性',
+        expr: "'É'.matches('(?i)é') && 'σ'.matches('(?i)^Σ$') && 'éΣ'.matches('^\\\\p{L}+$') && !'É'.matches('(?i)^[^é]$')",
         ctx: {},
         unknowns: '',
       },
@@ -1094,7 +1102,7 @@
 
     function runArena() {
       if (!gcExports || !w1Exports || !jsApi) return;
-      const iters = Math.max(10, parseInt(document.getElementById('arenaIters').value, 10) || 150);
+      const iters = Math.min(5000, Math.max(10, parseInt(document.getElementById('arenaIters').value, 10) || 150));
       lastArenaRows = WORKLOADS.map((workload, id) => {
         const rGc = timeBackend((w, n) => gcExports.arena_run(w, n), id, iters);
         const rW1 = timeBackend((w, n) => w1Exports.arena_run(w, n), id, iters);

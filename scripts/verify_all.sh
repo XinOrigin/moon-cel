@@ -63,22 +63,26 @@ echo "=== Independent Python Differential Oracle ==="
 echo "=== TZDB Verifier Gate Controls (false-pass rejection) ==="
 "$PY" scripts/test_tzdb_gate.py
 
-echo "=== Standalone Zero-Dep npm WasmGC SDK Test ==="
-for req in npm/test.mjs npm/test_mcp_stdio.mjs npm/moon_cel_gc.wasm scripts/conformance/run_conformance.py scripts/conformance/cases.json.gz; do
+echo "=== Standalone Zero-Dep npm WasmGC SDK & CF Worker Guardrail Tests ==="
+for req in npm/test.mjs npm/test_mcp_stdio.mjs npm/test_worker.mjs npm/moon_cel_gc.wasm scripts/conformance/run_conformance.py scripts/conformance/cases.json.gz scripts/re2_vectors.json; do
   if [ ! -f "$req" ]; then
     echo "ERROR: required verification asset missing: $req" >&2
     exit 1
   fi
 done
 node npm/test.mjs
+node npm/test_worker.mjs
 
 echo "=== Real MCP JSON-RPC 2.0 Stdio Guardrail E2E Test ==="
 node npm/test_mcp_stdio.mjs
 
-echo "=== Official google/cel-spec Conformance Gate (1,771/1,775) ==="
+echo "=== Go 1.27.4 Stdlib RE2 Differential Oracle (98/98 + WasmGC SDK) ==="
+"$PY" scripts/verify_re2_oracle.py --check-sdk
+
+echo "=== Official google/cel-spec Conformance Gate (2,049/2,053 Core+Std; 25 suites) ==="
 "$PY" scripts/conformance/run_conformance.py
 
-echo "=== Apache-2.0 4(d) Verbatim Notice & 0-Import Wasm Check ==="
+echo "=== Apache-2.0 4(d) + Unicode-3.0 + BSD-3-Clause Verbatim Notice & 0-Import Wasm Check ==="
 "$PY" -c '
 import hashlib, pathlib, re
 root_notice = pathlib.Path("NOTICE").read_text(encoding="utf-8")
@@ -86,8 +90,10 @@ m = re.search(r"BEGIN UPSTREAM `moonbitlang/core` NOTICE.*?={10,}\n(.*?)\n={10,}
 assert m, "Missing upstream core NOTICE block in NOTICE"
 core_block = m.group(1)
 assert hashlib.sha256((core_block + "\n").encode("utf-8")).hexdigest() == "ea653d03f1a8528128a650333f6cfb83f41165ce80e7d5689e7459d528714d52", "Unexpected upstream core NOTICE digest"
-for req in ("International Digital Economy Academy", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
+for req in ("International Digital Economy Academy", "Orson Peters", "The Go Authors", "Redistribution and use in source and binary forms", "THIS SOFTWARE IS PROVIDED"):
     assert req in core_block, f"Missing {req}"
+for req_top in ("UNICODE LICENSE V3", "Copyright © 1991-2026 Unicode, Inc.", "Copyright 2009 The Go Authors."):
+    assert req_top in root_notice, f"Missing top-level attribution: {req_top}"
 for copy_path in ("docs/NOTICE", "npm/NOTICE"):
     assert pathlib.Path(copy_path).read_text(encoding="utf-8") == root_notice, f"{copy_path} differs from root NOTICE"
 root_lic = pathlib.Path("LICENSE").read_bytes()
@@ -96,6 +102,8 @@ for lic_path in ("docs/LICENSE", "npm/LICENSE"):
 js_header = pathlib.Path("docs/moon_cel_web.js").read_text(encoding="utf-8").split("*/", 1)[0]
 expected = "\n".join((" * " + line.replace("*/", "* /")) if line else " *" for line in core_block.splitlines())
 assert expected in js_header, "JS bundle header does not carry the complete core NOTICE in order"
+for req_js in ("UNICODE LICENSE V3", "Copyright 2009 The Go Authors"):
+    assert req_js in js_header, f"JS bundle header missing {req_js}"
 '
 node -e '
 const fs = require("fs");

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { createCelEngine } from './index.mjs';
 import { createCelEngine as createEdgeCelEngine } from './edge.mjs';
 
@@ -319,6 +320,10 @@ for (const bad of [[], 0, true]) {
     ["'😀'.matches('^\\\\x{1F600}$')", true],
     ["'aZ_09'.matches('^[[:word:]]+$')", true],
     ["'abc'.matches('^(?P<tok>[a-z]+)$')", true],
+    ["'ÉΣ'.matches('^\\\\p{Assigned}+$')", true],
+    ["'a'.matches('^(?<x>a)$')", true],
+    ["google.protobuf.FloatValue{value: 1.5} == 1.5", true],
+    ["// CEL line comment\n{'type': 7}.type == 7", true],
   ];
   for (const [expr, expected] of re2Pass) {
     const res = cel.evalPlayground(expr);
@@ -329,9 +334,49 @@ for (const bad of [[], 0, true]) {
     "'a'.matches('(a)\\\\1')",
     "'a'.matches('\\\\u0041')",
     "'a'.matches('(?<=a)b')",
+    "'a'.matches('a**')",
+    "'a'.matches('(?i-)')",
+    "# non-CEL hash comment\ntrue",
+    "google.protobuf.Value{string_value: 'a', bool_value: true}",
   ]) {
     const res = cel.evalPlayground(badExpr);
     assert.equal(res.ok, false, `non-RE2 pattern must be rejected: ${badExpr}`);
+  }
+}
+
+// Non-plain objects and invalid maxCost/expr inputs must fail closed (never coerce to {} or maxCost=1_000_000).
+for (const nonPlain of [new Map(), new Set([1]), new Date(0), /abc/]) {
+  const res = cel.evalPlayground('1 + 1 == 2', nonPlain);
+  assert.equal(res.ok, false, `non-plain ctx ${Object.prototype.toString.call(nonPlain)} was accepted`);
+  assert.match(res.error ?? '', /plain JSON object/);
+}
+for (const badExpr of [null, undefined, 123, {}]) {
+  assert.throws(() => cel.compile(badExpr), /expr must be a string/);
+  const pgRes = cel.evalPlayground(badExpr);
+  assert.equal(pgRes.ok, false);
+  assert.match(pgRes.error ?? '', /expr must be a string/);
+}
+const cheapProg = cel.compile('1 + 1');
+for (const badCost of [0, -1, 0.5, 'abc', '', true, Infinity, NaN]) {
+  const pgRes = cel.evalPlayground('1 + 1', {}, '', badCost);
+  assert.equal(pgRes.ok, false, `evalPlayground failed open on maxCost=${String(badCost)}`);
+  const hRes = cheapProg.eval({}, badCost);
+  assert.equal(hRes.ok, false, `compile.eval failed open on maxCost=${String(badCost)}`);
+  const pRes = cheapProg.evalPartial({}, [], badCost);
+  assert.equal(pRes.ok, false, `compile.evalPartial failed open on maxCost=${String(badCost)}`);
+}
+cheapProg.free();
+
+// Relative filesystem path resolves from process.cwd() and empty string rejects.
+await assert.rejects(() => createCelEngine(''), /cannot be empty/);
+{
+  const prevCwd = process.cwd();
+  try {
+    process.chdir(fileURLToPath(new URL('..', import.meta.url)));
+    const celRel = await createCelEngine('npm/moon_cel_gc.wasm');
+    assert.equal(celRel.evalPlayground('1 + 2').value_json, 3);
+  } finally {
+    process.chdir(prevCwd);
   }
 }
 
