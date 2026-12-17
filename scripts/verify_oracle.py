@@ -33,6 +33,8 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TMP_ORACLE_PKG = "_oracle_probe_tmp"
 
+from replay_gate import same_json_value
+
 
 def resolve_moon_env() -> tuple[str, dict[str, str]]:
     env = os.environ.copy()
@@ -363,7 +365,7 @@ console.log(JSON.stringify({ elapsedMs, results }));
                 f"Vector #{idx} ({vec['expr']}) ok mismatch: got={got}, expected_ok={vec['expect_ok']}"
             )
         if vec["expect_ok"]:
-            if "expect_val" in vec and got["value_json"] != vec["expect_val"]:
+            if "expect_val" in vec and not same_json_value(got["value_json"], vec["expect_val"]):
                 raise AssertionError(
                     f"Vector #{idx} ({vec['expr']}) value mismatch: got={got['value_json']!r}, expected={vec['expect_val']!r}"
                 )
@@ -373,7 +375,7 @@ console.log(JSON.stringify({ elapsedMs, results }));
                 )
             for chk in got.get("equiv_checks", []):
                 equiv_total += 1
-                if not chk["ok"] or chk["orig"] != chk["res"]:
+                if not chk["ok"] or not same_json_value(chk["orig"], chk["res"]):
                     raise AssertionError(f"Residual re-evaluation equivalence failed on #{idx}: {chk}")
         else:
             sub = vec.get("expect_err_sub", "")

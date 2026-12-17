@@ -140,14 +140,18 @@ let cached_guardrails : Array[(String, String, String, @cel.Program)] = []
 
 ///|
 fn get_compiled_guardrails() -> Array[(String, String, String, @cel.Program)] {
+  let specs = guardrail_specs()
   if cached_guardrails.is_empty() {
     let env = guardrail_env()
-    for p in guardrail_specs() {
+    for p in specs {
       match @cel.compile(p.2, env~) {
         Ok(pr) => cached_guardrails.push((p.0, p.1, p.2, pr))
-        Err(_) => ()
+        Err(e) => abort("guardrail policy '\{p.0}' failed to compile: \{e.display()}")
       }
     }
+  }
+  if cached_guardrails.length() != specs.length() {
+    abort("guardrail cache count mismatch")
   }
   cached_guardrails
 }
@@ -771,8 +775,13 @@ pub fn cel_free_handle(handle : Int32) -> Int32 {
   match entry.prog {
     Some(_) => {
       entry.prog = None
-      entry.gen = if entry.gen >= handle_gen_mask { 1 } else { entry.gen + 1 }
-      ws.free_handles.push(slot)
+      if entry.gen < handle_gen_mask {
+        entry.gen = entry.gen + 1
+        ws.free_handles.push(slot)
+      } else {
+        // Retire this slot permanently once 32,767 generations are exhausted to avoid ABA reuse.
+        entry.gen = 0
+      }
       1
     }
     None => 0

@@ -28,6 +28,7 @@ moon version --all
 
 echo "=== Format & Generated Table Check ==="
 moon fmt --check
+"$PY" scripts/generate_tzdb.py --check
 "$PY" scripts/generate_re2_unicode.py --check
 
 echo "=== Interface Freshness (moon info) ==="
@@ -79,8 +80,20 @@ node npm/test_mcp_stdio.mjs
 echo "=== Go 1.27.4 Stdlib RE2 Differential Oracle (98/98 + WasmGC SDK) ==="
 "$PY" scripts/verify_re2_oracle.py --check-sdk
 
-echo "=== Official google/cel-spec Conformance Gate (2,049/2,053 Core+Std; 25 suites) ==="
+echo "=== Official google/cel-spec Conformance Gate (2,119/2,123 Core+Std+block_ext+type_deductions; 27 suites) ==="
 "$PY" scripts/conformance/run_conformance.py
+
+echo "=== Version Parity Check (moon.mod vs npm/package.json vs docs/index.html) ==="
+"$PY" -c '
+import json, pathlib, re
+mod_ver = re.search(r"^version\s*=\s*\"([^\"]+)\"", pathlib.Path("moon.mod").read_text(encoding="utf-8"), re.M).group(1)
+npm_ver = json.loads(pathlib.Path("npm/package.json").read_text(encoding="utf-8"))["version"]
+assert npm_ver == mod_ver, f"npm version {npm_ver} != moon.mod {mod_ver}"
+html = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
+m_html = re.search(r"const releaseVersion = '\''([^'\'']+)'\''", html)
+assert m_html and m_html.group(1) == mod_ver, f"docs/index.html releaseVersion != {mod_ver}"
+print(f"VERSION_PARITY_OK v{mod_ver}")
+'
 
 echo "=== Apache-2.0 4(d) + Unicode-3.0 + BSD-3-Clause Verbatim Notice & 0-Import Wasm Check ==="
 "$PY" -c '

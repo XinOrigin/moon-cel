@@ -57,9 +57,25 @@ priv struct Parser {
   chars : Array[Char]
   mut pos : Int32
   mut depth : Int32
+  mut nodes : Int32
+  max_nodes : Int32
   mut case_insensitive : Bool
   mut dotall : Bool
   mut multiline : Bool
+}
+
+///|
+fn Parser::bump_node(self : Parser) -> Result[Unit, RegexError] {
+  self.nodes = self.nodes + 1
+  if self.nodes > self.max_nodes {
+    Err(
+      LimitExceeded(
+        "regex AST node count exceeded budget (\{self.max_nodes.to_string()})",
+      ),
+    )
+  } else {
+    Ok(())
+  }
 }
 
 ///|
@@ -663,7 +679,15 @@ fn Parser::parse_concat(self : Parser) -> Result[AstNode, RegexError] {
         } else {
           let last_idx = quoted.length() - 1
           for i in 0..<last_idx {
+            match self.bump_node() {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
             parts.push(Atom(Literal(quoted[i], self.case_insensitive)))
+          }
+          match self.bump_node() {
+            Ok(_) => ()
+            Err(e) => return Err(e)
           }
           let last_atom = Atom(Literal(quoted[last_idx], self.case_insensitive))
           match self.apply_quantifiers(last_atom, true) {
@@ -672,12 +696,17 @@ fn Parser::parse_concat(self : Parser) -> Result[AstNode, RegexError] {
           }
         }
       }
-      _ =>
+      _ => {
+        match self.bump_node() {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
         match self.parse_quantified() {
           Ok(Empty) => ()
           Ok(n) => parts.push(n)
           Err(e) => return Err(e)
         }
+      }
     }
   }
   if parts.is_empty() {
@@ -1138,6 +1167,20 @@ pub fn Regex::compile(
   max_states~ : Int32 = 4096,
 ) -> Result[Regex, RegexError] {
   let pat = pattern.to_owned()
+  let max_nodes = if max_states <= 0 {
+    0
+  } else if max_states > 268435455 {
+    2147483647
+  } else {
+    max_states * 8
+  }
+  if pat.length() > max_nodes * 4 {
+    return Err(
+      LimitExceeded(
+        "regex pattern length exceeded AST budget (\{max_nodes.to_string()})",
+      ),
+    )
+  }
   let chars : Array[Char] = []
   for ch in pat {
     chars.push(ch)
@@ -1146,6 +1189,8 @@ pub fn Regex::compile(
     chars,
     pos: 0,
     depth: 0,
+    nodes: 0,
+    max_nodes,
     case_insensitive: false,
     dotall: false,
     multiline: false,

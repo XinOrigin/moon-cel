@@ -25,11 +25,11 @@ npx wrangler deploy
 
 ## Endpoints
 
-- `GET /health`: returns WasmGC engine metadata (`version: "0.2.5"`, `imports_count: 0`, `policies_loaded`).
+- `GET /health`: returns WasmGC engine metadata (`version: "0.2.6"`, `imports_count: 0`, `policies_loaded`).
 - `POST /guardrail` (or `POST /`): evaluates `{ tool, agent, unknowns? }` against cached CEL guardrail policies, or `{ expr, ctx?, unknowns?, max_cost? }` for ad-hoc CEL evaluation (`max_cost` is server-capped to `[1, 1_000_000]` and payloads over `2 MiB` return HTTP `413`).
 - `POST /mcp`: HTTP JSON-RPC 2.0 MCP endpoint (`initialize`, `ping`, `tools/list`, `tools/call`, and notifications returning HTTP `202`), returning JSON-RPC `-32700` on malformed JSON (`400`), `-32000` on payloads exceeding `2 MiB` (`413`), `-32001 POLICY_BLOCKED` (`403`), `-32002 REQUIRE_HUMAN_APPROVAL` (`428`) with simplified `residual`, or `200` with `cost_used` audit metadata.
 
-> **Security note:** `agent` (REST) and `_meta.agent` / `_meta.unknowns` (MCP) represent authenticated gateway/server context and MUST be populated by your trusted API gateway — never forwarded from untrusted LLM tool arguments. On `/mcp`, untrusted `params.arguments.{agent,tool,unknowns}` and `params.tool` are ignored, and `tool.*` paths are blocked from `unknowns`.
+> **Security note:** `DEFAULT_AGENT` fails closed (`trust_tier: 0`, `allowed_tools: []`). Client-supplied `body.agent`, `body.unknowns`, and `_meta.agent` / `_meta.unknowns` are stripped and ignored unless the request carries a valid `Authorization: Bearer <GATEWAY_AUTH_TOKEN>` matching Worker secret `env.GATEWAY_AUTH_TOKEN`. On `/mcp`, untrusted `params.arguments.{agent,tool,unknowns}` and `params.tool` are always ignored, and `tool.*` paths are blocked from `unknowns`.
 
 ## Example Requests
 

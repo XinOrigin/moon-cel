@@ -62,7 +62,12 @@ pub fn Activation::with_json_object(
     Object(obj) => {
       let vars = self.vars.copy()
       for k, v in obj {
-        vars[k] = Value::from_json(v)
+        // Reject top-level dotted JSON keys from acting as implicit qualified bindings
+        // so e.g. `{"agent": {"human_approved": false}, "agent.human_approved": true}`
+        // can never hijack `agent.human_approved` field selection.
+        if !k.contains(".") {
+          vars[k] = Value::from_json(v)
+        }
       }
       Ok({
         vars,
@@ -306,10 +311,26 @@ fn expr_root_and_dotted_path(expr : @ast.Expr) -> (String, String, Bool)? {
 }
 
 ///|
+priv enum BlockSlotState {
+  Unevaluated(@ast.Expr)
+  Evaluating
+  Evaluated(Result[Value, RuntimeError])
+}
+
+///|
+priv struct BlockFrame {
+  base_scope_depth : Int32
+  base_loop_depth : Int32
+  slots : Array[BlockSlotState]
+}
+
+///|
 priv struct EvalState {
   activation : Activation
   limits : EvalLimits
   scopes : Array[Map[String, Result[Value, RuntimeError]]]
+  block_stack : Array[BlockFrame]
+  node_types : Map[Int32, @ast.CelType]
   regex_cache : Map[String, @regex.Regex]
   node_vals : Map[Int32, Result[Value, RuntimeError]]
   mut cost_used : Int64
@@ -324,11 +345,14 @@ fn EvalState::new(
   activation : Activation,
   limits : EvalLimits,
   partial : Bool,
+  node_types : Map[Int32, @ast.CelType],
 ) -> EvalState {
   {
     activation,
     limits,
     scopes: [],
+    block_stack: [],
+    node_types,
     regex_cache: Map([]),
     node_vals: Map([]),
     cost_used: 0L,
@@ -838,6 +862,92 @@ fn is_known_extension_method(
 }
 
 ///|
+fn parse_block_slot_index(name : String) -> Int32? {
+  let raw = match name.strip_prefix("@index") {
+    Some(r) => r
+    None => return None
+  }
+  if raw.is_empty() {
+    return None
+  }
+  let mut idx = 0
+  for ch in raw {
+    let c = ch.to_int()
+    if c < 48 || c > 57 {
+      return None
+    }
+    if idx > 214748364 {
+      return None
+    }
+    idx = idx * 10 + (c - 48)
+  }
+  Some(idx)
+}
+
+///|
+fn EvalState::has_block_slot(self : EvalState, name : String) -> Bool {
+  if self.block_stack.is_empty() {
+    return false
+  }
+  match parse_block_slot_index(name) {
+    Some(idx) => {
+      let blk = self.block_stack[self.block_stack.length() - 1]
+      idx >= 0 && idx < blk.slots.length()
+    }
+    None => false
+  }
+}
+
+///|
+fn EvalState::has_local_or_block(self : EvalState, name : String) -> Bool {
+  self.lookup_local(name) is Some(_) || self.has_block_slot(name)
+}
+
+///|
+fn EvalState::resolve_block_slot(
+  self : EvalState,
+  name : String,
+) -> Result[Value, RuntimeError]? {
+  if self.block_stack.is_empty() {
+    return None
+  }
+  let idx = match parse_block_slot_index(name) {
+    Some(i) => i
+    None => return None
+  }
+  let blk = self.block_stack[self.block_stack.length() - 1]
+  if idx < 0 || idx >= blk.slots.length() {
+    return None
+  }
+  match blk.slots[idx] {
+    Evaluated(res) => Some(res)
+    Evaluating =>
+      Some(Err(InvalidArgument("cyclic cel.index(\{idx}) reference")))
+    Unevaluated(slot_expr) => {
+      blk.slots[idx] = Evaluating
+      let extra_scopes : Array[Map[String, Result[Value, RuntimeError]]] = []
+      while self.scopes.length() > blk.base_scope_depth {
+        match self.scopes.pop() {
+          Some(sc) => extra_scopes.push(sc)
+          None => break
+        }
+      }
+      let saved_loop_depth = self.loop_depth
+      self.loop_depth = blk.base_loop_depth
+      let res = self.eval_expr(slot_expr)
+      self.loop_depth = saved_loop_depth
+      let mut i = extra_scopes.length() - 1
+      while i >= 0 {
+        self.scopes.push(extra_scopes[i])
+        i = i - 1
+      }
+      blk.slots[idx] = Evaluated(res)
+      Some(res)
+    }
+  }
+}
+
+///|
 fn EvalState::is_extension_namespace_call(
   self : EvalState,
   raw_ns : String,
@@ -846,10 +956,10 @@ fn EvalState::is_extension_namespace_call(
 ) -> Bool {
   let root_qualified = raw_ns.has_prefix(".")
   let ns = strip_leading_dot(raw_ns)
-  if !is_known_extension_method(ns, method_name, arity) {
+  if !root_qualified && self.has_local_or_block(ns) {
     return false
   }
-  root_qualified || self.lookup_local(ns) is None
+  is_known_extension_method(ns, method_name, arity)
 }
 
 ///|
@@ -940,6 +1050,10 @@ fn EvalState::eval_expr_inner(
       let name = strip_leading_dot(raw_name)
       if !root_qualified {
         match self.lookup_local(name) {
+          Some(v) => return v
+          None => ()
+        }
+        match self.resolve_block_slot(name) {
           Some(v) => return v
           None => ()
         }
@@ -1098,7 +1212,7 @@ fn EvalState::eval_expr_inner(
       // `has(m.x)` share one rule and a literal key with a dot stays one segment.
       if self.partial && !self.activation.unknowns.is_empty() {
         match attr_path_of(expr) {
-          Some(path) if path.absolute || self.lookup_local(path.root) is None => {
+          Some(path) if path.absolute || !self.has_local_or_block(path.root) => {
             if self.matches_unknown_attr(path) {
               return Ok(Value::Unknown([path.display()]))
             }
@@ -1114,7 +1228,7 @@ fn EvalState::eval_expr_inner(
       if !test_only {
         match expr_root_and_dotted_path(expr) {
           Some((root, full_path, root_qualified)) if root_qualified ||
-            self.lookup_local(root) is None => {
+            !self.has_local_or_block(root) => {
             if root_qualified {
               match self.activation.vars.get(full_path) {
                 Some(v) => return Ok(v)
@@ -1225,7 +1339,7 @@ fn EvalState::eval_expr_inner(
     @ast.SelectOpt(target, field) => {
       if self.partial && !self.activation.unknowns.is_empty() {
         match attr_path_of(expr) {
-          Some(path) if path.absolute || self.lookup_local(path.root) is None => {
+          Some(path) if path.absolute || !self.has_local_or_block(path.root) => {
             if self.matches_unknown_attr(path) {
               return Ok(Value::Unknown([path.display()]))
             }
@@ -2290,6 +2404,34 @@ fn EvalState::eval_call(
   name : String,
   args : Array[@ast.Expr],
 ) -> Result[Value, RuntimeError] {
+  // `cel.@block(slots, body)` lazy memoized slot bindings (block_ext)
+  match (recv_opt, name) {
+    (Some(recv), "@block") if recv.kind == @ast.Ident("cel") &&
+      args.length() == 2 =>
+      match args[0].kind {
+        @ast.List(slot_exprs) => {
+          let slots : Array[BlockSlotState] = Array(
+            capacity=slot_exprs.length(),
+          )
+          for se in slot_exprs {
+            slots.push(Unevaluated(se))
+          }
+          self.block_stack.push({
+            base_scope_depth: self.scopes.length(),
+            base_loop_depth: self.loop_depth,
+            slots,
+          })
+          let res = self.eval_expr(args[1])
+          ignore(self.block_stack.pop())
+          return res
+        }
+        _ =>
+          return Err(
+            InvalidArgument("cel.block() expects a list literal as first arg"),
+          )
+      }
+    _ => ()
+  }
   // Special internal Kleene helper for all()/exists() comprehension short-circuiting.
   if recv_opt is None && name == "__not_strictly_false__" && args.length() == 1 {
     match self.eval_expr(args[0]) {
@@ -2570,6 +2712,8 @@ fn EvalState::eval_call(
           return Ok(v)
         (Value::Optional(None), "orValue") if args.length() == 1 =>
           return self.eval_expr(args[0])
+        (Value::Unknown(ps), "or" | "orValue") if args.length() == 1 =>
+          return Ok(Value::Unknown(ps))
         (Value::Unknown(ps), "optMap" | "optFlatMap" | "sortBy") => {
           if args.length() == 2 {
             match args[0].kind {
@@ -3110,6 +3254,7 @@ fn EvalState::eval_call(
               let cs = string_to_chars(s)
               let os = string_to_chars(old)
               let rep_len = rep.length().to_int64()
+              let s_units = s.length().to_int64()
               let sb = StringBuilder()
               if os.is_empty() {
                 let max_ins = if limit < 0L {
@@ -3119,7 +3264,7 @@ fn EvalState::eval_call(
                 } else {
                   cs.length().to_int64() + 1L
                 }
-                let total_len = cs.length().to_int64() + max_ins * rep_len
+                let total_len = s_units + max_ins * rep_len
                 if total_len > 1_048_576L {
                   return Err(
                     CostLimitExceeded(
@@ -3154,8 +3299,12 @@ fn EvalState::eval_call(
               let mut out_len = 0L
               while pos < cs.length() {
                 if limit >= 0L && count >= limit {
-                  let tail_len = (cs.length() - pos).to_int64()
-                  out_len = out_len + tail_len
+                  let mut tail_units = 0L
+                  for i in pos..<cs.length() {
+                    tail_units = tail_units +
+                      (if cs[i].to_int() >= 0x10000 { 2L } else { 1L })
+                  }
+                  out_len = out_len + tail_units
                   if out_len > 1_048_576L {
                     return Err(
                       CostLimitExceeded(
@@ -3170,8 +3319,12 @@ fn EvalState::eval_call(
                 }
                 let hit = find_subchars_kmp(cs, os, lps, pos)
                 if hit < 0 {
-                  let tail_len = (cs.length() - pos).to_int64()
-                  out_len = out_len + tail_len
+                  let mut tail_units = 0L
+                  for i in pos..<cs.length() {
+                    tail_units = tail_units +
+                      (if cs[i].to_int() >= 0x10000 { 2L } else { 1L })
+                  }
+                  out_len = out_len + tail_units
                   if out_len > 1_048_576L {
                     return Err(
                       CostLimitExceeded(
@@ -3184,8 +3337,12 @@ fn EvalState::eval_call(
                   }
                   break
                 }
-                let chunk_len = (hit - pos).to_int64()
-                out_len = out_len + chunk_len + rep_len
+                let mut chunk_units = 0L
+                for i in pos..<hit {
+                  chunk_units = chunk_units +
+                    (if cs[i].to_int() >= 0x10000 { 2L } else { 1L })
+                }
+                out_len = out_len + chunk_units + rep_len
                 if out_len > 1_048_576L {
                   return Err(
                     CostLimitExceeded(
@@ -3193,7 +3350,7 @@ fn EvalState::eval_call(
                     ),
                   )
                 }
-                let step_cost = (chunk_len + rep_len) / 10L + 1L
+                let step_cost = (chunk_units + rep_len) / 10L + 1L
                 match self.charge(step_cost) {
                   Ok(_) => ()
                   Err(e) => return Err(e)
@@ -3268,11 +3425,19 @@ fn EvalState::eval_call(
         "timestamp" if vals.length() == 1 =>
           match vals[0] {
             Value::Timestamp(t) => Ok(Value::Timestamp(t))
-            Value::String(s) =>
+            Value::String(s) => {
+              let extra = (s.length() / 16).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
               match @chrono.Timestamp::parse(s) {
                 Ok(t) => Ok(Value::Timestamp(t))
                 Err(e) => Err(InvalidArgument(Debug::to_repr(e).to_string()))
               }
+            }
             Value::Int(secs) =>
               match @chrono.Timestamp::new(secs, 0) {
                 Ok(t) => Ok(Value::Timestamp(t))
@@ -3286,11 +3451,19 @@ fn EvalState::eval_call(
         "duration" if vals.length() == 1 =>
           match vals[0] {
             Value::Duration(d) => Ok(Value::Duration(d))
-            Value::String(s) =>
+            Value::String(s) => {
+              let extra = (s.length() / 16).to_int64()
+              if extra > 0L {
+                match self.charge(extra) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
               match @chrono.Duration::parse(s) {
                 Ok(d) => Ok(Value::Duration(d))
                 Err(e) => Err(InvalidArgument(Debug::to_repr(e).to_string()))
               }
+            }
             _ => Err(NoSuchOverload("duration() expects string or duration"))
           }
         "type" if vals.length() == 1 => Ok(Value::Type(vals[0].cel_type()))
@@ -3884,6 +4057,15 @@ fn values_share_cel_shape(a : Value, b : Value) -> Bool {
 }
 
 ///|
+fn EvalState::is_branch_dyn(self : EvalState, expr : @ast.Expr) -> Bool {
+  match expr.kind {
+    @ast.Call(None, "dyn", args) if args.length() == 1 => return true
+    _ => ()
+  }
+  self.node_types.get(expr.id) == Some(@ast.Dyn)
+}
+
+///|
 /// Restores the dynamic type a residual branch needs: the captured value is kept, but wrapped
 /// in `dyn(...)`, which the checker types as `dyn`. A branch that already is a `dyn` call is
 /// left untouched.
@@ -3983,6 +4165,8 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
           // that no longer compiles. When the two captured values do not share a CEL shape,
           // keep the values but restore the dynamic type with `dyn(...)`; otherwise keep the
           // previous simplification.
+          let t_is_dyn = self.is_branch_dyn(t)
+          let f_is_dyn = self.is_branch_dyn(f)
           let same_shape = match
             (self.node_vals.get(t.id), self.node_vals.get(f.id)) {
             (Some(Ok(tv)), Some(Ok(fv))) => values_share_cel_shape(tv, fv)
@@ -3990,10 +4174,21 @@ fn EvalState::prune_from_memo(self : EvalState, expr : @ast.Expr) -> @ast.Expr {
           }
           let pt = self.prune_from_memo(t)
           let pf = self.prune_from_memo(f)
-          let (pt, pf) = if same_shape {
-            (pt, pf)
-          } else {
+          let (pt, pf) = if !same_shape {
             (residual_dyn_branch(pt), residual_dyn_branch(pf))
+          } else {
+            (
+              if t_is_dyn {
+                residual_dyn_branch(pt)
+              } else {
+                pt
+              },
+              if f_is_dyn {
+                residual_dyn_branch(pf)
+              } else {
+                pf
+              },
+            )
           }
           @ast.Expr::new(
             expr.id,
@@ -4193,7 +4388,7 @@ pub fn eval(
   activation : Activation,
   limits~ : EvalLimits = EvalLimits::default(),
 ) -> Result[EvalReport, RuntimeError] {
-  let state = EvalState::new(activation, limits, false)
+  let state = EvalState::new(activation, limits, false, Map([]))
   match state.eval_expr(expr) {
     Ok(value) =>
       Ok({
@@ -4213,8 +4408,9 @@ pub fn eval_partial(
   expr : @ast.Expr,
   activation : Activation,
   limits~ : EvalLimits = EvalLimits::default(),
+  node_types~ : Map[Int32, @ast.CelType] = Map([]),
 ) -> Result[EvalReport, RuntimeError] {
-  let state = EvalState::new(activation, limits, true)
+  let state = EvalState::new(activation, limits, true, node_types)
   match state.eval_expr(expr) {
     Ok(raw_val) =>
       match state.collect_unknowns_checked(raw_val) {

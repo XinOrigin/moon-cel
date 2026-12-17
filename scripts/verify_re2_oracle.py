@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = REPO_ROOT / "scripts" / "re2_vectors.json"
+FIXTURE_SHA256 = "da401d9b07e04747641f7bbc4d032e7b7a0f350ada302ac117ddf2a0323bfb7f"
 TMP_PKG = "_re2_probe_tmp"
 
 PROBE_PKG = """import {
@@ -143,7 +145,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check-sdk", action="store_true", help="Also verify npm WasmGC SDK")
     args = parser.parse_args(argv)
 
-    fixture = json.loads(args.fixture.read_text(encoding="utf-8"))
+    fixture_bytes = args.fixture.read_bytes()
+    if args.fixture.resolve() == FIXTURE.resolve():
+        digest = hashlib.sha256(fixture_bytes.replace(b"\r\n", b"\n")).hexdigest()
+        if digest != FIXTURE_SHA256:
+            print(f"RE2_ORACLE_FAILED: fixture SHA-256 mismatch: expected {FIXTURE_SHA256}, got {digest}", file=sys.stderr)
+            return 1
+    fixture = json.loads(fixture_bytes.decode("utf-8"))
     vectors = fixture["vectors"]
     if len(vectors) != fixture.get("total"):
         print(f"RE2_ORACLE_FAILED: vector count {len(vectors)} != declared {fixture.get('total')}", file=sys.stderr)
@@ -216,6 +224,9 @@ def main(argv: list[str] | None = None) -> int:
             print(sdk_proc.stderr, file=sys.stderr)
             return 1
         sdk_rows = json.loads(sdk_proc.stdout)
+        if len(sdk_rows) != len(vectors):
+            print(f"RE2_ORACLE_FAILED: WasmGC SDK row count {len(sdk_rows)} != {len(vectors)}", file=sys.stderr)
+            return 1
         for vec, got in zip(vectors, sdk_rows):
             if got["ok"] != vec["compile_ok"] or (vec["compile_ok"] and got["match"] != vec["match"]):
                 failures.append(f"[{vec['category']}] WasmGC SDK mismatch for {vec['pattern']!r}: got={got} exp={vec}")

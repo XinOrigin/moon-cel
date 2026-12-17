@@ -1,5 +1,5 @@
 ///|
-/// Byte and line/column source span for accurate CEL diagnostics.
+/// Source code-point (Unicode scalar) and line/column span for accurate CEL diagnostics.
 #derive(Eq, Debug)
 pub(all) struct Span {
   start : Int32
@@ -677,7 +677,45 @@ pub fn Expr::pretty(self : Expr) -> String {
     Literal(Double(d)) => format_cel_double(d)
     Literal(String(s)) => escape_cel_string(s)
     Literal(Bytes(b)) => escape_cel_bytes(b)
-    Ident(name) => name
+    Ident(name) =>
+      if name.has_prefix("@index") {
+        match name.strip_prefix("@index") {
+          Some(idx) if !idx.is_empty() => "cel.index(" + idx.to_owned() + ")"
+          _ => name
+        }
+      } else if name.has_prefix("@it:") {
+        match name.strip_prefix("@it:") {
+          Some(rest) => {
+            let parts : Array[String] = rest
+              .split(":")
+              .map(fn(s) { s.to_owned() })
+              .collect()
+            if parts.length() == 2 {
+              "cel.iterVar(" + parts[0] + ", " + parts[1] + ")"
+            } else {
+              name
+            }
+          }
+          None => name
+        }
+      } else if name.has_prefix("@ac:") {
+        match name.strip_prefix("@ac:") {
+          Some(rest) => {
+            let parts : Array[String] = rest
+              .split(":")
+              .map(fn(s) { s.to_owned() })
+              .collect()
+            if parts.length() == 2 {
+              "cel.accuVar(" + parts[0] + ", " + parts[1] + ")"
+            } else {
+              name
+            }
+          }
+          None => name
+        }
+      } else {
+        name
+      }
     Unary(Neg, e) => "-" + wrap_if_compound(e)
     Unary(Not, e) => "!" + wrap_if_compound(e)
     Binary(op, l, r) =>
@@ -701,7 +739,11 @@ pub fn Expr::pretty(self : Expr) -> String {
       let rendered_args = args.map(fn(a) { a.pretty() }).join(", ")
       match recv_opt {
         Some(recv) =>
-          wrap_if_compound(recv) + "." + name + "(" + rendered_args + ")"
+          if recv.kind == Ident("cel") && name == "@block" {
+            "cel.block(" + rendered_args + ")"
+          } else {
+            wrap_if_compound(recv) + "." + name + "(" + rendered_args + ")"
+          }
         None => name + "(" + rendered_args + ")"
       }
     }

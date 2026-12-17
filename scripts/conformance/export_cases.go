@@ -52,10 +52,23 @@ type TypeEnvItem struct {
 }
 
 type TypeEnvType struct {
-	Kind string       `json:"kind"`
-	Elem *TypeEnvType `json:"elem,omitempty"`
-	Key  *TypeEnvType `json:"key,omitempty"`
-	Val  *TypeEnvType `json:"val,omitempty"`
+	Kind   string         `json:"kind"`
+	Name   string         `json:"name,omitempty"`
+	Elem   *TypeEnvType   `json:"elem,omitempty"`
+	Key    *TypeEnvType   `json:"key,omitempty"`
+	Val    *TypeEnvType   `json:"val,omitempty"`
+	Params []*TypeEnvType `json:"params,omitempty"`
+}
+
+type FuncOverloadOut struct {
+	Params     []*TypeEnvType `json:"params,omitempty"`
+	Result     *TypeEnvType   `json:"result"`
+	IsInstance bool           `json:"is_instance,omitempty"`
+}
+
+type FuncDeclOut struct {
+	Name      string            `json:"name"`
+	Overloads []FuncOverloadOut `json:"overloads"`
 }
 
 type CaseOut struct {
@@ -64,12 +77,15 @@ type CaseOut struct {
 	Name          string        `json:"name"`
 	Expr          string        `json:"expr"`
 	DisableCheck  bool          `json:"disable_check"`
+	CheckOnly     bool          `json:"check_only,omitempty"`
 	Container     string        `json:"container,omitempty"`
 	TypeEnv       []TypeEnvItem `json:"type_env,omitempty"`
+	FuncDecls     []FuncDeclOut `json:"func_decls,omitempty"`
 	HasFuncDecl   bool          `json:"has_func_decl,omitempty"`
 	Bindings      []BindingItem `json:"bindings,omitempty"`
-	ExpectKind    string        `json:"expect_kind"` // "value" | "error" | "unknown"
+	ExpectKind    string        `json:"expect_kind"` // "value" | "error" | "unknown" | "typed_result"
 	ExpectVal     *TaggedVal    `json:"expect_val,omitempty"`
+	ExpectType    *TypeEnvType  `json:"expect_type,omitempty"`
 	Skipped       string        `json:"skipped,omitempty"`
 }
 
@@ -147,7 +163,16 @@ func convertType(t *exprpb.Type) (*TypeEnvType, string) {
 		}
 		return &TypeEnvType{Kind: "map", Key: kt, Val: vt}, ""
 	case *exprpb.Type_Type:
-		return &TypeEnvType{Kind: "type"}, ""
+		if k.Type == nil {
+			return &TypeEnvType{Kind: "type", Elem: &TypeEnvType{Kind: "dyn"}}, ""
+		}
+		inner, skip := convertType(k.Type)
+		if skip != "" {
+			return nil, skip
+		}
+		return &TypeEnvType{Kind: "type", Elem: inner}, ""
+	case *exprpb.Type_TypeParam:
+		return &TypeEnvType{Kind: "type_param", Name: k.TypeParam}, ""
 	case *exprpb.Type_AbstractType_:
 		if k.AbstractType != nil && k.AbstractType.Name == "optional_type" && len(k.AbstractType.ParameterTypes) == 1 {
 			el, skip := convertType(k.AbstractType.ParameterTypes[0])
@@ -155,6 +180,17 @@ func convertType(t *exprpb.Type) (*TypeEnvType, string) {
 				return nil, skip
 			}
 			return &TypeEnvType{Kind: "optional", Elem: el}, ""
+		}
+		if k.AbstractType != nil {
+			params := make([]*TypeEnvType, 0, len(k.AbstractType.ParameterTypes))
+			for _, pt := range k.AbstractType.ParameterTypes {
+				conv, skip := convertType(pt)
+				if skip != "" {
+					return nil, skip
+				}
+				params = append(params, conv)
+			}
+			return &TypeEnvType{Kind: "abstract", Name: k.AbstractType.Name, Params: params}, ""
 		}
 		return &TypeEnvType{Kind: "dyn"}, ""
 	}
@@ -263,9 +299,8 @@ func main() {
 			panic(err)
 		}
 		var stf testpb.SimpleTestFile
-		if err := (prototext.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, &stf); err != nil {
-			fmt.Fprintf(os.Stderr, "WARN unmarshal %s: %v\n", f, err)
-			continue
+		if err := prototext.Unmarshal(raw, &stf); err != nil {
+			panic(fmt.Errorf("unmarshal %s: %w", f, err))
 		}
 		suite := stf.Name
 		for _, sec := range stf.Section {
@@ -277,6 +312,7 @@ func main() {
 					Name:         tc.Name,
 					Expr:         tc.Expr,
 					DisableCheck: tc.DisableCheck,
+					CheckOnly:    tc.CheckOnly,
 					Container:    tc.Container,
 				}
 				if strings.HasPrefix(tc.Container, "cel.expr.conformance.proto") {
@@ -309,8 +345,40 @@ func main() {
 				// Check and export type_env declarations
 				if c.Skipped == "" && len(tc.TypeEnv) > 0 {
 					for _, decl := range tc.TypeEnv {
-						if decl.GetFunction() != nil {
+						if fnDecl := decl.GetFunction(); fnDecl != nil {
 							c.HasFuncDecl = true
+							var overloads []FuncOverloadOut
+							for _, ovl := range fnDecl.GetOverloads() {
+								var paramsOut []*TypeEnvType
+								for _, p := range ovl.GetParams() {
+									pt, skip := convertType(p)
+									if skip != "" {
+										c.Skipped = skip
+										break
+									}
+									paramsOut = append(paramsOut, pt)
+								}
+								if c.Skipped != "" {
+									break
+								}
+								resT, skip := convertType(ovl.GetResultType())
+								if skip != "" {
+									c.Skipped = skip
+									break
+								}
+								overloads = append(overloads, FuncOverloadOut{
+									Params:     paramsOut,
+									Result:     resT,
+									IsInstance: ovl.GetIsInstanceFunction(),
+								})
+							}
+							if c.Skipped != "" {
+								break
+							}
+							c.FuncDecls = append(c.FuncDecls, FuncDeclOut{
+								Name:      decl.Name,
+								Overloads: overloads,
+							})
 							continue
 						}
 						if ident := decl.GetIdent(); ident != nil && ident.Type != nil {
@@ -342,6 +410,31 @@ func main() {
 						} else {
 							c.ExpectKind = "value"
 							c.ExpectVal = &tv
+						}
+					case *testpb.SimpleTest_TypedResult:
+						tr := m.TypedResult
+						if tr == nil {
+							c.Skipped = "empty_typed_result"
+						} else {
+							if tr.DeducedType != nil {
+								dt, skip := convertType(tr.DeducedType)
+								if skip != "" {
+									c.Skipped = "expect_" + skip
+								} else {
+									c.ExpectType = dt
+								}
+							}
+							if c.Skipped == "" && tr.Result != nil && !tc.CheckOnly {
+								tv, skip := convertValue(tr.Result)
+								if skip != "" {
+									c.Skipped = "expect_" + skip
+								} else {
+									c.ExpectVal = &tv
+								}
+							}
+							if c.Skipped == "" {
+								c.ExpectKind = "typed_result"
+							}
 						}
 					case *testpb.SimpleTest_EvalError, *testpb.SimpleTest_AnyEvalErrors:
 						c.ExpectKind = "error"

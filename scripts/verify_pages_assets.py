@@ -113,7 +113,7 @@ def sri_of(path: Path) -> str:
 def check_tracked() -> None:
     result = subprocess.run(
         ["git", "ls-files", "--error-unmatch", "--", "docs/index.html",
-         *(f"docs/{name}" for name in ASSETS)],
+         "docs/LICENSE", "docs/NOTICE", *(f"docs/{name}" for name in ASSETS)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

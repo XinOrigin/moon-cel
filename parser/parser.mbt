@@ -299,13 +299,45 @@ fn extract_qualified_name(expr : @ast.Expr) -> String? {
 }
 
 ///|
+fn is_ascii_digits(s : String) -> Bool {
+  if s.is_empty() {
+    return false
+  }
+  for ch in s {
+    let c = ch.to_int()
+    if c < 48 || c > 57 {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn is_block_macro_var(s : String) -> Bool {
+  let rest = match s.strip_prefix("@it:") {
+    Some(r) => r
+    None =>
+      match s.strip_prefix("@ac:") {
+        Some(r) => r
+        None => return false
+      }
+  }
+  let parts : Array[String] = rest
+    .split(":")
+    .map(fn(p) { p.to_owned() })
+    .collect()
+  parts.length() == 2 && is_ascii_digits(parts[0]) && is_ascii_digits(parts[1])
+}
+
+///|
 fn extract_macro_ident(
   arg : @ast.Expr,
   macro_name : String,
   ordinal : String,
 ) -> Result[String, @ast.Diagnostic] {
   match arg.kind {
-    @ast.Ident(v) if !v.has_prefix(".") && is_plain_ident_segment(v) => Ok(v)
+    @ast.Ident(v) if !v.has_prefix(".") &&
+      (is_plain_ident_segment(v) || is_block_macro_var(v)) => Ok(v)
     _ =>
       Err(
         @ast.Diagnostic::new(
@@ -865,6 +897,122 @@ fn Parser::expand_macro(
           ),
         ),
       )
+    }
+    (Some(recv), "block") if recv.kind == @ast.Ident("cel") => {
+      if args.length() != 2 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "cel.block() expects (list_expr, result_expr)",
+            span,
+          ),
+        )
+      }
+      match args[0].kind {
+        @ast.List(_) =>
+          Ok(
+            Some(
+              self.mk(
+                @ast.Call(Some(self.mk(@ast.Ident("cel"), span)), "@block", [
+                  args[0],
+                  args[1],
+                ]),
+                span,
+              ),
+            ),
+          )
+        _ =>
+          Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "cel.block() first argument must be a list literal",
+              args[0].span,
+            ),
+          )
+      }
+    }
+    (Some(recv), "index") if recv.kind == @ast.Ident("cel") => {
+      if args.length() != 1 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "cel.index() expects 1 integer literal argument",
+            span,
+          ),
+        )
+      }
+      match args[0].kind {
+        @ast.Literal(@ast.Literal::Int(idx)) if idx >= 0L =>
+          Ok(Some(self.mk(@ast.Ident("@index" + idx.to_string()), span)))
+        _ =>
+          Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS",
+              "cel.index() expects a non-negative integer literal",
+              args[0].span,
+            ),
+          )
+      }
+    }
+    (Some(recv), "iterVar") if recv.kind == @ast.Ident("cel") => {
+      if args.length() != 2 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "cel.iterVar() expects 2 integer literal arguments",
+            span,
+          ),
+        )
+      }
+      match (args[0].kind, args[1].kind) {
+        (
+          @ast.Literal(@ast.Literal::Int(depth)),
+          @ast.Literal(@ast.Literal::Int(idx)),
+        ) if depth >= 0L && idx >= 0L =>
+          Ok(
+            Some(
+              self.mk(
+                @ast.Ident("@it:" + depth.to_string() + ":" + idx.to_string()),
+                span,
+              ),
+            ),
+          )
+        _ =>
+          Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS", "cel.iterVar() expects non-negative integer literals",
+              span,
+            ),
+          )
+      }
+    }
+    (Some(recv), "accuVar") if recv.kind == @ast.Ident("cel") => {
+      if args.length() != 2 {
+        return Err(
+          @ast.Diagnostic::new(
+            "MACRO_INVALID_ARGS", "cel.accuVar() expects 2 integer literal arguments",
+            span,
+          ),
+        )
+      }
+      match (args[0].kind, args[1].kind) {
+        (
+          @ast.Literal(@ast.Literal::Int(depth)),
+          @ast.Literal(@ast.Literal::Int(idx)),
+        ) if depth >= 0L && idx >= 0L =>
+          Ok(
+            Some(
+              self.mk(
+                @ast.Ident("@ac:" + depth.to_string() + ":" + idx.to_string()),
+                span,
+              ),
+            ),
+          )
+        _ =>
+          Err(
+            @ast.Diagnostic::new(
+              "MACRO_INVALID_ARGS", "cel.accuVar() expects non-negative integer literals",
+              span,
+            ),
+          )
+      }
     }
     _ => Ok(None)
   }

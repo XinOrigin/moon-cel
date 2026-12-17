@@ -1,7 +1,7 @@
 ///|
 /// Returns the current `moon-cel` library version string.
 pub fn library_version() -> String {
-  "0.2.5"
+  "0.2.6"
 }
 
 ///|
@@ -144,7 +144,12 @@ pub fn Program::eval_partial(
   activation : @runtime.Activation,
   limits~ : @runtime.EvalLimits = @runtime.EvalLimits::default(),
 ) -> Result[@runtime.EvalReport, @runtime.RuntimeError] {
-  @runtime.eval_partial(self.optimized_ast, activation, limits~)
+  @runtime.eval_partial(
+    self.optimized_ast,
+    activation,
+    limits~,
+    node_types=self.checked.node_types,
+  )
 }
 
 ///|
