@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
 
     fixture_bytes = args.fixture.read_bytes()
     if args.fixture.resolve() == FIXTURE.resolve():
-        digest = hashlib.sha256(fixture_bytes).hexdigest()
+        digest = hashlib.sha256(fixture_bytes.replace(b"\r\n", b"\n")).hexdigest()
         if digest != FIXTURE_SHA256:
             print(f"RE2_ORACLE_FAILED: fixture SHA-256 mismatch: expected {FIXTURE_SHA256}, got {digest}", file=sys.stderr)
             return 1

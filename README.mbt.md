@@ -154,13 +154,13 @@ const res = policy.evalPartial(
 
 ## External Benchmarks & Ecosystem Comparison ([docs/BENCHMARKS.md](https://github.com/XinOrigin/moon-cel/blob/main/docs/BENCHMARKS.md))
 
-> Note: M4 benchmark timings below (`v0.2.1`) and `473.4 KiB` / `632.2 KiB` Wasm sizes predate both the `v0.2.3` TZDB 2026f table (`977.9 KiB`) and the RE2 Unicode 17.0.0 tables (`v0.2.6`: ~1.12 MiB WasmGC, still `0` host imports).
+> Note: M4 benchmark timings below (`v0.2.1`) and `473.4 KiB` / `632.2 KiB` Wasm sizes predate both the `v0.2.3` TZDB 2026f table (`977.9 KiB`) and the RE2 Unicode 17.0.0 tables (`v0.2.6` Linux CI: `1,155.2 KiB` / `1,182,941 B` WasmGC, `1,474.6 KiB` / `1,509,940 B` Wasm 1.0, still `0` host imports).
 
 | Capability | `XinOrigin/moon_cel` (`v0.2.6`; M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `jaredzhou/mooncedar` (`0.1.5`) | Google `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Model & Deps** | Google CEL (`cel-spec v0.26.0`), `0` deps, IANA TZDB 2026f, RE2 Unicode | Google CEL (`v0.25.3` bounded `v0.1` subset), `0` deps | AWS Cedar (`permit`/`forbid`), `moonbitlang/x` | Go CEL (+ Protobuf + ANTLR4) | Pure-JS CEL (`0` npm deps) |
 | **Official `cel-spec`** | **2,119 / 2,123 (99.8% across 27 Core + Std + `block_ext` + `type_deductions` suites)**, 26/27 suites at 100% | Not claimed ("intentionally bounded v0.1 subset") | N/A (Cedar, 494 tests) | Reference implementation; not scored here | Partial (rejects `(?i)`) |
-| **Wasm Size & Cold Start** | ~**1.12 MiB** (`0` imports) post-RE2/TZDB; pre-TZDB M4 baseline **`473.4 KiB`** (`177.2 KiB` gz9, **`35.5 ms`**) | No Wasm SDK | No Wasm SDK | `25.26 MiB` (`4.81 MiB` gz9), `24` imports + `16.6 KiB` glue, `184.1 ms` | N/A (~`222 KiB` JS) |
+| **Wasm Size & Cold Start** | **`1,155.2 KiB`** (`1,182,941 B`, `0` imports) post-RE2/TZDB; pre-TZDB M4 baseline **`473.4 KiB`** (`177.2 KiB` gz9, **`35.5 ms`**) | No Wasm SDK | No Wasm SDK | `25.26 MiB` (`4.81 MiB` gz9), `24` imports + `16.6 KiB` glue, `184.1 ms` | N/A (~`222 KiB` JS) |
 | **Wasm Compile / Partial FFI** | Pre-TZDB M4: **`53.5 µs`** / **`16.7 µs`** | No partial eval | `evaluate` + `reauthorize` | `2.36 ms` / `368.2 µs` | `7.36 µs` parse only (no partial) |
 | **ReDoS (`^(a+)+b$`, 24`'a'`)** | Linear Thompson NFA (pre-TZDB **`7.99 µs`** WasmGC) | Bounded subset (no groups/classes/alternation) | Cedar `like` | Linear Go RE2 (`19.0 µs` Wasm) | V8 backtracking (**`136.1 ms`**) |
 

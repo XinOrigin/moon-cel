@@ -18,7 +18,7 @@ for Amsterdam at that instant, giving `19`.
 Historical baseline captures (`v0.2.3`) and the current `v0.2.6` build have distinct artifact measurements:
 
 - **Historical `v0.2.3` Linux baseline** (`1,001,420 / 1,170,680 / 3,947,504` bytes; pre-RE2 Unicode 17.0.0 tables). Source of the first 598-zone `123,927/123,927` Ubuntu `TZif` CI verification run. (Earlier candidate builds used `998,127 / 1,165,793 / 3,929,747` for an extended-rule 233,001 matrix and Chromium checks.)
-- **Current `v0.2.6` build** (after adding full RE2 Unicode 17.0.0 tables in `v0.2.4`, `cel.block` & HM `RichType` inference in `v0.2.6`; local macOS `moonc v0.10.22`: `1,178,480 / 1,509,569 / 4,435,095` bytes; Linux `moonc v1.0.0-rc2+ca74ebe6d` exact bytes verified in CI rebuild step). Source of the current `184/184` four-target test counts, `2,119/2,123` CEL conformance gate, and SDK/package/Pages gates.
+- **Current `v0.2.6` build** (after adding full RE2 Unicode 17.0.0 tables in `v0.2.4`, `cel.block` & HM `RichType` inference in `v0.2.6`; pinned Linux `moonc v1.0.0-rc2+ca74ebe6d`: `1,182,941 / 1,509,940 / 4,461,137` bytes for WasmGC, Wasm 1.0, and JS, verified byte-identically by CI rebuild diff gate). Source of the current `184/184` four-target test counts, `2,119/2,123` CEL conformance gate, and SDK/package/Pages gates.
 
 Each claim below says which build it was measured on. No browser, registry or Pages result
 is asserted for the current binary: that replay is **NOT_RUN** here.
@@ -53,7 +53,7 @@ smoke test uses a different 13-vector set; only the New York row above is in tha
   package name, and runs the same 13 vectors through both the packaged **Node** and **Edge**
   entries, asserting the fixture's expected values and its expected error kind; it also
   compares the packaged Wasm and licence files with the checkout byte for byte. The two Wasm formats
-  have zero host imports. Historical `v0.2.3` TZDB-only artifact sizes were 1,001,420 bytes (WasmGC), 1,170,680 bytes (Wasm 1.0), and 3,947,504 bytes (JS); adding full Unicode 17.0.0 RE2 tables (`v0.2.4`) and `block_ext`/HM `RichType` (`v0.2.6`) yields ~1.12 MiB WasmGC (`0` host imports, rebuilt identically by the pinned Linux CI toolchain so `git diff --exit-code` verifies zero drift). See *Artifact provenance*.
+  have zero host imports. Historical `v0.2.3` TZDB-only artifact sizes were 1,001,420 bytes (WasmGC), 1,170,680 bytes (Wasm 1.0), and 3,947,504 bytes (JS); the `v0.2.6` pinned Linux `moonc v1.0.0-rc2+ca74ebe6d` build produces 1,182,941 bytes (WasmGC, also in npm), 1,509,940 bytes (Wasm 1.0), and 4,461,137 bytes (JS) (`0` host imports, rebuilt identically by Linux CI so `git diff --exit-code` verifies zero drift). See *Artifact provenance*.
 - Publication is separate from the PR checks: this run did not verify a deployed Pages
   instance, a public Mooncakes install or the competition application.
 

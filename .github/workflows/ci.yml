@@ -85,22 +85,9 @@ jobs:
           assert block and block.group(1).rstrip("\n") == raw.decode("utf8").rstrip("\n"), "embedded core notice differs from actual build input"
           PYCORE
           python scripts/build_web_demo.py
-          # TEMP_CAPTURE: diff check deferred until Linux v0.2.6 artifacts are committed
+          git diff --stat --exit-code -- docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_gc.wasm docs/moon_cel_arena_wasm.wasm npm/moon_cel_gc.wasm
           cmp docs/moon_cel_arena_gc.wasm npm/moon_cel_gc.wasm
           sha256sum docs/index.html docs/moon_cel_web.js docs/moon_cel_arena_{gc,wasm}.wasm npm/moon_cel_gc.wasm
-
-      - name: TEMP Upload Linux v0.2.6 web and npm artifacts
-        if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-v026-artifacts-${{ github.sha }}
-          path: |
-            docs/index.html
-            docs/moon_cel_web.js
-            docs/moon_cel_arena_gc.wasm
-            docs/moon_cel_arena_wasm.wasm
-            npm/moon_cel_gc.wasm
-          retention-days: 1
 
       - name: Compare all 598 timezone names in the SDK Wasm against Python zoneinfo
         if: runner.os == 'Linux'
