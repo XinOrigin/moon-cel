@@ -49,7 +49,7 @@ Verified against cel-go for both historical and sub-second cases:
 
 ## Score denominators
 
-- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 `59bb2951dcd9ed44aa0ad2c87ee6f65466078693b90d4175bed99ce63d1db94d`, pinned in the runner):
+- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 `fbf3e5a99e0fdf2cf4020894b2032563a87f57504ec70a212773542b575682e3`, pinned in the runner):
   2,123 Core + Standard Extension + `block_ext` + `type_deductions` cases across all 27 suites (`0` excluded `.textproto` files), gate 2,119/2,123.
 - The gate now compares the **failure ID set** with the four registered lossy-double
   comparisons; a new failing ID fails the run even if the total does not drop, and a
