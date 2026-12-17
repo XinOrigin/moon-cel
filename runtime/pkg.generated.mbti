@@ -27,7 +27,7 @@ pub fn compare_u64_double(UInt64, Double) -> Int32?
 
 pub fn eval(@ast.Expr, Activation, limits? : EvalLimits) -> Result[EvalReport, RuntimeError]
 
-pub fn eval_partial(@ast.Expr, Activation, limits? : EvalLimits) -> Result[EvalReport, RuntimeError]
+pub fn eval_partial(@ast.Expr, Activation, limits? : EvalLimits, node_types? : Map[Int32, @ast.CelType]) -> Result[EvalReport, RuntimeError]
 
 pub fn eval_string_format(String, Array[Value]) -> Result[Value, RuntimeError]
 

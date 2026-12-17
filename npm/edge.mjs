@@ -128,8 +128,15 @@ export async function createCelEngine(wasmSource) {
         throw new TypeError('arrayBuffer() must resolve to Wasm bytes');
       }
     } else {
-      const url = wasmSource
-        ? new URL(wasmSource, import.meta.url)
+      const rawUrl =
+        wasmSource &&
+        typeof wasmSource === 'object' &&
+        typeof wasmSource.href === 'string' &&
+        typeof wasmSource.protocol === 'string'
+          ? wasmSource.href
+          : wasmSource;
+      const url = rawUrl
+        ? new URL(rawUrl, import.meta.url)
         : new URL('./moon_cel_gc.wasm', import.meta.url);
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Failed to fetch moon-cel Wasm binary: ${res.status}`);

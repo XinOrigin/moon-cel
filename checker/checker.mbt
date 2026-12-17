@@ -41,11 +41,36 @@ pub fn CheckedExpr::is_ok(self : CheckedExpr) -> Bool {
 }
 
 ///|
+/// Rich inferred CEL type preserving `type(T)`, parameterized abstract types,
+/// and generic type variables for `cel-spec` type deduction and polymorphic overloads.
+#derive(Eq, Debug)
+pub(all) enum RichType {
+  Basic(@ast.CelType)
+  List(RichType)
+  Map(RichType, RichType)
+  Optional(RichType)
+  TypeOf(RichType)
+  Abstract(String, Array[RichType])
+  TypeParam(String)
+}
+
+///|
+/// Polymorphic function overload signature supporting `TypeParam`, `TypeOf`, and `Abstract` types.
+#derive(Eq, Debug)
+pub(all) struct RichFuncSignature {
+  params : Array[RichType]
+  result : RichType
+  is_instance : Bool
+}
+
+///|
 /// Type environment holding variable declarations, object schemas, and custom function overloads.
 pub struct TypeEnv {
   priv vars : Map[String, @ast.CelType]
+  priv rich_vars : Map[String, RichType]
   priv schemas : Map[String, ObjectSchema]
   priv functions : Map[String, Array[FuncSignature]]
+  priv rich_functions : Map[String, Array[RichFuncSignature]]
   priv allow_undeclared_vars : Bool
   priv strict_numeric_equality : Bool
   priv container : String
@@ -56,8 +81,10 @@ pub struct TypeEnv {
 pub fn TypeEnv::new(allow_undeclared_vars~ : Bool = false) -> TypeEnv {
   {
     vars: Map([]),
+    rich_vars: Map([]),
     schemas: Map([]),
     functions: Map([]),
+    rich_functions: Map([]),
     allow_undeclared_vars,
     strict_numeric_equality: false,
     container: "",
@@ -75,8 +102,10 @@ pub fn TypeEnv::with_var(
   vars[name] = ty
   {
     vars,
+    rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
     functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
     container: self.container,
@@ -88,8 +117,10 @@ pub fn TypeEnv::with_var(
 pub fn TypeEnv::with_strict_numeric_equality(self : TypeEnv) -> TypeEnv {
   {
     vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
     functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: true,
     container: self.container,
@@ -101,8 +132,10 @@ pub fn TypeEnv::with_strict_numeric_equality(self : TypeEnv) -> TypeEnv {
 pub fn TypeEnv::with_container(self : TypeEnv, container : String) -> TypeEnv {
   {
     vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
     functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
     container: strip_leading_dot(container),
@@ -124,8 +157,10 @@ pub fn TypeEnv::with_schema(
   schemas[name] = { name, fields: field_map, }
   {
     vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
     schemas,
     functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
     container: self.container,
@@ -149,8 +184,85 @@ pub fn TypeEnv::with_function(
   functions[name] = sigs
   {
     vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
     functions,
+    rich_functions: self.rich_functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
+  }
+}
+
+///|
+fn rich_type_to_shallow_cel(rt : RichType) -> @ast.CelType {
+  match rt {
+    Basic(ct) => ct
+    List(el) => @ast.List(rich_type_to_shallow_cel(el))
+    Map(k, v) =>
+      @ast.Map(rich_type_to_shallow_cel(k), rich_type_to_shallow_cel(v))
+    Optional(el) => @ast.Optional(rich_type_to_shallow_cel(el))
+    TypeOf(_) => @ast.Type
+    Abstract(_, _) | TypeParam(_) => @ast.Dyn
+  }
+}
+
+///|
+fn cel_to_rich_type(ct : @ast.CelType) -> RichType {
+  match ct {
+    @ast.List(el) => List(cel_to_rich_type(el))
+    @ast.Map(k, v) => Map(cel_to_rich_type(k), cel_to_rich_type(v))
+    @ast.Optional(el) => Optional(cel_to_rich_type(el))
+    @ast.Type => TypeOf(Basic(@ast.Dyn))
+    other => Basic(other)
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with a rich polymorphic/abstract variable type declared.
+pub fn TypeEnv::with_rich_var(
+  self : TypeEnv,
+  name : String,
+  rt : RichType,
+) -> TypeEnv {
+  let vars = self.vars.copy()
+  vars[name] = rich_type_to_shallow_cel(rt)
+  let rich_vars = self.rich_vars.copy()
+  rich_vars[name] = rt
+  {
+    vars,
+    rich_vars,
+    schemas: self.schemas.copy(),
+    functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with a polymorphic/abstract function overload registered.
+pub fn TypeEnv::with_rich_function(
+  self : TypeEnv,
+  name : String,
+  params : Array[RichType],
+  result : RichType,
+  is_instance~ : Bool = false,
+) -> TypeEnv {
+  let rich_functions = self.rich_functions.copy()
+  let sigs = match rich_functions.get(name) {
+    Some(arr) => arr.copy()
+    None => []
+  }
+  sigs.push({ params, result, is_instance, })
+  rich_functions[name] = sigs
+  {
+    vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
+    schemas: self.schemas.copy(),
+    functions: self.functions.copy(),
+    rich_functions,
     allow_undeclared_vars: self.allow_undeclared_vars,
     strict_numeric_equality: self.strict_numeric_equality,
     container: self.container,
@@ -449,15 +561,331 @@ fn CheckerState::is_extension_namespace_call_ex(
 }
 
 ///|
+#derive(Eq)
+priv enum IType {
+  Exact(@ast.CelType)
+  IList(IType)
+  IMap(IType, IType)
+  IOptional(IType)
+  ITypeOf(IType)
+  IAbstract(String, Array[IType])
+  IVar(Int32)
+}
+
+///|
 priv struct CheckerState {
   env : TypeEnv
   scopes : Array[Map[String, @ast.CelType]]
+  itype_scopes : Array[Map[String, IType]]
   nullable_scopes : Array[Map[String, Bool]]
   nullable_inner_scopes : Array[Map[String, Bool]]
   nullable_nodes : Map[Int32, Bool]
   nullable_inner_nodes : Map[Int32, Bool]
   node_types : Map[Int32, @ast.CelType]
+  node_itypes : Map[Int32, IType]
+  tvars : Array[IType?]
   diagnostics : Array[@ast.Diagnostic]
+}
+
+///|
+fn CheckerState::fresh_tvar(self : CheckerState) -> IType {
+  let id = self.tvars.length()
+  self.tvars.push(None)
+  IVar(id)
+}
+
+///|
+fn CheckerState::resolve_itype(self : CheckerState, it : IType) -> IType {
+  match it {
+    IVar(id) if id >= 0 && id < self.tvars.length() =>
+      match self.tvars[id] {
+        Some(inner) => {
+          let res = self.resolve_itype(inner)
+          self.tvars[id] = Some(res)
+          res
+        }
+        None => IVar(id)
+      }
+    IList(el) => IList(self.resolve_itype(el))
+    IMap(k, v) => IMap(self.resolve_itype(k), self.resolve_itype(v))
+    IOptional(el) => IOptional(self.resolve_itype(el))
+    ITypeOf(el) => ITypeOf(self.resolve_itype(el))
+    IAbstract(name, ps) =>
+      IAbstract(name, ps.map(fn(p) { self.resolve_itype(p) }))
+    _ => it
+  }
+}
+
+///|
+fn CheckerState::itype_mentions_var(
+  self : CheckerState,
+  target_id : Int32,
+  it : IType,
+) -> Bool {
+  match self.resolve_itype(it) {
+    IVar(id) => id == target_id
+    IList(el) | IOptional(el) | ITypeOf(el) =>
+      self.itype_mentions_var(target_id, el)
+    IMap(k, v) =>
+      self.itype_mentions_var(target_id, k) ||
+      self.itype_mentions_var(target_id, v)
+    IAbstract(_, ps) => {
+      for p in ps {
+        if self.itype_mentions_var(target_id, p) {
+          return true
+        }
+      }
+      false
+    }
+    Exact(_) => false
+  }
+}
+
+///|
+fn itype_from_cel(t : @ast.CelType) -> IType {
+  match t {
+    @ast.List(el) => IList(itype_from_cel(el))
+    @ast.Map(k, v) => IMap(itype_from_cel(k), itype_from_cel(v))
+    @ast.Optional(el) => IOptional(itype_from_cel(el))
+    @ast.Type => ITypeOf(Exact(@ast.Dyn))
+    other => Exact(other)
+  }
+}
+
+///|
+fn CheckerState::instantiate_rich(
+  self : CheckerState,
+  rt : RichType,
+  params_map : Map[String, IType],
+) -> IType {
+  match rt {
+    Basic(ct) => itype_from_cel(ct)
+    List(el) => IList(self.instantiate_rich(el, params_map))
+    Map(k, v) =>
+      IMap(
+        self.instantiate_rich(k, params_map),
+        self.instantiate_rich(v, params_map),
+      )
+    Optional(el) => IOptional(self.instantiate_rich(el, params_map))
+    TypeOf(el) => ITypeOf(self.instantiate_rich(el, params_map))
+    Abstract(name, ps) =>
+      IAbstract(name, ps.map(fn(p) { self.instantiate_rich(p, params_map) }))
+    TypeParam(name) =>
+      match params_map.get(name) {
+        Some(v) => v
+        None => {
+          let v = self.fresh_tvar()
+          params_map[name] = v
+          v
+        }
+      }
+  }
+}
+
+///|
+fn CheckerState::lower_itype_shallow(
+  self : CheckerState,
+  it : IType,
+) -> @ast.CelType {
+  match self.resolve_itype(it) {
+    Exact(ct) => ct
+    IList(el) => @ast.List(self.lower_itype_shallow(el))
+    IMap(k, v) =>
+      @ast.Map(self.lower_itype_shallow(k), self.lower_itype_shallow(v))
+    IOptional(el) => @ast.Optional(self.lower_itype_shallow(el))
+    ITypeOf(_) => @ast.Type
+    IAbstract(_, _) | IVar(_) => @ast.Dyn
+  }
+}
+
+///|
+fn CheckerState::to_rich_type(self : CheckerState, it : IType) -> RichType {
+  match self.resolve_itype(it) {
+    Exact(ct) => Basic(ct)
+    IList(el) => List(self.to_rich_type(el))
+    IMap(k, v) => Map(self.to_rich_type(k), self.to_rich_type(v))
+    IOptional(el) => Optional(self.to_rich_type(el))
+    ITypeOf(el) => TypeOf(self.to_rich_type(el))
+    IAbstract(name, ps) =>
+      Abstract(name, ps.map(fn(p) { self.to_rich_type(p) }))
+    IVar(_) => Basic(@ast.Dyn)
+  }
+}
+
+///|
+fn CheckerState::is_nullable_itype(self : CheckerState, it : IType) -> Bool {
+  match self.resolve_itype(it) {
+    Exact(ct) => is_nullable_type(ct)
+    IOptional(_) | IAbstract(_, _) => true
+    _ => false
+  }
+}
+
+///|
+fn CheckerState::join_itype(
+  self : CheckerState,
+  a_raw : IType,
+  b_raw : IType,
+) -> IType {
+  let a = self.resolve_itype(a_raw)
+  let b = self.resolve_itype(b_raw)
+  match (a, b) {
+    (IVar(ia), IVar(ib)) if ia == ib => IVar(ia)
+    (IVar(ia), other) => {
+      if !self.itype_mentions_var(ia, other) {
+        self.tvars[ia] = Some(other)
+      }
+      other
+    }
+    (other, IVar(ib)) => {
+      if !self.itype_mentions_var(ib, other) {
+        self.tvars[ib] = Some(other)
+      }
+      other
+    }
+    (Exact(ca), Exact(cb)) => Exact(unify_types(ca, cb))
+    (Exact(@ast.Null), other) if self.is_nullable_itype(other) => other
+    (other, Exact(@ast.Null)) if self.is_nullable_itype(other) => other
+    (IList(ea), IList(eb)) => IList(self.join_itype(ea, eb))
+    (IMap(ka, va), IMap(kb, vb)) =>
+      IMap(self.join_itype(ka, kb), self.join_itype(va, vb))
+    (IOptional(ea), IOptional(eb)) => IOptional(self.join_itype(ea, eb))
+    (ITypeOf(ea), ITypeOf(eb)) =>
+      if self.resolve_itype(ea) == self.resolve_itype(eb) {
+        ITypeOf(self.resolve_itype(ea))
+      } else {
+        ITypeOf(self.join_type_inner(ea, eb))
+      }
+    (IAbstract(na, pa), IAbstract(nb, pb)) if na == nb &&
+      pa.length() == pb.length() => {
+      let merged : Array[IType] = []
+      for i in 0..<pa.length() {
+        merged.push(self.join_itype(pa[i], pb[i]))
+      }
+      IAbstract(na, merged)
+    }
+    _ => Exact(@ast.Dyn)
+  }
+}
+
+///|
+fn CheckerState::join_type_inner(
+  self : CheckerState,
+  a_raw : IType,
+  b_raw : IType,
+) -> IType {
+  let a = self.resolve_itype(a_raw)
+  let b = self.resolve_itype(b_raw)
+  match (a, b) {
+    (IVar(_), _) | (_, IVar(_)) => Exact(@ast.Dyn)
+    (Exact(ca), Exact(cb)) if ca == cb => Exact(ca)
+    (IList(ea), IList(eb)) =>
+      if self.resolve_itype(ea) == self.resolve_itype(eb) {
+        IList(self.resolve_itype(ea))
+      } else {
+        Exact(@ast.Dyn)
+      }
+    (IMap(ka, va), IMap(kb, vb)) =>
+      if self.resolve_itype(ka) == self.resolve_itype(kb) &&
+        self.resolve_itype(va) == self.resolve_itype(vb) {
+        IMap(self.resolve_itype(ka), self.resolve_itype(va))
+      } else {
+        Exact(@ast.Dyn)
+      }
+    (IOptional(ea), IOptional(eb)) =>
+      if self.resolve_itype(ea) == self.resolve_itype(eb) {
+        IOptional(self.resolve_itype(ea))
+      } else {
+        Exact(@ast.Dyn)
+      }
+    (ITypeOf(ea), ITypeOf(eb)) => ITypeOf(self.join_type_inner(ea, eb))
+    (IAbstract(na, pa), IAbstract(nb, pb)) if na == nb &&
+      pa.length() == pb.length() => {
+      let merged : Array[IType] = []
+      for i in 0..<pa.length() {
+        merged.push(self.join_type_inner(pa[i], pb[i]))
+      }
+      IAbstract(na, merged)
+    }
+    _ => Exact(@ast.Dyn)
+  }
+}
+
+///|
+fn CheckerState::match_param_itype(
+  self : CheckerState,
+  actual_raw : IType,
+  expected_raw : IType,
+  tparam_vars : Map[Int32, Bool],
+) -> Int32? {
+  let actual = self.resolve_itype(actual_raw)
+  let expected = self.resolve_itype(expected_raw)
+  match (actual, expected) {
+    (_, IVar(id)) if tparam_vars.get(id).unwrap_or(false) => {
+      let already_dyn = actual == Exact(@ast.Dyn)
+      self.tvars[id] = Some(actual)
+      Some(if already_dyn { 1 } else { 2 })
+    }
+    (_, Exact(@ast.Dyn)) => Some(0)
+    (Exact(@ast.Dyn), _) => Some(1)
+    (IVar(id), other) => {
+      if !self.itype_mentions_var(id, other) {
+        self.tvars[id] = Some(other)
+      }
+      Some(3)
+    }
+    (other, IVar(id)) => {
+      if !self.itype_mentions_var(id, other) {
+        self.tvars[id] = Some(other)
+      }
+      Some(2)
+    }
+    (Exact(ca), Exact(cb)) =>
+      if ca == cb {
+        Some(4)
+      } else if is_assignable(ca, cb) {
+        Some(2)
+      } else {
+        None
+      }
+    (Exact(@ast.Null), other) if self.is_nullable_itype(other) => Some(2)
+    (IList(ea), IList(eb)) =>
+      match self.match_param_itype(ea, eb, tparam_vars) {
+        Some(s) => Some(s + 2)
+        None => None
+      }
+    (IMap(ka, va), IMap(kb, vb)) =>
+      match
+        (
+          self.match_param_itype(ka, kb, tparam_vars),
+          self.match_param_itype(va, vb, tparam_vars),
+        ) {
+        (Some(sk), Some(sv)) => Some(sk + sv + 2)
+        _ => None
+      }
+    (IOptional(ea), IOptional(eb)) =>
+      match self.match_param_itype(ea, eb, tparam_vars) {
+        Some(s) => Some(s + 2)
+        None => None
+      }
+    (ITypeOf(ea), ITypeOf(eb)) =>
+      match self.match_param_itype(ea, eb, tparam_vars) {
+        Some(s) => Some(s + 2)
+        None => None
+      }
+    (IAbstract(na, pa), IAbstract(nb, pb)) if na == nb &&
+      pa.length() == pb.length() => {
+      let mut total = 2
+      for i in 0..<pa.length() {
+        match self.match_param_itype(pa[i], pb[i], tparam_vars) {
+          Some(s) => total = total + s
+          None => return None
+        }
+      }
+      Some(total)
+    }
+    _ => None
+  }
 }
 
 ///|
@@ -468,6 +896,25 @@ fn CheckerState::push_scope_ex(
   null_inner_scope : Map[String, Bool],
 ) -> Unit {
   self.scopes.push(scope)
+  let it_scope : Map[String, IType] = Map([])
+  for k, v in scope {
+    it_scope[k] = itype_from_cel(v)
+  }
+  self.itype_scopes.push(it_scope)
+  self.nullable_scopes.push(null_scope)
+  self.nullable_inner_scopes.push(null_inner_scope)
+}
+
+///|
+fn CheckerState::push_scope_rich(
+  self : CheckerState,
+  scope : Map[String, @ast.CelType],
+  it_scope : Map[String, IType],
+  null_scope : Map[String, Bool],
+  null_inner_scope : Map[String, Bool],
+) -> Unit {
+  self.scopes.push(scope)
+  self.itype_scopes.push(it_scope)
   self.nullable_scopes.push(null_scope)
   self.nullable_inner_scopes.push(null_inner_scope)
 }
@@ -484,8 +931,33 @@ fn CheckerState::push_scope(
 ///|
 fn CheckerState::pop_scope(self : CheckerState) -> Unit {
   ignore(self.scopes.pop())
+  ignore(self.itype_scopes.pop())
   ignore(self.nullable_scopes.pop())
   ignore(self.nullable_inner_scopes.pop())
+}
+
+///|
+fn CheckerState::lookup_itype(self : CheckerState, name : String) -> IType? {
+  let mut i = self.itype_scopes.length() - 1
+  while i >= 0 {
+    match self.itype_scopes[i].get(name) {
+      Some(it) => return Some(self.resolve_itype(it))
+      None => i = i - 1
+    }
+  }
+  None
+}
+
+///|
+fn CheckerState::expr_itype(self : CheckerState, expr : @ast.Expr) -> IType {
+  match self.node_itypes.get(expr.id) {
+    Some(it) => self.resolve_itype(it)
+    None =>
+      match self.node_types.get(expr.id) {
+        Some(ct) => itype_from_cel(ct)
+        None => Exact(@ast.Dyn)
+      }
+  }
 }
 
 ///|
@@ -633,6 +1105,27 @@ fn CheckerState::resolve_container_var(
 }
 
 ///|
+fn CheckerState::resolve_container_rich_var(
+  self : CheckerState,
+  name : String,
+  root_qualified : Bool,
+) -> IType? {
+  let clean = strip_leading_dot(name)
+  if root_qualified {
+    return self.env.rich_vars
+      .get(clean)
+      .map(fn(rt) { self.instantiate_rich(rt, Map([])) })
+  }
+  for cand in container_candidates(self.env.container, clean) {
+    match self.env.rich_vars.get(cand) {
+      Some(rt) => return Some(self.instantiate_rich(rt, Map([])))
+      None => ()
+    }
+  }
+  None
+}
+
+///|
 /// Rejects a struct literal that names the same field twice: a repeated name used to
 /// overwrite the earlier value silently.
 fn CheckerState::check_duplicate_fields(
@@ -660,6 +1153,7 @@ fn CheckerState::check_wkt_field(
   wkt_name : String,
   field : String,
   eff_ty : @ast.CelType,
+  val_expr : @ast.Expr,
   span : @ast.Span,
 ) -> Unit {
   match wkt_name {
@@ -808,6 +1302,28 @@ fn CheckerState::check_wkt_field(
               "field 'null_value' of '\{wkt_name}' expects null_type or int, got \{eff_ty.display()}",
               span,
             )
+          } else {
+            match val_expr.kind {
+              @ast.Literal(@ast.Literal::Int(n)) if n != 0L =>
+                self.error(
+                  "TYPE_MISMATCH",
+                  "field 'null_value' of '\{wkt_name}' expects null or 0, got \{n}",
+                  span,
+                )
+              @ast.Call(Some(recv), "of", args) if recv.kind ==
+                @ast.Ident("optional") &&
+                args.length() == 1 =>
+                match args[0].kind {
+                  @ast.Literal(@ast.Literal::Int(n)) if n != 0L =>
+                    self.error(
+                      "TYPE_MISMATCH",
+                      "field 'null_value' of '\{wkt_name}' expects null or 0, got \{n}",
+                      span,
+                    )
+                  _ => ()
+                }
+              _ => ()
+            }
           }
         "number_value" =>
           if !is_assignable(eff_ty, @ast.Double) &&
@@ -919,13 +1435,40 @@ fn CheckerState::check_expr(
             if self.is_nullable_inner_var(clean) {
               self.nullable_inner_nodes[expr.id] = true
             }
+            match self.lookup_itype(clean) {
+              Some(it) => self.node_itypes[expr.id] = it
+              None =>
+                self.node_itypes[expr.id] = self
+                  .resolve_container_rich_var(clean, false)
+                  .unwrap_or(itype_from_cel(t))
+            }
+          } else {
+            self.node_itypes[expr.id] = self
+              .resolve_container_rich_var(clean, true)
+              .unwrap_or(itype_from_cel(t))
           }
           t
         }
         None =>
           if is_builtin_type_name(clean) {
+            let inner_it = match clean {
+              "int" => Exact(@ast.Int)
+              "uint" => Exact(@ast.Uint)
+              "double" => Exact(@ast.Double)
+              "bool" => Exact(@ast.Bool)
+              "string" => Exact(@ast.String)
+              "bytes" => Exact(@ast.Bytes)
+              "null_type" => Exact(@ast.Null)
+              "list" => IList(self.fresh_tvar())
+              "map" => IMap(self.fresh_tvar(), self.fresh_tvar())
+              "optional_type" => IOptional(self.fresh_tvar())
+              "type" => ITypeOf(self.fresh_tvar())
+              _ => Exact(@ast.Dyn)
+            }
+            self.node_itypes[expr.id] = ITypeOf(inner_it)
             @ast.Type
           } else if self.env.allow_undeclared_vars {
+            self.node_itypes[expr.id] = Exact(@ast.Dyn)
             @ast.Dyn
           } else {
             self.error(
@@ -933,6 +1476,7 @@ fn CheckerState::check_expr(
               "undeclared reference to '\{name}'",
               expr.span,
             )
+            self.node_itypes[expr.id] = Exact(@ast.Dyn)
             @ast.Dyn
           }
       }
@@ -978,6 +1522,8 @@ fn CheckerState::check_expr(
       }
       let tt = self.check_expr(then_e)
       let ft = self.check_expr(else_e)
+      let t_it = self.expr_itype(then_e)
+      let f_it = self.expr_itype(else_e)
       let t_null = self.is_nullable_expr(then_e, tt)
       let f_null = self.is_nullable_expr(else_e, ft)
       let t_null_in = self.is_nullable_inner_expr(then_e, tt)
@@ -987,9 +1533,11 @@ fn CheckerState::check_expr(
       }
       if tt == @ast.Null && f_null {
         self.nullable_nodes[expr.id] = true
+        self.node_itypes[expr.id] = f_it
         ft
       } else if ft == @ast.Null && t_null {
         self.nullable_nodes[expr.id] = true
+        self.node_itypes[expr.id] = t_it
         tt
       } else if tt != @ast.Dyn &&
         ft != @ast.Dyn &&
@@ -1006,7 +1554,9 @@ fn CheckerState::check_expr(
         if t_null || f_null {
           self.nullable_nodes[expr.id] = true
         }
-        unify_types(tt, ft)
+        let joined_it = self.join_itype(t_it, f_it)
+        self.node_itypes[expr.id] = joined_it
+        self.lower_itype_shallow(joined_it)
       }
     }
     @ast.Select(target, field, test_only) => {
@@ -1051,8 +1601,9 @@ fn CheckerState::check_expr(
                   self.node_types[expr.id] = @ast.Null
                   return @ast.Null
                 }
-                if well_known_struct_type(cand) is Some(_) {
+                if well_known_struct_type(cand) is Some(wkt_inner) {
                   self.node_types[expr.id] = @ast.Type
+                  self.node_itypes[expr.id] = ITypeOf(itype_from_cel(wkt_inner))
                   return @ast.Type
                 }
               }
@@ -1062,6 +1613,11 @@ fn CheckerState::check_expr(
         }
       }
       let raw_tt = self.check_expr(target)
+      let t_it = self.expr_itype(target)
+      match t_it {
+        IVar(id) => self.tvars[id] = Some(Exact(@ast.Dyn))
+        _ => ()
+      }
       let (tt, is_opt_recv) = match raw_tt {
         @ast.Optional(inner) => (inner, true)
         other => (other, false)
@@ -1122,9 +1678,20 @@ fn CheckerState::check_expr(
           if test_only {
             @ast.Bool
           } else if is_opt_recv {
-            @ast.Optional(val_ty)
+            let val_it = match self.resolve_itype(t_it) {
+              IOptional(IMap(_, vit)) | IMap(_, vit) => vit
+              _ => itype_from_cel(val_ty)
+            }
+            let out_it = IOptional(val_it)
+            self.node_itypes[expr.id] = out_it
+            self.lower_itype_shallow(out_it)
           } else {
-            val_ty
+            let val_it = match self.resolve_itype(t_it) {
+              IOptional(IMap(_, vit)) | IMap(_, vit) => vit
+              _ => itype_from_cel(val_ty)
+            }
+            self.node_itypes[expr.id] = val_it
+            self.lower_itype_shallow(val_it)
           }
         }
         @ast.Dyn =>
@@ -1153,6 +1720,11 @@ fn CheckerState::check_expr(
     }
     @ast.SelectOpt(target, field) => {
       let raw_tt = self.check_expr(target)
+      let t_it = self.expr_itype(target)
+      match t_it {
+        IVar(id) => self.tvars[id] = Some(Exact(@ast.Dyn))
+        _ => ()
+      }
       let tt = match raw_tt {
         @ast.Optional(inner) => inner
         other => other
@@ -1210,7 +1782,12 @@ fn CheckerState::check_expr(
         @ast.Optional(inner) => (inner, true)
         other => (other, false)
       }
+      match self.expr_itype(target) {
+        IVar(id) => self.tvars[id] = Some(Exact(@ast.Dyn))
+        _ => ()
+      }
       let it = self.check_expr(idx)
+      let t_it = self.expr_itype(target)
       match tt {
         @ast.List(elem) => {
           if it != @ast.Int && it != @ast.Uint && it != @ast.Dyn {
@@ -1220,11 +1797,17 @@ fn CheckerState::check_expr(
               idx.span,
             )
           }
-          if is_opt_recv {
-            @ast.Optional(elem)
-          } else {
-            elem
+          let res_elem_it = match self.resolve_itype(t_it) {
+            IOptional(IList(el)) | IList(el) => el
+            _ => itype_from_cel(elem)
           }
+          let out_it = if is_opt_recv {
+            IOptional(res_elem_it)
+          } else {
+            res_elem_it
+          }
+          self.node_itypes[expr.id] = out_it
+          self.lower_itype_shallow(out_it)
         }
         @ast.Map(k, v) => {
           let cross_num_key = it.is_numeric() &&
@@ -1236,11 +1819,17 @@ fn CheckerState::check_expr(
               idx.span,
             )
           }
-          if is_opt_recv {
-            @ast.Optional(v)
-          } else {
-            v
+          let res_val_it = match self.resolve_itype(t_it) {
+            IOptional(IMap(_, vit)) | IMap(_, vit) => vit
+            _ => itype_from_cel(v)
           }
+          let out_it = if is_opt_recv {
+            IOptional(res_val_it)
+          } else {
+            res_val_it
+          }
+          self.node_itypes[expr.id] = out_it
+          self.lower_itype_shallow(out_it)
         }
         @ast.Dyn => if is_opt_recv { @ast.Optional(@ast.Dyn) } else { @ast.Dyn }
         _ => {
@@ -1259,6 +1848,11 @@ fn CheckerState::check_expr(
     }
     @ast.IndexOpt(target, idx) => {
       let raw_tt = self.check_expr(target)
+      let t_it = self.expr_itype(target)
+      match t_it {
+        IVar(id) => self.tvars[id] = Some(Exact(@ast.Dyn))
+        _ => ()
+      }
       let tt = match raw_tt {
         @ast.Optional(inner) => inner
         other => other
@@ -1273,7 +1867,13 @@ fn CheckerState::check_expr(
               idx.span,
             )
           }
-          @ast.Optional(elem)
+          let res_elem_it = match self.resolve_itype(t_it) {
+            IOptional(IList(el)) | IList(el) => el
+            _ => itype_from_cel(elem)
+          }
+          let out_it = IOptional(res_elem_it)
+          self.node_itypes[expr.id] = out_it
+          self.lower_itype_shallow(out_it)
         }
         @ast.Map(k, v) => {
           let cross_num_key = it.is_numeric() &&
@@ -1285,7 +1885,13 @@ fn CheckerState::check_expr(
               idx.span,
             )
           }
-          @ast.Optional(v)
+          let res_val_it = match self.resolve_itype(t_it) {
+            IOptional(IMap(_, vit)) | IMap(_, vit) => vit
+            _ => itype_from_cel(v)
+          }
+          let out_it = IOptional(res_val_it)
+          self.node_itypes[expr.id] = out_it
+          self.lower_itype_shallow(out_it)
         }
         @ast.Dyn => @ast.Optional(@ast.Dyn)
         _ => {
@@ -1300,47 +1906,60 @@ fn CheckerState::check_expr(
     }
     @ast.List(elems) =>
       if elems.is_empty() {
+        let it = IList(self.fresh_tvar())
+        self.node_itypes[expr.id] = it
         @ast.List(@ast.Dyn)
       } else {
-        let mut elem_ty = self.check_expr(elems[0])
+        ignore(self.check_expr(elems[0]))
+        let mut elem_it = self.expr_itype(elems[0])
         for i in 1..<elems.length() {
-          let next_ty = self.check_expr(elems[i])
-          elem_ty = unify_types(elem_ty, next_ty)
+          ignore(self.check_expr(elems[i]))
+          let next_it = self.expr_itype(elems[i])
+          elem_it = self.join_itype(elem_it, next_it)
         }
-        @ast.List(elem_ty)
+        let list_it = IList(elem_it)
+        self.node_itypes[expr.id] = list_it
+        self.lower_itype_shallow(list_it)
       }
     @ast.OptList(elems) =>
       if elems.is_empty() {
+        let it = IList(self.fresh_tvar())
+        self.node_itypes[expr.id] = it
         @ast.List(@ast.Dyn)
       } else {
-        let mut elem_ty : @ast.CelType? = None
+        let mut elem_it : IType? = None
         for item in elems {
           let raw_ty = self.check_expr(item.1)
-          let eff_ty = if item.0 {
-            match raw_ty {
-              @ast.Optional(inner) => inner
-              @ast.Dyn => @ast.Dyn
+          let raw_it = self.expr_itype(item.1)
+          let eff_it = if item.0 {
+            match self.resolve_itype(raw_it) {
+              IOptional(inner) => inner
+              Exact(@ast.Dyn) | IVar(_) => Exact(@ast.Dyn)
               _ => {
                 self.error(
                   "TYPE_MISMATCH",
                   "optional list element '?' requires optional<T>, got \{raw_ty.display()}",
                   item.1.span,
                 )
-                @ast.Dyn
+                Exact(@ast.Dyn)
               }
             }
           } else {
-            raw_ty
+            raw_it
           }
-          elem_ty = match elem_ty {
-            None => Some(eff_ty)
-            Some(prev) => Some(unify_types(prev, eff_ty))
+          elem_it = match elem_it {
+            None => Some(eff_it)
+            Some(prev) => Some(self.join_itype(prev, eff_it))
           }
         }
-        @ast.List(elem_ty.unwrap_or(@ast.Dyn))
+        let list_it = IList(elem_it.unwrap_or(self.fresh_tvar()))
+        self.node_itypes[expr.id] = list_it
+        self.lower_itype_shallow(list_it)
       }
     @ast.Map(entries) =>
       if entries.is_empty() {
+        let it = IMap(self.fresh_tvar(), self.fresh_tvar())
+        self.node_itypes[expr.id] = it
         @ast.Map(@ast.Dyn, @ast.Dyn)
       } else {
         let mut k_ty = self.check_expr(entries[0].0)
@@ -1351,7 +1970,9 @@ fn CheckerState::check_expr(
             entries[0].0.span,
           )
         }
-        let mut v_ty = self.check_expr(entries[0].1)
+        ignore(self.check_expr(entries[0].1))
+        let mut k_it = self.expr_itype(entries[0].0)
+        let mut v_it = self.expr_itype(entries[0].1)
         for i in 1..<entries.length() {
           let nk = self.check_expr(entries[i].0)
           if !nk.is_map_key() {
@@ -1361,18 +1982,23 @@ fn CheckerState::check_expr(
               entries[i].0.span,
             )
           }
-          let nv = self.check_expr(entries[i].1)
-          k_ty = unify_types(k_ty, nk)
-          v_ty = unify_types(v_ty, nv)
+          ignore(self.check_expr(entries[i].1))
+          k_it = self.join_itype(k_it, self.expr_itype(entries[i].0))
+          v_it = self.join_itype(v_it, self.expr_itype(entries[i].1))
+          k_ty = nk
         }
-        @ast.Map(k_ty, v_ty)
+        let map_it = IMap(k_it, v_it)
+        self.node_itypes[expr.id] = map_it
+        self.lower_itype_shallow(map_it)
       }
     @ast.OptMap(entries) =>
       if entries.is_empty() {
+        let it = IMap(self.fresh_tvar(), self.fresh_tvar())
+        self.node_itypes[expr.id] = it
         @ast.Map(@ast.Dyn, @ast.Dyn)
       } else {
-        let mut k_ty : @ast.CelType? = None
-        let mut v_ty : @ast.CelType? = None
+        let mut k_it : IType? = None
+        let mut v_it : IType? = None
         for entry in entries {
           let nk = self.check_expr(entry.1)
           if !nk.is_map_key() {
@@ -1382,33 +2008,40 @@ fn CheckerState::check_expr(
               entry.1.span,
             )
           }
+          let nkit = self.expr_itype(entry.1)
           let raw_v = self.check_expr(entry.2)
-          let nv = if entry.0 {
-            match raw_v {
-              @ast.Optional(inner) => inner
-              @ast.Dyn => @ast.Dyn
+          let raw_vit = self.expr_itype(entry.2)
+          let nvit = if entry.0 {
+            match self.resolve_itype(raw_vit) {
+              IOptional(inner) => inner
+              Exact(@ast.Dyn) | IVar(_) => Exact(@ast.Dyn)
               _ => {
                 self.error(
                   "TYPE_MISMATCH",
                   "optional map entry '?' requires optional<T> value, got \{raw_v.display()}",
                   entry.2.span,
                 )
-                @ast.Dyn
+                Exact(@ast.Dyn)
               }
             }
           } else {
-            raw_v
+            raw_vit
           }
-          k_ty = match k_ty {
-            None => Some(nk)
-            Some(prev) => Some(unify_types(prev, nk))
+          k_it = match k_it {
+            None => Some(nkit)
+            Some(prev) => Some(self.join_itype(prev, nkit))
           }
-          v_ty = match v_ty {
-            None => Some(nv)
-            Some(prev) => Some(unify_types(prev, nv))
+          v_it = match v_it {
+            None => Some(nvit)
+            Some(prev) => Some(self.join_itype(prev, nvit))
           }
         }
-        @ast.Map(k_ty.unwrap_or(@ast.Dyn), v_ty.unwrap_or(@ast.Dyn))
+        let map_it = IMap(
+          k_it.unwrap_or(self.fresh_tvar()),
+          v_it.unwrap_or(self.fresh_tvar()),
+        )
+        self.node_itypes[expr.id] = map_it
+        self.lower_itype_shallow(map_it)
       }
     @ast.Struct(type_name, fields) => {
       let clean_name = strip_leading_dot(type_name)
@@ -1428,7 +2061,7 @@ fn CheckerState::check_expr(
           }
           for pair in fields {
             let v_ty = self.check_expr(pair.1)
-            self.check_wkt_field(wkt_name, pair.0, v_ty, pair.1.span)
+            self.check_wkt_field(wkt_name, pair.0, v_ty, pair.1, pair.1.span)
           }
           self.nullable_nodes[expr.id] = true
           wkt
@@ -1486,6 +2119,13 @@ fn CheckerState::check_expr(
       )
       match self.resolve_wkt_name(type_name) {
         Some((wkt_name, wkt)) => {
+          if wkt_name == "google.protobuf.Value" && fields.length() > 1 {
+            self.error(
+              "TYPE_INVALID_ONEOF",
+              "google.protobuf.Value allows at most one oneof field",
+              expr.span,
+            )
+          }
           for entry in fields {
             let raw_v = self.check_expr(entry.2)
             let eff_ty = if entry.0 {
@@ -1504,7 +2144,13 @@ fn CheckerState::check_expr(
             } else {
               raw_v
             }
-            self.check_wkt_field(wkt_name, entry.1, eff_ty, entry.2.span)
+            self.check_wkt_field(
+              wkt_name,
+              entry.1,
+              eff_ty,
+              entry.2,
+              entry.2.span,
+            )
           }
           self.nullable_nodes[expr.id] = true
           wkt
@@ -1567,31 +2213,42 @@ fn CheckerState::check_expr(
       self.check_call(expr.id, recv_opt, name, args, expr.span)
     @ast.Comprehension(comp) => {
       let range_ty = self.check_expr(comp.iter_range)
-      let iter_ty = match range_ty {
-        @ast.List(elem) => elem
-        @ast.Map(k, _) => k
-        @ast.Dyn => @ast.Dyn
+      let range_it = self.expr_itype(comp.iter_range)
+      let (iter_ty, iter_it) = match range_it {
+        IList(el) => (self.lower_itype_shallow(el), el)
+        IMap(k, _) => (self.lower_itype_shallow(k), k)
+        IVar(id) => {
+          self.tvars[id] = Some(Exact(@ast.Dyn))
+          let inner_it = self.fresh_tvar()
+          (@ast.Dyn, inner_it)
+        }
+        Exact(@ast.Dyn) => (@ast.Dyn, Exact(@ast.Dyn))
         _ => {
           self.error(
             "TYPE_MISMATCH",
             "comprehension target must be list or map, got \{range_ty.display()}",
             comp.iter_range.span,
           )
-          @ast.Dyn
+          (@ast.Dyn, Exact(@ast.Dyn))
         }
       }
       let accu_ty = self.check_expr(comp.accu_init)
+      let accu_it = self.expr_itype(comp.accu_init)
       let accu_scope : Map[String, @ast.CelType] = Map([])
+      let accu_it_scope : Map[String, IType] = Map([])
       let accu_null_scope : Map[String, Bool] = Map([])
       let accu_null_inner_scope : Map[String, Bool] = Map([])
       accu_scope[comp.accu_var] = accu_ty
+      accu_it_scope[comp.accu_var] = accu_it
       if self.is_nullable_expr(comp.accu_init, accu_ty) {
         accu_null_scope[comp.accu_var] = true
       }
       if self.is_nullable_inner_expr(comp.accu_init, accu_ty) {
         accu_null_inner_scope[comp.accu_var] = true
       }
-      self.push_scope_ex(accu_scope, accu_null_scope, accu_null_inner_scope)
+      self.push_scope_rich(
+        accu_scope, accu_it_scope, accu_null_scope, accu_null_inner_scope,
+      )
       let cond_ty = self.check_expr(comp.loop_condition)
       if !is_assignable(cond_ty, @ast.Bool) {
         self.error(
@@ -1601,9 +2258,12 @@ fn CheckerState::check_expr(
         )
       }
       let iter_scope : Map[String, @ast.CelType] = Map([])
+      let iter_it_scope : Map[String, IType] = Map([])
       iter_scope[comp.iter_var] = iter_ty
-      self.push_scope(iter_scope, Map([]))
+      iter_it_scope[comp.iter_var] = iter_it
+      self.push_scope_rich(iter_scope, iter_it_scope, Map([]), Map([]))
       let step_ty = self.check_expr(comp.loop_step)
+      let step_it = self.expr_itype(comp.loop_step)
       if self.is_nullable_expr(comp.loop_step, step_ty) {
         accu_null_scope[comp.accu_var] = true
       }
@@ -1611,10 +2271,13 @@ fn CheckerState::check_expr(
         accu_null_inner_scope[comp.accu_var] = true
       }
       self.pop_scope()
-      // Update accumulator scope type if refined (e.g. list<dyn> + list<int> -> list<int>)
-      let refined_accu : @ast.CelType = match (accu_ty, step_ty) {
-        (@ast.CelType::List(@ast.Dyn), @ast.CelType::List(elem)) =>
-          @ast.CelType::List(elem)
+      // Update accumulator scope type if refined (e.g. list<T> + list<int> -> list<int>)
+      let (refined_accu, refined_accu_it) : (@ast.CelType, IType) = match
+        (self.resolve_itype(accu_it), self.resolve_itype(step_it)) {
+        (IList(ea), IList(es)) => {
+          let joined = IList(self.join_itype(ea, es))
+          (self.lower_itype_shallow(joined), joined)
+        }
         _ => {
           if !is_assignable(step_ty, accu_ty) &&
             !is_assignable(accu_ty, step_ty) {
@@ -1624,11 +2287,14 @@ fn CheckerState::check_expr(
               comp.loop_step.span,
             )
           }
-          accu_ty
+          (accu_ty, accu_it)
         }
       }
       accu_scope[comp.accu_var] = refined_accu
+      accu_it_scope[comp.accu_var] = refined_accu_it
       let res_ty = self.check_expr(comp.result)
+      let res_it = self.expr_itype(comp.result)
+      self.node_itypes[expr.id] = res_it
       if self.is_nullable_expr(comp.result, res_ty) {
         self.nullable_nodes[expr.id] = true
       }
@@ -1640,31 +2306,44 @@ fn CheckerState::check_expr(
     }
     @ast.Comprehension2(comp) => {
       let range_ty = self.check_expr(comp.iter_range)
-      let (iter_ty1, iter_ty2) = match range_ty {
-        @ast.List(elem) => (@ast.CelType::Int, elem)
-        @ast.Map(k, v) => (k, v)
-        @ast.Dyn => (@ast.Dyn, @ast.Dyn)
+      let range_it = self.expr_itype(comp.iter_range)
+      let (iter_ty1, iter_it1, iter_ty2, iter_it2) = match range_it {
+        IList(el) =>
+          (@ast.CelType::Int, Exact(@ast.Int), self.lower_itype_shallow(el), el)
+        IMap(k, v) =>
+          (self.lower_itype_shallow(k), k, self.lower_itype_shallow(v), v)
+        IVar(id) => {
+          self.tvars[id] = Some(Exact(@ast.Dyn))
+          (@ast.Dyn, self.fresh_tvar(), @ast.Dyn, self.fresh_tvar())
+        }
+        Exact(@ast.Dyn) =>
+          (@ast.Dyn, Exact(@ast.Dyn), @ast.Dyn, Exact(@ast.Dyn))
         _ => {
           self.error(
             "TYPE_MISMATCH",
             "two-variable comprehension target must be list or map, got \{range_ty.display()}",
             comp.iter_range.span,
           )
-          (@ast.Dyn, @ast.Dyn)
+          (@ast.Dyn, Exact(@ast.Dyn), @ast.Dyn, Exact(@ast.Dyn))
         }
       }
       let accu_ty = self.check_expr(comp.accu_init)
+      let accu_it = self.expr_itype(comp.accu_init)
       let accu_scope : Map[String, @ast.CelType] = Map([])
+      let accu_it_scope : Map[String, IType] = Map([])
       let accu_null_scope : Map[String, Bool] = Map([])
       let accu_null_inner_scope : Map[String, Bool] = Map([])
       accu_scope[comp.accu_var] = accu_ty
+      accu_it_scope[comp.accu_var] = accu_it
       if self.is_nullable_expr(comp.accu_init, accu_ty) {
         accu_null_scope[comp.accu_var] = true
       }
       if self.is_nullable_inner_expr(comp.accu_init, accu_ty) {
         accu_null_inner_scope[comp.accu_var] = true
       }
-      self.push_scope_ex(accu_scope, accu_null_scope, accu_null_inner_scope)
+      self.push_scope_rich(
+        accu_scope, accu_it_scope, accu_null_scope, accu_null_inner_scope,
+      )
       let cond_ty = self.check_expr(comp.loop_condition)
       if !is_assignable(cond_ty, @ast.Bool) {
         self.error(
@@ -1674,10 +2353,14 @@ fn CheckerState::check_expr(
         )
       }
       let iter_scope : Map[String, @ast.CelType] = Map([])
+      let iter_it_scope : Map[String, IType] = Map([])
       iter_scope[comp.iter_var] = iter_ty1
       iter_scope[comp.iter_var2] = iter_ty2
-      self.push_scope(iter_scope, Map([]))
+      iter_it_scope[comp.iter_var] = iter_it1
+      iter_it_scope[comp.iter_var2] = iter_it2
+      self.push_scope_rich(iter_scope, iter_it_scope, Map([]), Map([]))
       let step_ty = self.check_expr(comp.loop_step)
+      let step_it = self.expr_itype(comp.loop_step)
       if self.is_nullable_expr(comp.loop_step, step_ty) {
         accu_null_scope[comp.accu_var] = true
       }
@@ -1685,15 +2368,23 @@ fn CheckerState::check_expr(
         accu_null_inner_scope[comp.accu_var] = true
       }
       self.pop_scope()
-      let refined_accu : @ast.CelType = match (accu_ty, step_ty) {
-        (@ast.CelType::List(@ast.Dyn), @ast.CelType::List(elem)) =>
-          @ast.CelType::List(elem)
-        (@ast.CelType::Map(@ast.Dyn, @ast.Dyn), @ast.CelType::Map(k, v)) =>
-          @ast.CelType::Map(k, v)
-        _ => accu_ty
+      let (refined_accu, refined_accu_it) : (@ast.CelType, IType) = match
+        (self.resolve_itype(accu_it), self.resolve_itype(step_it)) {
+        (IList(ea), IList(es)) => {
+          let joined = IList(self.join_itype(ea, es))
+          (self.lower_itype_shallow(joined), joined)
+        }
+        (IMap(ka, va), IMap(ks, vs)) => {
+          let joined = IMap(self.join_itype(ka, ks), self.join_itype(va, vs))
+          (self.lower_itype_shallow(joined), joined)
+        }
+        _ => (accu_ty, accu_it)
       }
       accu_scope[comp.accu_var] = refined_accu
+      accu_it_scope[comp.accu_var] = refined_accu_it
       let res_ty = self.check_expr(comp.result)
+      let res_it = self.expr_itype(comp.result)
+      self.node_itypes[expr.id] = res_it
       if self.is_nullable_expr(comp.result, res_ty) {
         self.nullable_nodes[expr.id] = true
       }
@@ -1783,8 +2474,27 @@ fn CheckerState::check_binary(
       @ast.Bool
     }
     @ast.In => {
+      let allow_mixed_num = !self.env.strict_numeric_equality
       match rt {
-        @ast.List(_) | @ast.Map(_, _) | @ast.Dyn => ()
+        @ast.List(elem) =>
+          if !(lt == @ast.Null && is_nullable_type(elem)) &&
+            !types_eq_compatible(lt, elem, allow_mixed_num) {
+            self.error(
+              "TYPE_MISMATCH",
+              "operator 'in' left operand \{lt.display()} is incompatible with \{rt.display()}",
+              lhs.span,
+            )
+          }
+        @ast.Map(k, _) =>
+          if !(lt == @ast.Null && is_nullable_type(k)) &&
+            !types_eq_compatible(lt, k, allow_mixed_num) {
+            self.error(
+              "TYPE_MISMATCH",
+              "operator 'in' left operand \{lt.display()} is incompatible with \{rt.display()}",
+              lhs.span,
+            )
+          }
+        @ast.Dyn => ()
         _ =>
           self.error(
             "TYPE_MISMATCH",
@@ -1801,11 +2511,24 @@ fn CheckerState::check_binary(
         (@ast.Double, @ast.Double) => @ast.Double
         (@ast.String, @ast.String) => @ast.String
         (@ast.Bytes, @ast.Bytes) => @ast.Bytes
-        (@ast.List(a), @ast.List(b)) =>
-          match (a, b) {
-            (@ast.Dyn, other) => @ast.List(other)
-            (other, @ast.Dyn) => @ast.List(other)
-            _ => @ast.List(unify_types(a, b))
+        (@ast.List(_), @ast.List(_)) =>
+          match
+            (
+              self.resolve_itype(self.expr_itype(lhs)),
+              self.resolve_itype(self.expr_itype(rhs)),
+            ) {
+            (IList(la), IList(lb)) => {
+              let joined = IList(self.join_itype(la, lb))
+              @ast.List(
+                self.lower_itype_shallow(
+                  match joined {
+                    IList(el) => el
+                    _ => Exact(@ast.Dyn)
+                  },
+                ),
+              )
+            }
+            _ => @ast.List(@ast.Dyn)
           }
         (@ast.Timestamp, @ast.Duration) | (@ast.Duration, @ast.Timestamp) =>
           @ast.Timestamp
@@ -1904,6 +2627,7 @@ fn CheckerState::check_call(
   match (recv_opt, name) {
     (Some(recv), "optMap") if args.length() == 2 => {
       let rt = self.check_expr(recv)
+      let recv_it = self.expr_itype(recv)
       let inner_ty = match rt {
         @ast.Optional(t) => t
         @ast.Dyn => @ast.Dyn
@@ -1915,6 +2639,10 @@ fn CheckerState::check_call(
           )
           @ast.Dyn
         }
+      }
+      let inner_it = match self.resolve_itype(recv_it) {
+        IOptional(el) => el
+        _ => itype_from_cel(inner_ty)
       }
       let var_name = match args[0].kind {
         @ast.Ident(v) if !v.has_prefix(".") => v
@@ -1929,21 +2657,27 @@ fn CheckerState::check_call(
         }
       }
       let scope : Map[String, @ast.CelType] = Map([])
+      let it_scope : Map[String, IType] = Map([])
       let null_scope : Map[String, Bool] = Map([])
       scope[var_name] = inner_ty
+      it_scope[var_name] = inner_it
       if self.is_nullable_inner_expr(recv, rt) {
         null_scope[var_name] = true
       }
-      self.push_scope(scope, null_scope)
+      self.push_scope_rich(scope, it_scope, null_scope, Map([]))
       let body_ty = self.check_expr(args[1])
+      let body_it = self.expr_itype(args[1])
       if self.is_nullable_expr(args[1], body_ty) {
         self.nullable_inner_nodes[expr_id] = true
       }
       self.pop_scope()
-      return @ast.Optional(body_ty)
+      let out_it = IOptional(body_it)
+      self.node_itypes[expr_id] = out_it
+      return self.lower_itype_shallow(out_it)
     }
     (Some(recv), "optFlatMap") if args.length() == 2 => {
       let rt = self.check_expr(recv)
+      let recv_it = self.expr_itype(recv)
       let inner_ty = match rt {
         @ast.Optional(t) => t
         @ast.Dyn => @ast.Dyn
@@ -1955,6 +2689,10 @@ fn CheckerState::check_call(
           )
           @ast.Dyn
         }
+      }
+      let inner_it = match self.resolve_itype(recv_it) {
+        IOptional(el) => el
+        _ => itype_from_cel(inner_ty)
       }
       let var_name = match args[0].kind {
         @ast.Ident(v) if !v.has_prefix(".") => v
@@ -1969,28 +2707,39 @@ fn CheckerState::check_call(
         }
       }
       let scope : Map[String, @ast.CelType] = Map([])
+      let it_scope : Map[String, IType] = Map([])
       let null_scope : Map[String, Bool] = Map([])
       scope[var_name] = inner_ty
+      it_scope[var_name] = inner_it
       if self.is_nullable_inner_expr(recv, rt) {
         null_scope[var_name] = true
       }
-      self.push_scope(scope, null_scope)
+      self.push_scope_rich(scope, it_scope, null_scope, Map([]))
       let body_ty = self.check_expr(args[1])
+      let body_it = self.expr_itype(args[1])
       if self.is_nullable_inner_expr(args[1], body_ty) {
         self.nullable_inner_nodes[expr_id] = true
       }
       self.pop_scope()
-      return match body_ty {
-        @ast.Optional(u) => @ast.Optional(u)
-        @ast.Dyn => @ast.Optional(@ast.Dyn)
-        _ => {
-          self.error(
-            "TYPE_MISMATCH",
-            "optFlatMap() body must return optional<T>, got \{body_ty.display()}",
-            args[1].span,
-          )
-          @ast.Optional(@ast.Dyn)
+      return match self.resolve_itype(body_it) {
+        IOptional(u) => {
+          let out_it = IOptional(u)
+          self.node_itypes[expr_id] = out_it
+          self.lower_itype_shallow(out_it)
         }
+        _ =>
+          match body_ty {
+            @ast.Optional(u) => @ast.Optional(u)
+            @ast.Dyn => @ast.Optional(@ast.Dyn)
+            _ => {
+              self.error(
+                "TYPE_MISMATCH",
+                "optFlatMap() body must return optional<T>, got \{body_ty.display()}",
+                args[1].span,
+              )
+              @ast.Optional(@ast.Dyn)
+            }
+          }
       }
     }
     (Some(recv), "sortBy") if args.length() == 2 => {
@@ -2032,6 +2781,54 @@ fn CheckerState::check_call(
       }
       return @ast.List(elem_ty)
     }
+    (Some(recv), "@block") if recv.kind == @ast.Ident("cel") &&
+      args.length() == 2 =>
+      match args[0].kind {
+        @ast.List(slots) => {
+          let block_scope : Map[String, @ast.CelType] = Map([])
+          let block_it_scope : Map[String, IType] = Map([])
+          let block_null_scope : Map[String, Bool] = Map([])
+          let block_null_inner_scope : Map[String, Bool] = Map([])
+          self.push_scope_rich(
+            block_scope, block_it_scope, block_null_scope, block_null_inner_scope,
+          )
+          for i in 0..<slots.length() {
+            let slot_expr = slots[i]
+            let slot_ty = self.check_expr(slot_expr)
+            let slot_it = self.expr_itype(slot_expr)
+            let slot_name = "@index" + i.to_string()
+            block_scope[slot_name] = slot_ty
+            block_it_scope[slot_name] = slot_it
+            if self.is_nullable_expr(slot_expr, slot_ty) {
+              block_null_scope[slot_name] = true
+            }
+            if self.is_nullable_inner_expr(slot_expr, slot_ty) {
+              block_null_inner_scope[slot_name] = true
+            }
+          }
+          self.node_types[recv.id] = @ast.Dyn
+          self.node_types[args[0].id] = @ast.List(@ast.Dyn)
+          let body_ty = self.check_expr(args[1])
+          let body_it = self.expr_itype(args[1])
+          self.node_itypes[expr_id] = body_it
+          if self.is_nullable_expr(args[1], body_ty) {
+            self.nullable_nodes[expr_id] = true
+          }
+          if self.is_nullable_inner_expr(args[1], body_ty) {
+            self.nullable_inner_nodes[expr_id] = true
+          }
+          self.pop_scope()
+          return body_ty
+        }
+        _ => {
+          self.error(
+            "MACRO_INVALID_ARGS",
+            "cel.block() expects a list literal as first argument",
+            args[0].span,
+          )
+          return @ast.Dyn
+        }
+      }
     _ => ()
   }
   let arg_types = args.map(fn(a) { self.check_expr(a) })
@@ -2077,10 +2874,16 @@ fn CheckerState::check_call(
                     if self.is_nullable_expr(args[0], arg_types[0]) {
                       self.nullable_inner_nodes[expr_id] = true
                     }
-                    return @ast.Optional(arg_types[0])
+                    let arg_it = self.expr_itype(args[0])
+                    let res_it = IOptional(arg_it)
+                    self.node_itypes[expr_id] = res_it
+                    return self.lower_itype_shallow(res_it)
                   }
-                  "none" if arg_types.is_empty() =>
+                  "none" if arg_types.is_empty() => {
+                    let res_it = IOptional(self.fresh_tvar())
+                    self.node_itypes[expr_id] = res_it
                     return @ast.Optional(@ast.Dyn)
+                  }
                   _ => {
                     self.error(
                       "TYPE_UNKNOWN_FUNCTION",
@@ -2526,43 +3329,19 @@ fn CheckerState::check_call(
             }
           }
         }
-        _ =>
-          match self.env.functions.get(name) {
-            Some(sigs) => {
-              let full_args : Array[@ast.CelType] = [rt]
-              for t in arg_types {
-                full_args.push(t)
-              }
-              for sig in sigs {
-                if sig.params.length() == full_args.length() {
-                  let mut all_ok = true
-                  for i in 0..<full_args.length() {
-                    if !is_assignable(full_args[i], sig.params[i]) {
-                      all_ok = false
-                      break
-                    }
-                  }
-                  if all_ok {
-                    return sig.result
-                  }
-                }
-              }
-              self.error(
-                "TYPE_NO_OVERLOAD",
-                "no matching overload for custom method '\{name}' on type \{rt.display()}",
-                span,
-              )
-              @ast.Dyn
-            }
-            None => {
-              self.error(
-                "TYPE_UNKNOWN_FUNCTION",
-                "unknown method '\{name}' on type \{rt.display()}",
-                span,
-              )
-              @ast.Dyn
-            }
+        _ => {
+          let full_args : Array[@ast.CelType] = [rt]
+          for t in arg_types {
+            full_args.push(t)
           }
+          let full_its : Array[IType] = [self.expr_itype(recv)]
+          for a in args {
+            full_its.push(self.expr_itype(a))
+          }
+          return self.check_custom_overloads(
+            expr_id, name, full_its, full_args, true, rt, span,
+          )
+        }
       }
     }
     None =>
@@ -2720,7 +3499,10 @@ fn CheckerState::check_call(
           }
           @ast.Duration
         }
-        "type" if arg_types.length() == 1 => @ast.Type
+        "type" if arg_types.length() == 1 => {
+          self.node_itypes[expr_id] = ITypeOf(self.expr_itype(args[0]))
+          @ast.Type
+        }
         "dyn" if arg_types.length() == 1 => @ast.Dyn
         "strings.quote" if arg_types.length() == 1 => {
           if !is_assignable(arg_types[0], @ast.String) {
@@ -2730,40 +3512,143 @@ fn CheckerState::check_call(
           }
           @ast.String
         }
-        _ =>
-          match self.env.functions.get(name) {
-            Some(sigs) => {
-              for sig in sigs {
-                if sig.params.length() == arg_types.length() {
-                  let mut all_ok = true
-                  for i in 0..<arg_types.length() {
-                    if !is_assignable(arg_types[i], sig.params[i]) {
-                      all_ok = false
-                      break
-                    }
-                  }
-                  if all_ok {
-                    return sig.result
-                  }
-                }
-              }
-              self.error(
-                "TYPE_NO_OVERLOAD",
-                "no matching overload for custom function '\{name}'",
-                span,
-              )
-              @ast.Dyn
-            }
-            None => {
-              self.error(
-                "TYPE_UNKNOWN_FUNCTION",
-                "undeclared function '\{name}'",
-                span,
-              )
-              @ast.Dyn
-            }
-          }
+        _ => {
+          let arg_its : Array[IType] = args.map(fn(a) { self.expr_itype(a) })
+          return self.check_custom_overloads(
+            expr_id,
+            name,
+            arg_its,
+            arg_types,
+            false,
+            @ast.Dyn,
+            span,
+          )
+        }
       }
+  }
+}
+
+///|
+fn CheckerState::check_custom_overloads(
+  self : CheckerState,
+  expr_id : Int32,
+  name : String,
+  actual_its : Array[IType],
+  actual_cel : Array[@ast.CelType],
+  is_method : Bool,
+  recv_cel : @ast.CelType,
+  span : @ast.Span,
+) -> @ast.CelType {
+  let candidates : Array[RichFuncSignature] = []
+  match self.env.rich_functions.get(name) {
+    Some(rsigs) =>
+      for rsig in rsigs {
+        if rsig.is_instance == is_method &&
+          rsig.params.length() == actual_its.length() {
+          candidates.push(rsig)
+        }
+      }
+    None => ()
+  }
+  match self.env.functions.get(name) {
+    Some(sigs) =>
+      for sig in sigs {
+        if sig.params.length() == actual_cel.length() {
+          candidates.push({
+            params: sig.params.map(cel_to_rich_type),
+            result: cel_to_rich_type(sig.result),
+            is_instance: is_method,
+          })
+        }
+      }
+    None => ()
+  }
+  let declared_any = self.env.rich_functions.contains(name) ||
+    self.env.functions.contains(name)
+  if !declared_any {
+    if is_method {
+      self.error(
+        "TYPE_UNKNOWN_FUNCTION",
+        "unknown method '\{name}' on type \{recv_cel.display()}",
+        span,
+      )
+    } else {
+      self.error("TYPE_UNKNOWN_FUNCTION", "undeclared function '\{name}'", span)
+    }
+    return @ast.Dyn
+  }
+  let mut best_score : Int32 = -1
+  let mut best_tvars : Array[IType?]? = None
+  let mut best_res : IType? = None
+  for cand in candidates {
+    let saved_tvars = self.tvars.copy()
+    let params_map : Map[String, IType] = Map([])
+    let expected_its = cand.params.map(fn(p) {
+      self.instantiate_rich(p, params_map)
+    })
+    let res_it = self.instantiate_rich(cand.result, params_map)
+    let tparam_vars : Map[Int32, Bool] = Map([])
+    for _, it in params_map {
+      match it {
+        IVar(id) => tparam_vars[id] = true
+        _ => ()
+      }
+    }
+    let mut total_score : Int32 = 0
+    let mut all_ok = true
+    for i in 0..<expected_its.length() {
+      match
+        self.match_param_itype(actual_its[i], expected_its[i], tparam_vars) {
+        Some(s) => total_score = total_score + s
+        None => {
+          all_ok = false
+          break
+        }
+      }
+    }
+    if all_ok && total_score > best_score {
+      best_score = total_score
+      best_tvars = Some(self.tvars.copy())
+      best_res = Some(res_it)
+    }
+    while self.tvars.length() > saved_tvars.length() {
+      ignore(self.tvars.pop())
+    }
+    for i in 0..<saved_tvars.length() {
+      self.tvars[i] = saved_tvars[i]
+    }
+  }
+  match (best_tvars, best_res) {
+    (Some(win_tvars), Some(win_res)) => {
+      while self.tvars.length() > win_tvars.length() {
+        ignore(self.tvars.pop())
+      }
+      for i in 0..<self.tvars.length() {
+        self.tvars[i] = win_tvars[i]
+      }
+      while self.tvars.length() < win_tvars.length() {
+        self.tvars.push(win_tvars[self.tvars.length()])
+      }
+      let resolved_res = self.resolve_itype(win_res)
+      self.node_itypes[expr_id] = resolved_res
+      self.lower_itype_shallow(resolved_res)
+    }
+    _ => {
+      if is_method {
+        self.error(
+          "TYPE_NO_OVERLOAD",
+          "no matching overload for custom method '\{name}' on type \{recv_cel.display()}",
+          span,
+        )
+      } else {
+        self.error(
+          "TYPE_NO_OVERLOAD",
+          "no matching overload for custom function '\{name}'",
+          span,
+        )
+      }
+      @ast.Dyn
+    }
   }
 }
 
@@ -3743,6 +4628,35 @@ fn CostCtx::est(self : CostCtx, expr : @ast.Expr, depth : Int32) -> CostResult {
     @ast.Call(recv_opt, name, args) => {
       // Handle binding macros (`sortBy`, `optMap`, `optFlatMap`) with scoped ValueBound propagation
       match (recv_opt, name) {
+        (Some(_), "cel.@block") if args.length() == 2 =>
+          match args[0].kind {
+            @ast.List(slots) => {
+              let block_scope : Map[String, ValueBound] = Map([])
+              self.scopes.push(block_scope)
+              let mut slots_max = 0L
+              let mut max_dep = 0
+              for i in 0..<slots.length() {
+                let sr = self.est(slots[i], depth + 1)
+                slots_max = sat_add(slots_max, sr.cost.max_cost)
+                max_dep = max_i32(max_dep, sr.cost.max_comprehension_depth)
+                block_scope["@index" + i.to_string()] = sr.bound
+              }
+              let br = self.est(args[1], depth + 1)
+              ignore(self.scopes.pop())
+              return {
+                cost: {
+                  min_cost: br.cost.min_cost,
+                  max_cost: sat_add(slots_max, br.cost.max_cost),
+                  max_comprehension_depth: max_i32(
+                    max_dep,
+                    br.cost.max_comprehension_depth,
+                  ),
+                },
+                bound: br.bound,
+              }
+            }
+            _ => ()
+          }
         (Some(r), "sortBy") if args.length() == 2 => {
           let rr = self.est(r, depth + 1)
           let n = max_i64(0L, rr.bound.list_len.unwrap_or(safe_list))
@@ -4511,28 +5425,108 @@ pub fn check(
   max_list_size~ : Int64 = 100L,
   max_string_size~ : Int64 = 1024L,
 ) -> CheckedExpr {
+  check_rich(expr, env, max_list_size~, max_string_size~).0
+}
+
+///|
+/// Statically type-checks `expr` under `env` and also returns the inferred `RichType`
+/// preserving `type(T)` inner types, parameterized abstract types, and generic results.
+pub fn check_rich(
+  expr : @ast.Expr,
+  env : TypeEnv,
+  max_list_size~ : Int64 = 100L,
+  max_string_size~ : Int64 = 1024L,
+) -> (CheckedExpr, RichType) {
   let state : CheckerState = {
     env,
     scopes: [],
+    itype_scopes: [],
     nullable_scopes: [],
     nullable_inner_scopes: [],
     nullable_nodes: Map([]),
     nullable_inner_nodes: Map([]),
     node_types: Map([]),
+    node_itypes: Map([]),
+    tvars: [],
     diagnostics: [],
   }
   let result_type = state.check_expr(expr)
+  let rich_result = state.to_rich_type(state.expr_itype(expr))
   let cost = estimate_cost_with_types(
     expr,
     state.node_types,
     max_list_size~,
     max_string_size~,
   )
-  {
-    expr,
-    result_type,
-    node_types: state.node_types,
-    diagnostics: state.diagnostics,
-    cost,
+  (
+    {
+      expr,
+      result_type,
+      node_types: state.node_types,
+      diagnostics: state.diagnostics,
+      cost,
+    },
+    rich_result,
+  )
+}
+
+///|
+/// Converts a `RichType` into canonical `cel.expr.Type`-compatible JSON for tooling/conformance.
+pub fn rich_type_to_json(rt : RichType) -> Json {
+  match rt {
+    Basic(ct) =>
+      match ct {
+        @ast.Dyn => Json::string("dyn")
+        @ast.Null => Json::string("null_type")
+        @ast.Bool => Json::string("bool")
+        @ast.Int => Json::string("int")
+        @ast.Uint => Json::string("uint")
+        @ast.Double => Json::string("double")
+        @ast.String => Json::string("string")
+        @ast.Bytes => Json::string("bytes")
+        @ast.Duration => Json::string("google.protobuf.Duration")
+        @ast.Timestamp => Json::string("google.protobuf.Timestamp")
+        @ast.Type => Json::string("type")
+        @ast.Object(name) => { "message_type": Json::string(name) }
+        @ast.List(el) => { "list_type": rich_type_to_json(Basic(el)) }
+        @ast.Map(k, v) =>
+          {
+            "map_type": {
+              "key_type": rich_type_to_json(Basic(k)),
+              "value_type": rich_type_to_json(Basic(v)),
+            },
+          }
+        @ast.Optional(el) =>
+          {
+            "abstract_type": {
+              "name": Json::string("optional_type"),
+              "parameter_types": [rich_type_to_json(Basic(el))],
+            },
+          }
+      }
+    List(el) => { "list_type": rich_type_to_json(el) }
+    Map(k, v) =>
+      {
+        "map_type": {
+          "key_type": rich_type_to_json(k),
+          "value_type": rich_type_to_json(v),
+        },
+      }
+    Optional(el) =>
+      {
+        "abstract_type": {
+          "name": Json::string("optional_type"),
+          "parameter_types": [rich_type_to_json(el)],
+        },
+      }
+    TypeOf(el) => { "type": rich_type_to_json(el) }
+    Abstract(name, ps) =>
+      {
+        "abstract_type": {
+          "name": Json::string(name),
+          "parameter_types": ps.map(rich_type_to_json),
+        },
+      }
+    TypeParam(name) => { "type_param": Json::string(name) }
   }
 }

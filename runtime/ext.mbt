@@ -287,6 +287,7 @@ fn well_known_type_ident(full_name : String) -> @ast.CelType? {
     "google.protobuf.Value" => Some(@ast.CelType::Dyn)
     "google.protobuf.ListValue" => Some(@ast.CelType::List(@ast.Dyn))
     "google.protobuf.Struct" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
+    "google.protobuf.Empty" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
     "google.protobuf.NullValue" => Some(@ast.CelType::Null)
     _ => None
   }

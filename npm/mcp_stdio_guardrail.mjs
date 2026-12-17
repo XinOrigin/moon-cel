@@ -15,7 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createCelEngine } from './index.mjs';
 
-export const SERVER_VERSION = '0.2.4';
+export const SERVER_VERSION = '0.2.6';
 export const MAX_LINE_BYTES = 4_194_304;
 const MAX_INT32 = 2_147_483_647;
 
@@ -45,8 +45,8 @@ export const DEFAULT_POLICIES = [
 export const DEFAULT_AGENT = {
   agent_id: 'mcp-client',
   env: 'prod',
-  trust_tier: 4,
-  allowed_tools: ['git_diff', 'read_file', 'run_tests', 'deploy_prod', 'shell', 'http_post'],
+  trust_tier: 0,
+  allowed_tools: [],
 };
 
 const TOOL_CATALOG = [
@@ -124,6 +124,7 @@ function parseArgs(argv) {
   const opts = {
     policiesPath: null,
     maxCost: 1_000_000,
+    maxCostExplicit: false,
     verbose: false,
     help: false,
   };
@@ -137,8 +138,10 @@ function parseArgs(argv) {
     } else if (arg === '--max-cost') {
       if (i + 1 >= argv.length) throw new Error('--max-cost requires a number');
       opts.maxCost = Number(argv[++i]);
+      opts.maxCostExplicit = true;
     } else if (arg.startsWith('--max-cost=')) {
       opts.maxCost = Number(arg.slice('--max-cost='.length));
+      opts.maxCostExplicit = true;
     } else if (arg === '--verbose' || arg === '-v') {
       opts.verbose = true;
     } else if (arg === '--help' || arg === '-h') {
@@ -154,7 +157,7 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function loadPolicyConfig(policiesPath, cliMaxCost) {
+export async function loadPolicyConfig(policiesPath, cliMaxCost, cliMaxCostExplicit = false) {
   if (!policiesPath) {
     return {
       policies: DEFAULT_POLICIES,
@@ -180,7 +183,8 @@ async function loadPolicyConfig(policiesPath, cliMaxCost) {
     if (typeof parsed.maxCost !== 'number' || !Number.isFinite(parsed.maxCost) || parsed.maxCost <= 0) {
       throw new Error(`Invalid maxCost in ${absPath}: must be a positive finite number`);
     }
-    effectiveMaxCost = Math.min(Math.max(1, Math.trunc(parsed.maxCost)), MAX_INT32);
+    const fileMaxCost = Math.min(Math.max(1, Math.trunc(parsed.maxCost)), MAX_INT32);
+    effectiveMaxCost = cliMaxCostExplicit ? Math.min(cliMaxCost, fileMaxCost) : fileMaxCost;
   }
   return {
     policies: list,
@@ -394,7 +398,7 @@ async function runServer() {
   }
 
   const initPromise = (async () => {
-    const config = await loadPolicyConfig(opts.policiesPath, opts.maxCost);
+    const config = await loadPolicyConfig(opts.policiesPath, opts.maxCost, opts.maxCostExplicit);
     const cel = await createCelEngine();
     const compiledPolicies = config.policies.map((p) => ({
       id: p.id,

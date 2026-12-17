@@ -55,7 +55,9 @@ class PackageGateTests(unittest.TestCase):
             b"Copyright 2009 The Go Authors.\n"
         )
         re2_fixture = (
-            "// UNICODE LICENSE V3\n// Copyright 2009 The Go Authors.\n".encode("utf-8")
+            "// UNICODE LICENSE V3\n// Copyright © 1991-2026 Unicode, Inc.\n"
+            "// Copyright 2009 The Go Authors.\n"
+            "// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n".encode("utf-8")
         )
         with tempfile.TemporaryDirectory() as tmp, patch.object(verify_package, "ROOT", Path(tmp)):
             root = Path(tmp)

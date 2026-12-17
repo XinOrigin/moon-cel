@@ -12,10 +12,34 @@
 import wasmMod from './moon_cel_gc.wasm';
 import { createCelEngine } from '../../npm/edge.mjs';
 
-const SERVER_VERSION = '0.2.5';
+const SERVER_VERSION = '0.2.6';
 const MAX_BODY_BYTES = 2_097_152;
 const PLAYGROUND_DEFAULT_MAX_COST = 1_000_000;
 const PLAYGROUND_MAX_COST_CAP = 1_000_000;
+const _te = new TextEncoder();
+
+function constantTimeEqual(a, b) {
+  const ab = _te.encode(String(a));
+  const bb = _te.encode(String(b));
+  const len = Math.max(ab.length, bb.length);
+  let diff = ab.length ^ bb.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
+  }
+  return diff === 0 && ab.length > 0;
+}
+
+function isTrustedGatewayRequest(request, env) {
+  const expected = env?.GATEWAY_AUTH_TOKEN;
+  if (typeof expected !== 'string' || expected.length === 0) {
+    return false;
+  }
+  const auth = request.headers.get('Authorization') || '';
+  if (!auth.startsWith('Bearer ')) {
+    return false;
+  }
+  return constantTimeEqual(auth.slice('Bearer '.length), expected);
+}
 
 const DEFAULT_POLICIES = [
   {
@@ -43,8 +67,8 @@ const DEFAULT_POLICIES = [
 const DEFAULT_AGENT = {
   agent_id: 'edge-agent',
   env: 'prod',
-  trust_tier: 4,
-  allowed_tools: ['git_diff', 'read_file', 'run_tests', 'deploy_prod', 'shell', 'http_post'],
+  trust_tier: 0,
+  allowed_tools: [],
 };
 
 const TOOL_CATALOG = [
@@ -160,11 +184,12 @@ function isAllowedUnknownPath(u) {
   return true;
 }
 
-function buildMcpEvalContext(params, nowIso) {
+function buildMcpEvalContext(params, nowIso, trustedGateway = false) {
   const args = isPlainObject(params?.arguments) ? params.arguments : {};
-  const meta = isPlainObject(params?._meta) ? params._meta : {};
+  const meta = trustedGateway && isPlainObject(params?._meta) ? params._meta : {};
 
-  // Strict MCP trust boundary: NEVER accept params.tool, args.tool, params.agent, args.agent, params.unknowns, or args.unknowns.
+  // Strict MCP trust boundary: NEVER accept params.tool, args.tool, params.agent, args.agent, params.unknowns, or args.unknowns,
+  // and ONLY accept _meta.agent / _meta.unknowns from requests authenticated with env.GATEWAY_AUTH_TOKEN.
   const tool = {
     ...args,
     name: typeof params?.name === 'string' ? params.name : '',
@@ -195,7 +220,7 @@ function buildMcpEvalContext(params, nowIso) {
   return { ctx: { tool, agent }, unknowns: [...unknownSet] };
 }
 
-function normalizeGuardrailRequest(body, nowIso) {
+function normalizeGuardrailRequest(body, nowIso, trustedGateway = false) {
   let tool;
   if (isPlainObject(body.tool)) {
     tool = { ...body.tool };
@@ -210,11 +235,14 @@ function normalizeGuardrailRequest(body, nowIso) {
     };
   }
 
-  const rawAgent = isPlainObject(body._meta?.agent)
-    ? body._meta.agent
-    : isPlainObject(body.agent)
-      ? body.agent
-      : {};
+  // Unauthenticated callers cannot supply agent privilege fields or downgrade checks via unknowns.
+  const rawAgent = trustedGateway
+    ? isPlainObject(body._meta?.agent)
+      ? body._meta.agent
+      : isPlainObject(body.agent)
+        ? body.agent
+        : {}
+    : {};
   const agent = {
     ...DEFAULT_AGENT,
     ...rawAgent,
@@ -224,11 +252,13 @@ function normalizeGuardrailRequest(body, nowIso) {
   }
 
   const unknownSet = new Set();
-  for (const list of [body.unknowns, body._meta?.unknowns]) {
-    if (Array.isArray(list)) {
-      for (const u of list) {
-        if (isAllowedUnknownPath(u)) {
-          unknownSet.add(u.trim());
+  if (trustedGateway) {
+    for (const list of [body.unknowns, body._meta?.unknowns]) {
+      if (Array.isArray(list)) {
+        for (const u of list) {
+          if (isAllowedUnknownPath(u)) {
+            unknownSet.add(u.trim());
+          }
         }
       }
     }
@@ -379,7 +409,7 @@ async function readBoundedBody(request, maxBytes) {
   return { ok: true, text: new TextDecoder().decode(combined) };
 }
 
-async function handleMcpRpc(req, runtime, nowIso) {
+async function handleMcpRpc(req, runtime, nowIso, trustedGateway = false) {
   if (!isPlainObject(req) || req.jsonrpc !== '2.0' || typeof req.method !== 'string') {
     return jsonResponse(
       { jsonrpc: '2.0', id: req?.id ?? null, error: { code: -32600, message: 'Invalid Request' } },
@@ -449,7 +479,7 @@ async function handleMcpRpc(req, runtime, nowIso) {
       );
     }
 
-    const { ctx, unknowns } = buildMcpEvalContext(params, nowIso);
+    const { ctx, unknowns } = buildMcpEvalContext(params, nowIso, trustedGateway);
     let audit;
     try {
       audit = evaluatePolicies(runtime.compiledPolicies, ctx, unknowns);
@@ -525,7 +555,7 @@ async function handleMcpRpc(req, runtime, nowIso) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -579,9 +609,10 @@ export default {
 
     const runtime = await getRuntime();
     const nowIso = new Date().toISOString();
+    const trustedGateway = isTrustedGatewayRequest(request, env);
 
     if (isMcpPath || (isPlainObject(body) && body.jsonrpc === '2.0')) {
-      return handleMcpRpc(body, runtime, nowIso);
+      return handleMcpRpc(body, runtime, nowIso, trustedGateway);
     }
 
     if (!isPlainObject(body)) {
@@ -615,7 +646,7 @@ export default {
       }
     }
 
-    const { ctx, unknowns } = normalizeGuardrailRequest(body, nowIso);
+    const { ctx, unknowns } = normalizeGuardrailRequest(body, nowIso, trustedGateway);
     let audit;
     try {
       audit = evaluatePolicies(runtime.compiledPolicies, ctx, unknowns);

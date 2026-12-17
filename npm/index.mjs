@@ -31,10 +31,15 @@ export async function createCelEngine(wasmSource) {
       const bytes = await readFile(url);
       return createEdgeCelEngine(bytes);
     }
-    if (wasmSource instanceof URL) {
+    if (
+      wasmSource !== null &&
+      typeof wasmSource === 'object' &&
+      typeof wasmSource.href === 'string' &&
+      typeof wasmSource.protocol === 'string'
+    ) {
       if (wasmSource.protocol === 'file:') {
         const { readFile } = await import('node:fs/promises');
-        const bytes = await readFile(wasmSource);
+        const bytes = await readFile(wasmSource instanceof URL ? wasmSource : new URL(wasmSource.href));
         return createEdgeCelEngine(bytes);
       }
       return createEdgeCelEngine(wasmSource);

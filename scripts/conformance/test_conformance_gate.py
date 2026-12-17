@@ -31,6 +31,55 @@ def encode_expected_probe_value(value):
     return value
 
 
+def encode_expected_rich_type(spec):
+    """Convert exported TypeEnvType JSON to @checker.rich_type_to_json format."""
+    if not isinstance(spec, dict):
+        return "dyn"
+    k = spec.get("kind")
+    scalar = {
+        "dyn": "dyn",
+        "null": "null_type",
+        "bool": "bool",
+        "int": "int",
+        "uint": "uint",
+        "double": "double",
+        "string": "string",
+        "bytes": "bytes",
+        "timestamp": "google.protobuf.Timestamp",
+        "duration": "google.protobuf.Duration",
+    }
+    if k in scalar:
+        return scalar[k]
+    if k == "list":
+        return {"list_type": encode_expected_rich_type(spec.get("elem"))}
+    if k == "map":
+        return {
+            "map_type": {
+                "key_type": encode_expected_rich_type(spec.get("key")),
+                "value_type": encode_expected_rich_type(spec.get("val")),
+            }
+        }
+    if k == "type":
+        return {"type": encode_expected_rich_type(spec.get("elem"))}
+    if k == "type_param":
+        return {"type_param": spec.get("name", "")}
+    if k == "optional":
+        return {
+            "abstract_type": {
+                "name": "optional_type",
+                "parameter_types": [encode_expected_rich_type(spec.get("elem"))],
+            }
+        }
+    if k == "abstract":
+        return {
+            "abstract_type": {
+                "name": spec.get("name", ""),
+                "parameter_types": [encode_expected_rich_type(p) for p in spec.get("params") or []],
+            }
+        }
+    return "dyn"
+
+
 class ConformanceGateTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -47,6 +96,11 @@ class ConformanceGateTest(unittest.TestCase):
                 actual = {"ok": True, "val": {"kind": "bool", "bool_val": runner.KNOWN_DIVERGENCE_BOOLS[cid]}}
             elif case["expect_kind"] == "value":
                 actual = {"ok": True, "val": encode_expected_probe_value(case["expect_val"])}
+            elif case["expect_kind"] == "typed_result":
+                val = encode_expected_probe_value(case["expect_val"]) if case.get("expect_val") is not None else {"kind": "null"}
+                actual = {"ok": True, "val": val}
+                if case.get("expect_type") is not None:
+                    actual["deduced_type"] = encode_expected_rich_type(case["expect_type"])
             elif case["expect_kind"] == "unknown":
                 actual = {"ok": True, "val": {"kind": "unknown"}}
             else:
@@ -79,7 +133,7 @@ class ConformanceGateTest(unittest.TestCase):
     def test_unchanged_scoring_with_exact_receipts(self) -> None:
         rc, out, err = self.replay()
         self.assertEqual(rc, 0, err)
-        self.assertIn("2049/2053", out)
+        self.assertIn("2119/2123", out)
         self.assertIn("failing IDs and outcomes match the 4 registered divergences", out)
         self.assertEqual(self.digest, runner.CORPUS_SHA256)
 
@@ -159,9 +213,16 @@ class ConformanceGateTest(unittest.TestCase):
 
         rc, out, err = self.replay(mutate)
         self.assertEqual(rc, 1)
-        self.assertIn("2050/2053", out)
+        self.assertIn("2120/2123", out)
         self.assertIn("unexpected failing IDs", err)
         self.assertIn(cid, err)
+
+    def test_typed_result_mismatch_fails_gate(self) -> None:
+        cid = next(case_id(case) for case in self.runnable if case["expect_kind"] == "typed_result")
+        rc, out, err = self.replay(lambda rows: rows[cid].update(deduced_type="error_wrong"))
+        self.assertEqual(rc, 1)
+        self.assertIn("REGRESSION GATE FAILED", err)
+        self.assertIn(cid, out)
 
     def test_corpus_digest_is_enforced_even_before_tool_discovery(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

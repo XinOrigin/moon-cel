@@ -435,3 +435,96 @@ test "v0.2.5: comments, reserved selectors, container resolution, WKT validation
     is Err(@runtime.CostLimitExceeded(_)),
   )
 }
+
+///|
+test "v0.2.6: security boundaries, short-circuit unknowns, overload specificity, WKT oneof, regex budget, and cel.block" {
+  assert_eq(@moon_cel.library_version(), "0.2.6")
+
+  // 1. Dotted JSON top-level keys must not hijack field selection
+  let dotted_act = @moon_cel.activation_from_json(
+    "{\"a.b\": 99, \"a\": {\"b\": 1}}",
+  ).unwrap()
+  assert_eq(
+    @moon_cel.compile("a.b").unwrap().eval(dotted_act).unwrap().value,
+    @runtime.Value::Int(1L),
+  )
+
+  // 2. Unknown receiver short-circuits .or() / .orValue() without evaluating div-by-zero fallback
+  let unk_act = @moon_cel.activation().with_unknown("u")
+  let or_pe = @moon_cel.compile("u.orValue(1 / 0)")
+    .unwrap()
+    .eval_partial(unk_act)
+    .unwrap()
+  assert_true(or_pe.value is @runtime.Value::Unknown(_))
+  let or2_pe = @moon_cel.compile("u.or(optional.of(1 / 0))")
+    .unwrap()
+    .eval_partial(unk_act)
+    .unwrap()
+  assert_true(or2_pe.value is @runtime.Value::Unknown(_))
+
+  // 3. Static `in` left-operand mismatch, WKT Empty identity, Value oneof/null_value checks
+  assert_true(@moon_cel.compile("1 in ['a']") is Err(_))
+  assert_true(@moon_cel.compile("'k' in {1: 'a'}") is Err(_))
+  assert_eq(
+    @moon_cel.eval_expr(
+      "type(google.protobuf.Empty{}) == google.protobuf.Empty",
+    ).unwrap(),
+    @runtime.Value::Bool(true),
+  )
+  assert_true(
+    @moon_cel.compile(
+      "google.protobuf.Value{number_value: 1.0, ?string_value: optional.none()}",
+    )
+    is Err(_),
+  )
+  assert_true(
+    @moon_cel.compile("google.protobuf.Value{null_value: 1}") is Err(_),
+  )
+
+  // 4. Timestamp/duration parse budget metering & regex node count limit
+  let tiny_parse_lim = @moon_cel.eval_limits(2L, 64)
+  assert_true(
+    @moon_cel.compile("timestamp('2026-01-01T00:00:00.000000000Z')")
+    .unwrap()
+    .eval(@moon_cel.activation(), limits=tiny_parse_lim)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  let huge_pat = "a".repeat(20000)
+  assert_true(@regex.Regex::compile(huge_pat) is Err(@regex.LimitExceeded(_)))
+
+  // 5. Emoji UTF-16 output cap & dyn-typed ternary partial-eval residual preservation
+  let emoji_act = @moon_cel.activation()
+    .with_var("s", @runtime.Value::String("x".repeat(600)))
+    .with_var("rep", @runtime.Value::String("\u{1F600}".repeat(900)))
+  assert_true(
+    @moon_cel.compile("s.replace('x', rep)").unwrap().eval(emoji_act)
+    is Err(@runtime.CostLimitExceeded(_)),
+  )
+  let pe_flag = @moon_cel.compile("flag ? dyn(1) : 2")
+    .unwrap()
+    .eval_partial(@moon_cel.activation().with_unknown("flag"))
+    .unwrap()
+  assert_true(pe_flag.value is @runtime.Value::Unknown(_))
+  assert_true(pe_flag.residual is Some(_))
+
+  // 6. Custom overload specificity: concrete (int)->int beats (dyn)->string regardless of registration order
+  let ovl_env = @moon_cel.type_env()
+    .with_function("pick", [@ast.CelType::Dyn], @ast.CelType::String)
+    .with_function("pick", [@ast.CelType::Int], @ast.CelType::Int)
+  let pick_chk = @checker.check(@parser.parse("pick(1)").unwrap(), ovl_env)
+  assert_true(pick_chk.is_ok())
+  assert_eq(pick_chk.result_type, @ast.CelType::Int)
+
+  // 7. cel.block lazy memoized slots & pretty-printing round-trip
+  let block_ast = @parser.parse("cel.block([1 / 0, 21 * 2], cel.index(1))").unwrap()
+  let block_chk = @checker.check(block_ast, @moon_cel.type_env())
+  assert_true(block_chk.is_ok())
+  assert_eq(block_chk.result_type, @ast.CelType::Int)
+  assert_eq(
+    @moon_cel.compile("cel.block([1 / 0, 21 * 2], cel.index(1))")
+    .unwrap()
+    .eval(@moon_cel.activation())
+    .unwrap().value,
+    @runtime.Value::Int(42L),
+  )
+}

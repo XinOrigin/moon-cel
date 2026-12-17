@@ -2,7 +2,7 @@
 
 Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to a **zero-import WasmGC** binary.
 
-- **99.8% across all 25 `google/cel-spec` Core + Standard Extension suites** (`2,049 / 2,053` runnable tests; **24/25 suites at 100.0%**, `0` excluded files — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
+- **99.8% across all 27 implemented `google/cel-spec` suites** (`2,119 / 2,123` runnable tests incl. `block_ext` & `type_deductions`; **26/27 suites at 100.0%**, `0` excluded files — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
 - **0 host imports**, **0 npm dependencies** — runs in Node.js 22+, Deno, Bun, modern browsers, and Cloudflare Workers
 - **Pre-compiled program handles** (`compile` / `eval` / `evalPartial` / `free`) with static type checking, AST constant folding, and cost budgeting
 - **Partial evaluation** ($O(N)$ memoized residual pruning) for AI Agent MCP guardrails and deferred policy checks
@@ -89,7 +89,7 @@ export default {
 
 - `createCelEngine(wasmSource?)` — instantiates from the bundled `moon_cel_gc.wasm`, raw bytes (`ArrayBuffer`/`ArrayBufferView`), a pre-compiled `WebAssembly.Module`, a `Response`, a `URL`, or a path string. The TypeScript declarations use structural types, so they work without the DOM lib or `@types/node`.
 - `cel.compile(expr)` — compiles once into a `CompiledProgram` handle (`staticType`, `minCost`, `maxCost`, `foldedNodes`, `optimizedExpr`).
-  - `prog.eval(ctx?, maxCost?)` — evaluates against a JSON object or JSON string (`maxCost` clamped to `[1, 2_147_483_647]`).
+  - `prog.eval(ctx?, maxCost?)` — evaluates against a JSON object or JSON string (`maxCost` fails closed on `<= 0` or non-finite values; positive values are truncated and capped at `2_147_483_647`).
   - `prog.evalPartial(ctx?, unknowns?, maxCost?)` — evaluates with unknown paths and returns `residual`.
   - `prog.free()` — frees the in-Wasm handle slot for reuse (idempotent, returns `boolean`).
 - `cel.evalPlayground(expr, ctx?, unknowns?, maxCost?)` — one-shot compile + static analysis + evaluation.

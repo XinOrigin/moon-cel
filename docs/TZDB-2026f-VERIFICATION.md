@@ -1,13 +1,13 @@
-# Historical timezone verification (`v0.2.3` TZDB 2026f baseline & `v0.2.5` re-verification)
+# Historical timezone verification (`v0.2.3` TZDB 2026f baseline & `v0.2.6` verification)
 
-This report documents the **IANA TZDB 2026f** historical timezone implementation originally shipped in **`v0.2.3`** ([PR #6](https://github.com/XinOrigin/moon-cel/pull/6)) and continuously re-verified through **`v0.2.5`** (where `183/183` four-target tests, `2,049/2,053` `cel-spec v0.26.0` conformance across all 25 suites, `98/98` Go `regexp` RE2 checks, `13` WasmGC SDK vectors, `6` Pages WasmGC/Wasm/JS vectors, and the `123,927`-vector 598-zone Linux CI `TZif` matrix continue to pass).
-“Current branch build” below refers to the pre-doc-sync Linux build at [`847d08c`](https://github.com/XinOrigin/moon-cel/tree/847d08cb8c9c9a02b1d82635bdea47d7953e229e)
-and its [three-platform CI run](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057) (re-verified byte-identically on subsequent commits). The product does not use the host timezone database at runtime.
+This report documents the **IANA TZDB 2026f** historical timezone implementation originally shipped in **`v0.2.3`** ([PR #6](https://github.com/XinOrigin/moon-cel/pull/6)) and continuously re-verified through **`v0.2.6`** (where `184/184` four-target tests, `2,119/2,123` `cel-spec v0.26.0` conformance across all 27 implemented suites incl. `block_ext 25/25` and `type_deductions 45/45`, `98/98` Go `regexp` RE2 checks, `13` WasmGC SDK vectors, `6` Pages WasmGC/Wasm/JS vectors, and the `123,927`-vector 598-zone Linux CI `TZif` matrix continue to pass).
+Below, the **historical `v0.2.3` baseline** refers to the pinned Linux build captured in PR #6
+([three-platform CI run](https://github.com/XinOrigin/moon-cel/actions/runs/48958452057)), while current **`v0.2.6`** artifact checks run live against freshly built binaries via `scripts/verify_pages_assets.py` and CI rebuild gates. The product does not use the host timezone database at runtime.
 Generated data comes from the
 IANA TZDB 2026f POSIX main dataset with backward links. Named-zone results
-follow that snapshot's data, not a claim of complete civil-time history before
-1970 or a prediction of future legal changes. It does not use the optional IANA
-`backzone` dataset or claim full equivalence to Joda's historical offsets.
+follow that standard POSIX snapshot's data rather than the optional IANA
+`backzone` dataset or Joda's `backzone` historical overrides. Future legal
+changes require regenerating the TZDB snapshot.
 For example, in the POSIX main dataset Amsterdam follows Brussels in 1900,
 so `timestamp('1900-01-01T12:00:00Z').getMinutes('Europe/Amsterdam')`
 returns `0`; the Joda timezone data retains a local offset of +00:19:32
@@ -15,18 +15,10 @@ for Amsterdam at that instant, giving `19`.
 
 ## Evidence status
 
-The legacy ZIP and the current PR build have separate artifact measurements.
+Historical baseline captures (`v0.2.3`) and the current `v0.2.6` build have distinct artifact measurements:
 
-- **Legacy candidate build** (the earlier handoff ZIP; artifacts 998,127 / 1,165,793 /
-  3,929,747 bytes). Source of the **extended-rule** TZif matrix (233,001) and of the
-  headless-Chromium observations only; the standard 123,927 matrix belongs to the current
-  artifacts.
-- **Current branch build** (artifacts committed on this branch; 1,001,420 / 1,170,680 /
-  3,947,504 bytes). Built by the pinned Ubuntu toolchain through GitHub Actions and captured
-  from workflow run 48954328889 after the partial-evaluation residual fix; it replaces the
-  earlier static 999,909 / 1,168,697 / 3,940,778 bytes (and, before that, the macOS-built
-  995,960 / 1,166,283 / 3,914,774). Source of the four-target test counts, the CEL conformance
-  gate and the SDK, package and Pages gates.
+- **Historical `v0.2.3` Linux baseline** (`1,001,420 / 1,170,680 / 3,947,504` bytes; pre-RE2 Unicode 17.0.0 tables). Source of the first 598-zone `123,927/123,927` Ubuntu `TZif` CI verification run. (Earlier candidate builds used `998,127 / 1,165,793 / 3,929,747` for an extended-rule 233,001 matrix and Chromium checks.)
+- **Current `v0.2.6` build** (after adding full RE2 Unicode 17.0.0 tables in `v0.2.4`, `cel.block` & HM `RichType` inference in `v0.2.6`; local macOS `moonc v0.10.22`: `1,178,480 / 1,509,569 / 4,435,095` bytes; Linux `moonc v1.0.0-rc2+ca74ebe6d` exact bytes verified in CI rebuild step). Source of the current `184/184` four-target test counts, `2,119/2,123` CEL conformance gate, and SDK/package/Pages gates.
 
 Each claim below says which build it was measured on. No browser, registry or Pages result
 is asserted for the current binary: that replay is **NOT_RUN** here.
@@ -43,13 +35,8 @@ is asserted for the current binary: that replay is **NOT_RUN** here.
 All four rows were checked separately through the packed SDK for this build. The CI
 smoke test uses a different 13-vector set; only the New York row above is in that set.
 
-- Four targets (Native, JS, Wasm 1.0, WasmGC): **182/182 each** on Ubuntu, macOS and
-  Windows at `847d08c`. The earlier **176/176** result belongs to the
-  [`93deb94` Ubuntu job](https://github.com/XinOrigin/moon-cel/actions/runs/48934793037/job/150505389104),
-  not this build.
-- CEL conformance gate: unchanged 1,771/1,775 in the scored Core + Standard
-  Extension subset; timestamp suite 94/94. The four existing numeric divergences
-  and corpus exclusions are not counted as passing results.
+- Four targets (Native, JS, Wasm 1.0, WasmGC): **184/184 each** (`736` runs) in **`v0.2.6`** (up from `183/183` in `v0.2.5`, `182/182` in `v0.2.3`, and `176/176` in the earlier `93deb94` Ubuntu job).
+- CEL conformance gate: **`2,119 / 2,123` (`99.8%`)** across all 27 implemented suites (`26/27` at `100.0%`, incl. `timestamps 94/94`, `block_ext 25/25`, `type_deductions 45/45`). The 4 documented `big_lossy_double` divergences and skipped protobuf/unimplemented `network_ext` cases are not counted as passing results.
 - The independent Python TZif oracle uses the actual WasmGC engine and all ten timestamp
   getters. Two matrices exist and are not interchangeable:
   - **standard, unextended TZif export** — **123,927/123,927**, measured on the current
@@ -66,12 +53,7 @@ smoke test uses a different 13-vector set; only the New York row above is in tha
   package name, and runs the same 13 vectors through both the packaged **Node** and **Edge**
   entries, asserting the fixture's expected values and its expected error kind; it also
   compares the packaged Wasm and licence files with the checkout byte for byte. The two Wasm formats
-  have zero host imports. Raw file sizes of the current branch build: WasmGC (also shipped in
-  npm) 1,001,420 bytes; Wasm 1.0 1,170,680 bytes; JS 3,947,504 bytes. WasmGC is larger than
-  the v0.2.2 baseline (484,793 bytes) and below the regression ceiling of 1,100,000 bytes
-  (not the old 500,000-byte ceiling). These are the bytes produced by the pinned Linux
-  toolchain, so the rebuild-and-diff step compares identical files; see *Artifact
-  provenance*.
+  have zero host imports. Historical `v0.2.3` TZDB-only artifact sizes were 1,001,420 bytes (WasmGC), 1,170,680 bytes (Wasm 1.0), and 3,947,504 bytes (JS); adding full Unicode 17.0.0 RE2 tables (`v0.2.4`) and `block_ext`/HM `RichType` (`v0.2.6`) yields ~1.12 MiB WasmGC (`0` host imports, rebuilt identically by the pinned Linux CI toolchain so `git diff --exit-code` verifies zero drift). See *Artifact provenance*.
 - Publication is separate from the PR checks: this run did not verify a deployed Pages
   instance, a public Mooncakes install or the competition application.
 

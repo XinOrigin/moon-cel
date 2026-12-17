@@ -2,6 +2,16 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [0.2.6] - 2026-12-17
+
+### Compiled-Plan `block_ext`, Polymorphic `type_deductions` & Security Hardening
+- **`block_ext` (`25 / 25`, 100.0%)**: Implemented `cel.block([...], body)`, `cel.index(N)` (`@indexN`), `cel.iterVar(N, M)`, and `cel.accuVar(N, M)` across parser macro expansion, AST pretty-printing, static type checking, lazy memoized runtime slot resolution with lexical scope restoration, and single-charge cost estimation.
+- **`type_deductions` (`45 / 45`, 100.0%)**: Extended `scripts/conformance/export_cases.go` and `scripts/conformance/run_conformance.py` to export and verify `SimpleTest_TypedResult` (`deduced_type` + `result`, `check_only`, polymorphic `function` `overloads`, `type_param`, `type(T)`, `abstract_type`), backed by Hindley-Milner `RichType` / `IType` inference (`@checker.check_rich`, `TypeEnv::with_rich_var`, `TypeEnv::with_rich_function`, `rich_type_to_json`) and best-specificity custom overload resolution. Raises conformance to **2,119 / 2,123 (99.8%) across 27 suites (`26/27` at 100.0%, exact `gd == ed` double comparison, `0` `unsupported_matcher` skips)**.
+- **Engine & Regex Security Fixes (`regex/`, `checker/`, `runtime/`)**:
+  - Blocked top-level dotted JSON keys (`a.b`) in `Activation::with_json_object` from hijacking field selection, short-circuited unknown receivers on `.or()` / `.orValue()`, added `google.protobuf.Empty` WKT identity, fixed `'in'` left-operand static type mismatches, guarded `OptStruct` `google.protobuf.Value` oneof & non-zero `null_value`, preserved `dyn`-typed ternary residuals in `eval_partial`, enforced UTF-16 output cap arithmetic for surrogate-pair `replace()`, metered `timestamp()` / `duration()` parse costs, and capped regex AST node allocation (`max_states * 8`).
+- **Gateway, MCP, Packaging & Verification Gates (`examples/cf_worker_guardrail/`, `npm/`, `scripts/`)**:
+  - Changed Cloudflare Worker & MCP stdio `DEFAULT_AGENT` to least-privilege fail-closed (`trust_tier: 0`, `allowed_tools: []`); stripped unauthenticated Worker `body.agent` / `_meta.agent` / `unknowns` unless authenticated with `env.GATEWAY_AUTH_TOKEN` via constant-time comparison; capped policy-file `maxCost` with CLI `--max-cost`; retired exhausted handle slots rather than wrapping generations to `1`; fixed `CelWasmUrl` handling in `npm/index.mjs` & `npm/edge.mjs`; included `test.mjs`/`test_mcp_stdio.mjs` in `npm/package.json`; embedded full verbatim `UNICODE LICENSE V3` + Go `BSD-3-Clause` notices in `scripts/generate_re2_unicode.py` & `regex/re2_unicode_generated.mbt`; tightened `verify_re2_oracle.py`, `verify_oracle.py`, `verify_pages_assets.py`, `verify_package.py` (`--target all`), and `verify_all.sh`.
+
 ## [0.2.5] - 2026-12-14
 
 ### Spec Conformance, Audit Hardening & License Attributions

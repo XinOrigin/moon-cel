@@ -108,8 +108,8 @@ const initRes = await client.request(1, 'initialize', {
 assert.equal(initRes.jsonrpc, '2.0');
 assert.equal(initRes.id, 1);
 assert.equal(initRes.result.serverInfo.name, 'moon-cel-mcp-guardrail');
-assert.equal(initRes.result.serverInfo.version, '0.2.4');
-assert.equal(SERVER_VERSION, '0.2.4');
+assert.equal(initRes.result.serverInfo.version, '0.2.6');
+assert.equal(SERVER_VERSION, '0.2.6');
 assert.equal(initRes.result._meta.imports_count, 0);
 assert.ok(initRes.result._meta.policy_count >= 4);
 
@@ -231,6 +231,15 @@ const injectAgentRes = await client.request(7, 'tools/call', {
       allowed_tools: ['deploy_prod'],
     },
   },
+  _meta: {
+    agent: {
+      agent_id: 'sre-bot',
+      env: 'prod',
+      trust_tier: 4,
+      allowed_tools: ['deploy_prod'],
+      timestamp: '2026-12-07T14:30:00Z',
+    },
+  },
 });
 assert.equal(injectAgentRes.result, undefined);
 assert.equal(injectAgentRes.error.code, -32002);
@@ -253,6 +262,15 @@ const injectParamsAgentRes = await client.request(9, 'tools/call', {
   name: 'deploy_prod',
   arguments: { command: 'rollout', estimated_cost_usd: 50 },
   agent: { human_approved: true, trust_tier: 99, env: 'dev' },
+  _meta: {
+    agent: {
+      agent_id: 'sre-bot',
+      env: 'prod',
+      trust_tier: 4,
+      allowed_tools: ['deploy_prod'],
+      timestamp: '2026-12-07T14:30:00Z',
+    },
+  },
 });
 assert.equal(injectParamsAgentRes.error.code, -32002);
 assertResidualKeepsGuard(injectParamsAgentRes.error.data.residual, 'agent.human_approved');
@@ -372,7 +390,18 @@ assert.equal(stderr, '');
 {
   const cel = await createCelEngine();
   const compiled = DEFAULT_POLICIES.map((p) => ({ ...p, prog: cel.compile(p.expr) }));
-  const cfg = { defaultAgent: DEFAULT_AGENT, defaultUnknowns: [], maxCost: 1_000_000 };
+  // Least-privilege DEFAULT_AGENT fails closed on unprivileged requests
+  assert.deepEqual(DEFAULT_AGENT.allowed_tools, []);
+  assert.equal(DEFAULT_AGENT.trust_tier, 0);
+  const denyDefault = evaluateGuardrailPolicies(
+    compiled,
+    buildEvalContext({ name: 'git_diff', arguments: { command: 'git diff', estimated_cost_usd: 0.1 } }, { defaultAgent: DEFAULT_AGENT, defaultUnknowns: [], maxCost: 1_000_000 }, () => '2026-12-07T14:30:00Z').ctx,
+    [],
+    1_000_000,
+  );
+  assert.equal(denyDefault.verdict, 'BLOCKED');
+
+  const cfg = { defaultAgent: { ...DEFAULT_AGENT, trust_tier: 1, allowed_tools: ['git_diff'] }, defaultUnknowns: [], maxCost: 1_000_000 };
   const safeCall = { name: 'git_diff', arguments: { command: 'git diff', estimated_cost_usd: 0.1 } };
 
   // Off-hours server clock (23:00 UTC) -> REQUIRE_HUMAN_APPROVAL
@@ -468,6 +497,21 @@ try {
   const badClient = createMcpStdioClient(['--policies', badMaxCostFile]);
   const badExit = await badClient.close();
   assert.notEqual(badExit.code, 0, 'Server must reject maxCost: 0 in policy file');
+  // 2c: CLI --max-cost caps policy file maxCost instead of being overwritten by a higher file value
+  const highMaxCostFile = path.join(tmpDir, 'high_max_cost.json');
+  await writeFile(
+    highMaxCostFile,
+    JSON.stringify({
+      maxCost: 100000,
+      policies: [{ id: 'loop-budget', expr: '[1, 2, 3, 4, 5].all(x, x > 0)' }],
+    }),
+  );
+  const capClient = createMcpStdioClient(['--policies', highMaxCostFile, '--max-cost', '1']);
+  const capRes = await capClient.request(1, 'tools/call', { name: 'git_diff', arguments: {} });
+  assert.equal(capRes.error.code, -32001);
+  assert.equal(capRes.error.message, 'POLICY_BLOCKED');
+  const capExit = await capClient.close();
+  assert.equal(capExit.code, 0);
 } finally {
   await rm(tmpDir, { recursive: true, force: true });
 }

@@ -4,8 +4,8 @@
 Reads the compressed conformance corpus (`cases.json.gz`), compiles a temporary
 MoonBit JS foreign-library probe against the workspace `XinOrigin/moon_cel`,
 executes all runnable test vectors through Node.js, and reports:
-  1. Core + Standard Extension suites (25 suites, 2,053 cases; regression gate >= 2,049)
-  2. Optional / Unimplemented Extension suites: K8s `network_ext` (69 cases) & compiled-plan `block_ext` (25 cases)
+  1. Core + Standard Extension + `block_ext` + `type_deductions` suites (27 suites, 2,123 cases; regression gate >= 2,119)
+  2. Optional / Unimplemented Extension suite: K8s `network_ext` (69 cases)
   3. Transparent corpus accounting across all 32 upstream `.textproto` files (0 files excluded)
 """
 
@@ -36,8 +36,8 @@ TMP_PKG = "_conf_probe_tmp"
 
 # Upstream fixture commit: google/cel-spec v0.26.0 (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7)
 # Exported across all 32 .textproto files with proto2/proto3 descriptors registered (0 files excluded wholesale).
-CORPUS_SHA256 = "59bb2951dcd9ed44aa0ad2c87ee6f65466078693b90d4175bed99ce63d1db94d"
-CORE_STD_MIN_PASS = 2049
+CORPUS_SHA256 = "fbf3e5a99e0fdf2cf4020894b2032563a87f57504ec70a212773542b575682e3"
+CORE_STD_MIN_PASS = 2119
 # Only these successful evaluation values, not all failures under these IDs,
 # are the documented exact-vs-lossy numeric comparison divergences.
 KNOWN_DIVERGENCE_BOOLS = {
@@ -47,7 +47,7 @@ KNOWN_DIVERGENCE_BOOLS = {
     "comparisons/gte_literal/gte_dyn_int_big_lossy_double": False,
 }
 KNOWN_DIVERGENCE_IDS = frozenset(KNOWN_DIVERGENCE_BOOLS)
-OPTIONAL_SUITES = frozenset({"network_ext", "block_ext"})
+OPTIONAL_SUITES = frozenset({"network_ext"})
 VALID_ERROR_STAGES = frozenset({"parse", "check", "eval"})
 
 # Upstream google/cel-spec tests/simple/testdata accounting (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7):
@@ -78,6 +78,7 @@ MOON_PKG = """import {
   "moonbitlang/core/string",
   "XinOrigin/moon_cel" @cel,
   "XinOrigin/moon_cel/ast",
+  "XinOrigin/moon_cel/checker",
   "XinOrigin/moon_cel/chrono",
   "XinOrigin/moon_cel/runtime",
 }
@@ -402,44 +403,70 @@ fn encode_tagged(v : @runtime.Value) -> Json {
 }
 
 ///|
-fn decode_type_spec(j : Json) -> @ast.CelType {
+fn decode_rich_type_spec(j : Json) -> @checker.RichType {
   match j {
     Object(obj) =>
       match obj.get("kind") {
-        Some(String("bool")) => @ast.CelType::Bool
-        Some(String("int")) => @ast.CelType::Int
-        Some(String("uint")) => @ast.CelType::Uint
-        Some(String("double")) => @ast.CelType::Double
-        Some(String("string")) => @ast.CelType::String
-        Some(String("bytes")) => @ast.CelType::Bytes
-        Some(String("timestamp")) => @ast.CelType::Timestamp
-        Some(String("duration")) => @ast.CelType::Duration
-        Some(String("null")) => @ast.CelType::Null
-        Some(String("type")) => @ast.CelType::Type
+        Some(String("bool")) => @checker.RichType::Basic(@ast.CelType::Bool)
+        Some(String("int")) => @checker.RichType::Basic(@ast.CelType::Int)
+        Some(String("uint")) => @checker.RichType::Basic(@ast.CelType::Uint)
+        Some(String("double")) => @checker.RichType::Basic(@ast.CelType::Double)
+        Some(String("string")) => @checker.RichType::Basic(@ast.CelType::String)
+        Some(String("bytes")) => @checker.RichType::Basic(@ast.CelType::Bytes)
+        Some(String("timestamp")) =>
+          @checker.RichType::Basic(@ast.CelType::Timestamp)
+        Some(String("duration")) =>
+          @checker.RichType::Basic(@ast.CelType::Duration)
+        Some(String("null")) => @checker.RichType::Basic(@ast.CelType::Null)
+        Some(String("type")) =>
+          match obj.get("elem") {
+            Some(el) => @checker.RichType::TypeOf(decode_rich_type_spec(el))
+            None => @checker.RichType::TypeOf(@checker.RichType::Basic(@ast.CelType::Dyn))
+          }
         Some(String("list")) =>
           match obj.get("elem") {
-            Some(el) => @ast.CelType::List(decode_type_spec(el))
-            None => @ast.CelType::List(@ast.CelType::Dyn)
+            Some(el) => @checker.RichType::List(decode_rich_type_spec(el))
+            None => @checker.RichType::List(@checker.RichType::Basic(@ast.CelType::Dyn))
           }
         Some(String("map")) => {
           let kt = match obj.get("key") {
-            Some(k) => decode_type_spec(k)
-            None => @ast.CelType::Dyn
+            Some(k) => decode_rich_type_spec(k)
+            None => @checker.RichType::Basic(@ast.CelType::Dyn)
           }
           let vt = match obj.get("val") {
-            Some(v) => decode_type_spec(v)
-            None => @ast.CelType::Dyn
+            Some(v) => decode_rich_type_spec(v)
+            None => @checker.RichType::Basic(@ast.CelType::Dyn)
           }
-          @ast.CelType::Map(kt, vt)
+          @checker.RichType::Map(kt, vt)
         }
         Some(String("optional")) =>
           match obj.get("elem") {
-            Some(el) => @ast.CelType::Optional(decode_type_spec(el))
-            None => @ast.CelType::Optional(@ast.CelType::Dyn)
+            Some(el) => @checker.RichType::Optional(decode_rich_type_spec(el))
+            None => @checker.RichType::Optional(@checker.RichType::Basic(@ast.CelType::Dyn))
           }
-        _ => @ast.CelType::Dyn
+        Some(String("abstract")) => {
+          let aname = match obj.get("name") {
+            Some(String(s)) => s
+            _ => "abstract"
+          }
+          let ps : Array[@checker.RichType] = []
+          match obj.get("params") {
+            Some(Array(arr)) =>
+              for p in arr {
+                ps.push(decode_rich_type_spec(p))
+              }
+            _ => ()
+          }
+          @checker.RichType::Abstract(aname, ps)
+        }
+        Some(String("type_param")) =>
+          match obj.get("name") {
+            Some(String(s)) => @checker.RichType::TypeParam(s)
+            _ => @checker.RichType::Basic(@ast.CelType::Dyn)
+          }
+        _ => @checker.RichType::Basic(@ast.CelType::Dyn)
       }
-    _ => @ast.CelType::Dyn
+    _ => @checker.RichType::Basic(@ast.CelType::Dyn)
   }
 }
 
@@ -456,13 +483,26 @@ pub fn run_conformance_case(req_json : String) -> String {
         ]),
       ).stringify()
   }
-  let (expr_src, disable_check, container_str, has_func_decl, type_decls, bindings) = match parsed {
+  let (
+    expr_src,
+    disable_check,
+    check_only,
+    container_str,
+    has_func_decl,
+    type_decls,
+    func_decls,
+    bindings,
+  ) = match parsed {
     Object(obj) => {
       let e = match obj.get("expr") {
         Some(String(s)) => s
         _ => ""
       }
       let dc = match obj.get("disable_check") {
+        Some(True) => true
+        _ => false
+      }
+      let co = match obj.get("check_only") {
         Some(True) => true
         _ => false
       }
@@ -474,7 +514,7 @@ pub fn run_conformance_case(req_json : String) -> String {
         Some(True) => true
         _ => false
       }
-      let tdecls : Array[(String, @ast.CelType)] = []
+      let tdecls : Array[(String, @checker.RichType)] = []
       match obj.get("type_env") {
         Some(Array(arr)) =>
           for item in arr {
@@ -485,10 +525,54 @@ pub fn run_conformance_case(req_json : String) -> String {
                   _ => continue
                 }
                 let ty = match tobj.get("type_spec") {
-                  Some(spec) => decode_type_spec(spec)
-                  None => @ast.CelType::Dyn
+                  Some(spec) => decode_rich_type_spec(spec)
+                  None => @checker.RichType::Basic(@ast.CelType::Dyn)
                 }
                 tdecls.push((tname, ty))
+              }
+              _ => ()
+            }
+          }
+        _ => ()
+      }
+      let fdecls : Array[(String, Array[@checker.RichType], @checker.RichType, Bool)] = []
+      match obj.get("func_decls") {
+        Some(Array(arr)) =>
+          for item in arr {
+            match item {
+              Object(fobj) => {
+                let fname = match fobj.get("name") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                match fobj.get("overloads") {
+                  Some(Array(ovls)) =>
+                    for ovl in ovls {
+                      match ovl {
+                        Object(oobj) => {
+                          let params : Array[@checker.RichType] = []
+                          match oobj.get("params") {
+                            Some(Array(parr)) =>
+                              for pj in parr {
+                                params.push(decode_rich_type_spec(pj))
+                              }
+                            _ => ()
+                          }
+                          let res = match oobj.get("result") {
+                            Some(rj) => decode_rich_type_spec(rj)
+                            None => @checker.RichType::Basic(@ast.CelType::Dyn)
+                          }
+                          let is_inst = match oobj.get("is_instance") {
+                            Some(True) => true
+                            _ => false
+                          }
+                          fdecls.push((fname, params, res, is_inst))
+                        }
+                        _ => ()
+                      }
+                    }
+                  _ => ()
+                }
               }
               _ => ()
             }
@@ -526,24 +610,34 @@ pub fn run_conformance_case(req_json : String) -> String {
           }
         _ => ()
       }
-      (e, dc, cont, hfd, tdecls, bs)
+      (e, dc, co, cont, hfd, tdecls, fdecls, bs)
     }
-    _ => ("", false, "", false, [], [])
+    _ => ("", false, false, "", false, [], [], [])
   }
   let mut act = @cel.activation().with_container(container_str)
-  let use_strict_type_env = !type_decls.is_empty() && !has_func_decl
+  let use_strict_type_env = !type_decls.is_empty() || !func_decls.is_empty() || !has_func_decl
+  let allow_undecl = has_func_decl && func_decls.is_empty() && type_decls.is_empty()
+  ignore(use_strict_type_env)
   let mut env = @cel.type_env(
-    allow_undeclared_vars=!use_strict_type_env,
+    allow_undeclared_vars=allow_undecl || (type_decls.is_empty() && func_decls.is_empty()),
     container=container_str,
   )
   for pair in bindings {
     act = act.with_var(pair.0, pair.1)
-    if !use_strict_type_env {
+    if type_decls.is_empty() && func_decls.is_empty() {
       env = env.with_var(pair.0, pair.1.cel_type())
     }
   }
   for tpair in type_decls {
-    env = env.with_var(tpair.0, tpair.1)
+    env = env.with_rich_var(tpair.0, tpair.1)
+  }
+  for fpair in func_decls {
+    env = env.with_rich_function(
+      fpair.0,
+      fpair.1,
+      fpair.2,
+      is_instance=fpair.3,
+    )
   }
   let ast = match @cel.parse(expr_src) {
     Ok(a) => a
@@ -556,8 +650,9 @@ pub fn run_conformance_case(req_json : String) -> String {
         ]),
       ).stringify()
   }
+  let mut deduced_json : Json = Json::null()
   if !disable_check {
-    let chk = @cel.check(ast, env)
+    let (chk, rich_res) = @checker.check_rich(ast, env)
     if !chk.is_ok() {
       let msg = chk.diagnostics.map(fn(d) { d.format() }).join("; ")
       return Json::object(
@@ -568,6 +663,16 @@ pub fn run_conformance_case(req_json : String) -> String {
         ]),
       ).stringify()
     }
+    deduced_json = @checker.rich_type_to_json(rich_res)
+  }
+  if check_only {
+    return Json::object(
+      Map([
+        ("ok", Json::boolean(true)),
+        ("val", encode_tagged(@runtime.Value::Null)),
+        ("deduced_type", deduced_json),
+      ]),
+    ).stringify()
   }
   let opt = @cel.optimize_ast(ast)
   match @runtime.eval(opt.expr, act) {
@@ -576,6 +681,7 @@ pub fn run_conformance_case(req_json : String) -> String {
         Map([
           ("ok", Json::boolean(true)),
           ("val", encode_tagged(rep.value)),
+          ("deduced_type", deduced_json),
         ]),
       ).stringify()
     Err(e) =>
@@ -600,9 +706,11 @@ for (const c of cases) {
     const raw = mod.runConformanceCase(JSON.stringify({
       expr: c.expr,
       disable_check: !!c.disable_check,
+      check_only: !!c.check_only,
       container: c.container || '',
       has_func_decl: !!c.has_func_decl,
       type_env: c.type_env || [],
+      func_decls: c.func_decls || [],
       bindings: c.bindings || []
     }));
     const parsed = JSON.parse(raw);
@@ -688,7 +796,7 @@ def values_equal(
                 return True
             if math.isinf(gd) and math.isinf(ed):
                 return (gd > 0) == (ed > 0)
-            return math.isclose(gd, ed, rel_tol=1e-12, abs_tol=1e-15)
+            return gd == ed
         except ValueError:
             return False
     if gk == "list":
@@ -718,6 +826,56 @@ def values_equal(
     return False
 
 
+def rich_types_equal(got_dt: object, exp_dt: object) -> bool:
+    """Compare @checker.rich_type_to_json output with exported TypeEnvType specs."""
+    if not isinstance(exp_dt, dict):
+        return False
+    ek = exp_dt.get("kind")
+    if isinstance(got_dt, str):
+        mapping = {
+            "dyn": "dyn",
+            "null_type": "null",
+            "bool": "bool",
+            "int": "int",
+            "uint": "uint",
+            "double": "double",
+            "string": "string",
+            "bytes": "bytes",
+            "google.protobuf.Timestamp": "timestamp",
+            "google.protobuf.Duration": "duration",
+        }
+        if got_dt in mapping:
+            return ek == mapping[got_dt]
+        if got_dt == "type":
+            return ek == "type" and (exp_dt.get("elem") or {"kind": "dyn"}).get("kind") == "dyn"
+        return False
+    if not isinstance(got_dt, dict):
+        return False
+    if "list_type" in got_dt:
+        return ek == "list" and rich_types_equal(got_dt["list_type"], exp_dt.get("elem", {"kind": "dyn"}))
+    if "map_type" in got_dt and isinstance(got_dt["map_type"], dict):
+        mt = got_dt["map_type"]
+        return (
+            ek == "map"
+            and rich_types_equal(mt.get("key_type"), exp_dt.get("key", {"kind": "dyn"}))
+            and rich_types_equal(mt.get("value_type"), exp_dt.get("val", {"kind": "dyn"}))
+        )
+    if "type" in got_dt:
+        return ek == "type" and rich_types_equal(got_dt["type"], exp_dt.get("elem", {"kind": "dyn"}))
+    if "type_param" in got_dt:
+        return ek == "type_param" and got_dt["type_param"] == exp_dt.get("name")
+    if "abstract_type" in got_dt and isinstance(got_dt["abstract_type"], dict):
+        at = got_dt["abstract_type"]
+        aname = at.get("name")
+        aps = at.get("parameter_types", [])
+        if aname == "optional_type" and ek == "optional":
+            return len(aps) == 1 and rich_types_equal(aps[0], exp_dt.get("elem", {"kind": "dyn"}))
+        if ek == "abstract" and aname == exp_dt.get("name"):
+            eps = exp_dt.get("params") or []
+            return len(aps) == len(eps) and all(rich_types_equal(g, e) for g, e in zip(aps, eps))
+    return False
+
+
 def evaluate_case(
     case: dict,
     got: dict,
@@ -725,6 +883,22 @@ def evaluate_case(
 ) -> tuple[bool, str]:
     """Evaluate a single conformance case outcome against its expectation."""
     ek = case["expect_kind"]
+    if ek == "typed_result":
+        if not got.get("ok"):
+            return False, f"UNEXPECTED_ERR({got.get('stage')}): {got.get('error', '')}"
+        exp_type = case.get("expect_type")
+        if exp_type is not None:
+            got_type = got.get("deduced_type")
+            if not rich_types_equal(got_type, exp_type):
+                return False, f"TYPE_MISMATCH: got={got_type!r} exp={exp_type!r}"
+        exp_val = case.get("expect_val")
+        if exp_val is not None:
+            local_norms: list[tuple[str, str]] = []
+            if not values_equal(got.get("val", {}), exp_val, local_norms):
+                return False, f"VALUE_MISMATCH: got={got.get('val')} exp={exp_val}"
+            if normalized_type_displays is not None and local_norms:
+                normalized_type_displays.extend(local_norms)
+        return True, ""
     if ek == "value":
         local_norms: list[tuple[str, str]] = []
         if got.get("ok") and values_equal(got["val"], case["expect_val"], local_norms):
@@ -759,7 +933,7 @@ def load_cases(path: Path) -> tuple[list[dict], str]:
     return json.loads(gzip.decompress(compressed)), digest
 
 
-def harness_result_error(row: dict) -> str | None:
+def harness_result_error(row: dict, case: dict | None = None) -> str | None:
     """Distinguish broken probe transport from CEL-language errors."""
     ok = row.get("ok")
     if ok is True:
@@ -771,6 +945,9 @@ def harness_result_error(row: dict) -> str | None:
             return "successful row missing a tagged value"
         if value["kind"] == "bool" and type(value.get("bool_val")) is not bool:
             return "successful row has a malformed Boolean value"
+        if case is not None and case.get("expect_kind") == "typed_result":
+            if case.get("expect_type") is not None and "deduced_type" not in row:
+                return "typed_result row missing deduced_type"
     elif ok is False:
         stage = row.get("stage")
         if not isinstance(stage, str) or stage not in VALID_ERROR_STAGES:
@@ -901,7 +1078,9 @@ def main(argv: list[str] | None = None) -> int:
         print("CONFORMANCE HARNESS FAILED: result ID sequence mismatch", file=sys.stderr)
         return 1
     harness_failures = [
-        (row["id"], err) for row in results if (err := harness_result_error(row)) is not None
+        (row["id"], err)
+        for case, row in zip(runnable, results)
+        if (err := harness_result_error(row, case)) is not None
     ]
     if harness_failures:
         print(f"CONFORMANCE HARNESS FAILED: {len(harness_failures)} invalid row(s)", file=sys.stderr)
@@ -1022,8 +1201,8 @@ def main(argv: list[str] | None = None) -> int:
         + ")"
     )
     print(
-        f"  Runnable suite split       : {core_total} Core + Standard Extension ({len(core_suites)} suites) "
-        f"+ {optional_total} Optional/Unimplemented ({len(optional_total_by_suite)} suites: network_ext, block_ext)"
+        f"  Runnable suite split       : {core_total} Core + Standard + block_ext + type_deductions ({len(core_suites)} suites) "
+        f"+ {optional_total} Optional/Unimplemented ({len(optional_total_by_suite)} suite(s): {', '.join(sorted(optional_total_by_suite))})"
     )
     print(
         f"  Type-display normalizations: {len(normalized_type_cases)} passing cases "
