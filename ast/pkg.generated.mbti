@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "XinOrigin/moon_cel/ast"
 
 import {
@@ -85,6 +85,13 @@ pub fn Diagnostic::format(Self) -> String
 pub fn Diagnostic::new(String, String, Span) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) struct EnumSchema {
+  name : String
+  values : Map[String, Int64]
+}
+pub fn EnumSchema::new(String, Array[(String, Int64)]) -> Self
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Expr {
   id : Int32
   kind : ExprKind
@@ -116,6 +123,54 @@ pub(all) enum ExprKind {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct ExtensionSchema {
+  full_name : String
+  extendee : String
+  field : FieldSchema
+}
+pub fn ExtensionSchema::new(String, String, FieldSchema) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldDefault {
+  Zero
+  Bool(Bool)
+  Int(Int64)
+  Uint(UInt64)
+  Double(Double)
+  String(String)
+  Bytes(Bytes)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldKind {
+  Scalar(ScalarKind)
+  Message(String)
+  Wrapper(ScalarKind)
+  Repeated(FieldKind)
+  Map(ScalarKind, FieldKind)
+}
+pub fn FieldKind::is_nullable(Self) -> Bool
+pub fn FieldKind::to_cel_type(Self) -> CelType
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldPresence {
+  Explicit
+  Implicit
+  Collection
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldSchema {
+  name : String
+  number : Int32
+  kind : FieldKind
+  presence : FieldPresence
+  default_value : FieldDefault
+  oneof_group : String?
+}
+pub fn FieldSchema::new(String, FieldKind, syntax? : MessageSyntax, number? : Int32, presence? : FieldPresence?, default_value? : FieldDefault, oneof_group? : String?) -> Self
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Literal {
   Null
   Bool(Bool)
@@ -125,6 +180,56 @@ pub(all) enum Literal {
   String(String)
   Bytes(Bytes)
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MessageSchema {
+  name : String
+  syntax : MessageSyntax
+  fields : Map[String, FieldSchema]
+  fields_by_number : Map[Int32, FieldSchema]
+  oneofs : Map[String, Array[String]]
+}
+pub fn MessageSchema::new(String, MessageSyntax, Array[FieldSchema]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MessageSyntax {
+  Proto2
+  Proto3
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ScalarKind {
+  Bool
+  Int32
+  Int64
+  Sint32
+  Sint64
+  Sfixed32
+  Sfixed64
+  Uint32
+  Uint64
+  Fixed32
+  Fixed64
+  Float
+  Double
+  String
+  Bytes
+  Enum(String)
+}
+pub fn ScalarKind::to_cel_type(Self) -> CelType
+pub fn ScalarKind::wire_type(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SchemaRegistry {
+  messages : Map[String, MessageSchema]
+  enums : Map[String, EnumSchema]
+  extensions : Map[String, ExtensionSchema]
+}
+pub fn SchemaRegistry::merge(Self, Self) -> Self
+pub fn SchemaRegistry::new() -> Self
+pub fn SchemaRegistry::with_enum(Self, EnumSchema) -> Self
+pub fn SchemaRegistry::with_extension(Self, ExtensionSchema) -> Self
+pub fn SchemaRegistry::with_message(Self, MessageSchema) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Span {

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "XinOrigin/moon_cel/checker"
 
 import {
@@ -60,6 +60,7 @@ pub(all) struct RichFuncSignature {
 #derive(Eq, @debug.Debug)
 pub(all) enum RichType {
   Basic(@ast.CelType)
+  Wrapper(@ast.CelType)
   List(RichType)
   Map(RichType, RichType)
   Optional(RichType)
@@ -71,12 +72,18 @@ pub(all) enum RichType {
 pub struct TypeEnv {
   // private fields
 }
+pub fn TypeEnv::container_name(Self) -> String
 pub fn TypeEnv::new(allow_undeclared_vars? : Bool) -> Self
+pub fn TypeEnv::schema_registry(Self) -> @ast.SchemaRegistry
 pub fn TypeEnv::with_container(Self, String) -> Self
+pub fn TypeEnv::with_enum(Self, @ast.EnumSchema) -> Self
+pub fn TypeEnv::with_extension(Self, @ast.ExtensionSchema) -> Self
 pub fn TypeEnv::with_function(Self, String, Array[@ast.CelType], @ast.CelType) -> Self
+pub fn TypeEnv::with_message_schema(Self, @ast.MessageSchema) -> Self
 pub fn TypeEnv::with_rich_function(Self, String, Array[RichType], RichType, is_instance? : Bool) -> Self
 pub fn TypeEnv::with_rich_var(Self, String, RichType) -> Self
 pub fn TypeEnv::with_schema(Self, String, Array[(String, @ast.CelType)]) -> Self
+pub fn TypeEnv::with_schema_registry(Self, @ast.SchemaRegistry) -> Self
 pub fn TypeEnv::with_strict_numeric_equality(Self) -> Self
 pub fn TypeEnv::with_var(Self, String, @ast.CelType) -> Self
 
