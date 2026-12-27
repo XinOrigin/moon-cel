@@ -12,7 +12,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import run_conformance as runner
+try:
+    import run_conformance as runner
+except ModuleNotFoundError:
+    # Keep the documented repository-root unittest command importable too.
+    from scripts.conformance import run_conformance as runner
 
 
 def case_id(case: dict) -> str:

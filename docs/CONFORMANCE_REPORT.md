@@ -67,8 +67,8 @@ Optional flags:
 
 ## 4. Explicit Disclosure of Intentional Deviations & Roadmap
 
-### 4.1 Four Legacy `big_lossy_double` Tests in `comparisons` (4 / 480)
-The only 4 non-passing tests across all 2,123 implemented cases are:
+### 4.1 Four Legacy `big_lossy_double` Tests in `comparisons` (4 / 524)
+The only 4 non-passing tests across all 2,702 implemented cases are:
 - `dyn(9223372036854775807) < 9223372036854775808.0` (`cel-spec` legacy expects `false`, `moon-cel` returns **`true`**)
 - `dyn(9223372036854775808.0) > 9223372036854775807` (`cel-spec` legacy expects `false`, `moon-cel` returns **`true`**)
 - `dyn(9223372036854775808.0) <= 9223372036854775807` (`cel-spec` legacy expects `true`, `moon-cel` returns **`false`**)
@@ -91,7 +91,7 @@ The only 4 non-passing tests across all 2,123 implemented cases are:
 
 ### 4.5 Native Runtime Type Strings & Strict Error Stage Gating (`0` normalizations)
 - **Zero type-display normalizations**: `CelType::runtime_display()` emits standard CEL runtime type names (`"list"`, `"map"`, `"optional_type"`), so all `conversions` `type(...)` checks pass directly without normalization in `run_conformance.py`.
-- **Strict error-stage verification (`230` expected-error cases)**: `run_conformance.py:evaluate_case()` restricts `expect_kind == "error"` passes strictly to `stage in {"parse", "check", "eval"}` (and verifies matching case-ID sequences and exact divergence-ID sets before scoring), explicitly rejecting `"panic"`, `"binding"`, or `"req"` harness failures so crashes can never false-pass an error vector; exact runtime error-message strings are not compared.
+- **Strict error-stage verification (`254` expected-error cases)**: `run_conformance.py:evaluate_case()` restricts `expect_kind == "error"` passes strictly to `stage in {"parse", "check", "eval"}` (and verifies matching case-ID sequences and exact divergence-ID sets before scoring), explicitly rejecting `"panic"`, `"binding"`, or `"req"` harness failures so crashes can never false-pass an error vector; exact runtime error-message strings are not compared.
 
 ## 5. `v0.1.0 -> v0.2.0` Defects Found & Remediated via Black-Box Conformance (12 Bugs)
 
