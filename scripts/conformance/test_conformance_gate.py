@@ -70,6 +70,10 @@ def encode_expected_rich_type(spec):
                 "parameter_types": [encode_expected_rich_type(spec.get("elem"))],
             }
         }
+    if k == "wrapper":
+        return {"wrapper": encode_expected_rich_type(spec.get("elem"))}
+    if k == "message":
+        return {"message_type": spec.get("name", "")}
     if k == "abstract":
         return {
             "abstract_type": {
@@ -133,7 +137,7 @@ class ConformanceGateTest(unittest.TestCase):
     def test_unchanged_scoring_with_exact_receipts(self) -> None:
         rc, out, err = self.replay()
         self.assertEqual(rc, 0, err)
-        self.assertIn("2119/2123", out)
+        self.assertIn("2698/2702", out)
         self.assertIn("failing IDs and outcomes match the 4 registered divergences", out)
         self.assertEqual(self.digest, runner.CORPUS_SHA256)
 
@@ -213,7 +217,7 @@ class ConformanceGateTest(unittest.TestCase):
 
         rc, out, err = self.replay(mutate)
         self.assertEqual(rc, 1)
-        self.assertIn("2120/2123", out)
+        self.assertIn("2699/2702", out)
         self.assertIn("unexpected failing IDs", err)
         self.assertIn(cid, err)
 

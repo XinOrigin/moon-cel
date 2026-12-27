@@ -190,13 +190,29 @@ pub using @ast {type Diagnostic}
 
 pub using @chrono {type Duration}
 
+pub using @ast {type EnumSchema}
+
 pub using @runtime {type EvalLimits}
 
 pub using @runtime {type EvalReport}
 
 pub using @ast {type Expr}
 
+pub using @ast {type ExtensionSchema}
+
+pub using @ast {type FieldDefault}
+
+pub using @ast {type FieldKind}
+
+pub using @ast {type FieldPresence}
+
+pub using @ast {type FieldSchema}
+
 pub using @runtime {type MapKey}
+
+pub using @ast {type MessageSchema}
+
+pub using @ast {type MessageSyntax}
 
 pub using @checker {type ObjectSchema}
 
@@ -207,6 +223,10 @@ pub using @optimize {type OptimizedExpr}
 pub using @regex {type RegexError}
 
 pub using @runtime {type RuntimeError}
+
+pub using @ast {type ScalarKind}
+
+pub using @ast {type SchemaRegistry}
 
 pub using @chrono {type Timestamp}
 

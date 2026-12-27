@@ -289,6 +289,9 @@ fn well_known_type_ident(full_name : String) -> @ast.CelType? {
     "google.protobuf.Struct" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
     "google.protobuf.Empty" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
     "google.protobuf.NullValue" => Some(@ast.CelType::Null)
+    "google.protobuf.Any" => Some(@ast.CelType::Dyn)
+    "google.protobuf.FieldMask" =>
+      Some(@ast.CelType::Object("google.protobuf.FieldMask"))
     _ => None
   }
 }
@@ -635,6 +638,78 @@ fn eval_well_known_struct(
         Err(e) => Err(IntOverflow(Debug::to_repr(e).to_string()))
       }
     }
+    "google.protobuf.FieldMask" => {
+      for p in fields {
+        if p.0 != "paths" {
+          return Err(NoSuchField("unknown field '\{p.0}' on \{type_name}"))
+        }
+      }
+      match find_struct_field(fields, "paths") {
+        None =>
+          Ok(
+            Some(
+              Value::Object("google.protobuf.FieldMask", [
+                (MapKey::String("paths"), Value::List([])),
+              ]),
+            ),
+          )
+        Some(Value::List(xs)) => {
+          for item in xs {
+            match item {
+              Value::String(_) => ()
+              _ =>
+                return Err(TypeMismatch("FieldMask.paths expects list<string>"))
+            }
+          }
+          Ok(
+            Some(
+              Value::Object("google.protobuf.FieldMask", [
+                (MapKey::String("paths"), Value::List(xs)),
+              ]),
+            ),
+          )
+        }
+        Some(_) => Err(TypeMismatch("FieldMask.paths expects list<string>"))
+      }
+    }
     _ => Ok(None)
   }
+}
+
+///|
+fn eval_well_known_struct_with_registry(
+  raw_type_name : String,
+  fields : Array[(String, Value)],
+  registry : @ast.SchemaRegistry,
+) -> Result[Value?, RuntimeError] {
+  let type_name = strip_leading_dot(raw_type_name)
+  if type_name == "google.protobuf.Any" {
+    let mut type_url = ""
+    let mut val_bytes = b""
+    for p in fields {
+      match p.0 {
+        "type_url" =>
+          match p.1 {
+            Value::String(s) => type_url = s
+            _ => return Err(TypeMismatch("Any.type_url expects string"))
+          }
+        "value" =>
+          match p.1 {
+            Value::Bytes(b) => val_bytes = b
+            _ => return Err(TypeMismatch("Any.value expects bytes"))
+          }
+        other =>
+          return Err(NoSuchField("unknown field '\{other}' on \{type_name}"))
+      }
+    }
+    let entries : Array[(MapKey, Value)] = [
+      (MapKey::String("type_url"), Value::String(type_url)),
+      (MapKey::String("value"), Value::Bytes(val_bytes)),
+    ]
+    return match unpack_any_object(entries, registry) {
+      Ok(v) => Ok(Some(v))
+      Err(e) => Err(e)
+    }
+  }
+  eval_well_known_struct(raw_type_name, fields)
 }

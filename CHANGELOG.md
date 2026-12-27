@@ -2,6 +2,14 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
+## [Unreleased]
+
+### Full CEL v0.26.0 Message Semantics (`Proto2`/`Proto3` Defaults, Presence, `oneof`, Enums, Extensions & `Any` Wire Codec)
+- **Shared Schema Model (`ast/schema.mbt`, `moon_cel.mbt`)**: Added `MessageSyntax` (`Proto2` | `Proto3`), `FieldPresence` (`Explicit` | `Implicit` | `Collection`), `ScalarKind`, `FieldKind`, `FieldDefault`, `FieldSchema`, `MessageSchema`, `EnumSchema`, `ExtensionSchema`, and `SchemaRegistry` while preserving full backward compatibility with `ObjectSchema` (`TypeEnv::with_schema`).
+- **Static Checking & `Program` Propagation (`checker/checker.mbt`, `moon_cel.mbt`)**: Added `TypeEnv::with_message_schema`, `with_enum`, `with_extension`, `with_schema_registry`, `IWrapper` / `RichType::Wrapper` inference, `google.protobuf.Any` and `FieldMask` WKT checking, `proto.hasExt`/`proto.getExt` checking, and automatic `Program` schema/container propagation into runtime evaluation.
+- **Runtime Message Semantics (`runtime/message.mbt`, `runtime/eval.mbt`, `runtime/ext.mbt`)**: Implemented typed field default values (incl. proto2 custom defaults and nested empty message traversal), proto2 explicit vs. proto3 implicit scalar/enum/collection/`optional`/`oneof` presence distinction in `has()` and `.?`, `oneof` mutual exclusion, `set_null` clearing & repeated/map null pruning, `Int32`/`Uint32`/`Float32` range/narrowing checks, `google.protobuf.Value` JSON conversion, and pure-MoonBit protobuf wire encoding/decoding for `google.protobuf.Any`.
+- **All-32-File `cel-spec v0.26.0` Conformance (`2,698 / 2,702` = `99.9%`, `0` skipped protobuf cases)**: Updated `scripts/conformance/export_cases.go` and `scripts/conformance/run_conformance.py` to export `proto_schemas.json` and execute all 579 previously skipped protobuf cases (`proto2` `118/118`, `proto2_ext` `18/18`, `proto3` `85/85`, `enums` `39/39`, `dynamic` `226/226`, `wrappers` `51/51`, `type_deductions` `66/66`, `block_ext` `37/37`, `optionals` `100/100`, `parse` `219/219`, `sets_ext` `112/112`, `comparisons` `520/524`), reaching `29/30` suites at `100.0%` alongside 3 new cross-target test suites (`187` total tests).
+
 ## [0.2.6] - 2026-12-17
 
 ### Compiled-Plan `block_ext`, Polymorphic `type_deductions` & Security Hardening

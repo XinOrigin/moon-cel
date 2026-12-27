@@ -4,7 +4,7 @@
 Reads the compressed conformance corpus (`cases.json.gz`), compiles a temporary
 MoonBit JS foreign-library probe against the workspace `XinOrigin/moon_cel`,
 executes all runnable test vectors through Node.js, and reports:
-  1. Core + Standard Extension + `block_ext` + `type_deductions` suites (27 suites, 2,123 cases; regression gate >= 2,119)
+  1. Core + Standard Extension + `block_ext` + `type_deductions` + `proto2`/`proto3`/`enums` suites (30 suites, 2,702 cases; regression gate >= 2,698)
   2. Optional / Unimplemented Extension suite: K8s `network_ext` (69 cases)
   3. Transparent corpus accounting across all 32 upstream `.textproto` files (0 files excluded)
 """
@@ -32,12 +32,13 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_DIR = Path(__file__).resolve().parent
 CASES_GZ_PATH = SCRIPT_DIR / "cases.json.gz"
+SCHEMAS_JSON_PATH = SCRIPT_DIR / "proto_schemas.json"
 TMP_PKG = "_conf_probe_tmp"
 
 # Upstream fixture commit: google/cel-spec v0.26.0 (21ec6f4e52e8d694687ff9ed7408d3eccbb955d7)
 # Exported across all 32 .textproto files with proto2/proto3 descriptors registered (0 files excluded wholesale).
-CORPUS_SHA256 = "fbf3e5a99e0fdf2cf4020894b2032563a87f57504ec70a212773542b575682e3"
-CORE_STD_MIN_PASS = 2119
+CORPUS_SHA256 = "1e4afc7d8ed1a3a3002cc46b68cf36bcdbebde1f755df498e202feb1ef838d0a"
+CORE_STD_MIN_PASS = 2698
 # Only these successful evaluation values, not all failures under these IDs,
 # are the documented exact-vs-lossy numeric comparison divergences.
 KNOWN_DIVERGENCE_BOOLS = {
@@ -268,6 +269,45 @@ fn decode_tagged(j : Json) -> Result[@runtime.Value, String] {
           }
           Ok(@runtime.Value::Map(out))
         }
+        "object" => {
+          let tname = match obj.get("type_name") {
+            Some(String(s)) => s
+            _ => return Err("missing object type_name")
+          }
+          let out : Array[(@runtime.MapKey, @runtime.Value)] = []
+          match obj.get("fields") {
+            Some(Array(arr)) =>
+              for entry in arr {
+                match entry {
+                  Object(eobj) => {
+                    let kv = match eobj.get("key") {
+                      Some(kj) =>
+                        match decode_tagged(kj) {
+                          Ok(v) => v
+                          Err(e) => return Err(e)
+                        }
+                      None => return Err("missing field key")
+                    }
+                    let vv = match eobj.get("value") {
+                      Some(vj) =>
+                        match decode_tagged(vj) {
+                          Ok(v) => v
+                          Err(e) => return Err(e)
+                        }
+                      None => return Err("missing field val")
+                    }
+                    match kv.as_map_key() {
+                      Ok(mk) => out.push((mk, vv))
+                      Err(e) => return Err(e.display())
+                    }
+                  }
+                  _ => return Err("bad object field entry")
+                }
+              }
+            _ => ()
+          }
+          Ok(@runtime.Value::Object(tname, out))
+        }
         other => Err("unsupported tagged kind: " + other)
       }
     }
@@ -418,6 +458,20 @@ fn decode_rich_type_spec(j : Json) -> @checker.RichType {
         Some(String("duration")) =>
           @checker.RichType::Basic(@ast.CelType::Duration)
         Some(String("null")) => @checker.RichType::Basic(@ast.CelType::Null)
+        Some(String("wrapper")) =>
+          match obj.get("elem") {
+            Some(el) =>
+              match decode_rich_type_spec(el) {
+                @checker.RichType::Basic(ct) => @checker.RichType::Wrapper(ct)
+                other => other
+              }
+            None => @checker.RichType::Basic(@ast.CelType::Dyn)
+          }
+        Some(String("message")) =>
+          match obj.get("name") {
+            Some(String(s)) => @checker.RichType::Basic(@ast.CelType::Object(s))
+            _ => @checker.RichType::Basic(@ast.CelType::Dyn)
+          }
         Some(String("type")) =>
           match obj.get("elem") {
             Some(el) => @checker.RichType::TypeOf(decode_rich_type_spec(el))
@@ -468,6 +522,248 @@ fn decode_rich_type_spec(j : Json) -> @checker.RichType {
       }
     _ => @checker.RichType::Basic(@ast.CelType::Dyn)
   }
+}
+
+///|
+let conformance_registry : Ref[@ast.SchemaRegistry] = Ref::new(
+  @ast.SchemaRegistry::new(),
+)
+
+///|
+fn parse_scalar_kind_spec(raw : String) -> @ast.ScalarKind {
+  match raw {
+    "bool" => @ast.ScalarKind::Bool
+    "int32" => @ast.ScalarKind::Int32
+    "int64" => @ast.ScalarKind::Int64
+    "sint32" => @ast.ScalarKind::Sint32
+    "sint64" => @ast.ScalarKind::Sint64
+    "sfixed32" => @ast.ScalarKind::Sfixed32
+    "sfixed64" => @ast.ScalarKind::Sfixed64
+    "uint32" => @ast.ScalarKind::Uint32
+    "uint64" => @ast.ScalarKind::Uint64
+    "fixed32" => @ast.ScalarKind::Fixed32
+    "fixed64" => @ast.ScalarKind::Fixed64
+    "float" => @ast.ScalarKind::Float
+    "double" => @ast.ScalarKind::Double
+    "string" => @ast.ScalarKind::String
+    "bytes" => @ast.ScalarKind::Bytes
+    _ =>
+      match raw.strip_prefix("enum:") {
+        Some(en) => @ast.ScalarKind::Enum(en.to_owned())
+        None => @ast.ScalarKind::Int64
+      }
+  }
+}
+
+///|
+fn parse_field_kind_spec(j : Json) -> @ast.FieldKind {
+  match j {
+    Object(obj) =>
+      match obj.get("kind") {
+        Some(String("scalar")) => {
+          let sk = match obj.get("scalar") {
+            Some(String(s)) => parse_scalar_kind_spec(s)
+            _ => @ast.ScalarKind::Int64
+          }
+          @ast.FieldKind::Scalar(sk)
+        }
+        Some(String("wrapper")) => {
+          let sk = match obj.get("scalar") {
+            Some(String(s)) => parse_scalar_kind_spec(s)
+            _ => @ast.ScalarKind::Int64
+          }
+          @ast.FieldKind::Wrapper(sk)
+        }
+        Some(String("message")) => {
+          let mname = match obj.get("name") {
+            Some(String(s)) => s
+            _ => ""
+          }
+          @ast.FieldKind::Message(mname)
+        }
+        Some(String("repeated")) => {
+          let el = match obj.get("elem") {
+            Some(ej) => parse_field_kind_spec(ej)
+            None => @ast.FieldKind::Scalar(@ast.ScalarKind::Int64)
+          }
+          @ast.FieldKind::Repeated(el)
+        }
+        Some(String("map")) => {
+          let kk = match obj.get("key") {
+            Some(String(s)) => parse_scalar_kind_spec(s)
+            _ => @ast.ScalarKind::String
+          }
+          let vk = match obj.get("val") {
+            Some(vj) => parse_field_kind_spec(vj)
+            None => @ast.FieldKind::Scalar(@ast.ScalarKind::String)
+          }
+          @ast.FieldKind::Map(kk, vk)
+        }
+        _ => @ast.FieldKind::Scalar(@ast.ScalarKind::Int64)
+      }
+    _ => @ast.FieldKind::Scalar(@ast.ScalarKind::Int64)
+  }
+}
+
+///|
+fn parse_field_default(j : Json?) -> @ast.FieldDefault {
+  match j {
+    None => @ast.FieldDefault::Zero
+    Some(dj) =>
+      match decode_tagged(dj) {
+        Ok(@runtime.Value::Bool(b)) => @ast.FieldDefault::Bool(b)
+        Ok(@runtime.Value::Int(i)) => @ast.FieldDefault::Int(i)
+        Ok(@runtime.Value::Uint(u)) => @ast.FieldDefault::Uint(u)
+        Ok(@runtime.Value::Double(d)) => @ast.FieldDefault::Double(d)
+        Ok(@runtime.Value::String(s)) => @ast.FieldDefault::String(s)
+        Ok(@runtime.Value::Bytes(b)) => @ast.FieldDefault::Bytes(b)
+        _ => @ast.FieldDefault::Zero
+      }
+  }
+}
+
+///|
+fn parse_field_schema_json(j : Json, syntax : @ast.MessageSyntax) -> @ast.FieldSchema? {
+  match j {
+    Object(obj) => {
+      let name = match obj.get("name") {
+        Some(String(s)) => s
+        _ => return None
+      }
+      let number : Int32 = match obj.get("number") {
+        Some(Number(n, ..)) => n.to_int()
+        _ => 0
+      }
+      let kind = match obj.get("kind") {
+        Some(kj) => parse_field_kind_spec(kj)
+        None => return None
+      }
+      let presence : @ast.FieldPresence? = match obj.get("presence") {
+        Some(String("explicit")) => Some(@ast.FieldPresence::Explicit)
+        Some(String("implicit")) => Some(@ast.FieldPresence::Implicit)
+        Some(String("collection")) => Some(@ast.FieldPresence::Collection)
+        _ => None
+      }
+      let default_value = parse_field_default(obj.get("default"))
+      let oneof_group : String? = match obj.get("oneof_group") {
+        Some(String(s)) if !s.is_empty() => Some(s)
+        _ => None
+      }
+      Some(
+        @ast.FieldSchema::new(
+          name,
+          kind,
+          syntax~,
+          number~,
+          presence~,
+          default_value~,
+          oneof_group~,
+        ),
+      )
+    }
+    _ => None
+  }
+}
+
+///|
+#export_name("registerConformanceSchemas")
+pub fn register_conformance_schemas(schemas_json : String) -> Unit {
+  let parsed = @json.parse(schemas_json) catch { _ => return }
+  let mut reg = @ast.SchemaRegistry::new()
+  match parsed {
+    Object(root) => {
+      match root.get("messages") {
+        Some(Array(arr)) =>
+          for item in arr {
+            match item {
+              Object(mobj) => {
+                let mname = match mobj.get("name") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                let syntax = match mobj.get("syntax") {
+                  Some(String("proto2")) => @ast.MessageSyntax::Proto2
+                  _ => @ast.MessageSyntax::Proto3
+                }
+                let fields : Array[@ast.FieldSchema] = []
+                match mobj.get("fields") {
+                  Some(Array(farr)) =>
+                    for fj in farr {
+                      match parse_field_schema_json(fj, syntax) {
+                        Some(fs) => fields.push(fs)
+                        None => ()
+                      }
+                    }
+                  _ => ()
+                }
+                reg = reg.with_message(@ast.MessageSchema::new(mname, syntax, fields))
+              }
+              _ => ()
+            }
+          }
+        _ => ()
+      }
+      match root.get("enums") {
+        Some(Array(arr)) =>
+          for item in arr {
+            match item {
+              Object(eobj) => {
+                let ename = match eobj.get("name") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                let vals : Array[(String, Int64)] = []
+                match eobj.get("values") {
+                  Some(Object(vobj)) =>
+                    for k, vj in vobj {
+                      match vj {
+                        Number(n, ..) => vals.push((k, n.to_int64()))
+                        _ => ()
+                      }
+                    }
+                  _ => ()
+                }
+                reg = reg.with_enum(@ast.EnumSchema::new(ename, vals))
+              }
+              _ => ()
+            }
+          }
+        _ => ()
+      }
+      match root.get("extensions") {
+        Some(Array(arr)) =>
+          for item in arr {
+            match item {
+              Object(xobj) => {
+                let full_name = match xobj.get("full_name") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                let extendee = match xobj.get("extendee") {
+                  Some(String(s)) => s
+                  _ => continue
+                }
+                match xobj.get("field") {
+                  Some(fj) =>
+                    match parse_field_schema_json(fj, @ast.MessageSyntax::Proto2) {
+                      Some(fs) =>
+                        reg = reg.with_extension(
+                          @ast.ExtensionSchema::new(full_name, extendee, fs),
+                        )
+                      None => ()
+                    }
+                  None => ()
+                }
+              }
+              _ => ()
+            }
+          }
+        _ => ()
+      }
+    }
+    _ => ()
+  }
+  conformance_registry.val = reg
 }
 
 ///|
@@ -614,14 +910,16 @@ pub fn run_conformance_case(req_json : String) -> String {
     }
     _ => ("", false, false, "", false, [], [], [])
   }
-  let mut act = @cel.activation().with_container(container_str)
+  let mut act = @cel.activation()
+    .with_container(container_str)
+    .with_schema_registry(conformance_registry.val)
   let use_strict_type_env = !type_decls.is_empty() || !func_decls.is_empty() || !has_func_decl
   let allow_undecl = has_func_decl && func_decls.is_empty() && type_decls.is_empty()
   ignore(use_strict_type_env)
   let mut env = @cel.type_env(
     allow_undeclared_vars=allow_undecl || (type_decls.is_empty() && func_decls.is_empty()),
     container=container_str,
-  )
+  ).with_schema_registry(conformance_registry.val)
   for pair in bindings {
     act = act.with_var(pair.0, pair.1)
     if type_decls.is_empty() && func_decls.is_empty() {
@@ -699,6 +997,10 @@ pub fn run_conformance_case(req_json : String) -> String {
 NODE_RUNNER = r"""
 const fs = require('fs');
 const mod = require(process.argv[1]);
+const schemasPath = process.argv[2];
+if (schemasPath && fs.existsSync(schemasPath)) {
+  mod.registerConformanceSchemas(fs.readFileSync(schemasPath, 'utf8'));
+}
 const cases = JSON.parse(fs.readFileSync(0, 'utf8'));
 const out = [];
 for (const c of cases) {
@@ -823,6 +1125,30 @@ def values_equal(
             if not matched:
                 return False
         return True
+    if gk == "object":
+        gt = got.get("type_name", "").lstrip(".")
+        et = exp.get("type_name", "").lstrip(".")
+        if gt != et:
+            return False
+        gf = got.get("fields", [])
+        ef = exp.get("fields", [])
+        if len(gf) != len(ef):
+            return False
+        used = [False] * len(gf)
+        for ee in ef:
+            matched = False
+            for i, ge in enumerate(gf):
+                if (
+                    not used[i]
+                    and values_equal(ge["key"], ee["key"], normalized_type_displays)
+                    and values_equal(ge["value"], ee["value"], normalized_type_displays)
+                ):
+                    used[i] = True
+                    matched = True
+                    break
+            if not matched:
+                return False
+        return True
     return False
 
 
@@ -862,6 +1188,10 @@ def rich_types_equal(got_dt: object, exp_dt: object) -> bool:
         )
     if "type" in got_dt:
         return ek == "type" and rich_types_equal(got_dt["type"], exp_dt.get("elem", {"kind": "dyn"}))
+    if "wrapper" in got_dt:
+        return ek == "wrapper" and rich_types_equal(got_dt["wrapper"], exp_dt.get("elem", {"kind": "dyn"}))
+    if "message_type" in got_dt:
+        return ek == "message" and got_dt["message_type"].lstrip(".") == exp_dt.get("name", "").lstrip(".")
     if "type_param" in got_dt:
         return ek == "type_param" and got_dt["type_param"] == exp_dt.get("name")
     if "abstract_type" in got_dt and isinstance(got_dt["abstract_type"], dict):
@@ -1046,7 +1376,7 @@ def main(argv: list[str] | None = None) -> int:
 
         js_path = REPO_ROOT / "_build" / "js" / "release" / "build" / TMP_PKG / f"{TMP_PKG}.js"
         node_proc = subprocess.run(
-            [node_cmd, "-e", NODE_RUNNER, str(js_path)],
+            [node_cmd, "-e", NODE_RUNNER, str(js_path), str(SCHEMAS_JSON_PATH)],
             input=json.dumps(runnable),
             capture_output=True,
             text=True,

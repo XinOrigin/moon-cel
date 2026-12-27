@@ -1,0 +1,6538 @@
+{
+  "messages": [
+    {
+      "name": "cel.expr.conformance.proto2.NestedTestAllTypes",
+      "syntax": "proto2",
+      "fields": [
+        {
+          "name": "child",
+          "number": 1,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.NestedTestAllTypes"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "payload",
+          "number": 2,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes"
+          },
+          "presence": "explicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage",
+      "syntax": "proto2",
+      "fields": []
+    },
+    {
+      "name": "cel.expr.conformance.proto2.TestAllTypes",
+      "syntax": "proto2",
+      "fields": [
+        {
+          "name": "single_int32",
+          "number": 1,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "int",
+            "val": "-32"
+          }
+        },
+        {
+          "name": "single_int64",
+          "number": 2,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int64"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "int",
+            "val": "-64"
+          }
+        },
+        {
+          "name": "single_uint32",
+          "number": 3,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "uint32"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "uint",
+            "val": "32"
+          }
+        },
+        {
+          "name": "single_uint64",
+          "number": 4,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "uint64"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "uint",
+            "val": "64"
+          }
+        },
+        {
+          "name": "single_sint32",
+          "number": 5,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sint32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_sint64",
+          "number": 6,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sint64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_fixed32",
+          "number": 7,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "fixed32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_fixed64",
+          "number": 8,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "fixed64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_sfixed32",
+          "number": 9,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sfixed32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_sfixed64",
+          "number": 10,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sfixed64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_float",
+          "number": 11,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "float"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "double",
+            "val": "3"
+          }
+        },
+        {
+          "name": "single_double",
+          "number": 12,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "double"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "double",
+            "val": "6.4000000000000004"
+          }
+        },
+        {
+          "name": "single_bool",
+          "number": 13,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "bool",
+            "bool_val": true
+          }
+        },
+        {
+          "name": "single_string",
+          "number": 14,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "string"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "string",
+            "val": "empty"
+          }
+        },
+        {
+          "name": "single_bytes",
+          "number": 15,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bytes"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "bytes",
+            "val": "bm9uZQ=="
+          }
+        },
+        {
+          "name": "in",
+          "number": 18,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_any",
+          "number": 100,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Any"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_duration",
+          "number": 101,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Duration"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_timestamp",
+          "number": 102,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Timestamp"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_struct",
+          "number": 103,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Struct"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_value",
+          "number": 104,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Value"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_int64_wrapper",
+          "number": 105,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "int64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_int32_wrapper",
+          "number": 106,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "int32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_double_wrapper",
+          "number": 107,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "double"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_float_wrapper",
+          "number": 108,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "float"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_uint64_wrapper",
+          "number": 109,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "uint64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_uint32_wrapper",
+          "number": 110,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "uint32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_string_wrapper",
+          "number": 111,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "string"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_bool_wrapper",
+          "number": 112,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_bytes_wrapper",
+          "number": 113,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "bytes"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "list_value",
+          "number": 114,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.ListValue"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "null_value",
+          "number": 115,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.NullValue"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "optional_null_value",
+          "number": 116,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.NullValue"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "field_mask",
+          "number": 117,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.FieldMask"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "empty",
+          "number": 118,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Empty"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_nested_message",
+          "number": 21,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+          },
+          "presence": "explicit",
+          "oneof_group": "nested_type"
+        },
+        {
+          "name": "single_nested_enum",
+          "number": 22,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+          },
+          "presence": "explicit",
+          "default": {
+            "kind": "int",
+            "val": "1"
+          },
+          "oneof_group": "nested_type"
+        },
+        {
+          "name": "standalone_message",
+          "number": 23,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "standalone_enum",
+          "number": 24,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "repeated_int32",
+          "number": 31,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_int64",
+          "number": 32,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint32",
+          "number": 33,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint64",
+          "number": 34,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sint32",
+          "number": 35,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sint64",
+          "number": 36,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_fixed32",
+          "number": 37,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "fixed32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_fixed64",
+          "number": 38,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "fixed64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sfixed32",
+          "number": 39,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sfixed32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sfixed64",
+          "number": 40,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sfixed64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_float",
+          "number": 41,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_double",
+          "number": 42,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bool",
+          "number": 43,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_string",
+          "number": 44,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bytes",
+          "number": 45,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_nested_message",
+          "number": 51,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_nested_enum",
+          "number": 52,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_string_piece",
+          "number": 53,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_cord",
+          "number": 54,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_lazy_message",
+          "number": 55,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_any",
+          "number": 120,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_duration",
+          "number": 121,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_timestamp",
+          "number": 122,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_struct",
+          "number": 123,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_value",
+          "number": 124,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_int64_wrapper",
+          "number": 125,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_int32_wrapper",
+          "number": 126,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_double_wrapper",
+          "number": 127,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_float_wrapper",
+          "number": 128,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint64_wrapper",
+          "number": 129,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint32_wrapper",
+          "number": 130,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_string_wrapper",
+          "number": 131,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bool_wrapper",
+          "number": 132,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bytes_wrapper",
+          "number": 133,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_list_value",
+          "number": 134,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_null_value",
+          "number": 135,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_nested_type",
+          "number": 62,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.NestedTestAllTypes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bool",
+          "number": 63,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_string",
+          "number": 64,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bytes",
+          "number": 65,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int32",
+          "number": 66,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int64",
+          "number": 67,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint32",
+          "number": 68,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint64",
+          "number": 69,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_float",
+          "number": 70,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_double",
+          "number": 71,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_enum",
+          "number": 72,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_message",
+          "number": 73,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_duration",
+          "number": 228,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_timestamp",
+          "number": 229,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_null_value",
+          "number": 230,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_any",
+          "number": 246,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_struct",
+          "number": 247,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_value",
+          "number": 248,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_list_value",
+          "number": 249,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int64_wrapper",
+          "number": 250,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int32_wrapper",
+          "number": 251,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_double_wrapper",
+          "number": 252,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_float_wrapper",
+          "number": 253,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint64_wrapper",
+          "number": 254,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint32_wrapper",
+          "number": 255,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_string_wrapper",
+          "number": 256,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bool_wrapper",
+          "number": 257,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bytes_wrapper",
+          "number": 258,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bool",
+          "number": 74,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_string",
+          "number": 75,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bytes",
+          "number": 76,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int32",
+          "number": 77,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int64",
+          "number": 78,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint32",
+          "number": 79,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint64",
+          "number": 80,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_float",
+          "number": 81,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_double",
+          "number": 82,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_enum",
+          "number": 83,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_message",
+          "number": 84,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_duration",
+          "number": 231,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_timestamp",
+          "number": 232,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_null_value",
+          "number": 233,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_any",
+          "number": 259,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_struct",
+          "number": 260,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_value",
+          "number": 261,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_list_value",
+          "number": 262,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int64_wrapper",
+          "number": 263,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int32_wrapper",
+          "number": 264,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_double_wrapper",
+          "number": 265,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_float_wrapper",
+          "number": 266,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint64_wrapper",
+          "number": 267,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint32_wrapper",
+          "number": 268,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_string_wrapper",
+          "number": 269,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bool_wrapper",
+          "number": 270,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bytes_wrapper",
+          "number": 271,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bool",
+          "number": 85,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_string",
+          "number": 86,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bytes",
+          "number": 87,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int32",
+          "number": 88,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int64",
+          "number": 89,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint32",
+          "number": 90,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint64",
+          "number": 91,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_float",
+          "number": 92,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_double",
+          "number": 93,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_enum",
+          "number": 94,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_message",
+          "number": 95,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_duration",
+          "number": 234,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_timestamp",
+          "number": 235,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_null_value",
+          "number": 236,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_any",
+          "number": 272,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_struct",
+          "number": 273,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_value",
+          "number": 274,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_list_value",
+          "number": 275,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int64_wrapper",
+          "number": 276,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int32_wrapper",
+          "number": 277,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_double_wrapper",
+          "number": 278,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_float_wrapper",
+          "number": 279,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint64_wrapper",
+          "number": 280,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint32_wrapper",
+          "number": 281,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_string_wrapper",
+          "number": 282,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bool_wrapper",
+          "number": 283,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bytes_wrapper",
+          "number": 284,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bool",
+          "number": 96,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_string",
+          "number": 97,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bytes",
+          "number": 98,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int32",
+          "number": 99,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int64",
+          "number": 200,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint32",
+          "number": 201,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint64",
+          "number": 202,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_float",
+          "number": 203,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_double",
+          "number": 204,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_enum",
+          "number": 205,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_message",
+          "number": 206,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_duration",
+          "number": 237,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_timestamp",
+          "number": 238,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_null_value",
+          "number": 239,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_any",
+          "number": 285,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_struct",
+          "number": 286,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_value",
+          "number": 287,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_list_value",
+          "number": 288,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int64_wrapper",
+          "number": 289,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int32_wrapper",
+          "number": 290,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_double_wrapper",
+          "number": 291,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_float_wrapper",
+          "number": 292,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint64_wrapper",
+          "number": 293,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint32_wrapper",
+          "number": 294,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_string_wrapper",
+          "number": 295,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bool_wrapper",
+          "number": 296,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bytes_wrapper",
+          "number": 297,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bool",
+          "number": 207,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_string",
+          "number": 208,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bytes",
+          "number": 209,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int32",
+          "number": 210,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int64",
+          "number": 211,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint32",
+          "number": 212,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint64",
+          "number": 213,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_float",
+          "number": 214,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_double",
+          "number": 215,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_enum",
+          "number": 216,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_message",
+          "number": 217,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_duration",
+          "number": 240,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_timestamp",
+          "number": 241,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_null_value",
+          "number": 242,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_any",
+          "number": 298,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_struct",
+          "number": 299,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_value",
+          "number": 300,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_list_value",
+          "number": 301,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int64_wrapper",
+          "number": 302,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int32_wrapper",
+          "number": 303,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_double_wrapper",
+          "number": 304,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_float_wrapper",
+          "number": 305,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint64_wrapper",
+          "number": 306,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint32_wrapper",
+          "number": 307,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_string_wrapper",
+          "number": 308,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bool_wrapper",
+          "number": 309,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bytes_wrapper",
+          "number": 310,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bool",
+          "number": 218,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_string",
+          "number": 61,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bytes",
+          "number": 219,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int32",
+          "number": 220,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int64",
+          "number": 221,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint32",
+          "number": 222,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint64",
+          "number": 223,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_float",
+          "number": 224,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_double",
+          "number": 225,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_enum",
+          "number": 226,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_message",
+          "number": 227,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_duration",
+          "number": 243,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_timestamp",
+          "number": 244,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_null_value",
+          "number": 245,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_any",
+          "number": 311,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_struct",
+          "number": 312,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_value",
+          "number": 313,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_list_value",
+          "number": 314,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int64_wrapper",
+          "number": 315,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int32_wrapper",
+          "number": 316,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_double_wrapper",
+          "number": 317,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_float_wrapper",
+          "number": 318,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint64_wrapper",
+          "number": 319,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint32_wrapper",
+          "number": 320,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_string_wrapper",
+          "number": 321,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bool_wrapper",
+          "number": 322,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bytes_wrapper",
+          "number": 323,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "oneof_type",
+          "number": 400,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.NestedTestAllTypes"
+          },
+          "presence": "explicit",
+          "oneof_group": "kind"
+        },
+        {
+          "name": "oneof_msg",
+          "number": 401,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage"
+          },
+          "presence": "explicit",
+          "oneof_group": "kind"
+        },
+        {
+          "name": "oneof_bool",
+          "number": 402,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit",
+          "oneof_group": "kind"
+        },
+        {
+          "name": "nestedgroup",
+          "number": 403,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes.NestedGroup"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "as",
+          "number": 500,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "break",
+          "number": 501,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "const",
+          "number": 502,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "continue",
+          "number": 503,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "else",
+          "number": 504,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "for",
+          "number": 505,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "function",
+          "number": 506,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "if",
+          "number": 507,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "import",
+          "number": 508,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "let",
+          "number": 509,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "loop",
+          "number": 510,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "package",
+          "number": 511,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "namespace",
+          "number": 512,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "return",
+          "number": 513,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "var",
+          "number": 514,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "void",
+          "number": 515,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "while",
+          "number": 516,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto2.TestAllTypes.NestedGroup",
+      "syntax": "proto2",
+      "fields": [
+        {
+          "name": "single_id",
+          "number": 404,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_name",
+          "number": 405,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "string"
+          },
+          "presence": "explicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto2.TestAllTypes.NestedMessage",
+      "syntax": "proto2",
+      "fields": [
+        {
+          "name": "bb",
+          "number": 1,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "presence": "explicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto2.TestRequired",
+      "syntax": "proto2",
+      "fields": [
+        {
+          "name": "required_int32",
+          "number": 1,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "presence": "explicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto3.NestedTestAllTypes",
+      "syntax": "proto3",
+      "fields": [
+        {
+          "name": "child",
+          "number": 1,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto3.NestedTestAllTypes"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "payload",
+          "number": 2,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto3.TestAllTypes"
+          },
+          "presence": "explicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto3.TestAllTypes",
+      "syntax": "proto3",
+      "fields": [
+        {
+          "name": "single_int32",
+          "number": 1,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_int64",
+          "number": 2,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int64"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_uint32",
+          "number": 3,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "uint32"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_uint64",
+          "number": 4,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "uint64"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_sint32",
+          "number": 5,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sint32"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_sint64",
+          "number": 6,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sint64"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_fixed32",
+          "number": 7,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "fixed32"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_fixed64",
+          "number": 8,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "fixed64"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_sfixed32",
+          "number": 9,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sfixed32"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_sfixed64",
+          "number": 10,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "sfixed64"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_float",
+          "number": 11,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "float"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_double",
+          "number": 12,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "double"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_bool",
+          "number": 13,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_string",
+          "number": 14,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "string"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_bytes",
+          "number": 15,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bytes"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "optional_bool",
+          "number": 16,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "optional_string",
+          "number": 17,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "string"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "in",
+          "number": 18,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "single_any",
+          "number": 100,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Any"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_duration",
+          "number": 101,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Duration"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_timestamp",
+          "number": 102,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Timestamp"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_struct",
+          "number": 103,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Struct"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_value",
+          "number": 104,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Value"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_int64_wrapper",
+          "number": 105,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "int64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_int32_wrapper",
+          "number": 106,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "int32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_double_wrapper",
+          "number": 107,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "double"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_float_wrapper",
+          "number": 108,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "float"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_uint64_wrapper",
+          "number": 109,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "uint64"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_uint32_wrapper",
+          "number": 110,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "uint32"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_string_wrapper",
+          "number": 111,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "string"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_bool_wrapper",
+          "number": 112,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "bool"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_bytes_wrapper",
+          "number": 113,
+          "kind": {
+            "kind": "wrapper",
+            "scalar": "bytes"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "list_value",
+          "number": 114,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.ListValue"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "null_value",
+          "number": 115,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.NullValue"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "optional_null_value",
+          "number": 116,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.NullValue"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "field_mask",
+          "number": 117,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.FieldMask"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "empty",
+          "number": 118,
+          "kind": {
+            "kind": "message",
+            "name": "google.protobuf.Empty"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "single_nested_message",
+          "number": 21,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+          },
+          "presence": "explicit",
+          "oneof_group": "nested_type"
+        },
+        {
+          "name": "single_nested_enum",
+          "number": 22,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+          },
+          "presence": "explicit",
+          "oneof_group": "nested_type"
+        },
+        {
+          "name": "standalone_message",
+          "number": 23,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+          },
+          "presence": "explicit"
+        },
+        {
+          "name": "standalone_enum",
+          "number": 24,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "repeated_int32",
+          "number": 31,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_int64",
+          "number": 32,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint32",
+          "number": 33,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint64",
+          "number": 34,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sint32",
+          "number": 35,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sint64",
+          "number": 36,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_fixed32",
+          "number": 37,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "fixed32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_fixed64",
+          "number": 38,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "fixed64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sfixed32",
+          "number": 39,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sfixed32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_sfixed64",
+          "number": 40,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "sfixed64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_float",
+          "number": 41,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_double",
+          "number": 42,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bool",
+          "number": 43,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_string",
+          "number": 44,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bytes",
+          "number": 45,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_nested_message",
+          "number": 51,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_nested_enum",
+          "number": 52,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_string_piece",
+          "number": 53,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_cord",
+          "number": 54,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_lazy_message",
+          "number": 55,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_any",
+          "number": 120,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_duration",
+          "number": 121,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_timestamp",
+          "number": 122,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_struct",
+          "number": 123,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_value",
+          "number": 124,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_int64_wrapper",
+          "number": 125,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_int32_wrapper",
+          "number": 126,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_double_wrapper",
+          "number": 127,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_float_wrapper",
+          "number": 128,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint64_wrapper",
+          "number": 129,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_uint32_wrapper",
+          "number": 130,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_string_wrapper",
+          "number": 131,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bool_wrapper",
+          "number": 132,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_bytes_wrapper",
+          "number": 133,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_list_value",
+          "number": 134,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "repeated_null_value",
+          "number": 135,
+          "kind": {
+            "kind": "repeated",
+            "elem": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_nested_type",
+          "number": 62,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.NestedTestAllTypes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bool",
+          "number": 63,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_string",
+          "number": 64,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bytes",
+          "number": 65,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int32",
+          "number": 66,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int64",
+          "number": 67,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint32",
+          "number": 68,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint64",
+          "number": 69,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_float",
+          "number": 70,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_double",
+          "number": 71,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_enum",
+          "number": 72,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_message",
+          "number": 73,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_duration",
+          "number": 228,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_timestamp",
+          "number": 229,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_null_value",
+          "number": 230,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_any",
+          "number": 246,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_struct",
+          "number": 247,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_value",
+          "number": 248,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_list_value",
+          "number": 249,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int64_wrapper",
+          "number": 250,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_int32_wrapper",
+          "number": 251,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_double_wrapper",
+          "number": 252,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_float_wrapper",
+          "number": 253,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint64_wrapper",
+          "number": 254,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_uint32_wrapper",
+          "number": 255,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_string_wrapper",
+          "number": 256,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bool_wrapper",
+          "number": 257,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_bool_bytes_wrapper",
+          "number": 258,
+          "kind": {
+            "kind": "map",
+            "key": "bool",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bool",
+          "number": 74,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_string",
+          "number": 75,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bytes",
+          "number": 76,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int32",
+          "number": 77,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int64",
+          "number": 78,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint32",
+          "number": 79,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint64",
+          "number": 80,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_float",
+          "number": 81,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_double",
+          "number": 82,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_enum",
+          "number": 83,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_message",
+          "number": 84,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_duration",
+          "number": 231,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_timestamp",
+          "number": 232,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_null_value",
+          "number": 233,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_any",
+          "number": 259,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_struct",
+          "number": 260,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_value",
+          "number": 261,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_list_value",
+          "number": 262,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int64_wrapper",
+          "number": 263,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_int32_wrapper",
+          "number": 264,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_double_wrapper",
+          "number": 265,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_float_wrapper",
+          "number": 266,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint64_wrapper",
+          "number": 267,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_uint32_wrapper",
+          "number": 268,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_string_wrapper",
+          "number": 269,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bool_wrapper",
+          "number": 270,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int32_bytes_wrapper",
+          "number": 271,
+          "kind": {
+            "kind": "map",
+            "key": "int32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bool",
+          "number": 85,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_string",
+          "number": 86,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bytes",
+          "number": 87,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int32",
+          "number": 88,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int64",
+          "number": 89,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint32",
+          "number": 90,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint64",
+          "number": 91,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_float",
+          "number": 92,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_double",
+          "number": 93,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_enum",
+          "number": 94,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_message",
+          "number": 95,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_duration",
+          "number": 234,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_timestamp",
+          "number": 235,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_null_value",
+          "number": 236,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_any",
+          "number": 272,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_struct",
+          "number": 273,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_value",
+          "number": 274,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_list_value",
+          "number": 275,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int64_wrapper",
+          "number": 276,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_int32_wrapper",
+          "number": 277,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_double_wrapper",
+          "number": 278,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_float_wrapper",
+          "number": 279,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint64_wrapper",
+          "number": 280,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_uint32_wrapper",
+          "number": 281,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_string_wrapper",
+          "number": 282,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bool_wrapper",
+          "number": 283,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_int64_bytes_wrapper",
+          "number": 284,
+          "kind": {
+            "kind": "map",
+            "key": "int64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bool",
+          "number": 96,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_string",
+          "number": 97,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bytes",
+          "number": 98,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int32",
+          "number": 99,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int64",
+          "number": 200,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint32",
+          "number": 201,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint64",
+          "number": 202,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_float",
+          "number": 203,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_double",
+          "number": 204,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_enum",
+          "number": 205,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_message",
+          "number": 206,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_duration",
+          "number": 237,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_timestamp",
+          "number": 238,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_null_value",
+          "number": 239,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_any",
+          "number": 285,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_struct",
+          "number": 286,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_value",
+          "number": 287,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_list_value",
+          "number": 288,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int64_wrapper",
+          "number": 289,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_int32_wrapper",
+          "number": 290,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_double_wrapper",
+          "number": 291,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_float_wrapper",
+          "number": 292,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint64_wrapper",
+          "number": 293,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_uint32_wrapper",
+          "number": 294,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_string_wrapper",
+          "number": 295,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bool_wrapper",
+          "number": 296,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint32_bytes_wrapper",
+          "number": 297,
+          "kind": {
+            "kind": "map",
+            "key": "uint32",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bool",
+          "number": 207,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_string",
+          "number": 208,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bytes",
+          "number": 209,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int32",
+          "number": 210,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int64",
+          "number": 211,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint32",
+          "number": 212,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint64",
+          "number": 213,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_float",
+          "number": 214,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_double",
+          "number": 215,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_enum",
+          "number": 216,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_message",
+          "number": 217,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_duration",
+          "number": 240,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_timestamp",
+          "number": 241,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_null_value",
+          "number": 242,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_any",
+          "number": 298,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_struct",
+          "number": 299,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_value",
+          "number": 300,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_list_value",
+          "number": 301,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int64_wrapper",
+          "number": 302,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_int32_wrapper",
+          "number": 303,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_double_wrapper",
+          "number": 304,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_float_wrapper",
+          "number": 305,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint64_wrapper",
+          "number": 306,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_uint32_wrapper",
+          "number": 307,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_string_wrapper",
+          "number": 308,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bool_wrapper",
+          "number": 309,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_uint64_bytes_wrapper",
+          "number": 310,
+          "kind": {
+            "kind": "map",
+            "key": "uint64",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bool",
+          "number": 218,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_string",
+          "number": 61,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bytes",
+          "number": 219,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int32",
+          "number": 220,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int64",
+          "number": 221,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint32",
+          "number": 222,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint64",
+          "number": 223,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_float",
+          "number": 224,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_double",
+          "number": 225,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_enum",
+          "number": 226,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "scalar",
+              "scalar": "enum:cel.expr.conformance.proto3.TestAllTypes.NestedEnum"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_message",
+          "number": 227,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_duration",
+          "number": 243,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Duration"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_timestamp",
+          "number": 244,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Timestamp"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_null_value",
+          "number": 245,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.NullValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_any",
+          "number": 311,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Any"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_struct",
+          "number": 312,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Struct"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_value",
+          "number": 313,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.Value"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_list_value",
+          "number": 314,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "message",
+              "name": "google.protobuf.ListValue"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int64_wrapper",
+          "number": 315,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_int32_wrapper",
+          "number": 316,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "int32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_double_wrapper",
+          "number": 317,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "double"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_float_wrapper",
+          "number": 318,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "float"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint64_wrapper",
+          "number": 319,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint64"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_uint32_wrapper",
+          "number": 320,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "uint32"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_string_wrapper",
+          "number": 321,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "string"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bool_wrapper",
+          "number": 322,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bool"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "map_string_bytes_wrapper",
+          "number": 323,
+          "kind": {
+            "kind": "map",
+            "key": "string",
+            "val": {
+              "kind": "wrapper",
+              "scalar": "bytes"
+            }
+          },
+          "presence": "collection"
+        },
+        {
+          "name": "oneof_type",
+          "number": 400,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto3.NestedTestAllTypes"
+          },
+          "presence": "explicit",
+          "oneof_group": "kind"
+        },
+        {
+          "name": "oneof_msg",
+          "number": 401,
+          "kind": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage"
+          },
+          "presence": "explicit",
+          "oneof_group": "kind"
+        },
+        {
+          "name": "oneof_bool",
+          "number": 402,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "explicit",
+          "oneof_group": "kind"
+        },
+        {
+          "name": "as",
+          "number": 500,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "break",
+          "number": 501,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "const",
+          "number": 502,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "continue",
+          "number": 503,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "else",
+          "number": 504,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "for",
+          "number": 505,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "function",
+          "number": 506,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "if",
+          "number": 507,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "import",
+          "number": 508,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "let",
+          "number": 509,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "loop",
+          "number": 510,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "package",
+          "number": 511,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "namespace",
+          "number": 512,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "return",
+          "number": 513,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "var",
+          "number": 514,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "void",
+          "number": 515,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        },
+        {
+          "name": "while",
+          "number": 516,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "presence": "implicit"
+        }
+      ]
+    },
+    {
+      "name": "cel.expr.conformance.proto3.TestAllTypes.NestedMessage",
+      "syntax": "proto3",
+      "fields": [
+        {
+          "name": "bb",
+          "number": 1,
+          "kind": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "presence": "implicit"
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": "cel.expr.conformance.proto2.GlobalEnum",
+      "values": {
+        "GAR": 1,
+        "GAZ": 2,
+        "GOO": 0
+      }
+    },
+    {
+      "name": "cel.expr.conformance.proto2.TestAllTypes.NestedEnum",
+      "values": {
+        "BAR": 1,
+        "BAZ": 2,
+        "FOO": 0
+      }
+    },
+    {
+      "name": "cel.expr.conformance.proto3.GlobalEnum",
+      "values": {
+        "GAR": 1,
+        "GAZ": 2,
+        "GOO": 0
+      }
+    },
+    {
+      "name": "cel.expr.conformance.proto3.TestAllTypes.NestedEnum",
+      "values": {
+        "BAR": 1,
+        "BAZ": 2,
+        "FOO": 0
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "full_name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.int64_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.int64_ext",
+        "number": 1005,
+        "kind": {
+          "kind": "scalar",
+          "scalar": "int64"
+        },
+        "presence": "explicit"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.message_scoped_nested_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.message_scoped_nested_ext",
+        "number": 1006,
+        "kind": {
+          "kind": "message",
+          "name": "cel.expr.conformance.proto2.TestAllTypes"
+        },
+        "presence": "explicit"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.message_scoped_repeated_test_all_types",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.message_scoped_repeated_test_all_types",
+        "number": 1008,
+        "kind": {
+          "kind": "repeated",
+          "elem": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes"
+          }
+        },
+        "presence": "collection"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.nested_enum_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.Proto2ExtensionScopedMessage.nested_enum_ext",
+        "number": 1007,
+        "kind": {
+          "kind": "scalar",
+          "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+        },
+        "presence": "explicit"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.int32_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.int32_ext",
+        "number": 1000,
+        "kind": {
+          "kind": "scalar",
+          "scalar": "int32"
+        },
+        "presence": "explicit"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.nested_enum_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.nested_enum_ext",
+        "number": 1003,
+        "kind": {
+          "kind": "scalar",
+          "scalar": "enum:cel.expr.conformance.proto2.TestAllTypes.NestedEnum"
+        },
+        "presence": "explicit"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.nested_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.nested_ext",
+        "number": 1001,
+        "kind": {
+          "kind": "message",
+          "name": "cel.expr.conformance.proto2.TestAllTypes"
+        },
+        "presence": "explicit"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.repeated_test_all_types",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.repeated_test_all_types",
+        "number": 1004,
+        "kind": {
+          "kind": "repeated",
+          "elem": {
+            "kind": "message",
+            "name": "cel.expr.conformance.proto2.TestAllTypes"
+          }
+        },
+        "presence": "collection"
+      }
+    },
+    {
+      "full_name": "cel.expr.conformance.proto2.test_all_types_ext",
+      "extendee": "cel.expr.conformance.proto2.TestAllTypes",
+      "field": {
+        "name": "cel.expr.conformance.proto2.test_all_types_ext",
+        "number": 1002,
+        "kind": {
+          "kind": "message",
+          "name": "cel.expr.conformance.proto2.TestAllTypes"
+        },
+        "presence": "explicit"
+      }
+    }
+  ]
+}

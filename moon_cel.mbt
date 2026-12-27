@@ -6,7 +6,21 @@ pub fn library_version() -> String {
 
 ///|
 /// Re-exported CEL AST, type-checker, optimizer, regex, chrono, and runtime types.
-pub using @ast {type CelType, type Diagnostic, type Expr}
+pub using @ast {
+  type CelType,
+  type Diagnostic,
+  type Expr,
+  type MessageSyntax,
+  type FieldPresence,
+  type ScalarKind,
+  type FieldKind,
+  type FieldDefault,
+  type FieldSchema,
+  type MessageSchema,
+  type EnumSchema,
+  type ExtensionSchema,
+  type SchemaRegistry,
+}
 
 ///|
 pub using @checker {
@@ -91,6 +105,7 @@ pub fn CelError::display(self : CelError) -> String {
 /// A compiled, type-checked, cost-estimated, and optionally constant-folded CEL program.
 pub struct Program {
   priv source : String
+  priv env : @checker.TypeEnv
   priv checked : @checker.CheckedExpr
   priv optimized_ast : @ast.Expr
   priv opt_stats : @optimize.OptimizeStats
@@ -127,13 +142,31 @@ pub fn Program::pretty_optimized(self : Program) -> String {
 }
 
 ///|
+fn Program::prepare_activation(
+  self : Program,
+  activation : @runtime.Activation,
+) -> @runtime.Activation {
+  let with_reg = activation.with_schema_registry(self.env.schema_registry())
+  let env_cont = self.env.container_name()
+  if with_reg.container_name().is_empty() && !env_cont.is_empty() {
+    with_reg.with_container(env_cont)
+  } else {
+    with_reg
+  }
+}
+
+///|
 /// Evaluates the compiled program against `activation` with metered runtime safety limits.
 pub fn Program::eval(
   self : Program,
   activation : @runtime.Activation,
   limits~ : @runtime.EvalLimits = @runtime.EvalLimits::default(),
 ) -> Result[@runtime.EvalReport, @runtime.RuntimeError] {
-  @runtime.eval(self.optimized_ast, activation, limits~)
+  @runtime.eval(
+    self.optimized_ast,
+    self.prepare_activation(activation),
+    limits~,
+  )
 }
 
 ///|
@@ -146,7 +179,7 @@ pub fn Program::eval_partial(
 ) -> Result[@runtime.EvalReport, @runtime.RuntimeError] {
   @runtime.eval_partial(
     self.optimized_ast,
-    activation,
+    self.prepare_activation(activation),
     limits~,
     node_types=self.checked.node_types,
   )
@@ -605,7 +638,7 @@ pub fn compile(
       }
     None => ()
   }
-  Ok({ source, checked, optimized_ast, opt_stats, })
+  Ok({ source, env, checked, optimized_ast, opt_stats, })
 }
 
 ///|
