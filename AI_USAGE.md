@@ -2,6 +2,10 @@
 
 In accordance with MoonBit 2026 Open-Source Hackathon transparency guidelines, this project was developed with AI-assisted coding and verification workflows under direct human architectural direction. Every claim, edge case, and security boundary was gated by deterministic compilers, black-box conformance harnesses, differential oracles, and adversarial red-team regression suites.
 
+## 0.2.7: MessageSchema, Proto Presence, oneof & Any (`v0.2.6 -> v0.2.7`)
+
+This release closes the MessageSchema path for Proto2/Proto3 defaults and presence, `oneof` semantics, and `google.protobuf.Any` wire handling. The MoonBit source and tests are updated for `0.2.7`; the MoonBit `1.0.0-rc3` toolchain pin still awaits a Linux CI run, and the `0.2.7` package is not yet published on `mooncakes.io`.
+
 ## 0.2.6: `block_ext`, HM `type_deductions`, Gateway Auth & Gate Hardening (`v0.2.5 -> v0.2.6`)
 
 Continuing red-team and specification hardening on `v0.2.5` resolved remaining language, type-deduction, gateway security, license header, and gate rigor gaps:

@@ -1,4 +1,4 @@
-# Official `google/cel-spec` v0.26.0 Conformance & Reliability Report (`moon-cel v0.2.6`)
+# Official `google/cel-spec` v0.26.0 Conformance & Reliability Report (`moon-cel v0.2.7`)
 
 > **`cel-spec v0.26.0` all-32-file conformance (`2,698 / 2,702` = `99.9%` across all 30 implemented suites; `0` excluded files; `0` skipped protobuf cases), RE2 Unicode & TZDB 2026f report.** Upstream `google/cel-spec` metrics combine with full RE2 dialect verification in [COMPATIBILITY.md](COMPATIBILITY.md#regular-expression-dialect-cel-02) and standalone IANA TZDB 2026f historical timezone verification in [TZDB 2026f verification](TZDB-2026f-VERIFICATION.md).
 

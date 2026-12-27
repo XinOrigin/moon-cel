@@ -10,7 +10,7 @@ on:
 # Both official installers honour this version; reproducible artifacts must not
 # follow a moving "latest" compiler or core library.
 env:
-  MOONBIT_INSTALL_VERSION: '1.0.0-rc2+ca74ebe6d'
+  MOONBIT_INSTALL_VERSION: '1.0.0-rc3+59b6157b9'
 
 jobs:
   verify:

@@ -25,11 +25,11 @@ npx wrangler deploy
 
 ## Endpoints
 
-- `GET /health`: returns WasmGC engine metadata (`version: "0.2.6"`, `imports_count: 0`, `policies_loaded`).
+- `GET /health`: returns WasmGC engine metadata (`version: "0.2.7"`, `imports_count: 0`, `policies_loaded`).
 - `POST /guardrail` (or `POST /`): evaluates `{ tool, agent, unknowns? }` against cached CEL guardrail policies, or `{ expr, ctx?, unknowns?, max_cost? }` for ad-hoc CEL evaluation (`max_cost` is server-capped to `[1, 1_000_000]` and payloads over `2 MiB` return HTTP `413`).
 - `POST /mcp`: HTTP JSON-RPC 2.0 MCP endpoint (`initialize`, `ping`, `tools/list`, `tools/call`, and notifications returning HTTP `202`), returning JSON-RPC `-32700` on malformed JSON (`400`), `-32000` on payloads exceeding `2 MiB` (`413`), `-32001 POLICY_BLOCKED` (`403`), `-32002 REQUIRE_HUMAN_APPROVAL` (`428`) with simplified `residual`, or `200` with `cost_used` audit metadata.
 
-> **Security note:** `DEFAULT_AGENT` fails closed (`trust_tier: 0`, `allowed_tools: []`). Client-supplied `body.agent`, `body.unknowns`, and `_meta.agent` / `_meta.unknowns` are stripped and ignored unless the request carries a valid `Authorization: Bearer <GATEWAY_AUTH_TOKEN>` matching Worker secret `env.GATEWAY_AUTH_TOKEN`. On `/mcp`, untrusted `params.arguments.{agent,tool,unknowns}` and `params.tool` are always ignored, and `tool.*` paths are blocked from `unknowns`.
+> **Security note:** `DEFAULT_AGENT` fails closed (`trust_tier: 0`, `allowed_tools: []`). Client-supplied `body.agent`, `body.unknowns`, and `_meta.agent` / `_meta.unknowns` are stripped and ignored unless the request carries a valid `Authorization: Bearer <GATEWAY_AUTH_TOKEN>` matching Worker secret `env.GATEWAY_AUTH_TOKEN`. On `/mcp`, untrusted `params.arguments.{agent,tool,unknowns}` and `params.tool` are always ignored, and `tool.*` paths are blocked from `unknowns`. Include that `Authorization` header for protected `/guardrail` and `/mcp` calls. Without it, the fail-closed default agent causes policy-protected calls to return HTTP `403`, while `/health` remains public.
 
 ## Example Requests
 
@@ -38,6 +38,7 @@ npx wrangler deploy
 ```bash
 curl -sS -X POST http://127.0.0.1:8787/guardrail \
   -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer ${GATEWAY_AUTH_TOKEN}" \
   -d '{
     "tool": { "name": "git_diff", "command": "git diff HEAD~1", "estimated_cost_usd": 0.1 },
     "agent": { "env": "prod", "trust_tier": 3, "allowed_tools": ["git_diff", "deploy_prod"], "timestamp": "2026-12-07T14:30:00Z" }
@@ -49,6 +50,7 @@ curl -sS -X POST http://127.0.0.1:8787/guardrail \
 ```bash
 curl -sS -X POST http://127.0.0.1:8787/guardrail \
   -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer ${GATEWAY_AUTH_TOKEN}" \
   -d '{
     "tool": { "name": "shell", "command": "rm -rf /etc/app", "estimated_cost_usd": 0.01 },
     "agent": { "env": "prod", "trust_tier": 4, "allowed_tools": ["shell"] }
@@ -60,6 +62,7 @@ curl -sS -X POST http://127.0.0.1:8787/guardrail \
 ```bash
 curl -sS -X POST http://127.0.0.1:8787/guardrail \
   -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer ${GATEWAY_AUTH_TOKEN}" \
   -d '{
     "tool": { "name": "deploy_prod", "command": "rollout restart", "target_host": "k8s.internal.corp", "estimated_cost_usd": 15.0 },
     "agent": { "env": "prod", "trust_tier": 4, "allowed_tools": ["deploy_prod"], "timestamp": "2026-12-07T14:30:00Z" }

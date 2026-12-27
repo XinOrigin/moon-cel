@@ -73,7 +73,7 @@ async function authedReq(path, body) {
 const health = await req('/health', 'GET');
 assert.equal(health.status, 200);
 assert.equal(health.json.ok, true);
-assert.equal(health.json.version, '0.2.6');
+assert.equal(health.json.version, '0.2.7');
 assert.equal(health.json.imports_count, 0);
 assert.equal(health.json.policies_loaded, 4);
 

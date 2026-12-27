@@ -208,8 +208,22 @@ def main() -> int:
 
             prefix, members = check_members(archive)
             version = check_contents(archive, prefix)
-            if args.archive is None and archive.name != f"XinOrigin-moon_cel-{version}.zip":
-                raise GateError(f"archive name {archive.name!r} does not match its module version")
+            if args.archive is None:
+                manifest = (ROOT / "moon.mod").read_text(encoding="utf-8")
+                module_match = re.search(
+                    r'^[ \t]*name[ \t]*=[ \t]*"([^"/\r\n]+)/([^"/\r\n]+)"[ \t]*$',
+                    manifest.replace("\r\n", "\n"),
+                    re.MULTILINE,
+                )
+                if module_match is None:
+                    raise GateError("moon.mod is missing a valid owner/module name")
+                owner, module = module_match.groups()
+                expected_archive = f"{owner}-{module}-{version}.zip"
+                if archive.name != expected_archive:
+                    raise GateError(
+                        f"archive name {archive.name!r} does not match moon.mod module "
+                        f"{owner}/{module} version {version} (expected {expected_archive!r})"
+                    )
             negative_control(archive)
             if not args.skip_self_check:
                 check_self_contained(archive, args.moon)
