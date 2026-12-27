@@ -2,7 +2,9 @@
 
 All notable changes to `XinOrigin/moon_cel` are documented in this file.
 
-## [Unreleased]
+## [0.2.7] - 2026-12-27
+
+> **路线 B 发布草稿（快照 `243f453`）。** 本次仅完成 `moon.mod` 与发布文档口径准备，当前 `mooncakes.io` 尚未发布 `0.2.7`。`CEL_CONF` / `CEL_CORE` 最终门禁结果仍待收录，因此本节及相关文档中的一致性、测试和产物数据均沿用当前快照记录，不构成新的最终测量。
 
 ### Full CEL v0.26.0 Message Semantics (`Proto2`/`Proto3` Defaults, Presence, `oneof`, Enums, Extensions & `Any` Wire Codec)
 - **Shared Schema Model (`ast/schema.mbt`, `moon_cel.mbt`)**: Added `MessageSyntax` (`Proto2` | `Proto3`), `FieldPresence` (`Explicit` | `Implicit` | `Collection`), `ScalarKind`, `FieldKind`, `FieldDefault`, `FieldSchema`, `MessageSchema`, `EnumSchema`, `ExtensionSchema`, and `SchemaRegistry` while preserving full backward compatibility with `ObjectSchema` (`TypeEnv::with_schema`).

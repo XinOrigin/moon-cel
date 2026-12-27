@@ -1,10 +1,12 @@
-# `moon-cel` (`XinOrigin/moon_cel` `v0.2.6`) — MoonBit 2026 开源大赛申报与评审导览
+# `moon-cel` (`XinOrigin/moon_cel` `v0.2.7` draft) — MoonBit 2026 开源大赛申报与评审导览
 
-> **`v0.2.6`+ 导览（32 个上游文件全导出 `2,698 / 2,702` = `99.9%`，含完整 CEL v0.26.0 `proto2`/`proto3`/`enums`/`proto2_ext`/`block_ext`/`type_deductions` + 完整 RE2 Unicode + IANA TZDB 2026f，`0` 条 protobuf 跳过）。** RE2 兼容性与对照见 [COMPATIBILITY.md](COMPATIBILITY.md#regular-expression-dialect-cel-02)，历史/现代时区证据见 [TZDB 2026f 技术验证](TZDB-2026f-VERIFICATION.md)；下文标注为“TZDB/RE2 前（`v0.2.1` M4）”的数据为历史同机对拍基线，未重测指标不做跨版本外推。
+> **`v0.2.7` 路线 B 发布草稿导览（32 个上游文件全导出 `2,698 / 2,702` = `99.9%`，含完整 CEL v0.26.0 `proto2`/`proto3`/`enums`/`proto2_ext`/`block_ext`/`type_deductions` + 完整 RE2 Unicode + IANA TZDB 2026f，`0` 条 protobuf 跳过）。** RE2 兼容性与对照见 [COMPATIBILITY.md](COMPATIBILITY.md#regular-expression-dialect-cel-02)，历史/现代时区证据见 [TZDB 2026f 技术验证](TZDB-2026f-VERIFICATION.md)；下文标注为“TZDB/RE2 前（`v0.2.1` M4）”的数据为历史同机对拍基线，未重测指标不做跨版本外推。
 
+> **发布状态**。本文对应快照 `243f453` 的 `v0.2.7` 发布草稿。当前 `mooncakes.io` 尚未发布 `0.2.7`，`CEL_CONF` / `CEL_CORE` 最终门禁结果仍待收录。
+>
 > **仓库地址**：[`https://github.com/XinOrigin/moon-cel`](https://github.com/XinOrigin/moon-cel)（`Apache-2.0` · 纯 MoonBit 实现 · 零外部 `[deps]`）  
 > **包注册中心**：[`XinOrigin/moon_cel`（mooncakes.io）](https://mooncakes.io/docs/XinOrigin/moon_cel)  
-> **版本演进**：`v0.1.0` 核心引擎 → `v0.2.0` `cel-spec` 一致性与外部基准 → `v0.2.1` 16 项红队缺陷修复与 MCP/Edge 示例 → `v0.2.2` Apache-2.0 §4(d) 全渠道同步与构建门禁加固 → `v0.2.3` 嵌入式 IANA TZDB 2026f（598 时区历史+现代转换规则） → `v0.2.4` 补全 RE2 规范 → `v0.2.5` 全部 32 个 `cel-spec` 文件导出（`container` 命名空间、`//` 注释与保留字字段、WKT 校验、`Unicode-3.0`/`BSD-3-Clause` 完整声明） → `v0.2.6` 完成 `block_ext` (`25/25`)、HM 多态 `type_deductions` (`45/45`)、Worker 鉴权收敛及全量安全/规范边界加固  
+> **版本演进**：`v0.1.0` 核心引擎 → `v0.2.0` `cel-spec` 一致性与外部基准 → `v0.2.1` 16 项红队缺陷修复与 MCP/Edge 示例 → `v0.2.2` Apache-2.0 §4(d) 全渠道同步与构建门禁加固 → `v0.2.3` 嵌入式 IANA TZDB 2026f（598 时区历史+现代转换规则） → `v0.2.4` 补全 RE2 规范 → `v0.2.5` 全部 32 个 `cel-spec` 文件导出（`container` 命名空间、`//` 注释与保留字字段、WKT 校验、`Unicode-3.0`/`BSD-3-Clause` 完整声明） → `v0.2.6` 完成 `block_ext` (`25/25`)、HM 多态 `type_deductions` (`45/45`)、Worker 鉴权收敛及全量安全/规范边界加固 → `v0.2.7` 路线 B 收口 `MessageSchema`、Proto presence、`oneof`、扩展与 `Any`
 > **在线零安装演示与三后端对比**：[`https://xinorigin.github.io/moon-cel/`](https://xinorigin.github.io/moon-cel/)
 
 ---
@@ -14,13 +16,13 @@
 ### 项目定位
 **`moon-cel` 是一个零外部依赖的纯 MoonBit Google CEL（Common Expression Language）表达式与策略引擎**，面向本地、`wasm-gc`、`wasm` 与 `js` 四个目标平台。
 
-引擎实现了 `cel-spec v0.26.0` 词法/语法解析、v1/v2 宏、`cel.bind`、`cel.block`/`cel.index`、`container` 命名空间、**完整消息语义**（`MessageSchema` 支持 `Proto2`/`Proto3` 语法、消息字段自定义与零值默认值、嵌套空消息遍历、proto2 显式 vs proto3 隐式字段存在性、`oneof` 互斥、`EnumSchema`、`proto.hasExt`/`proto.getExt`、纯 MoonBit `google.protobuf.Any` 线格式编解码与全部 WKT）、HM 多态静态类型推导与代价预算、单遍 `O(N)` 记忆化部分求值（可重解析残差策略）、符合 Google RE2 规范的线性时间 Thompson NFA 正则及嵌入式 **IANA TZDB 2026f**（`598` 时区历史与现代转换规则，不依赖宿主系统时区库）；`v0.2.6` 编译为零宿主导入 WasmGC 模块（`1,155.2 KiB` / `1,182,941 B`，`0` imports），适用于 AI Agent MCP 工具调用护栏、Kubernetes 准入校验与边缘策略沙箱。
+引擎实现了 `cel-spec v0.26.0` 词法/语法解析、v1/v2 宏、`cel.bind`、`cel.block`/`cel.index`、`container` 命名空间、**完整消息语义**（`MessageSchema` 支持 `Proto2`/`Proto3` 语法、消息字段自定义与零值默认值、嵌套空消息遍历、proto2 显式 vs proto3 隐式字段存在性、`oneof` 互斥、`EnumSchema`、`proto.hasExt`/`proto.getExt`、纯 MoonBit `google.protobuf.Any` 线格式编解码与全部 WKT）、HM 多态静态类型推导与代价预算、单遍 `O(N)` 记忆化部分求值（可重解析残差策略）、符合 Google RE2 规范的线性时间 Thompson NFA 正则及嵌入式 **IANA TZDB 2026f**（`598` 时区历史与现代转换规则，不依赖宿主系统时区库）；`v0.2.7` 草稿沿用零宿主导入 WasmGC 能力（`1,155.2 KiB` / `1,182,941 B`，`0` imports），适用于 AI Agent MCP 工具调用护栏、Kubernetes 准入校验与边缘策略沙箱。
 
 ### 生态定位与跨语言实测对比
 
 下表对比了同赛道 Google CEL 实现在规范覆盖、Wasm 体积、延迟与能力边界上的实测表现（同机 M4 基准采集于 TZDB/RE2 前 `v0.2.1` 基线，详见 [`docs/BENCHMARKS.md`](BENCHMARKS.md)；同生态的 `jaredzhou/mooncedar@0.1.5` 实现的是 AWS Cedar `permit`/`forbid` 策略模型而非 Google CEL，故不列入下表）：
 
-| 对比维度 | `XinOrigin/moon_cel` (`v0.2.6`, M4 时延测于 TZDB 前 `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| 对比维度 | `XinOrigin/moon_cel` (`v0.2.7` draft, M4 时延测于 TZDB 前 `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | --- | --- | --- | --- | --- |
 | 语言 / 模型与依赖 | Google CEL (`cel-spec v0.26.0`)，纯 MoonBit 0 外部依赖 | Google CEL (`v0.25.3` 有界 v0.1 子集)，纯 MoonBit | 官方 Go 参考实现 (+ Protobuf + ANTLR4) | 纯 JS CEL (0 npm 依赖) |
 | 官方 `cel-spec` 一致性 | 2,698 / 2,702 (99.9%，30 个已实现套件，29/30 达 100%，`0` 跳过) | 未宣称（有界 v0.1 子集） | 参考基准 ~100%（含 `.proto` 与 `network_ext`） | 部分支持（不支持 RE2 `(?i)`） |
@@ -45,13 +47,13 @@
 
 ## 二、《章程 5.1 阶段三》9 项硬指标验收证据表
 
-以下 9 项体现 `v0.2.6` 版本的验收证据；性能微基准与冷启动时延继续按 TZDB/RE2 前（`v0.2.1`）实测口径标注。
+以下 9 项按 `v0.2.7` 发布草稿整理当前验收证据；性能微基准与冷启动时延继续按 TZDB/RE2 前（`v0.2.1`）实测口径标注。
 
 | # | 《章程 5.1 阶段三》指标 | 验收实证与可点击入口 |
 | :-: | --- | --- |
 | 1 | 公开开源仓库、原创与协议 | [`XinOrigin/moon-cel`](https://github.com/XinOrigin/moon-cel) · [`LICENSE`](../LICENSE)（`Apache-2.0`）· [`NOTICE`](../NOTICE) · [`moon.mod`](../moon.mod) 零外部 `[deps]` |
-| 2 | `mooncakes.io` 包配置与归档洁净 | [`mooncakes.io/docs/XinOrigin/moon_cel`](https://mooncakes.io/docs/XinOrigin/moon_cel)；[`.moonignore`](../.moonignore) 排除 `scripts/`、`docs/`、`npm/` 等非包文件并通过 [`scripts/verify_package.py`](../scripts/verify_package.py) 校验 `0.2.6` 清单/许可证/时区与 Unicode 表一致性 |
-| 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.6` 完整变更及审计加固说明 |
+| 2 | `mooncakes.io` 包配置与归档洁净 | [`mooncakes.io/docs/XinOrigin/moon_cel`](https://mooncakes.io/docs/XinOrigin/moon_cel)；[`.moonignore`](../.moonignore) 排除 `scripts/`、`docs/`、`npm/` 等非包文件并通过 [`scripts/verify_package.py`](../scripts/verify_package.py) 校验当前草稿清单/许可证/时区与 Unicode 表一致性 |
+| 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.7` 发布草稿的完整变更及审计加固说明 |
 | 4 | 静态检查、格式与 `.mbti` 接口 | `moon check --warn-list '@a' --target all` 0 错误 0 告警；`moon fmt --check`、`moon info` 校验 `.mbti` 零漂移、`scripts/generate_tzdb.py --check` 与 `scripts/generate_re2_unicode.py --check` 零偏移 |
 | 5 | 全目标测试与可执行文档测试 | 187 项 MoonBit 单测（含 [`README.mbt.md`](../README.mbt.md)、[`moon_cel_message_test.mbt`](../moon_cel_message_test.mbt) 与 [`regex/regex_dialect_test.mbt`](../regex/regex_dialect_test.mbt)），覆盖 `wasm`/`wasm-gc`/`js`/`native` 四端共 748 次运行 |
 | 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 全绿（四端单测、Worker 测试、RE2 98 向量与 Python 80 向量覆盖三系统；TZDB `123,927` 向量、`cel-go` `44` 参考向量、npm tarball 冒烟与 Pages 资产校验于 `ubuntu-latest` 与本地门禁执行） |
@@ -70,9 +72,9 @@
 
 | 评审维度 | 权重 | 工程实证与评委核验入口 |
 | --- | :-: | --- |
-| **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 与生成器 `--check` 零漂移、184 项四端单测与三平台 CI 通过。 |
+| **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 与生成器 `--check` 零漂移、187 项四端单测与三平台 CI 通过。 |
 | **2. 规范完整度与核心机制** | 25% | `cel-spec v0.26.0` 30 个套件 2,698/2,702（99.9%，29/30 套件 100%，含 `proto2`/`proto3`/`enums`/`proto2_ext`/`block_ext`/`type_deductions`，`0` 整文件排除、`0` protobuf 跳过）+ 完整消息语义（默认值、proto2/3 存在性、`oneof`、`Any` 线格式）+ 完整 RE2（Unicode 17.0.0 `SimpleFold`、`98/98` Go `regexp` 差分）+ 598 时区 `IANA TZDB 2026f`；具备单遍 `O(N)` 记忆化部分求值（可重解析残差 AST）、零导入 WasmGC 句柄缓存及 MCP Stdio `-32002` 审批拦截流。 |
-| **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 在历史基线同机对拍 `cel-go v0.33.4`（`v0.2.1` Wasm `473.4 KiB` vs `25.26 MiB`；含全量 TZDB+RE2 Unicode 后 `v0.2.6` 为 `1,155.2 KiB` / `1,182,941 B`）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；`run_conformance.py`、`verify_re2_oracle.py`、`verify_reference_vectors.py` 与 `verify_tzdb_wasm.py` 可直接复现。 |
+| **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 在历史基线同机对拍 `cel-go v0.33.4`（`v0.2.1` Wasm `473.4 KiB` vs `25.26 MiB`；含全量 TZDB+RE2 Unicode 后现有 `v0.2.6` 基线为 `1,155.2 KiB` / `1,182,941 B`）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；`run_conformance.py`、`verify_re2_oracle.py`、`verify_reference_vectors.py` 与 `verify_tzdb_wasm.py` 可直接复现。 |
 | **4. 生态边界与工程披露** | 25% | 明确列出未实现项与语料分母：4 项有意精确比较 `big_lossy_double`、`0` 项类型显示归一化、精确 IEEE-754 浮点比较、待补充套件 `network_ext`（0/69）、全部 32 个文件无整文件排除且 `0` 条 protobuf 用例跳过（`unknowns.textproto` 为上游 0 用例空桩）；[`AI_USAGE.md`](../AI_USAGE.md) 公开历次规范缺陷与红队缺陷修复记录。 |
 
 ---
@@ -119,7 +121,7 @@ node npm/test_mcp_stdio.mjs                      # MCP JSON-RPC 2.0 Stdio 护栏
 
 ## 六、飞书申报表可直接复制文案
 
-> **版本同步至 `v0.2.6`。** 本节字段严格对应飞书报名表字数限制（若表单第 10 题申报书要求“不要使用 AI 编写”，请仍用您自己的语言独立改写第 10 题附件）。
+> **版本口径整理至 `v0.2.7` 发布草稿。** 本节字段严格对应飞书报名表字数限制（若表单第 10 题申报书要求“不要使用 AI 编写”，请仍用您自己的语言独立改写第 10 题附件）。
 
 ### 6.1 飞书项目精简简介（严格 ≤ 200 字）
 

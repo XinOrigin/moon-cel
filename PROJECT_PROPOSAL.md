@@ -1,9 +1,11 @@
 # Project Proposal: `moon-cel` (`XinOrigin/moon_cel`)
 
-*MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.6`)*
+*MoonBit 2026 Open-Source Hackathon (December Track · `v0.2.7` release draft)*
 
 **Try it live:** [WasmGC Playground](https://xinorigin.github.io/moon-cel/) · [Judging Dossier (中文)](docs/JUDGING_DOSSIER.md) · [Compatibility Ledger](docs/COMPATIBILITY.md) · [TZDB 2026f Verification](docs/TZDB-2026f-VERIFICATION.md) · [GitHub](https://github.com/XinOrigin/moon-cel) · [mooncakes.io (`XinOrigin/moon_cel`)](https://mooncakes.io/docs/XinOrigin/moon_cel)  
 *Apache-2.0 · Zero third-party deps (`moonbitlang/core` only)*
+
+> **路线 B 发布状态。** 这是基于快照 `243f453` 的 `v0.2.7` 发布草稿。当前 `mooncakes.io` 尚待发布该版本，`CEL_CONF` / `CEL_CORE` 最终门禁结果也尚未收录。下文数字沿用当前快照参考，未新增最终测试结论。
 
 `moon-cel` is a pure-MoonBit implementation of Google's Common Expression Language (`cel-spec` `21ec6f4e52e8`, v0.26.0) targeting `wasm-gc`, `wasm`, `js`, and `native`. Exported across all 32 upstream `.textproto` files (`0` excluded files, `0` skipped protobuf cases), it passes 2,698 / 2,702 (99.9%) runnable conformance tests across all 30 implemented suites (`29/30` at 100%, incl. `proto2` `118/118`, `proto2_ext` `18/18`, `proto3` `85/85`, `enums` `39/39`, `dynamic` `226/226`, `wrappers` `51/51`, `block_ext` `37/37`, and `type_deductions` `66/66`; not an official certification), implements full CEL v0.26.0 message semantics (`MessageSchema` with `Proto2`/`Proto3` syntax, field default values, proto2 explicit vs. proto3 implicit field presence, `oneof` mutual exclusion, `EnumSchema`, `ExtensionSchema` / `proto.hasExt` / `proto.getExt`, `google.protobuf.Any` protobuf wire codec, and all well-known types), implements full Google RE2 regex semantics (`98/98` Go 1.27.4 `regexp` oracle; Unicode 17.0.0 `SimpleFold` case folding, General Categories & Scripts `\p{...}`/`\P{...}`, `\Q...\E`, octals `\0`..`\777`, all 14 POSIX classes, `(?P<name>...)`/`(?<name>...)`, `(?U)`), embeds **IANA TZDB 2026f** historical and modern timezone transitions (`598` zones derived from `tzdata2026f`, verified against `zic`/`TZif` reference data), compiles (`moonc v1.0.0-rc2+ca74ebe6d` on Linux CI `v0.2.6` baseline) to a standalone `1,155.2 KiB` (`1,182,941 B`) `wasm-gc` module with `0` host imports (pre-TZDB `v0.2.1` M4 baseline: `473.4 KiB` / `177.2 KiB` gz), and ships with memoized partial evaluation and single-pass AST pruning.
 
@@ -16,7 +18,7 @@ Kubernetes (`ValidatingAdmissionPolicy`), Envoy/Istio, Firebase, and Google Clou
 
 Because MoonBit compiles algebraic data types directly to WasmGC structs with no heavyweight language runtime, `moon-cel` can run a near-complete CEL engine in WasmGC without Go's Wasm footprint or JS's event-loop ReDoS exposure:
 
-| Metric | `XinOrigin/moon_cel` (`v0.2.6`, M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
+| Metric | `XinOrigin/moon_cel` (`v0.2.7` draft, M4 timings at pre-TZDB `v0.2.1`) | `aloyscc/moon_cel` (`0.1.0`) | `cel.dev/cel-go` (`v0.33.4`) | `@marcbachmann/cel-js` (`v8.0.0`) |
 | :--- | :--- | :--- | :--- | :--- |
 | `cel-spec` conformance | 99.9% (2,698/2,702 across all 30 Core + Std + `proto2`/`proto3`/`enums`/`block_ext`/`type_deductions` suites; `0` skipped proto cases) | v0.1 core subset | ~100% (reference, incl. proto & `network_ext`) | Partial (no RE2 `(?i)`) |
 | Wasm size (raw / gzip) | `1,155.2 KiB` (`1,182,941 B`) post-RE2/TZDB WasmGC (`0` imports; pre-TZDB `v0.2.1` baseline `473.4 / 177.2 KiB`) | — (no Wasm SDK) | 25.26 / 4.81 MiB (24 imports + 16.6 KiB `wasm_exec.js`, `-s -w`) | — (JS-only, ~222 KiB unpacked) |

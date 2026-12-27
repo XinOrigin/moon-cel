@@ -1,6 +1,6 @@
 # `moon-cel` Architecture
 
-> **`v0.2.6` architecture (`All-32-File cel-spec incl. block_ext & type_deductions` + `Full RE2 Unicode regex` + `IANA TZDB 2026f`).** The benchmark timing section at the bottom records pre-TZDB (`v0.2.1` / `473.4 KiB`) M4 measurements; `v0.2.6` adds `cel.block` / `cel.index` lazy memoized slots, polymorphic Hindley-Milner `type_deductions` checking (`RichType`), authenticated Cloudflare Worker gateway trust boundaries, and `0`-import WasmGC (`1,155.2 KiB` / `1,182,941 B`) ([compatibility ledger](COMPATIBILITY.md#regular-expression-dialect-cel-02)).
+> **`v0.2.7` 路线 B 架构草稿（快照 `243f453`）。** 本快照包含 `MessageSchema` 的 `Proto2` / `Proto3` 默认值与 presence、`oneof`、枚举、扩展和 `google.protobuf.Any` 线格式编解码，并保留 `block_ext`、`type_deductions`、完整 RE2 Unicode 与 IANA TZDB 2026f。文末基准仍是 TZDB 之前（`v0.2.1` / `473.4 KiB`）的 M4 测量，`1,155.2 KiB` / `1,182,941 B` 的零导入 WasmGC 数字沿用现有 `v0.2.6` Linux 产物基线。`CEL_CONF` / `CEL_CORE` 最终门禁结果尚未收录，`mooncakes.io` 的 `0.2.7` 发布仍待完成。
 
 ## Package Dependency DAG
 

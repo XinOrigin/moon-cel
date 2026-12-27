@@ -4,6 +4,8 @@ This page records where `moon_cel` matches the reference implementation and wher
 intentionally differs. Every statement below is pinned by an executable check, so it cannot
 drift silently.
 
+> **路线 B 发布状态。** 当前文档对应快照 `243f453` 的 `v0.2.7` 发布草稿。`CEL_CONF` / `CEL_CORE` 最终门禁结果尚未收录，所以下方分数、差分和资源数据是当前快照参考，不是新的最终发布测量。`mooncakes.io` 尚待发布 `0.2.7`。
+
 ## Reference oracle
 
 `scripts/reference_oracle.go` evaluates a vector list with `cel-go`
@@ -49,7 +51,7 @@ Verified against cel-go for both historical and sub-second cases:
 
 ## Score denominators
 
-- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 `1e4afc7d8ed1a3a3002cc46b68cf36bcdbebde1f755df498e202feb1ef838d0a`, pinned in the runner):
+- The current snapshot reference uses `google/cel-spec` v0.26.0 (corpus SHA-256 `1e4afc7d8ed1a3a3002cc46b68cf36bcdbebde1f755df498e202feb1ef838d0a`, pinned in the runner):
   2,702 Core + Standard Extension + `proto2`/`proto2_ext`/`proto3`/`enums`/`block_ext`/`type_deductions` cases across all 30 implemented suites (`0` excluded `.textproto` files, `0` skipped protobuf cases), gate 2,698/2,702.
 - The gate compares the **failure ID set** with the four registered lossy-double
   comparisons; a new failing ID fails the run even if the total does not drop, and a
@@ -81,7 +83,7 @@ Verified against cel-go for both historical and sub-second cases:
 (`O(states * input_len)`). Non-ASCII case-insensitive matching and standard RE2 constructs
 are part of the supported engine rather than excluded from scope.
 
-### Verified in `v0.2.5`–`v0.2.6` (against Go 1.27.4 `regexp` / `cel-go v0.33.4`)
+### Verified in the `v0.2.5`–`v0.2.6` baseline and carried into the `v0.2.7` draft (against Go 1.27.4 `regexp` / `cel-go v0.33.4`)
 
 - **Unicode simple case folding (`(?i)`)**: uses Unicode 17.0.0 `SimpleFold` equivalence
   classes (identical to Go `regexp` / RE2) across literals, character classes, negated
