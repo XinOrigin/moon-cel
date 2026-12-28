@@ -2,7 +2,7 @@
 
 Zero-dependency Google CEL (Common Expression Language) engine compiled from pure MoonBit to a **zero-import WasmGC** binary.
 
-- **99.8% across all 27 implemented `google/cel-spec` suites** (`2,119 / 2,123` runnable tests incl. `block_ext` & `type_deductions`; **26/27 suites at 100.0%**, `0` excluded files — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
+- **99.9% across all 30 implemented `google/cel-spec` suites** (`2,698 / 2,702` cases in the engine, including Proto2 and Proto3, **29/30 suites at 100.0%**, zero protobuf skips — [Conformance Report](https://github.com/XinOrigin/moon-cel/blob/main/docs/CONFORMANCE_REPORT.md))
 - **0 host imports**, **0 npm dependencies** — runs in Node.js 22+, Deno, Bun, modern browsers, and Cloudflare Workers
 - **Pre-compiled program handles** (`compile` / `eval` / `evalPartial` / `free`) with static type checking, AST constant folding, and cost budgeting
 - **Partial evaluation** ($O(N)$ memoized residual pruning) for AI Agent MCP guardrails and deferred policy checks

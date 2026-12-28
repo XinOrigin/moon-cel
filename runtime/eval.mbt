@@ -24,12 +24,19 @@ pub struct Activation {
   priv unknowns : Array[String]
   priv functions : Map[String, HostFn]
   priv container : String
+  priv registry : @ast.SchemaRegistry
 }
 
 ///|
 /// Creates an empty `Activation`.
 pub fn Activation::new() -> Activation {
-  { vars: Map([]), unknowns: [], functions: Map([]), container: "", }
+  {
+    vars: Map([]),
+    unknowns: [],
+    functions: Map([]),
+    container: "",
+    registry: @ast.SchemaRegistry::new(),
+  }
 }
 
 ///|
@@ -46,6 +53,7 @@ pub fn Activation::with_var(
     unknowns: self.unknowns.copy(),
     functions: self.functions.copy(),
     container: self.container,
+    registry: self.registry,
   }
 }
 
@@ -74,6 +82,7 @@ pub fn Activation::with_json_object(
         unknowns: self.unknowns.copy(),
         functions: self.functions.copy(),
         container: self.container,
+        registry: self.registry,
       })
     }
     _ => Err(InvalidArgument("JSON activation root must be a JSON object"))
@@ -93,6 +102,7 @@ pub fn Activation::with_unknown(self : Activation, path : String) -> Activation 
     unknowns,
     functions: self.functions.copy(),
     container: self.container,
+    registry: self.registry,
   }
 }
 
@@ -110,6 +120,7 @@ pub fn Activation::with_function(
     unknowns: self.unknowns.copy(),
     functions,
     container: self.container,
+    registry: self.registry,
   }
 }
 
@@ -124,6 +135,73 @@ pub fn Activation::with_container(
     unknowns: self.unknowns.copy(),
     functions: self.functions.copy(),
     container: strip_leading_dot(container),
+    registry: self.registry,
+  }
+}
+
+///|
+/// Returns the configured CEL package/namespace container prefix.
+pub fn Activation::container_name(self : Activation) -> String {
+  self.container
+}
+
+///|
+/// Returns a new `Activation` with a CEL `MessageSchema` registered for runtime defaults and presence.
+pub fn Activation::with_message_schema(
+  self : Activation,
+  schema : @ast.MessageSchema,
+) -> Activation {
+  {
+    vars: self.vars.copy(),
+    unknowns: self.unknowns.copy(),
+    functions: self.functions.copy(),
+    container: self.container,
+    registry: self.registry.with_message(schema),
+  }
+}
+
+///|
+/// Returns a new `Activation` with a protobuf `EnumSchema` registered.
+pub fn Activation::with_enum(
+  self : Activation,
+  schema : @ast.EnumSchema,
+) -> Activation {
+  {
+    vars: self.vars.copy(),
+    unknowns: self.unknowns.copy(),
+    functions: self.functions.copy(),
+    container: self.container,
+    registry: self.registry.with_enum(schema),
+  }
+}
+
+///|
+/// Returns a new `Activation` with a proto2 `ExtensionSchema` registered.
+pub fn Activation::with_extension(
+  self : Activation,
+  ext : @ast.ExtensionSchema,
+) -> Activation {
+  {
+    vars: self.vars.copy(),
+    unknowns: self.unknowns.copy(),
+    functions: self.functions.copy(),
+    container: self.container,
+    registry: self.registry.with_extension(ext),
+  }
+}
+
+///|
+/// Returns a new `Activation` with all schemas from `reg` merged into it.
+pub fn Activation::with_schema_registry(
+  self : Activation,
+  reg : @ast.SchemaRegistry,
+) -> Activation {
+  {
+    vars: self.vars.copy(),
+    unknowns: self.unknowns.copy(),
+    functions: self.functions.copy(),
+    container: self.container,
+    registry: reg.merge(self.registry),
   }
 }
 
@@ -592,6 +670,75 @@ fn EvalState::cel_eq_metered(
         Ok(true)
       }
       (Value::Object(nx, xs), Value::Object(ny, ys)) => {
+        if nx == "google.protobuf.Any" && ny == "google.protobuf.Any" {
+          match
+            (
+              unpack_any_object(xs, st.activation.registry),
+              unpack_any_object(ys, st.activation.registry),
+            ) {
+            (Ok(ux), Ok(uy)) => return go(st, ux, uy, depth + 1)
+            _ => ()
+          }
+        }
+        let cnx = strip_leading_dot(nx)
+        let cny = strip_leading_dot(ny)
+        if cnx != cny {
+          return Ok(false)
+        }
+        match st.activation.registry.messages.get(cnx) {
+          Some(schema) => {
+            for _, f in schema.fields {
+              let px = is_message_field_present(f, xs)
+              let py = is_message_field_present(f, ys)
+              if px != py {
+                return Ok(false)
+              }
+              if px {
+                match
+                  (
+                    map_get(xs, MapKey::String(f.name)),
+                    map_get(ys, MapKey::String(f.name)),
+                  ) {
+                  (Some(xv), Some(yv)) =>
+                    match go(st, xv, yv, depth + 1) {
+                      Ok(true) => ()
+                      Ok(false) => return Ok(false)
+                      Err(e) => return Err(e)
+                    }
+                  _ => return Ok(false)
+                }
+              }
+            }
+            for pair in xs {
+              let fname = match pair.0 {
+                MapKey::String(s) => s
+                _ => continue
+              }
+              if !schema.fields.contains(fname) {
+                match map_get(ys, pair.0) {
+                  Some(yv) =>
+                    match go(st, pair.1, yv, depth + 1) {
+                      Ok(true) => ()
+                      Ok(false) => return Ok(false)
+                      Err(e) => return Err(e)
+                    }
+                  None => return Ok(false)
+                }
+              }
+            }
+            for pair in ys {
+              let fname = match pair.0 {
+                MapKey::String(s) => s
+                _ => continue
+              }
+              if !schema.fields.contains(fname) && map_get(xs, pair.0) is None {
+                return Ok(false)
+              }
+            }
+            return Ok(true)
+          }
+          None => ()
+        }
         if nx != ny || xs.length() != ys.length() {
           return Ok(false)
         }
@@ -1070,11 +1217,17 @@ fn EvalState::eval_expr_inner(
         return Ok(Value::Unknown(self.extending_unknowns(path)))
       }
       match self.resolve_container_var(name, root_qualified) {
+        Some(Value::Object("google.protobuf.Any", ae)) =>
+          unpack_any_object(ae, self.activation.registry)
         Some(v) => Ok(v)
         None =>
           match builtin_type_ident(name) {
             Some(ty) => Ok(Value::Type(ty))
-            None => Err(UndeclaredIdent("undeclared identifier '\{name}'"))
+            None =>
+              match self.lookup_message(raw_name) {
+                Some(ms) => Ok(Value::Type(@ast.CelType::Object(ms.name)))
+                None => Err(UndeclaredIdent("undeclared identifier '\{name}'"))
+              }
           }
       }
     }
@@ -1275,6 +1428,19 @@ fn EvalState::eval_expr_inner(
                   Some(ty) => return Ok(Value::Type(ty))
                   None => ()
                 }
+                match self.activation.registry.messages.get(normalized) {
+                  Some(ms) =>
+                    return Ok(Value::Type(@ast.CelType::Object(ms.name)))
+                  None => ()
+                }
+              }
+              match self.lookup_enum_member(full_path, root_qualified) {
+                Some((_, ev, true)) => return Ok(Value::Int(ev))
+                Some((ename, _, false)) =>
+                  return Err(
+                    NoSuchField("enum '\{ename}' has no member '\{field}'"),
+                  )
+                None => ()
               }
             }
           }
@@ -1296,7 +1462,54 @@ fn EvalState::eval_expr_inner(
         Value::Optional(Some(inner)) =>
           match inner {
             Value::Unknown(paths) => Ok(Value::Unknown(paths))
-            Value::Map(entries) | Value::Object(_, entries) =>
+            Value::Object(obj_name, entries) =>
+              match self.lookup_message(obj_name) {
+                Some(schema) =>
+                  match self.lookup_message_field(schema, field) {
+                    Some(f) =>
+                      if test_only {
+                        Ok(Value::Bool(is_message_field_present(f, entries)))
+                      } else {
+                        let fv = match
+                          map_get(entries, MapKey::String(f.name)) {
+                          Some(v) =>
+                            match
+                              unpack_field_value(
+                                f.kind,
+                                v,
+                                self.activation.registry,
+                              ) {
+                              Ok(u) => u
+                              Err(e) => return Err(e)
+                            }
+                          None => default_value_for_field(f)
+                        }
+                        Ok(Value::Optional(Some(fv)))
+                      }
+                    None =>
+                      Err(
+                        NoSuchField(
+                          "no such field '\{field}' on \{schema.name}",
+                        ),
+                      )
+                  }
+                None =>
+                  match map_get(entries, MapKey::String(field)) {
+                    Some(v) =>
+                      if test_only {
+                        Ok(Value::Bool(true))
+                      } else {
+                        Ok(Value::Optional(Some(v)))
+                      }
+                    None =>
+                      if test_only {
+                        Ok(Value::Bool(false))
+                      } else {
+                        Ok(Value::Optional(None))
+                      }
+                  }
+              }
+            Value::Map(entries) =>
               match map_get(entries, MapKey::String(field)) {
                 Some(v) =>
                   if test_only {
@@ -1318,7 +1531,35 @@ fn EvalState::eval_expr_inner(
                 ),
               )
           }
-        Value::Map(entries) | Value::Object(_, entries) =>
+        Value::Object(obj_name, entries) =>
+          match self.lookup_message(obj_name) {
+            Some(schema) =>
+              match self.lookup_message_field(schema, field) {
+                Some(f) =>
+                  if test_only {
+                    Ok(Value::Bool(is_message_field_present(f, entries)))
+                  } else {
+                    match map_get(entries, MapKey::String(f.name)) {
+                      Some(v) =>
+                        unpack_field_value(f.kind, v, self.activation.registry)
+                      None => Ok(default_value_for_field(f))
+                    }
+                  }
+                None =>
+                  Err(NoSuchField("no such field '\{field}' on \{schema.name}"))
+              }
+            None =>
+              match map_get(entries, MapKey::String(field)) {
+                Some(v) => if test_only { Ok(Value::Bool(true)) } else { Ok(v) }
+                None =>
+                  if test_only {
+                    Ok(Value::Bool(false))
+                  } else {
+                    Err(NoSuchField("no such field '\{field}'"))
+                  }
+              }
+          }
+        Value::Map(entries) =>
           match map_get(entries, MapKey::String(field)) {
             Some(v) => if test_only { Ok(Value::Bool(true)) } else { Ok(v) }
             None =>
@@ -1362,7 +1603,39 @@ fn EvalState::eval_expr_inner(
       }
       match inner {
         Value::Unknown(paths) => Ok(Value::Unknown(paths))
-        Value::Map(entries) | Value::Object(_, entries) =>
+        Value::Object(obj_name, entries) =>
+          match self.lookup_message(obj_name) {
+            Some(schema) =>
+              match self.lookup_message_field(schema, field) {
+                Some(f) =>
+                  if is_message_field_present(f, entries) {
+                    let fv = match map_get(entries, MapKey::String(f.name)) {
+                      Some(v) =>
+                        match
+                          unpack_field_value(
+                            f.kind,
+                            v,
+                            self.activation.registry,
+                          ) {
+                          Ok(u) => u
+                          Err(e) => return Err(e)
+                        }
+                      None => default_value_for_field(f)
+                    }
+                    Ok(Value::Optional(Some(fv)))
+                  } else {
+                    Ok(Value::Optional(None))
+                  }
+                None =>
+                  Err(NoSuchField("no such field '\{field}' on \{schema.name}"))
+              }
+            None =>
+              match map_get(entries, MapKey::String(field)) {
+                Some(v) => Ok(Value::Optional(Some(v)))
+                None => Ok(Value::Optional(None))
+              }
+          }
+        Value::Map(entries) =>
           match map_get(entries, MapKey::String(field)) {
             Some(v) => Ok(Value::Optional(Some(v)))
             None => Ok(Value::Optional(None))
@@ -1849,13 +2122,37 @@ fn EvalState::eval_expr_inner(
             container_candidates(self.activation.container, type_name)
           }
           for cand in cands {
-            match eval_well_known_struct(cand, raw_fields) {
+            match
+              eval_well_known_struct_with_registry(
+                cand,
+                raw_fields,
+                self.activation.registry,
+              ) {
               Ok(Some(v)) => return Ok(v)
               Ok(None) => ()
               Err(e) => return Err(e)
             }
           }
-          Ok(Value::Object(type_name, out))
+          match self.lookup_message(type_name) {
+            Some(schema) => {
+              let msg_out : Array[(MapKey, Value)] = []
+              for pair in raw_fields {
+                match
+                  assign_message_field(
+                    schema,
+                    msg_out,
+                    pair.0,
+                    pair.1,
+                    self.activation.registry,
+                  ) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+              Ok(Value::Object(schema.name, msg_out))
+            }
+            None => Ok(Value::Object(type_name, out))
+          }
         }
       }
     }
@@ -1922,13 +2219,37 @@ fn EvalState::eval_expr_inner(
             container_candidates(self.activation.container, type_name)
           }
           for cand in cands {
-            match eval_well_known_struct(cand, raw_fields) {
+            match
+              eval_well_known_struct_with_registry(
+                cand,
+                raw_fields,
+                self.activation.registry,
+              ) {
               Ok(Some(v)) => return Ok(v)
               Ok(None) => ()
               Err(e) => return Err(e)
             }
           }
-          Ok(Value::Object(type_name, out))
+          match self.lookup_message(type_name) {
+            Some(schema) => {
+              let msg_out : Array[(MapKey, Value)] = []
+              for pair in raw_fields {
+                match
+                  assign_message_field(
+                    schema,
+                    msg_out,
+                    pair.0,
+                    pair.1,
+                    self.activation.registry,
+                  ) {
+                  Ok(_) => ()
+                  Err(e) => return Err(e)
+                }
+              }
+              Ok(Value::Object(schema.name, msg_out))
+            }
+            None => Ok(Value::Object(type_name, out))
+          }
         }
       }
     }
@@ -2471,6 +2792,54 @@ fn EvalState::eval_call(
   // Handle known extension namespace receiver calls unless shadowed by a local binding
   // (leading-dot `.ns.fn(...)` bypasses local bindings). Non-extension calls fall through to activation lookup.
   match recv_opt {
+    Some(recv) if recv.kind == @ast.Ident("proto") &&
+      (name == "hasExt" || name == "getExt") &&
+      args.length() == 2 &&
+      !self.has_local_or_block("proto") &&
+      self.activation.vars.get("proto") is None => {
+      let mv = match self.eval_expr(args[0]) {
+        Ok(v) => v
+        Err(e) => return Err(e)
+      }
+      match mv {
+        Value::Unknown(ps) => return Ok(Value::Unknown(ps))
+        Value::Object(mname, entries) => {
+          let ext_opt = match expr_root_and_dotted_path(args[1]) {
+            Some((_, ext_path, root_q)) =>
+              self.lookup_extension(ext_path, mname, root_q)
+            None => None
+          }
+          match ext_opt {
+            Some(ext) =>
+              if name == "hasExt" {
+                return Ok(
+                  Value::Bool(is_message_field_present(ext.field, entries)),
+                )
+              } else {
+                match map_get(entries, MapKey::String(ext.field.name)) {
+                  Some(v) =>
+                    return unpack_field_value(
+                      ext.field.kind,
+                      v,
+                      self.activation.registry,
+                    )
+                  None => return Ok(default_value_for_field(ext.field))
+                }
+              }
+            None =>
+              return Err(
+                NoSuchField("unknown proto2 extension in proto.\{name}()"),
+              )
+          }
+        }
+        other =>
+          return Err(
+            TypeMismatch(
+              "proto.\{name}() expects message, got \{other.cel_type().display()}",
+            ),
+          )
+      }
+    }
     Some(recv) =>
       match recv.kind {
         @ast.Ident(raw_ns) if self.is_extension_namespace_call(
@@ -2598,7 +2967,11 @@ fn EvalState::eval_call(
                         Value::Bytes(b) => b.length() == 0
                         Value::List(xs) => xs.is_empty()
                         Value::Map(entries) => entries.is_empty()
-                        Value::Object(_, entries) => entries.is_empty()
+                        Value::Object(name, entries) =>
+                          match self.lookup_message(name) {
+                            Some(schema) => is_message_zero(schema, entries)
+                            None => entries.is_empty()
+                          }
                         Value::Duration(d) => d.seconds == 0L && d.nanos == 0
                         _ => false
                       }

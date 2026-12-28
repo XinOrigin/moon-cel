@@ -2,6 +2,10 @@
 
 In accordance with MoonBit 2026 Open-Source Hackathon transparency guidelines, this project was developed with AI-assisted coding and verification workflows under direct human architectural direction. Every claim, edge case, and security boundary was gated by deterministic compilers, black-box conformance harnesses, differential oracles, and adversarial red-team regression suites.
 
+## 0.2.7 — Proto2 and Proto3 release verification
+
+AI assistance was used to check the release artifacts, reproduce the [conformance results](docs/CONFORMANCE_REPORT.md), and synchronize the public documentation. The runner executes all 579 previously skipped protobuf cases. The four known numeric comparison differences and the 69 unimplemented `network_ext` cases are documented separately.
+
 ## 0.2.6: `block_ext`, HM `type_deductions`, Gateway Auth & Gate Hardening (`v0.2.5 -> v0.2.6`)
 
 Continuing red-team and specification hardening on `v0.2.5` resolved remaining language, type-deduction, gateway security, license header, and gate rigor gaps:
@@ -80,8 +84,8 @@ See [docs/CONFORMANCE_REPORT.md](docs/CONFORMANCE_REPORT.md) §5–§6 for the f
 
 All code, specifications, and claims were verified through deterministic automated gates:
 1. `moon fmt --check`, `moon info` (`.mbti` interface freshness), and `moon check --warn-list '@a' --target all` (0 errors / 0 warnings; both `ci.yml` and `verify_all.sh` enforce `--warn-list '@a'`).
-2. **184** MoonBit tests (including `README.mbt.md` doc-tests) verified across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 736 runs, `--warn-list '@a'`), plus `98/98` Go 1.27.4 `regexp` RE2 differential cases (`scripts/verify_re2_oracle.py`, pinned fixture SHA-256), `13` WasmGC SDK + `6` Pages TZDB/RE2 vectors + `123,927`-vector `598`-zone `TZif` oracle parity in Linux CI (`test_tzdb_gate.py` runs `11` negative + `1` positive + `4` pin self-tests).
-3. `python3 scripts/conformance/run_conformance.py` passing **2,119 / 2,123 (99.8%)** across all **27** implemented exported suites (**26/27 suites at 100.0%**, incl. `block_ext 25/25`, `type_deductions 45/45`, `230` expected-error vectors verified by stage with result-count/ID-sequence/known-divergence assertions, exact IEEE-754 float equality `gd == ed`) with strict `VALID_ERROR_STAGES = {"parse", "check", "eval"}`, `0` excluded `.textproto` files, `579` protobuf skips (`0` `unsupported_matcher` skips), `unknowns.textproto` empty-stub accounting, and `0` type-display normalizations.
+2. **187** MoonBit tests (including `README.mbt.md` doc-tests) verified across all 4 targets (`wasm`, `wasm-gc`, `js`, `native` = 748 runs, `--warn-list '@a'`), plus `98/98` Go 1.27.4 `regexp` RE2 differential cases (`scripts/verify_re2_oracle.py`, pinned fixture SHA-256), `13` WasmGC SDK + `6` Pages TZDB/RE2 vectors + `123,927`-vector `598`-zone `TZif` oracle parity in Linux CI (`test_tzdb_gate.py` runs `11` negative + `1` positive + `4` pin self-tests).
+3. `python3 scripts/conformance/run_conformance.py` passing **2,698 / 2,702 (99.9%)** across all **30** implemented exported suites (**29/30 suites at 100.0%**, incl. `block_ext 37/37`, `type_deductions 66/66`, `254` expected-error vectors verified by stage with result-count/ID-sequence/known-divergence assertions, exact IEEE-754 float equality `gd == ed`) with strict `VALID_ERROR_STAGES = {"parse", "check", "eval"}`, `0` excluded `.textproto` files, `0` protobuf skips (`0` `unsupported_matcher` skips), `unknowns.textproto` empty-stub accounting, and `0` type-display normalizations.
 4. `python3 scripts/verify_oracle.py` validating byte-identical `native == js` CLI/example parity and **80 / 80** differential vectors (4/4 residual re-evaluation equivalences).
 5. `node npm/test.mjs`, `node npm/test_worker.mjs`, & `node npm/test_mcp_stdio.mjs` validating zero-import WasmGC instantiation (`npm/index.mjs` + `npm/edge.mjs`), fail-closed budgets/plain-object validation, Cloudflare Worker fetch handlers, and end-to-end JSON-RPC 2.0 MCP guardrail enforcement (`MCP_STDIO_GUARDRAIL_E2E_OK`).
 6. `python3 scripts/bench_external.py --write-svg` measuring real head-to-head baselines (with symmetric 1-env / 1-policy lazy `cel-go` Wasm cold start) against Google `cel.dev/cel-go v0.33.4` and `@marcbachmann/cel-js v8.0.0` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)).

@@ -438,7 +438,7 @@ test "v0.2.5: comments, reserved selectors, container resolution, WKT validation
 
 ///|
 test "v0.2.6: security boundaries, short-circuit unknowns, overload specificity, WKT oneof, regex budget, and cel.block" {
-  assert_eq(@moon_cel.library_version(), "0.2.6")
+  assert_eq(@moon_cel.library_version(), "0.2.7")
 
   // 1. Dotted JSON top-level keys must not hijack field selection
   let dotted_act = @moon_cel.activation_from_json(

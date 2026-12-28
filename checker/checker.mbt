@@ -46,6 +46,7 @@ pub fn CheckedExpr::is_ok(self : CheckedExpr) -> Bool {
 #derive(Eq, Debug)
 pub(all) enum RichType {
   Basic(@ast.CelType)
+  Wrapper(@ast.CelType)
   List(RichType)
   Map(RichType, RichType)
   Optional(RichType)
@@ -69,6 +70,7 @@ pub struct TypeEnv {
   priv vars : Map[String, @ast.CelType]
   priv rich_vars : Map[String, RichType]
   priv schemas : Map[String, ObjectSchema]
+  priv registry : @ast.SchemaRegistry
   priv functions : Map[String, Array[FuncSignature]]
   priv rich_functions : Map[String, Array[RichFuncSignature]]
   priv allow_undeclared_vars : Bool
@@ -83,12 +85,25 @@ pub fn TypeEnv::new(allow_undeclared_vars~ : Bool = false) -> TypeEnv {
     vars: Map([]),
     rich_vars: Map([]),
     schemas: Map([]),
+    registry: @ast.SchemaRegistry::new(),
     functions: Map([]),
     rich_functions: Map([]),
     allow_undeclared_vars,
     strict_numeric_equality: false,
     container: "",
   }
+}
+
+///|
+/// Returns the registered CEL message/enum/extension schema registry.
+pub fn TypeEnv::schema_registry(self : TypeEnv) -> @ast.SchemaRegistry {
+  self.registry
+}
+
+///|
+/// Returns the configured CEL package/namespace container prefix.
+pub fn TypeEnv::container_name(self : TypeEnv) -> String {
+  self.container
 }
 
 ///|
@@ -104,6 +119,7 @@ pub fn TypeEnv::with_var(
     vars,
     rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
+    registry: self.registry,
     functions: self.functions.copy(),
     rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -119,6 +135,7 @@ pub fn TypeEnv::with_strict_numeric_equality(self : TypeEnv) -> TypeEnv {
     vars: self.vars.copy(),
     rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
+    registry: self.registry,
     functions: self.functions.copy(),
     rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -134,6 +151,7 @@ pub fn TypeEnv::with_container(self : TypeEnv, container : String) -> TypeEnv {
     vars: self.vars.copy(),
     rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
+    registry: self.registry,
     functions: self.functions.copy(),
     rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -159,6 +177,80 @@ pub fn TypeEnv::with_schema(
     vars: self.vars.copy(),
     rich_vars: self.rich_vars.copy(),
     schemas,
+    registry: self.registry,
+    functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with a CEL proto2/proto3 `MessageSchema` registered.
+pub fn TypeEnv::with_message_schema(
+  self : TypeEnv,
+  schema : @ast.MessageSchema,
+) -> TypeEnv {
+  {
+    vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
+    schemas: self.schemas.copy(),
+    registry: self.registry.with_message(schema),
+    functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with a protobuf `EnumSchema` registered.
+pub fn TypeEnv::with_enum(self : TypeEnv, schema : @ast.EnumSchema) -> TypeEnv {
+  {
+    vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
+    schemas: self.schemas.copy(),
+    registry: self.registry.with_enum(schema),
+    functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with a proto2 `ExtensionSchema` registered.
+pub fn TypeEnv::with_extension(
+  self : TypeEnv,
+  ext : @ast.ExtensionSchema,
+) -> TypeEnv {
+  {
+    vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
+    schemas: self.schemas.copy(),
+    registry: self.registry.with_extension(ext),
+    functions: self.functions.copy(),
+    rich_functions: self.rich_functions.copy(),
+    allow_undeclared_vars: self.allow_undeclared_vars,
+    strict_numeric_equality: self.strict_numeric_equality,
+    container: self.container,
+  }
+}
+
+///|
+/// Returns a new `TypeEnv` with all schemas from `reg` merged into the environment.
+pub fn TypeEnv::with_schema_registry(
+  self : TypeEnv,
+  reg : @ast.SchemaRegistry,
+) -> TypeEnv {
+  {
+    vars: self.vars.copy(),
+    rich_vars: self.rich_vars.copy(),
+    schemas: self.schemas.copy(),
+    registry: self.registry.merge(reg),
     functions: self.functions.copy(),
     rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -186,6 +278,7 @@ pub fn TypeEnv::with_function(
     vars: self.vars.copy(),
     rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
+    registry: self.registry,
     functions,
     rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -197,7 +290,7 @@ pub fn TypeEnv::with_function(
 ///|
 fn rich_type_to_shallow_cel(rt : RichType) -> @ast.CelType {
   match rt {
-    Basic(ct) => ct
+    Basic(ct) | Wrapper(ct) => ct
     List(el) => @ast.List(rich_type_to_shallow_cel(el))
     Map(k, v) =>
       @ast.Map(rich_type_to_shallow_cel(k), rich_type_to_shallow_cel(v))
@@ -233,6 +326,7 @@ pub fn TypeEnv::with_rich_var(
     vars,
     rich_vars,
     schemas: self.schemas.copy(),
+    registry: self.registry,
     functions: self.functions.copy(),
     rich_functions: self.rich_functions.copy(),
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -261,6 +355,7 @@ pub fn TypeEnv::with_rich_function(
     vars: self.vars.copy(),
     rich_vars: self.rich_vars.copy(),
     schemas: self.schemas.copy(),
+    registry: self.registry,
     functions: self.functions.copy(),
     rich_functions,
     allow_undeclared_vars: self.allow_undeclared_vars,
@@ -439,6 +534,9 @@ fn well_known_struct_type(raw_name : String) -> @ast.CelType? {
     "google.protobuf.ListValue" => Some(@ast.CelType::List(@ast.Dyn))
     "google.protobuf.Struct" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
     "google.protobuf.Empty" => Some(@ast.CelType::Map(@ast.String, @ast.Dyn))
+    "google.protobuf.Any" => Some(@ast.CelType::Dyn)
+    "google.protobuf.FieldMask" =>
+      Some(@ast.CelType::Object("google.protobuf.FieldMask"))
     _ => None
   }
 }
@@ -564,6 +662,7 @@ fn CheckerState::is_extension_namespace_call_ex(
 #derive(Eq)
 priv enum IType {
   Exact(@ast.CelType)
+  IWrapper(@ast.CelType)
   IList(IType)
   IMap(IType, IType)
   IOptional(IType)
@@ -637,7 +736,18 @@ fn CheckerState::itype_mentions_var(
       }
       false
     }
-    Exact(_) => false
+    Exact(_) | IWrapper(_) => false
+  }
+}
+
+///|
+fn itype_for_field_kind(kind : @ast.FieldKind) -> IType {
+  match kind {
+    @ast.FieldKind::Wrapper(s) => IWrapper(s.to_cel_type())
+    @ast.FieldKind::Repeated(el) => IList(itype_for_field_kind(el))
+    @ast.FieldKind::Map(k, v) =>
+      IMap(Exact(k.to_cel_type()), itype_for_field_kind(v))
+    other => Exact(other.to_cel_type())
   }
 }
 
@@ -660,6 +770,7 @@ fn CheckerState::instantiate_rich(
 ) -> IType {
   match rt {
     Basic(ct) => itype_from_cel(ct)
+    Wrapper(ct) => IWrapper(ct)
     List(el) => IList(self.instantiate_rich(el, params_map))
     Map(k, v) =>
       IMap(
@@ -688,7 +799,7 @@ fn CheckerState::lower_itype_shallow(
   it : IType,
 ) -> @ast.CelType {
   match self.resolve_itype(it) {
-    Exact(ct) => ct
+    Exact(ct) | IWrapper(ct) => ct
     IList(el) => @ast.List(self.lower_itype_shallow(el))
     IMap(k, v) =>
       @ast.Map(self.lower_itype_shallow(k), self.lower_itype_shallow(v))
@@ -702,6 +813,7 @@ fn CheckerState::lower_itype_shallow(
 fn CheckerState::to_rich_type(self : CheckerState, it : IType) -> RichType {
   match self.resolve_itype(it) {
     Exact(ct) => Basic(ct)
+    IWrapper(ct) => Wrapper(ct)
     IList(el) => List(self.to_rich_type(el))
     IMap(k, v) => Map(self.to_rich_type(k), self.to_rich_type(v))
     IOptional(el) => Optional(self.to_rich_type(el))
@@ -716,7 +828,7 @@ fn CheckerState::to_rich_type(self : CheckerState, it : IType) -> RichType {
 fn CheckerState::is_nullable_itype(self : CheckerState, it : IType) -> Bool {
   match self.resolve_itype(it) {
     Exact(ct) => is_nullable_type(ct)
-    IOptional(_) | IAbstract(_, _) => true
+    IWrapper(_) | IOptional(_) | IAbstract(_, _) => true
     _ => false
   }
 }
@@ -744,6 +856,16 @@ fn CheckerState::join_itype(
       other
     }
     (Exact(ca), Exact(cb)) => Exact(unify_types(ca, cb))
+    (IWrapper(ca), IWrapper(cb)) =>
+      if ca == cb {
+        IWrapper(ca)
+      } else {
+        Exact(@ast.Dyn)
+      }
+    (IWrapper(ca), Exact(@ast.Null)) | (Exact(@ast.Null), IWrapper(ca)) =>
+      IWrapper(ca)
+    (IWrapper(ca), Exact(cb)) if ca == cb => IWrapper(ca)
+    (Exact(ca), IWrapper(cb)) if ca == cb => IWrapper(cb)
     (Exact(@ast.Null), other) if self.is_nullable_itype(other) => other
     (other, Exact(@ast.Null)) if self.is_nullable_itype(other) => other
     (IList(ea), IList(eb)) => IList(self.join_itype(ea, eb))
@@ -843,6 +965,23 @@ fn CheckerState::match_param_itype(
     (Exact(ca), Exact(cb)) =>
       if ca == cb {
         Some(4)
+      } else if is_assignable(ca, cb) {
+        Some(2)
+      } else {
+        None
+      }
+    (IWrapper(ca), IWrapper(cb)) => if ca == cb { Some(4) } else { None }
+    (IWrapper(ca), Exact(cb)) =>
+      if ca == cb {
+        Some(3)
+      } else if is_assignable(ca, cb) {
+        Some(2)
+      } else {
+        None
+      }
+    (Exact(ca), IWrapper(cb)) =>
+      if ca == cb {
+        Some(2)
       } else if is_assignable(ca, cb) {
         Some(2)
       } else {
@@ -1043,6 +1182,134 @@ fn CheckerState::lookup_schema(
   type_name : String,
 ) -> ObjectSchema? {
   self.lookup_schema_resolved(type_name).1
+}
+
+///|
+fn CheckerState::lookup_message_resolved(
+  self : CheckerState,
+  type_name : String,
+) -> (String, @ast.MessageSchema?) {
+  let root_qualified = type_name.has_prefix(".")
+  let clean = strip_leading_dot(type_name)
+  if root_qualified {
+    match self.env.registry.messages.get(clean) {
+      Some(schema) => return (clean, Some(schema))
+      None => return (clean, None)
+    }
+  }
+  for cand in container_candidates(self.env.container, clean) {
+    match self.env.registry.messages.get(cand) {
+      Some(schema) => return (cand, Some(schema))
+      None => ()
+    }
+  }
+  (clean, None)
+}
+
+///|
+fn CheckerState::lookup_enum_member(
+  self : CheckerState,
+  full_path : String,
+  root_qualified : Bool,
+) -> (String, Int64, Bool)? {
+  let clean = strip_leading_dot(full_path)
+  let cands = if root_qualified {
+    [clean]
+  } else {
+    container_candidates(self.env.container, clean)
+  }
+  for cand in cands {
+    match cand.rev_find(".") {
+      Some(dot_idx) => {
+        let enum_name = cand[:dot_idx].to_owned()
+        let entry_name = cand[dot_idx + 1:].to_owned()
+        match self.env.registry.enums.get(enum_name) {
+          Some(es) =>
+            match es.values.get(entry_name) {
+              Some(v) => return Some((enum_name, v, true))
+              None => return Some((enum_name, 0L, false))
+            }
+          None => ()
+        }
+      }
+      None => ()
+    }
+  }
+  None
+}
+
+///|
+fn CheckerState::lookup_extension(
+  self : CheckerState,
+  ext_path : String,
+  extendee_name : String,
+  root_qualified : Bool,
+) -> @ast.ExtensionSchema? {
+  let clean = strip_leading_dot(ext_path)
+  let clean_ext = strip_leading_dot(extendee_name)
+  let cands = if root_qualified {
+    [clean]
+  } else {
+    container_candidates(self.env.container, clean)
+  }
+  for cand in cands {
+    match self.env.registry.extensions.get(cand) {
+      Some(ext) if ext.extendee == clean_ext => return Some(ext)
+      _ => ()
+    }
+  }
+  None
+}
+
+///|
+fn CheckerState::lookup_message_field(
+  self : CheckerState,
+  schema : @ast.MessageSchema,
+  field : String,
+) -> @ast.FieldSchema? {
+  match schema.fields.get(field) {
+    Some(f) => Some(f)
+    None =>
+      if field.contains(".") {
+        self.lookup_extension(field, schema.name, true).map(fn(e) { e.field })
+      } else {
+        None
+      }
+  }
+}
+
+///|
+fn CheckerState::check_message_field_assign(
+  self : CheckerState,
+  resolved_name : String,
+  schema : @ast.MessageSchema,
+  field : String,
+  eff_ty : @ast.CelType,
+  span : @ast.Span,
+) -> Unit {
+  match self.lookup_message_field(schema, field) {
+    Some(f) => {
+      let expected = f.kind.to_cel_type()
+      let ok = if eff_ty == @ast.Null {
+        f.kind.is_nullable()
+      } else {
+        is_assignable(eff_ty, expected)
+      }
+      if !ok {
+        self.error(
+          "TYPE_MISMATCH",
+          "field '\{field}' of '\{resolved_name}' expects \{expected.display()}, got \{eff_ty.display()}",
+          span,
+        )
+      }
+    }
+    None =>
+      self.error(
+        "TYPE_UNKNOWN_FIELD",
+        "type '\{resolved_name}' has no field '\{field}'",
+        span,
+      )
+  }
 }
 
 ///|
@@ -1373,6 +1640,45 @@ fn CheckerState::check_wkt_field(
             span,
           )
       }
+    "google.protobuf.FieldMask" =>
+      if field != "paths" {
+        self.error(
+          "TYPE_UNKNOWN_FIELD",
+          "type '\{wkt_name}' has no field '\{field}'",
+          span,
+        )
+      } else if !is_assignable(eff_ty, @ast.List(@ast.String)) {
+        self.error(
+          "TYPE_MISMATCH",
+          "field 'paths' of '\{wkt_name}' expects list<string>, got \{eff_ty.display()}",
+          span,
+        )
+      }
+    "google.protobuf.Any" =>
+      match field {
+        "type_url" =>
+          if !is_assignable(eff_ty, @ast.String) {
+            self.error(
+              "TYPE_MISMATCH",
+              "field 'type_url' of '\{wkt_name}' expects string, got \{eff_ty.display()}",
+              span,
+            )
+          }
+        "value" =>
+          if !is_assignable(eff_ty, @ast.Bytes) {
+            self.error(
+              "TYPE_MISMATCH",
+              "field 'value' of '\{wkt_name}' expects bytes, got \{eff_ty.display()}",
+              span,
+            )
+          }
+        _ =>
+          self.error(
+            "TYPE_UNKNOWN_FIELD",
+            "type '\{wkt_name}' has no field '\{field}'",
+            span,
+          )
+      }
     _ => ()
   }
 }
@@ -1467,17 +1773,29 @@ fn CheckerState::check_expr(
             }
             self.node_itypes[expr.id] = ITypeOf(inner_it)
             @ast.Type
-          } else if self.env.allow_undeclared_vars {
-            self.node_itypes[expr.id] = Exact(@ast.Dyn)
-            @ast.Dyn
           } else {
-            self.error(
-              "TYPE_UNDECLARED_IDENT",
-              "undeclared reference to '\{name}'",
-              expr.span,
-            )
-            self.node_itypes[expr.id] = Exact(@ast.Dyn)
-            @ast.Dyn
+            let (resolved_msg, msg_opt) = self.lookup_message_resolved(name)
+            match msg_opt {
+              Some(_) => {
+                self.node_itypes[expr.id] = ITypeOf(
+                  Exact(@ast.Object(resolved_msg)),
+                )
+                @ast.Type
+              }
+              None =>
+                if self.env.allow_undeclared_vars {
+                  self.node_itypes[expr.id] = Exact(@ast.Dyn)
+                  @ast.Dyn
+                } else {
+                  self.error(
+                    "TYPE_UNDECLARED_IDENT",
+                    "undeclared reference to '\{name}'",
+                    expr.span,
+                  )
+                  self.node_itypes[expr.id] = Exact(@ast.Dyn)
+                  @ast.Dyn
+                }
+            }
           }
       }
     }
@@ -1606,6 +1924,34 @@ fn CheckerState::check_expr(
                   self.node_itypes[expr.id] = ITypeOf(itype_from_cel(wkt_inner))
                   return @ast.Type
                 }
+                match self.env.registry.messages.get(cand) {
+                  Some(ms) => {
+                    self.node_types[expr.id] = @ast.Type
+                    self.node_itypes[expr.id] = ITypeOf(
+                      Exact(@ast.Object(ms.name)),
+                    )
+                    return @ast.Type
+                  }
+                  None => ()
+                }
+              }
+              match self.lookup_enum_member(full_path, root_qualified) {
+                Some((enum_name, _, true)) => {
+                  ignore(enum_name)
+                  self.node_types[expr.id] = @ast.Int
+                  self.node_itypes[expr.id] = Exact(@ast.Int)
+                  return @ast.Int
+                }
+                Some((enum_name, _, false)) => {
+                  self.error(
+                    "TYPE_UNKNOWN_FIELD",
+                    "enum '\{enum_name}' has no member '\{field}'",
+                    expr.span,
+                  )
+                  self.node_types[expr.id] = @ast.Int
+                  return @ast.Int
+                }
+                None => ()
               }
             }
           }
@@ -1624,21 +1970,38 @@ fn CheckerState::check_expr(
       }
       match tt {
         @ast.Object(schema_name) =>
-          match self.lookup_schema(schema_name) {
-            Some(schema) =>
-              match schema.fields.get(field) {
-                Some(ft) =>
+          match self.lookup_message_resolved(schema_name) {
+            (resolved_msg, Some(msg_schema)) =>
+              match self.lookup_message_field(msg_schema, field) {
+                Some(f_schema) =>
                   if test_only {
                     @ast.Bool
-                  } else if is_opt_recv {
-                    @ast.Optional(ft)
                   } else {
-                    ft
+                    let ft = f_schema.kind.to_cel_type()
+                    let f_it = itype_for_field_kind(f_schema.kind)
+                    if f_schema.kind.is_nullable() {
+                      if is_opt_recv {
+                        self.nullable_inner_nodes[expr.id] = true
+                      } else {
+                        self.nullable_nodes[expr.id] = true
+                      }
+                    }
+                    let out_it = if is_opt_recv {
+                      IOptional(f_it)
+                    } else {
+                      f_it
+                    }
+                    self.node_itypes[expr.id] = out_it
+                    if is_opt_recv {
+                      @ast.Optional(ft)
+                    } else {
+                      ft
+                    }
                   }
                 None => {
                   self.error(
                     "TYPE_UNKNOWN_FIELD",
-                    "type '\{schema_name}' has no field '\{field}'",
+                    "type '\{resolved_msg}' has no field '\{field}'",
                     expr.span,
                   )
                   if test_only {
@@ -1650,22 +2013,50 @@ fn CheckerState::check_expr(
                   }
                 }
               }
-            None => {
-              if !self.env.allow_undeclared_vars {
-                self.error(
-                  "TYPE_UNKNOWN_SCHEMA",
-                  "unregistered object schema '\{schema_name}'",
-                  expr.span,
-                )
+            (_, None) =>
+              match self.lookup_schema(schema_name) {
+                Some(schema) =>
+                  match schema.fields.get(field) {
+                    Some(ft) =>
+                      if test_only {
+                        @ast.Bool
+                      } else if is_opt_recv {
+                        @ast.Optional(ft)
+                      } else {
+                        ft
+                      }
+                    None => {
+                      self.error(
+                        "TYPE_UNKNOWN_FIELD",
+                        "type '\{schema_name}' has no field '\{field}'",
+                        expr.span,
+                      )
+                      if test_only {
+                        @ast.Bool
+                      } else if is_opt_recv {
+                        @ast.Optional(@ast.Dyn)
+                      } else {
+                        @ast.Dyn
+                      }
+                    }
+                  }
+                None => {
+                  if !self.env.allow_undeclared_vars {
+                    self.error(
+                      "TYPE_UNKNOWN_SCHEMA",
+                      "unregistered object schema '\{schema_name}'",
+                      expr.span,
+                    )
+                  }
+                  if test_only {
+                    @ast.Bool
+                  } else if is_opt_recv {
+                    @ast.Optional(@ast.Dyn)
+                  } else {
+                    @ast.Dyn
+                  }
+                }
               }
-              if test_only {
-                @ast.Bool
-              } else if is_opt_recv {
-                @ast.Optional(@ast.Dyn)
-              } else {
-                @ast.Dyn
-              }
-            }
           }
         @ast.Map(k_ty, val_ty) => {
           if k_ty != @ast.String && k_ty != @ast.Dyn {
@@ -1731,29 +2122,53 @@ fn CheckerState::check_expr(
       }
       match tt {
         @ast.Object(schema_name) =>
-          match self.lookup_schema(schema_name) {
-            Some(schema) =>
-              match schema.fields.get(field) {
-                Some(ft) => @ast.Optional(ft)
+          match self.lookup_message_resolved(schema_name) {
+            (resolved_msg, Some(msg_schema)) =>
+              match self.lookup_message_field(msg_schema, field) {
+                Some(f_schema) => {
+                  let ft = f_schema.kind.to_cel_type()
+                  let f_it = itype_for_field_kind(f_schema.kind)
+                  if f_schema.kind.is_nullable() {
+                    self.nullable_inner_nodes[expr.id] = true
+                  }
+                  let out_it = IOptional(f_it)
+                  self.node_itypes[expr.id] = out_it
+                  @ast.Optional(ft)
+                }
                 None => {
                   self.error(
                     "TYPE_UNKNOWN_FIELD",
-                    "type '\{schema_name}' has no field '\{field}'",
+                    "type '\{resolved_msg}' has no field '\{field}'",
                     expr.span,
                   )
                   @ast.Optional(@ast.Dyn)
                 }
               }
-            None => {
-              if !self.env.allow_undeclared_vars {
-                self.error(
-                  "TYPE_UNKNOWN_SCHEMA",
-                  "unregistered object schema '\{schema_name}'",
-                  expr.span,
-                )
+            (_, None) =>
+              match self.lookup_schema(schema_name) {
+                Some(schema) =>
+                  match schema.fields.get(field) {
+                    Some(ft) => @ast.Optional(ft)
+                    None => {
+                      self.error(
+                        "TYPE_UNKNOWN_FIELD",
+                        "type '\{schema_name}' has no field '\{field}'",
+                        expr.span,
+                      )
+                      @ast.Optional(@ast.Dyn)
+                    }
+                  }
+                None => {
+                  if !self.env.allow_undeclared_vars {
+                    self.error(
+                      "TYPE_UNKNOWN_SCHEMA",
+                      "unregistered object schema '\{schema_name}'",
+                      expr.span,
+                    )
+                  }
+                  @ast.Optional(@ast.Dyn)
+                }
               }
-              @ast.Optional(@ast.Dyn)
-            }
           }
         @ast.Map(k_ty, val_ty) => {
           if k_ty != @ast.String && k_ty != @ast.Dyn {
@@ -2066,48 +2481,67 @@ fn CheckerState::check_expr(
           self.nullable_nodes[expr.id] = true
           wkt
         }
-        None => {
-          let (resolved_name, schema_opt) = self.lookup_schema_resolved(
-            type_name,
-          )
-          match schema_opt {
-            Some(schema) => {
+        None =>
+          match self.lookup_message_resolved(type_name) {
+            (resolved_msg, Some(msg_schema)) => {
               for pair in fields {
                 let v_ty = self.check_expr(pair.1)
-                match schema.fields.get(pair.0) {
-                  Some(expected) =>
-                    if !is_assignable(v_ty, expected) {
-                      self.error(
-                        "TYPE_MISMATCH",
-                        "field '\{pair.0}' of '\{resolved_name}' expects \{expected.display()}, got \{v_ty.display()}",
-                        pair.1.span,
-                      )
-                    }
-                  None =>
-                    self.error(
-                      "TYPE_UNKNOWN_FIELD",
-                      "type '\{resolved_name}' has no field '\{pair.0}'",
-                      pair.1.span,
-                    )
-                }
-              }
-              @ast.Object(resolved_name)
-            }
-            None => {
-              if !self.env.allow_undeclared_vars {
-                self.error(
-                  "TYPE_UNKNOWN_SCHEMA",
-                  "unregistered object schema '\{clean_name}'",
-                  expr.span,
+                self.check_message_field_assign(
+                  resolved_msg,
+                  msg_schema,
+                  pair.0,
+                  v_ty,
+                  pair.1.span,
                 )
               }
-              for pair in fields {
-                ignore(self.check_expr(pair.1))
+              self.nullable_nodes[expr.id] = true
+              @ast.Object(resolved_msg)
+            }
+            (_, None) => {
+              let (resolved_name, schema_opt) = self.lookup_schema_resolved(
+                type_name,
+              )
+              match schema_opt {
+                Some(schema) => {
+                  for pair in fields {
+                    let v_ty = self.check_expr(pair.1)
+                    match schema.fields.get(pair.0) {
+                      Some(expected) =>
+                        if !is_assignable(v_ty, expected) {
+                          self.error(
+                            "TYPE_MISMATCH",
+                            "field '\{pair.0}' of '\{resolved_name}' expects \{expected.display()}, got \{v_ty.display()}",
+                            pair.1.span,
+                          )
+                        }
+                      None =>
+                        self.error(
+                          "TYPE_UNKNOWN_FIELD",
+                          "type '\{resolved_name}' has no field '\{pair.0}'",
+                          pair.1.span,
+                        )
+                    }
+                  }
+                  self.nullable_nodes[expr.id] = true
+                  @ast.Object(resolved_name)
+                }
+                None => {
+                  if !self.env.allow_undeclared_vars {
+                    self.error(
+                      "TYPE_UNKNOWN_SCHEMA",
+                      "unregistered object schema '\{clean_name}'",
+                      expr.span,
+                    )
+                  }
+                  for pair in fields {
+                    ignore(self.check_expr(pair.1))
+                  }
+                  self.nullable_nodes[expr.id] = true
+                  @ast.Object(resolved_name)
+                }
               }
-              @ast.Object(resolved_name)
             }
           }
-        }
       }
     }
     @ast.OptStruct(type_name, fields) => {
@@ -2156,10 +2590,15 @@ fn CheckerState::check_expr(
           wkt
         }
         None => {
-          let (resolved_name, schema_opt) = self.lookup_schema_resolved(
-            type_name,
-          )
-          if schema_opt is None && !self.env.allow_undeclared_vars {
+          let (resolved_msg, msg_opt) = self.lookup_message_resolved(type_name)
+          let (resolved_name, schema_opt) = if msg_opt is Some(_) {
+            (resolved_msg, None)
+          } else {
+            self.lookup_schema_resolved(type_name)
+          }
+          if msg_opt is None &&
+            schema_opt is None &&
+            !self.env.allow_undeclared_vars {
             self.error(
               "TYPE_UNKNOWN_SCHEMA",
               "unregistered object schema '\{clean_name}'",
@@ -2184,27 +2623,39 @@ fn CheckerState::check_expr(
             } else {
               raw_v
             }
-            match schema_opt {
-              Some(schema) =>
-                match schema.fields.get(entry.1) {
-                  Some(expected) =>
-                    if !is_assignable(eff_ty, expected) {
-                      self.error(
-                        "TYPE_MISMATCH",
-                        "field '\{entry.1}' of '\{resolved_name}' expects \{expected.display()}, got \{eff_ty.display()}",
-                        entry.2.span,
-                      )
+            match msg_opt {
+              Some(msg_schema) =>
+                self.check_message_field_assign(
+                  resolved_name,
+                  msg_schema,
+                  entry.1,
+                  eff_ty,
+                  entry.2.span,
+                )
+              None =>
+                match schema_opt {
+                  Some(schema) =>
+                    match schema.fields.get(entry.1) {
+                      Some(expected) =>
+                        if !is_assignable(eff_ty, expected) {
+                          self.error(
+                            "TYPE_MISMATCH",
+                            "field '\{entry.1}' of '\{resolved_name}' expects \{expected.display()}, got \{eff_ty.display()}",
+                            entry.2.span,
+                          )
+                        }
+                      None =>
+                        self.error(
+                          "TYPE_UNKNOWN_FIELD",
+                          "type '\{resolved_name}' has no field '\{entry.1}'",
+                          entry.2.span,
+                        )
                     }
-                  None =>
-                    self.error(
-                      "TYPE_UNKNOWN_FIELD",
-                      "type '\{resolved_name}' has no field '\{entry.1}'",
-                      entry.2.span,
-                    )
+                  None => ()
                 }
-              None => ()
             }
           }
+          self.nullable_nodes[expr.id] = true
           @ast.Object(resolved_name)
         }
       }
@@ -2829,6 +3280,46 @@ fn CheckerState::check_call(
           return @ast.Dyn
         }
       }
+    (Some(recv), "hasExt" | "getExt") if recv.kind == @ast.Ident("proto") &&
+      args.length() == 2 &&
+      !self.has_local("proto") &&
+      self.lookup_var("proto") is None => {
+      let msg_ty = self.check_expr(args[0])
+      let ext_opt = match checker_dotted_path(args[1]) {
+        Some((_, ext_path, root_q)) =>
+          match msg_ty {
+            @ast.Object(mname) => self.lookup_extension(ext_path, mname, root_q)
+            _ => None
+          }
+        None => None
+      }
+      match ext_opt {
+        Some(ext) => {
+          self.node_types[recv.id] = @ast.Dyn
+          self.node_types[args[1].id] = ext.field.kind.to_cel_type()
+          if name == "hasExt" {
+            self.node_itypes[expr_id] = Exact(@ast.Bool)
+            return @ast.Bool
+          } else {
+            let ft = ext.field.kind.to_cel_type()
+            let f_it = itype_for_field_kind(ext.field.kind)
+            if ext.field.kind.is_nullable() {
+              self.nullable_nodes[expr_id] = true
+            }
+            self.node_itypes[expr_id] = f_it
+            return ft
+          }
+        }
+        None => {
+          self.error(
+            "TYPE_UNKNOWN_FIELD",
+            "unknown proto2 extension in proto.\{name}()",
+            args[1].span,
+          )
+          return if name == "hasExt" { @ast.Bool } else { @ast.Dyn }
+        }
+      }
+    }
     _ => ()
   }
   let arg_types = args.map(fn(a) { self.check_expr(a) })
@@ -5504,6 +5995,7 @@ pub fn rich_type_to_json(rt : RichType) -> Json {
             },
           }
       }
+    Wrapper(ct) => { "wrapper": rich_type_to_json(Basic(ct)) }
     List(el) => { "list_type": rich_type_to_json(el) }
     Map(k, v) =>
       {

@@ -80,7 +80,7 @@ node npm/test_mcp_stdio.mjs
 echo "=== Go 1.27.4 Stdlib RE2 Differential Oracle (98/98 + WasmGC SDK) ==="
 "$PY" scripts/verify_re2_oracle.py --check-sdk
 
-echo "=== Official google/cel-spec Conformance Gate (2,119/2,123 Core+Std+block_ext+type_deductions; 27 suites) ==="
+echo "=== Official google/cel-spec Conformance Gate (2,698/2,702 across 30 implemented suites, including Proto2 and Proto3) ==="
 "$PY" scripts/conformance/run_conformance.py
 
 echo "=== Version Parity Check (moon.mod vs npm/package.json vs docs/index.html) ==="

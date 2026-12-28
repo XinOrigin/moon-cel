@@ -49,17 +49,16 @@ Verified against cel-go for both historical and sub-second cases:
 
 ## Score denominators
 
-- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 `fbf3e5a99e0fdf2cf4020894b2032563a87f57504ec70a212773542b575682e3`, pinned in the runner):
-  2,123 Core + Standard Extension + `block_ext` + `type_deductions` cases across all 27 suites (`0` excluded `.textproto` files), gate 2,119/2,123.
-- The gate now compares the **failure ID set** with the four registered lossy-double
+- The scored corpus is `google/cel-spec` v0.26.0 (corpus SHA-256 `1e4afc7d8ed1a3a3002cc46b68cf36bcdbebde1f755df498e202feb1ef838d0a`, pinned in the runner):
+  2,702 Core + Standard Extension + `proto2`/`proto2_ext`/`proto3`/`enums`/`block_ext`/`type_deductions` cases across all 30 implemented suites (`0` excluded `.textproto` files, `0` skipped protobuf cases), gate 2,698/2,702.
+- The gate compares the **failure ID set** with the four registered lossy-double
   comparisons; a new failing ID fails the run even if the total does not drop, and a
   registered ID that starts passing is reported as XPASS and must be de-registered
   explicitly.
-- 230 vectors are expected-error cases whose stage is checked as "parse, check, or eval";
+- 254 vectors are expected-error cases whose stage is checked as "parse, check, or eval";
   the corpus records the expectation, not the exact stage, so the stage is not pinned per
-  ID. Unimplemented roadmap suites (`network_ext` 0/69) and skipped protobuf cases
-  (579 protobuf `TestAllTypes`/descriptor/Any/type_env cases; `0` `unsupported_matcher` skips) are
-  reported separately and never counted as passes. `CelType::runtime_display()` matches runtime
+  ID. Unimplemented optional extension suite (`network_ext` 0/69) is reported separately
+  and never counted as passes (`0` skipped protobuf cases). `CelType::runtime_display()` matches runtime
   `list`/`map`/`optional_type` names directly (`0` runner type-display normalizations).
 - Published sizes and benchmark numbers belong to the version that produced them; the
   README states the artifact hashes for this release rather than a historical figure.
