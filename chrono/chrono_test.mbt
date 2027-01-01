@@ -134,3 +134,13 @@ test "chrono: Duration::parse fractional precision beyond 9 digits for larger un
   assert_eq(d_ms.seconds, 0L)
   assert_eq(d_ms.nanos, 123456)
 }
+
+///|
+test "CEL duration components require a digit before or after the dot" {
+  assert_eq(@chrono.Duration::parse_cel("1.s").unwrap().format(), "1s")
+  assert_eq(@chrono.Duration::parse_cel("-.5s").unwrap().format(), "-0.5s")
+  assert_eq(@chrono.Duration::parse_cel("1.m2.5s").unwrap().format(), "62.5s")
+  for invalid in [".s", "-.s", "1..s", "1.s.s", "."] {
+    assert_true(@chrono.Duration::parse_cel(invalid) is Err(_))
+  }
+}

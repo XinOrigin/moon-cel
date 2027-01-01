@@ -547,6 +547,20 @@ pub fn Duration::new(
 ///|
 /// Parses a CEL/Go duration string (e.g. `"1h30m"`, `"-2.5s"`, `"500ms"`, `"100us"`, `"42ns"`).
 pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
+  parse_duration(raw, allow_trailing_dot=false)
+}
+
+///|
+/// Parses the CEL duration(string) overload, which also accepts Go's "1.s" form.
+pub fn Duration::parse_cel(raw : StringView) -> Result[Duration, ChronoError] {
+  parse_duration(raw, allow_trailing_dot=true)
+}
+
+///|
+fn parse_duration(
+  raw : StringView,
+  allow_trailing_dot~ : Bool,
+) -> Result[Duration, ChronoError] {
   let s = raw.to_owned()
   let len = s.length()
   if len == 0 {
@@ -591,9 +605,7 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
     let mut frac_val = 0L
     let mut frac_scale = 1L
     let mut has_frac = false
-    let mut saw_dot = false
     if pos < len && s[pos].to_int() == 46 {
-      saw_dot = true
       pos = pos + 1
       let frac_start = pos
       while pos < len {
@@ -608,8 +620,11 @@ pub fn Duration::parse(raw : StringView) -> Result[Duration, ChronoError] {
         pos = pos + 1
       }
       has_frac = pos > frac_start
+      if !has_frac && !allow_trailing_dot {
+        return Err(InvalidDuration("expected number in duration: \{s}"))
+      }
     }
-    if (!has_int && !has_frac) || (saw_dot && !has_frac) {
+    if !has_int && !has_frac {
       return Err(InvalidDuration("expected number in duration: \{s}"))
     }
     // Parse unit

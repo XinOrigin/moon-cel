@@ -3832,7 +3832,7 @@ fn EvalState::eval_call(
                   Err(e) => return Err(e)
                 }
               }
-              match @chrono.Duration::parse(s) {
+              match @chrono.Duration::parse_cel(s) {
                 Ok(d) => Ok(Value::Duration(d))
                 Err(e) => Err(InvalidArgument(Debug::to_repr(e).to_string()))
               }

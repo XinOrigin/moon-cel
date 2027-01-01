@@ -13,12 +13,32 @@ rejected it. `scripts/verify_reference_vectors.py` replays those vectors against
 WasmGC SDK in CI:
 
 ```
-REFERENCE_VECTORS_OK vectors=44 matched=42 documented_divergences=2
+REFERENCE_VECTORS_OK vectors=214 matched=207 documented_divergences=7
 ```
 
 Rows marked `"match": false` are the divergences listed on this page; they must keep
 producing the recorded `moon_cel` result, so a documented divergence cannot silently turn
 into a different one.
+
+## String conversions
+
+`int(string)` accepts an optional leading sign followed by one or more ASCII
+decimal digits. `uint(string)` requires digits only. Both parse `'010'` as ten
+and reject base prefixes, underscores, whitespace and out-of-range values.
+`double(string)` accepts unsigned `NaN` and signed infinities. A duration
+component in a CEL expression can omit digits on one side of the decimal
+point (`.5s`, `1.s`). The standalone `Duration::parse` API continues to
+require a digit after a decimal point.
+
+The conversion fixtures add 12 integer cases and 158 other boundary cases.
+The latter include 29 doubles, 24 booleans, 25 timestamps, 30 durations,
+23 UTF-8 encodings and 27 decodings. Five of those 158 differ from cel-go.
+
+| Inputs | cel-go v0.33.4 | moon_cel | Reason |
+| --- | --- | --- | --- |
+| `double('0x1.8p1')` | `3.0` | Evaluation error | The MoonBit parser handles decimal floating-point strings. [CEL v0.26.0](https://github.com/google/cel-spec/blob/v0.26.0/doc/langdef.md#types-and-conversions) does not require Go's hexadecimal float syntax. |
+| Lowercase `t` or `z` in a timestamp | Evaluation error | Accepted and formatted in uppercase UTC | [RFC 3339 §5.6](https://www.rfc-editor.org/rfc/rfc3339#section-5.6) explicitly allows both letters in lowercase. |
+| `9223372036.854775808s` and `-9223372036.854775809s` | Evaluation error | Accepted exactly | Both are one nanosecond past a Go `time.Duration` limit and within the [Protobuf Duration range](https://protobuf.dev/reference/protobuf/google.protobuf/#duration) tested by the CEL corpus. |
 
 ## Equality between different numeric types (CEL-05)
 
@@ -133,7 +153,7 @@ are part of the supported engine rather than excluded from scope.
 - `transformMap` (2-variable comprehension macro from `cel-go` / `cel-spec` `macros2`) is supported; note that `transformMapEntry` is not part of `cel-go`'s default unextended environment. Both `moon-cel` and `cel-go` reject bare `transformMapEntry` without an optional macro binding.
 - `optional` and `cel.bind` behaviours (including `optional.of(0).orValue(5)` → `0` and
   `[?optional.of(0), ?optional.none()]` → `[0]`) match cel-go.
-- Numeric string conversions match: `int('1.5')` and `uint('-1')` are evaluation errors,
+- These numeric conversions match cel-go: `int('1.5')` and `uint('-1')` are evaluation errors,
   `int(1.9)` → `1`, `string(1.0)` → `"1"`, `double('1e3')` → `1000`.
 
 ## SDK boundaries (SDK-01..03)

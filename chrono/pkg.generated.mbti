@@ -43,6 +43,7 @@ pub fn Duration::neg(Self) -> Result[Self, ChronoError]
 pub fn Duration::new(Int64, Int32) -> Result[Self, ChronoError]
 pub fn Duration::new_strict(Int64, Int32) -> Result[Self, ChronoError]
 pub fn Duration::parse(StringView) -> Result[Self, ChronoError]
+pub fn Duration::parse_cel(StringView) -> Result[Self, ChronoError]
 pub fn Duration::sub(Self, Self) -> Result[Self, ChronoError]
 
 #derive(Eq, @debug.Debug)

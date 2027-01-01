@@ -14,7 +14,7 @@
 ### 项目定位
 **`moon-cel` 是一个零外部依赖的纯 MoonBit Google CEL（Common Expression Language）表达式与策略引擎**，面向本地、`wasm-gc`、`wasm` 与 `js` 四个目标平台。
 
-引擎实现了 `cel-spec v0.26.0` 词法/语法解析、v1/v2 宏、`cel.bind`、`cel.block`/`cel.index`、`container` 命名空间、**完整消息语义**（`MessageSchema` 支持 `Proto2`/`Proto3` 语法、消息字段自定义与零值默认值、嵌套空消息遍历、proto2 显式 vs proto3 隐式字段存在性、`oneof` 互斥、`EnumSchema`、`proto.hasExt`/`proto.getExt`、纯 MoonBit `google.protobuf.Any` 线格式编解码与全部 WKT）、HM 多态静态类型推导与代价预算、单遍 `O(N)` 记忆化部分求值（可重解析残差策略）、符合 Google RE2 规范的线性时间 Thompson NFA 正则及嵌入式 **IANA TZDB 2026f**（`598` 时区历史与现代转换规则，不依赖宿主系统时区库）；`v0.2.7` 编译为零宿主导入 WasmGC 模块（`1,216.7 KiB` / `1,245,881 B`，`0` imports），适用于 AI Agent MCP 工具调用护栏、Kubernetes 准入校验与边缘策略沙箱。
+引擎实现了 `cel-spec v0.26.0` 词法/语法解析、v1/v2 宏、`cel.bind`、`cel.block`/`cel.index`、`container` 命名空间、**完整消息语义**（`MessageSchema` 支持 `Proto2`/`Proto3` 语法、消息字段自定义与零值默认值、嵌套空消息遍历、proto2 显式 vs proto3 隐式字段存在性、`oneof` 互斥、`EnumSchema`、`proto.hasExt`/`proto.getExt`、纯 MoonBit `google.protobuf.Any` 线格式编解码与全部 WKT）、HM 多态静态类型推导与代价预算、单遍 `O(N)` 记忆化部分求值（可重解析残差策略）、符合 Google RE2 规范的线性时间 Thompson NFA 正则及嵌入式 **IANA TZDB 2026f**（`598` 时区历史与现代转换规则，不依赖宿主系统时区库）；`v0.2.7` 编译为零宿主导入 WasmGC 模块（`1,216.8 KiB` / `1,246,002 B`，`0` imports），适用于 AI Agent MCP 工具调用护栏、Kubernetes 准入校验与边缘策略沙箱。
 
 ### 生态定位与跨语言实测对比
 
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- | --- |
 | 语言 / 模型与依赖 | Google CEL (`cel-spec v0.26.0`)，纯 MoonBit 0 外部依赖 | Google CEL (`v0.25.3` 有界 v0.1 子集)，纯 MoonBit | 官方 Go 参考实现 (+ Protobuf + ANTLR4) | 纯 JS CEL (0 npm 依赖) |
 | 官方 `cel-spec` 一致性 | 2,698 / 2,702 (99.9%，30 个已实现套件，29/30 达 100%，`0` 跳过) | 未宣称（有界 v0.1 子集） | 参考基准 ~100%（含 `.proto` 与 `network_ext`） | 部分支持（不支持 RE2 `(?i)`） |
-| Wasm 体积与宿主导入 | 含全量 TZDB+RE2 Unicode 后 `1,216.7 KiB`（`1,245,881 B`）0 导入（`v0.2.1` 基线 `473.4 KiB`） | —（未发布 Wasm SDK） | 25.26 MiB（gz 4.81 MiB），24 导入 + 16.6 KiB `wasm_exec.js` | —（纯 JS ~222 KiB） |
+| Wasm 体积与宿主导入 | 含全量 TZDB+RE2 Unicode 后 `1,216.8 KiB`（`1,246,002 B`）0 导入（`v0.2.1` 基线 `473.4 KiB`） | —（未发布 Wasm SDK） | 25.26 MiB（gz 4.81 MiB），24 导入 + 16.6 KiB `wasm_exec.js` | —（纯 JS ~222 KiB） |
 | Node v26 子进程冷启动 | 35.5 ms *（TZDB 前 `v0.2.1` M4 基线）* | — | 184.1 ms | —（纯 JS） |
 | Wasm 编译 / 部分求值 | 编译 53.5 µs / 部分求值 7.29 µs *（FFI 16.7 µs，TZDB 前基线）* | 不支持部分求值 | 编译 2.36 ms / 部分求值 450.6 µs（FFI 368.2 µs） | 仅解析 7.36 µs（无编译/部分求值） |
 | 宏、`optionals` 与扩展 | v1 + `macros2`、`cel.bind`、`optionals` (89/89)、6 套标准扩展、IANA TZDB 2026f（598 时区）+ 完整 RE2 | v1 宏 + 基础字符串（无 `optionals`/时区） | 全量 + K8s `network_ext` | v1、`cel.bind`、可选子集 |
@@ -53,8 +53,8 @@
 | 2 | `mooncakes.io` 包配置与归档洁净 | [`mooncakes.io/docs/XinOrigin/moon_cel`](https://mooncakes.io/docs/XinOrigin/moon_cel)；[`.moonignore`](../.moonignore) 排除 `scripts/`、`docs/`、`npm/` 等非包文件并通过 [`scripts/verify_package.py`](../scripts/verify_package.py) 校验 `0.2.7` 清单/许可证/时区与 Unicode 表一致性 |
 | 3 | 语义化版本与变更日志 | [`CHANGELOG.md`](../CHANGELOG.md) 记录 `v0.1.0` → `v0.2.7` 完整变更及审计加固说明 |
 | 4 | 静态检查、格式与 `.mbti` 接口 | `moon check --warn-list '@a' --target all` 0 错误 0 告警；`moon fmt --check`、`moon info` 校验 `.mbti` 零漂移、`scripts/generate_tzdb.py --check` 与 `scripts/generate_re2_unicode.py --check` 零偏移 |
-| 5 | 全目标测试与可执行文档测试 | 187 项 MoonBit 单测（含 [`README.mbt.md`](../README.mbt.md)、[`moon_cel_message_test.mbt`](../moon_cel_message_test.mbt) 与 [`regex/regex_dialect_test.mbt`](../regex/regex_dialect_test.mbt)），覆盖 `wasm`/`wasm-gc`/`js`/`native` 四端共 748 次运行 |
-| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 上运行（四端单测、Worker 测试、RE2 98 向量与 Python 80 向量覆盖三系统；TZDB `123,927` 向量、`cel-go` `44` 参考向量、npm tarball 冒烟与 Pages 资产校验于 `ubuntu-latest` 与本地门禁执行） |
+| 5 | 全目标测试与可执行文档测试 | 191 项 MoonBit 单测（含 [`README.mbt.md`](../README.mbt.md)、[`moon_cel_message_test.mbt`](../moon_cel_message_test.mbt) 与 [`regex/regex_dialect_test.mbt`](../regex/regex_dialect_test.mbt)），覆盖 `wasm`/`wasm-gc`/`js`/`native` 四端共 764 次运行 |
+| 6 | 多平台自动化 CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` / `macos-latest` / `windows-latest` 上运行（四端单测、Worker 测试、RE2 98 向量与 Python 80 向量覆盖三系统；TZDB `123,927` 向量、`cel-go` `214` 参考向量、npm tarball 冒烟与 Pages 资产校验于 `ubuntu-latest` 与本地门禁执行） |
 | 7 | 示例、MCP 护栏与差分预言机 | [`cmd/main`](../cmd/main/main.mbt)、[`examples/agent_guardrail`](../examples/agent_guardrail/main.mbt)、[`npm/mcp_stdio_guardrail.mjs`](../npm/mcp_stdio_guardrail.mjs)（`npm/test_mcp_stdio.mjs` 通过）、[`npm/test_worker.mjs`](../npm/test_worker.mjs)、[`scripts/verify_oracle.py`](../scripts/verify_oracle.py)（`native == js` + 80/80 向量 & 4/4 残差等价）、Go 1.27.4 `regexp` 98/98 RE2 差分（[`scripts/verify_re2_oracle.py`](../scripts/verify_re2_oracle.py)）、13 WasmGC SDK / 6 Pages 向量与 598 时区 `TZif` CI 对拍、及 [`scripts/conformance/run_conformance.py`](../scripts/conformance/run_conformance.py)（2,698/2,702） |
 | 8 | 量化性能基准与在线演示 | [`moon_cel_bench_test.mbt`](../moon_cel_bench_test.mbt) + [`scripts/bench_external.py`](../scripts/bench_external.py) 同机对拍 `cel-go v0.33.4` 与 `cel-js v8.0.0`（TZDB 前 `v0.2.1` 基线见 [`docs/BENCHMARKS.md`](BENCHMARKS.md)）；在线演示见文首链接（含 `TZDB 2026f` 历史时区预设） |
 | 9 | 工程文档与 AI 使用披露 | 齐备使用手册、架构、一致性、TZDB 2026f 专项报告、基准、`NOTICE`（入口见第五节）与详述 12 项黑盒规范缺陷及 16 项红队 P0 缺陷修复记录的 [`AI_USAGE.md`](../AI_USAGE.md) |
@@ -70,9 +70,9 @@
 
 | 评审维度 | 权重 | 工程实证与评委核验入口 |
 | --- | :-: | --- |
-| **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 与生成器 `--check` 零漂移、187 项单测覆盖四个后端，CI 覆盖三个操作系统。 |
+| **1. 工程规范与跨端质量** | 25% | 对应第二节条目 1–6：11 包无环依赖、0 外部 `[deps]`、`--warn-list '@a'` 0 告警、`.mbti` 与生成器 `--check` 零漂移、191 项单测覆盖四个后端，CI 覆盖三个操作系统。 |
 | **2. 规范完整度与核心机制** | 25% | `cel-spec v0.26.0` 30 个套件 2,698/2,702（99.9%，29/30 套件 100%，含 `proto2`/`proto3`/`enums`/`proto2_ext`/`block_ext`/`type_deductions`，`0` 整文件排除、`0` protobuf 跳过）+ 完整消息语义（默认值、proto2/3 存在性、`oneof`、`Any` 线格式）+ 完整 RE2（Unicode 17.0.0 `SimpleFold`、`98/98` Go `regexp` 差分）+ 598 时区 `IANA TZDB 2026f`；具备单遍 `O(N)` 记忆化部分求值（可重解析残差 AST）、零导入 WasmGC 句柄缓存及 MCP Stdio `-32002` 审批拦截流。 |
-| **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 在历史基线同机对拍 `cel-go v0.33.4`（`v0.2.1` Wasm `473.4 KiB` vs `25.26 MiB`；含全量 TZDB+RE2 Unicode 后 `v0.2.7` 为 `1,216.7 KiB` / `1,245,881 B`）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；`run_conformance.py`、`verify_re2_oracle.py`、`verify_reference_vectors.py` 与 `verify_tzdb_wasm.py` 可直接复现。 |
+| **3. 实测性能与可复现性** | 25% | `scripts/bench_external.py` 在历史基线同机对拍 `cel-go v0.33.4`（`v0.2.1` Wasm `473.4 KiB` vs `25.26 MiB`；含全量 TZDB+RE2 Unicode 后当前构建为 `1,216.8 KiB` / `1,246,002 B`）与 `cel-js v8.0.0`（24 `'a'` + `'!'` 7.99 µs vs 136.1 ms）；`run_conformance.py`、`verify_re2_oracle.py`、`verify_reference_vectors.py` 与 `verify_tzdb_wasm.py` 可直接复现。 |
 | **4. 生态边界与工程披露** | 25% | 明确列出未实现项与语料分母：4 项有意精确比较 `big_lossy_double`、`0` 项类型显示归一化、精确 IEEE-754 浮点比较、待补充套件 `network_ext`（0/69）、全部 32 个文件无整文件排除且 `0` 条 protobuf 用例跳过（`unknowns.textproto` 为上游 0 用例空桩）；[`AI_USAGE.md`](../AI_USAGE.md) 公开历次规范缺陷与红队缺陷修复记录。 |
 
 ---
@@ -96,7 +96,7 @@
    ```
 
 ### 第 3 分钟：Tab 3 `3-Backend Arena`（WasmGC vs Wasm 1.0 vs MoonBit JS）
-1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (1,216.7 KiB / 1,245,881 B, 0 imports)`、`Wasm 1.0 (1,565.6 KiB / 1,603,179 B, 0 imports)` 与 `MoonBit JS (4,791,688 B)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
+1. **运行三后端对比**：点击 `3-Backend Arena` 选项卡，浏览器会在 `WasmGC (1,216.8 KiB / 1,246,002 B, 0 imports)`、`Wasm 1.0 (1,566.3 KiB / 1,603,875 B, 0 imports)` 与 `MoonBit JS (4,794,830 B)` 上依次运行 5 组预设负载（`0. Full Compile`、`1. AI Agent MCP Guardrail`、`2. K8s Admission + .?`、`3. Partial Evaluation + O(N) Residual`、`4. ReDoS NFA + Extensions`）。
 2. **观察结果**：页面会对所选后端做 build-pinned SHA-256 完整性核验（防旧版/篡改回落），界面列出三端在 5 项负载下的耗时对比，且 `Parity` 列均显示 `BIT_EXACT`（三后端输出结果的 32 位校验和一致）。
 
 ---
@@ -134,5 +134,5 @@ moon-cel为纯MoonBit零依赖Google CEL v0.26.0引擎：
 1）完整消息与规范覆盖：实现Proto2/Proto3消息模型(字段默认值、存在性has()区别、oneof、枚举、proto2扩展与Any线格式编解码)；cel-spec 32文件全导出0跳过，30套件2698/2702(99.9%，29/30套件100%)；RE2 Unicode经98项Go差分零差；嵌入TZDB 2026f 598时区历史规则。
 2）零导入WasmGC：含全量TZDB与Unicode表编译为零宿主导入WasmGC沙箱(cel-go达25.26MiB/24导入)。
 3）部分求值与护栏：O(N)残差剪枝，支持元素级Unknown、作用域隔离与可重解析AST；附CF Worker与MCP网关。
-4）抗DoS与验证：Thompson NFA防回溯；187项四端单测(748运行)、80向量差分与44条cel-go向量，三系统CI通过。
+4）抗DoS与验证：Thompson NFA防回溯；191项四端单测(764运行)、80向量差分与214条cel-go向量，三系统CI通过。
 ```

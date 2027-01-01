@@ -1,0 +1,33 @@
+name: MoonBit nightly
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/nightly.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  nightly-latest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install MoonBit nightly
+        env:
+          MOONBIT_INSTALL_VERSION: nightly
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check and test all targets
+        run: |
+          moon version --all
+          moon check --target all
+          moon test --target all

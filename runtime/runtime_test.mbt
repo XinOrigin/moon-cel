@@ -1341,3 +1341,66 @@ test "F04 A03-03: linear payload metering across DAG eq, compare, sort/sortBy, s
     is Err(@runtime.CostLimitExceeded(_)),
   )
 }
+
+///|
+test "int(string) only accepts signed decimal ASCII digits" {
+  let act = @runtime.Activation::new()
+  for
+    s in [
+      "0x10", "0b101", "0o17", "1_000", "-0x10", " 5", "5 ", "", "+", "-", "++5",
+      "１２", "9223372036854775808", "-9223372036854775809",
+    ] {
+    assert_eq(
+      eval_src("int('\{s}')", act),
+      Err(@runtime.InvalidArgument("invalid int string: \{s}")),
+    )
+  }
+  assert_eq(eval_src("int('+5')", act), Ok(@runtime.Value::Int(5L)))
+  assert_eq(eval_src("int('010')", act), Ok(@runtime.Value::Int(10L)))
+  assert_eq(
+    eval_src("int('-9223372036854775808')", act),
+    Ok(@runtime.Value::Int(-9223372036854775808L)),
+  )
+  assert_eq(
+    eval_src("int('9223372036854775807')", act),
+    Ok(@runtime.Value::Int(9223372036854775807L)),
+  )
+}
+
+///|
+test "uint(string) only accepts unsigned decimal ASCII digits" {
+  let act = @runtime.Activation::new()
+  for
+    s in [
+      "0x10", "0b101", "0o17", "1_0", "+5", "-0", "", " 5", "5 ", "５", "18446744073709551616",
+    ] {
+    assert_eq(
+      eval_src("uint('\{s}')", act),
+      Err(@runtime.InvalidArgument("invalid uint string: \{s}")),
+    )
+  }
+  assert_eq(eval_src("uint('010')", act), Ok(@runtime.Value::Uint(10UL)))
+  assert_eq(
+    eval_src("uint('18446744073709551615')", act),
+    Ok(@runtime.Value::Uint(18446744073709551615UL)),
+  )
+}
+
+///|
+test "double(string) accepts NaN without a sign and signed infinities" {
+  let act = @runtime.Activation::new()
+  for s in ["+NaN", "-NaN", "+nAn", "-NAN"] {
+    assert_eq(
+      eval_src("double('\{s}')", act),
+      Err(@runtime.InvalidArgument("invalid double string: \{s}")),
+    )
+  }
+  assert_eq(
+    eval_src("double('nAn') != double('NaN')", act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("double('-inf') < 0.0 && double('+Infinity') > 0.0", act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+}
