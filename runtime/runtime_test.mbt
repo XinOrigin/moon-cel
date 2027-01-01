@@ -1385,3 +1385,22 @@ test "uint(string) only accepts unsigned decimal ASCII digits" {
     Ok(@runtime.Value::Uint(18446744073709551615UL)),
   )
 }
+
+///|
+test "double(string) accepts NaN without a sign and signed infinities" {
+  let act = @runtime.Activation::new()
+  for s in ["+NaN", "-NaN", "+nAn", "-NAN"] {
+    assert_eq(
+      eval_src("double('\{s}')", act),
+      Err(@runtime.InvalidArgument("invalid double string: \{s}")),
+    )
+  }
+  assert_eq(
+    eval_src("double('nAn') != double('NaN')", act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+  assert_eq(
+    eval_src("double('-inf') < 0.0 && double('+Infinity') > 0.0", act),
+    Ok(@runtime.Value::Bool(true)),
+  )
+}

@@ -478,6 +478,1363 @@
         "value": 10
       },
       "match": true
+    },
+    {
+      "expr": "double('')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double(' 1')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1 ')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('+1.25')",
+      "cel_go": {
+        "ok": true,
+        "value": 1.25
+      },
+      "match": true
+    },
+    {
+      "expr": "double('-.5')",
+      "cel_go": {
+        "ok": true,
+        "value": -0.5
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1.')",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "double('-0')",
+      "cel_go": {
+        "ok": true,
+        "value": -0
+      },
+      "match": true
+    },
+    {
+      "expr": "double('01')",
+      "cel_go": {
+        "ok": true,
+        "value": 1
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1E+3')",
+      "cel_go": {
+        "ok": true,
+        "value": 1000
+      },
+      "match": true
+    },
+    {
+      "expr": "double('-2.5e-3')",
+      "cel_go": {
+        "ok": true,
+        "value": -0.0025
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1e')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('NaN')",
+      "cel_go": {
+        "ok": true,
+        "value": "NaN"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('nAn')",
+      "cel_go": {
+        "ok": true,
+        "value": "NaN"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('+NaN')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('-NaN')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('Inf')",
+      "cel_go": {
+        "ok": true,
+        "value": "Infinity"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('-inf')",
+      "cel_go": {
+        "ok": true,
+        "value": "-Infinity"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('+INFINITY')",
+      "cel_go": {
+        "ok": true,
+        "value": "Infinity"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('inFiniTy')",
+      "cel_go": {
+        "ok": true,
+        "value": "Infinity"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1e309')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('-1e999')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('5e-324')",
+      "cel_go": {
+        "ok": true,
+        "value": 5e-324
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1e-9999')",
+      "cel_go": {
+        "ok": true,
+        "value": 0
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1_000.5')",
+      "cel_go": {
+        "ok": true,
+        "value": 1000.5
+      },
+      "match": true
+    },
+    {
+      "expr": "double('1__0')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('0x1.8p1')",
+      "cel_go": {
+        "ok": true,
+        "value": 3
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid argument: invalid double string: 0x1.8p1"
+      },
+      "note": "Go ParseFloat accepts hexadecimal significands with binary exponents. CEL v0.26.0 does not require this syntax, and moon-cel uses the decimal MoonBit parser."
+    },
+    {
+      "expr": "double('0x10')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('１２')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "double('+')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'double'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool(' true')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('false ')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('1')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('0')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('t')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('f')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('T')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('F')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('true')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('TRUE')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('True')",
+      "cel_go": {
+        "ok": true,
+        "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('false')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('FALSE')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('False')",
+      "cel_go": {
+        "ok": true,
+        "value": false
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('tRuE')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('FaLsE')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('yes')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('no')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('+1')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('-0')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('01')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('NaN')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bool('１')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'bool'"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp(' 2024-01-01T00:00:00Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \" 2024-01-01T00:00:00Z\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00Z ')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00Z \""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('1970-01-01T00:00:00Z')",
+      "cel_go": {
+        "ok": true,
+        "value": "1970-01-01T00:00:00Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-02-29T23:59:59.123456789123Z')",
+      "cel_go": {
+        "ok": true,
+        "value": "2024-02-29T23:59:59.123456789Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2023-02-29T00:00:00Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Timestamp'"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01t00:00:00Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Timestamp'"
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": true,
+        "value": "2024-01-01T00:00:00Z"
+      },
+      "note": "RFC 3339 section 5.6 permits lowercase t and z. Go time.Parse rejects them. The SDK normalizes the result to uppercase UTC."
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Timestamp'"
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": true,
+        "value": "2024-01-01T00:00:00Z"
+      },
+      "note": "RFC 3339 section 5.6 permits lowercase t and z. Go time.Parse rejects them. The SDK normalizes the result to uppercase UTC."
+    },
+    {
+      "expr": "timestamp('2024-01-01 00:00:00Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01 00:00:00Z\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00+08:00')",
+      "cel_go": {
+        "ok": true,
+        "value": "2023-12-31T16:00:00Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00-05:30')",
+      "cel_go": {
+        "ok": true,
+        "value": "2024-01-01T05:30:00Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00-00:00')",
+      "cel_go": {
+        "ok": true,
+        "value": "2024-01-01T00:00:00Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00+0800')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00+0800\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00+24:00')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00+24:00\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00+01:60')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00+01:60\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00UTC')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00UTC\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00.Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00.Z\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2024-01-01T00:00:00,5Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid RFC 3339 timestamp \"2024-01-01T00:00:00,5Z\""
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('2016-12-31T23:59:60Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Timestamp'"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('0001-01-01T00:00:00Z')",
+      "cel_go": {
+        "ok": true,
+        "value": "0001-01-01T00:00:00Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('0001-01-01T00:00:00+00:01')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "timestamp overflow"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('0000-01-01T00:00:00Z')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "timestamp overflow"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('9999-12-31T23:59:59.999999999Z')",
+      "cel_go": {
+        "ok": true,
+        "value": "9999-12-31T23:59:59.999999999Z"
+      },
+      "match": true
+    },
+    {
+      "expr": "timestamp('9999-12-31T23:59:59-01:00')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "timestamp overflow"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration(' 1s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1s ')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('0')",
+      "cel_go": {
+        "ok": true,
+        "value": "0s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('+0')",
+      "cel_go": {
+        "ok": true,
+        "value": "0s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('-0')",
+      "cel_go": {
+        "ok": true,
+        "value": "0s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('+1s')",
+      "cel_go": {
+        "ok": true,
+        "value": "1s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('-1.25s')",
+      "cel_go": {
+        "ok": true,
+        "value": "-1.25s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('.5s')",
+      "cel_go": {
+        "ok": true,
+        "value": "0.5s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1.s')",
+      "cel_go": {
+        "ok": true,
+        "value": "1s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('.s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1.5h30m')",
+      "cel_go": {
+        "ok": true,
+        "value": "7200s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1m2s3ms4us5ns')",
+      "cel_go": {
+        "ok": true,
+        "value": "62.003004005s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1ms')",
+      "cel_go": {
+        "ok": true,
+        "value": "0.001s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1µs')",
+      "cel_go": {
+        "ok": true,
+        "value": "0.000001s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1μs')",
+      "cel_go": {
+        "ok": true,
+        "value": "0.000001s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('0.000000001s')",
+      "cel_go": {
+        "ok": true,
+        "value": "0.000000001s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('0.0000000009s')",
+      "cel_go": {
+        "ok": true,
+        "value": "0s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1S')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1d')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1e3s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('NaNs')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('1s-1s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('9223372036.854775807s')",
+      "cel_go": {
+        "ok": true,
+        "value": "9223372036.854775807s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('9223372036.854775808s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": true,
+        "value": "9223372036.854775808s"
+      },
+      "note": "These durations exceed Go's signed 64-bit nanosecond range by 1 ns. CEL's Protobuf Duration supports up to 315576000000 seconds plus fractional nanoseconds in either direction."
+    },
+    {
+      "expr": "duration('-9223372036.854775808s')",
+      "cel_go": {
+        "ok": true,
+        "value": "-9223372036.854775808s"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('-9223372036.854775809s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": false,
+      "moon_cel": {
+        "ok": true,
+        "value": "-9223372036.854775809s"
+      },
+      "note": "These durations exceed Go's signed 64-bit nanosecond range by 1 ns. CEL's Protobuf Duration supports up to 315576000000 seconds plus fractional nanoseconds in either direction."
+    },
+    {
+      "expr": "duration('315576000001s')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "duration('9999999999999999999999ns')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'google.protobuf.Duration'"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('')",
+      "cel_go": {
+        "ok": true,
+        "value": ""
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes(' ')",
+      "cel_go": {
+        "ok": true,
+        "value": "IA=="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes(' text ')",
+      "cel_go": {
+        "ok": true,
+        "value": "IHRleHQg"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('ABC')",
+      "cel_go": {
+        "ok": true,
+        "value": "QUJD"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('abc')",
+      "cel_go": {
+        "ok": true,
+        "value": "YWJj"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('+5')",
+      "cel_go": {
+        "ok": true,
+        "value": "KzU="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('-0')",
+      "cel_go": {
+        "ok": true,
+        "value": "LTA="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('1e3')",
+      "cel_go": {
+        "ok": true,
+        "value": "MWUz"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('NaN')",
+      "cel_go": {
+        "ok": true,
+        "value": "TmFO"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('Inf')",
+      "cel_go": {
+        "ok": true,
+        "value": "SW5m"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\x00')",
+      "cel_go": {
+        "ok": true,
+        "value": "AA=="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('a\\x00b')",
+      "cel_go": {
+        "ok": true,
+        "value": "YQBi"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\n\\r\\t')",
+      "cel_go": {
+        "ok": true,
+        "value": "Cg0J"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('é')",
+      "cel_go": {
+        "ok": true,
+        "value": "w6k="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('e\\u0301')",
+      "cel_go": {
+        "ok": true,
+        "value": "ZcyB"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('中文')",
+      "cel_go": {
+        "ok": true,
+        "value": "5Lit5paH"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('😀')",
+      "cel_go": {
+        "ok": true,
+        "value": "8J+YgA=="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\uFEFF')",
+      "cel_go": {
+        "ok": true,
+        "value": "77u/"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\u007f')",
+      "cel_go": {
+        "ok": true,
+        "value": "fw=="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\u0080')",
+      "cel_go": {
+        "ok": true,
+        "value": "woA="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\u07FF')",
+      "cel_go": {
+        "ok": true,
+        "value": "378="
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\u0800')",
+      "cel_go": {
+        "ok": true,
+        "value": "4KCA"
+      },
+      "match": true
+    },
+    {
+      "expr": "bytes('\\U0010FFFF')",
+      "cel_go": {
+        "ok": true,
+        "value": "9I+/vw=="
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'')",
+      "cel_go": {
+        "ok": true,
+        "value": ""
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b' ')",
+      "cel_go": {
+        "ok": true,
+        "value": " "
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b' abc ')",
+      "cel_go": {
+        "ok": true,
+        "value": " abc "
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'ABC')",
+      "cel_go": {
+        "ok": true,
+        "value": "ABC"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'-0')",
+      "cel_go": {
+        "ok": true,
+        "value": "-0"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\x00')",
+      "cel_go": {
+        "ok": true,
+        "value": "\u0000"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'a\\x00b')",
+      "cel_go": {
+        "ok": true,
+        "value": "a\u0000b"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\n\\r\\t')",
+      "cel_go": {
+        "ok": true,
+        "value": "\n\r\t"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\x7f')",
+      "cel_go": {
+        "ok": true,
+        "value": ""
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xc2\\x80')",
+      "cel_go": {
+        "ok": true,
+        "value": ""
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xc3\\xa9')",
+      "cel_go": {
+        "ok": true,
+        "value": "é"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xe4\\xb8\\xad')",
+      "cel_go": {
+        "ok": true,
+        "value": "中"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xf0\\x9f\\x98\\x80')",
+      "cel_go": {
+        "ok": true,
+        "value": "😀"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xf4\\x8f\\xbf\\xbf')",
+      "cel_go": {
+        "ok": true,
+        "value": "􏿿"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xef\\xbb\\xbf')",
+      "cel_go": {
+        "ok": true,
+        "value": "﻿"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xef\\xbf\\xbd')",
+      "cel_go": {
+        "ok": true,
+        "value": "�"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xff')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\x80')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xc0\\x80')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xc2')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xe2\\x82')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xe2\\x28\\xa1')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xed\\xa0\\x80')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xf0\\x80\\x80\\x80')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xf4\\x90\\x80\\x80')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'\\xf5\\x80\\x80\\x80')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
+    },
+    {
+      "expr": "string(b'x\\xffy')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "invalid UTF-8 in bytes, cannot convert to string"
+      },
+      "match": true
     }
   ]
 }

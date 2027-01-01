@@ -549,6 +549,10 @@ fn eval_convert_double(v : Value) -> Result[Value, RuntimeError] {
       let parsed = @string.parse_double(s) catch {
         _ => return Err(InvalidArgument("invalid double string: \{s}"))
       }
+      // ParseFloat allows a sign on Inf and Infinity, but not on NaN.
+      if parsed.is_nan() && (s[0] == '+' || s[0] == '-') {
+        return Err(InvalidArgument("invalid double string: \{s}"))
+      }
       Ok(Double(parsed))
     }
     _ =>

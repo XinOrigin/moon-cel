@@ -1,6 +1,6 @@
 # `moon-cel` Architecture
 
-> **`v0.2.7` architecture (`All-32-File cel-spec incl. Proto2, Proto3, block_ext & type_deductions` + `Full RE2 Unicode regex` + `IANA TZDB 2026f`).** The benchmark timing section at the bottom records pre-TZDB (`v0.2.1` / `473.4 KiB`) M4 measurements. The current release includes schema-driven Proto2 and Proto3 messages, `cel.block` / `cel.index` lazy memoized slots, polymorphic Hindley-Milner `type_deductions` checking (`RichType`), authenticated Cloudflare Worker gateway trust boundaries, and `0`-import WasmGC (`1,216.7 KiB` / `1,245,881 B`) ([compatibility ledger](COMPATIBILITY.md#regular-expression-dialect-cel-02)).
+> **`v0.2.7` architecture (`All-32-File cel-spec incl. Proto2, Proto3, block_ext & type_deductions` + `Full RE2 Unicode regex` + `IANA TZDB 2026f`).** The benchmark timing section at the bottom records pre-TZDB (`v0.2.1` / `473.4 KiB`) M4 measurements. The current build includes schema-driven Proto2 and Proto3 messages, `cel.block` / `cel.index` lazy memoized slots, polymorphic Hindley-Milner `type_deductions` checking (`RichType`), authenticated Cloudflare Worker gateway trust boundaries, and `0`-import WasmGC (`1,216.8 KiB` / `1,246,002 B`) ([compatibility ledger](COMPATIBILITY.md#regular-expression-dialect-cel-02)).
 
 ## Package Dependency DAG
 
@@ -10,7 +10,7 @@ All **11 MoonBit packages** form a strict acyclic dependency graph depending exc
 flowchart TD
   CMD["cmd/main (CLI Showcase)"] --> ROOT["moon_cel (Single-Import Root Facade)"]
   EX["examples/agent_guardrail (Agent Policy Demo)"] --> ROOT
-  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (1,216.7 KiB)" .-> ROOT
+  WASM_SDK["npm/index.mjs + edge.mjs + mcp_stdio_guardrail.mjs + cf_worker_guardrail"] -. "0-import WasmGC (1,216.8 KiB)" .-> ROOT
 
   ROOT --> CHECKER["checker (TypeEnv / MessageSchema / ObjectSchema / WKT / CostEstimate)"]
   ROOT --> OPT["optimize (Sound Folding, 1 MiB Cap, Kleene Dead-Branch Pruning)"]
