@@ -5,19 +5,21 @@
 // against the built WasmGC SDK on every run.
 //
 // Usage:
-//   mkdir /tmp/cel-oracle && cd /tmp/cel-oracle
-//   go mod init celoracle
-//   go get cel.dev/cel-go@latest
-//   cp <this file> main.go && go run . > vectors.json
 //
-// Each record carries the stage that rejected the expression (compile or eval), the value
-// (typed JSON for scalars, plain JSON for lists/maps), or the first error line.
+//	mkdir /tmp/cel-oracle && cd /tmp/cel-oracle
+//	go mod init celoracle
+//	go get cel.dev/cel-go@v0.33.4
+//	cp <this file> main.go && go mod tidy && go run . > vectors.json
+//	cp vectors.json <repo>/scripts/reference_vectors.json
+//
+// The fixture records SDK JSON values and preserves the rejection stage and first error line.
 package main
 
 import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"cel.dev/cel-go/cel"
 	"cel.dev/cel-go/common/types"
@@ -80,37 +82,55 @@ var vectors = []string{
 	`'😀'.matches('^\\x{1F600}$')`,
 	`'aZ_09'.matches('^[[:word:]]+$')`,
 	`'abc'.matches('^(?P<tok>[a-z]+)$')`,
+	// Integer conversions use decimal digits even when a leading zero is present.
+	`int('0x10')`, `int('0b101')`, `int('0o17')`, `int('1_000')`,
+	`int('-0x10')`, `int('+5')`, `int(' 5')`, `int('010')`,
+	`uint('0x10')`, `uint('1_0')`, `uint('+5')`, `uint('010')`,
+}
+
+type outcome struct {
+	OK    bool   `json:"ok"`
+	Value any    `json:"value,omitempty"`
+	Stage string `json:"stage,omitempty"`
+	Error string `json:"error,omitempty"`
+}
+
+type vector struct {
+	Expr    string   `json:"expr"`
+	CelGo   outcome  `json:"cel_go"`
+	Match   bool     `json:"match"`
+	MoonCel *outcome `json:"moon_cel,omitempty"`
+	Note    string   `json:"note,omitempty"`
 }
 
 func describe(val ref.Val) any {
 	switch v := val.(type) {
-	case types.Int:
-		return map[string]any{"kind": "int", "value": int64(v)}
-	case types.Uint:
-		return map[string]any{"kind": "uint", "value": uint64(v)}
-	case types.Double:
-		return map[string]any{"kind": "double", "value": float64(v)}
-	case types.Bool:
-		return map[string]any{"kind": "bool", "value": bool(v)}
-	case types.String:
-		return map[string]any{"kind": "string", "value": string(v)}
-	case types.Bytes:
-		return map[string]any{"kind": "bytes", "value": fmt.Sprintf("%x", []byte(v))}
-	case types.Duration:
-		return map[string]any{"kind": "duration", "value": v.Duration.String()}
-	case types.Timestamp:
-		return map[string]any{"kind": "timestamp", "value": v.Time.UTC().Format("2006-01-02T15:04:05.999999999Z07:00")}
-	case types.Null:
-		return map[string]any{"kind": "null"}
 	case *types.Type:
-		return map[string]any{"kind": "type", "value": v.TypeName()}
+		return v.TypeName()
 	default:
-		raw := val.Value()
-		if b, err := json.Marshal(raw); err == nil {
-			return map[string]any{"kind": "json", "value": json.RawMessage(b)}
-		}
-		return map[string]any{"kind": "other", "value": fmt.Sprintf("%v", raw)}
+		return val.Value()
 	}
+}
+
+func rejection(stage string, err error) outcome {
+	line, _, _ := strings.Cut(err.Error(), "\n")
+	return outcome{Stage: stage, Error: line}
+}
+
+func evaluate(env *cel.Env, src string) outcome {
+	ast, iss := env.Compile(src)
+	if iss.Err() != nil {
+		return rejection("compile", iss.Err())
+	}
+	prg, err := env.Program(ast)
+	if err != nil {
+		return rejection("plan", err)
+	}
+	val, _, err := prg.Eval(map[string]any{})
+	if err != nil {
+		return rejection("eval", err)
+	}
+	return outcome{OK: true, Value: describe(val)}
 }
 
 func main() {
@@ -119,40 +139,35 @@ func main() {
 		fmt.Fprintln(os.Stderr, "env:", err)
 		os.Exit(1)
 	}
-	results := make([]map[string]any, 0, len(vectors))
+	results := make([]vector, 0, len(vectors))
 	for _, src := range vectors {
-		entry := map[string]any{"expr": src}
-		ast, iss := env.Compile(src)
-		if iss.Err() != nil {
-			entry["ok"] = false
-			entry["stage"] = "compile"
-			entry["error"] = iss.Err().Error()
-			results = append(results, entry)
-			continue
+		entry := vector{Expr: src, CelGo: evaluate(env, src), Match: true}
+		switch src {
+		case "1 == 1.0":
+			entry.MoonCel = &outcome{OK: true, Value: true}
+			entry.Note = "moon-cel permits exact cross-type numeric equality. The default cel-go environment rejects this overload."
+		case "duration('1h0.5s').getMilliseconds()":
+			entry.MoonCel = &outcome{OK: true, Value: 500}
+			entry.Note = "cel-spec v0.26.0 pins duration.getMilliseconds() to the sub-second component (123.321s -> 321), which the corpus scores; cel-go v0.33 returns the whole span."
 		}
-		prg, err := env.Program(ast)
-		if err != nil {
-			entry["ok"] = false
-			entry["stage"] = "plan"
-			entry["error"] = err.Error()
-			results = append(results, entry)
-			continue
-		}
-		val, _, err := prg.Eval(map[string]any{})
-		if err != nil {
-			entry["ok"] = false
-			entry["stage"] = "eval"
-			entry["error"] = err.Error()
-			results = append(results, entry)
-			continue
-		}
-		entry["ok"] = true
-		entry["result"] = describe(val)
+		entry.Match = entry.MoonCel == nil
 		results = append(results, entry)
+	}
+	fixture := struct {
+		Source    string   `json:"source"`
+		Generator string   `json:"generator"`
+		Note      string   `json:"note"`
+		Vectors   []vector `json:"vectors"`
+	}{
+		"cel-go v0.33.4 (cel.dev/cel-go), default env plus OptionalTypes",
+		"scripts/reference_oracle.go",
+		"match=false rows are documented divergences pinned to current moon-cel behaviour",
+		results,
 	}
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
-	if err := enc.Encode(results); err != nil {
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(fixture); err != nil {
 		fmt.Fprintln(os.Stderr, "encode:", err)
 		os.Exit(1)
 	}

@@ -213,7 +213,8 @@
       "moon_cel": {
         "ok": true,
         "value": true
-      }
+      },
+      "note": "moon-cel permits exact cross-type numeric equality. The default cel-go environment rejects this overload."
     },
     {
       "expr": "dyn(1) == dyn(1.0)",
@@ -370,6 +371,111 @@
       "cel_go": {
         "ok": true,
         "value": true
+      },
+      "match": true
+    },
+    {
+      "expr": "int('0x10')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int('0b101')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int('0o17')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int('1_000')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int('-0x10')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int('+5')",
+      "cel_go": {
+        "ok": true,
+        "value": 5
+      },
+      "match": true
+    },
+    {
+      "expr": "int(' 5')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'int'"
+      },
+      "match": true
+    },
+    {
+      "expr": "int('010')",
+      "cel_go": {
+        "ok": true,
+        "value": 10
+      },
+      "match": true
+    },
+    {
+      "expr": "uint('0x10')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'uint'"
+      },
+      "match": true
+    },
+    {
+      "expr": "uint('1_0')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'uint'"
+      },
+      "match": true
+    },
+    {
+      "expr": "uint('+5')",
+      "cel_go": {
+        "ok": false,
+        "stage": "eval",
+        "error": "type conversion error from 'string' to 'uint'"
+      },
+      "match": true
+    },
+    {
+      "expr": "uint('010')",
+      "cel_go": {
+        "ok": true,
+        "value": 10
       },
       "match": true
     }

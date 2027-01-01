@@ -458,6 +458,22 @@ fn eval_size(v : Value) -> Result[Value, RuntimeError] {
 }
 
 ///|
+/// CEL string conversions disallow the prefixes and separators of numeric literals.
+fn is_decimal_integer(s : String, signed~ : Bool) -> Bool {
+  let start = if signed && s.length() > 0 && (s[0] == '+' || s[0] == '-') {
+    1
+  } else {
+    0
+  }
+  for i in start..<s.length() {
+    if s[i] < '0' || s[i] > '9' {
+      return false
+    }
+  }
+  start < s.length()
+}
+
+///|
 fn eval_convert_int(v : Value) -> Result[Value, RuntimeError] {
   match v {
     Int(i) => Ok(Int(i))
@@ -474,7 +490,10 @@ fn eval_convert_int(v : Value) -> Result[Value, RuntimeError] {
         Ok(Int(@double.trunc(d).to_int64()))
       }
     String(s) => {
-      let parsed = @string.parse_int64(s) catch {
+      guard is_decimal_integer(s, signed=true) else {
+        return Err(InvalidArgument("invalid int string: \{s}"))
+      }
+      let parsed = @string.parse_int64(s, radix=10) catch {
         _ => return Err(InvalidArgument("invalid int string: \{s}"))
       }
       Ok(Int(parsed))
@@ -508,7 +527,10 @@ fn eval_convert_uint(v : Value) -> Result[Value, RuntimeError] {
         Ok(Uint(u))
       }
     String(s) => {
-      let parsed = @string.parse_uint64(s) catch {
+      guard is_decimal_integer(s, signed=false) else {
+        return Err(InvalidArgument("invalid uint string: \{s}"))
+      }
+      let parsed = @string.parse_uint64(s, radix=10) catch {
         _ => return Err(InvalidArgument("invalid uint string: \{s}"))
       }
       Ok(Uint(parsed))
